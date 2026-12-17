@@ -95,26 +95,36 @@ function Travel:Plan(start, goal, ctx)
     end
 
     -- Points: 1 = you, 2 = the step, then flight paths, docks, the hearth spot.
+    -- 9.0 (9027): a flight path, boat or zeppelin marked blocked (ctx.blocked,
+    -- /ag route block) or carrying blocked = true is left out, and so is the
+    -- Hearthstone when ctx.noHearth says it can't be used.
     local points = { { kind = "start", p = start }, { kind = "goal", p = goal } }
     for _, n in ipairs(ctx.taxi or {}) do
-        points[#points + 1] = { kind = "taxi", p = n, name = n.name }
+        if not Travel.IsBlocked(ctx, n) then points[#points + 1] = { kind = "taxi", p = n, name = n.name } end
     end
     for si, s in ipairs(ctx.ships or {}) do
-        local ia = #points + 1
-        points[ia] = { kind = "dock", p = s.a, name = s.a.name, ship = si }
-        points[ia + 1] = { kind = "dock", p = s.b, name = s.b.name, ship = si, other = ia }
-        points[ia].other = ia + 1
+        if s.a and s.b and not s.blocked and not Travel.IsBlocked(ctx, s.a) and not Travel.IsBlocked(ctx, s.b) then
+            local ia = #points + 1
+            points[ia] = { kind = "dock", p = s.a, name = s.a.name, ship = si }
+            points[ia + 1] = { kind = "dock", p = s.b, name = s.b.name, ship = si, other = ia }
+            points[ia].other = ia + 1
+        end
     end
     local hearthIdx
-    if ctx.hearth then
+    if ctx.hearth and not ctx.noHearth then
         hearthIdx = #points + 1
         points[hearthIdx] = { kind = "hearthspot", p = ctx.hearth, name = ctx.hearth.name }
     end
 
-    local walkCost = (function()
-        local d = Dist(start, goal)
-        return d and d / speed or math.huge
-    end)()
+    local function WalkingSeconds(a,b)
+        local measured = ctx.walkYards and ctx.walkYards(a,b)
+        if type(measured) == "number" and measured >= 0 and measured < math.huge then
+            return measured / speed, "terrain"
+        end
+        local distance = Dist(a,b)
+        if distance then return distance / speed, "line" end
+    end
+    local walkCost = WalkingSeconds(start,goal) or math.huge
 
     -- Ways out of point i: { to, cost, kind, confidence, source, wait }. `at` is
     -- when you'd get to point i (seconds from now): a boat's wait depends on it.
@@ -125,7 +135,8 @@ function Travel:Plan(start, goal, ctx)
         for j, to in ipairs(points) do
             if j ~= i and to.kind ~= "start" and to.kind ~= "hearthspot" then
                 local d = Dist(from.p, to.p)
-                if d then out[#out + 1] = { j, d / speed, "walk", 0.5, "line" } end
+                local seconds, source = WalkingSeconds(from.p,to.p)
+                if seconds then out[#out + 1] = { j, seconds, "walk", 0.5, source } end
                 if d and from.kind == "taxi" and to.kind == "taxi" then
                     local ref=ctx.flightEdges and ctx.flightEdges[from.p.id] and ctx.flightEdges[from.p.id][to.p.id]
                     if not ctx.flightEdges or ref then
@@ -173,17 +184,25 @@ function Travel:Plan(start, goal, ctx)
 
     local total = cost[2]
     local usedHearth = false
-    local fare=0
+    local fare, fareUnknown = 0, false
     local chain = {}
     local i = 2
     while prev[i] do
         table.insert(chain, 1, { from = prev[i], to = i, kind = how[i] })
         if how[i] == "hearth" then usedHearth = true end
-        if how[i]=="fly" and ctx.flightEdges then fare=fare+ctx.flightEdges[points[prev[i]].p.id][points[i].p.id].copper end
+        -- 9.0 (9027): a flight whose fare the data doesn't have is flown, and
+        -- the plan says the fare is unknown (it used to stop with an error).
+        if how[i]=="fly" and ctx.flightEdges then
+            local row = ctx.flightEdges[points[prev[i]].p.id]
+            local edge = row and row[points[i].p.id]
+            local copper = edge and tonumber(edge.copper)
+            if copper then fare = fare + copper else fareUnknown = true end
+        end
         i = prev[i]
     end
 
-    if ctx.flightEdges and GetMoney and not ctx.ignoreMoney and fare>GetMoney() then local again={};for k,v in pairs(ctx) do again[k]=v end;again.taxi={};return self:Plan(start,goal,again) end
+    local money = GetMoney and tonumber(Engine.Plain(GetMoney()))
+    if ctx.flightEdges and money and not ctx.ignoreMoney and fare>money then local again={};for k,v in pairs(ctx) do again[k]=v end;again.taxi={};return self:Plan(start,goal,again) end
 
     -- Worth it? Running stays the answer unless the plan clearly wins.
     if walkCost < math.huge then
@@ -210,7 +229,37 @@ function Travel:Plan(start, goal, ctx)
     end
     local conf
     for _, leg in ipairs(legs) do if leg.conf then conf = math.min(conf or 1, leg.conf) end end
-    return { cost = total, walkCost = walkCost, legs = legs, conf = conf, fare = fare }
+    return { cost = total, walkCost = walkCost, legs = legs, conf = conf, fare = fare, fareUnknown = fareUnknown or nil }
+end
+
+-- 9.0 (9027): places the player says can't be used right now (a boat that
+-- isn't sailing, a flight master who won't talk to you): for this session
+-- only, by name (lower case, any part of the name) or node id.
+Travel.blocked = Travel.blocked or {}
+function Travel.IsBlocked(ctx, p)
+    local list = ctx and ctx.blocked
+    if type(list) ~= "table" or type(p) ~= "table" then return false end
+    if p.id and list[p.id] then return true end
+    local name = type(p.name) == "string" and p.name:lower() or nil
+    if not name then return false end
+    for key in pairs(list) do
+        if type(key) == "string" and key ~= "" and name:find(key, 1, true) then return true end
+    end
+    return false
+end
+
+function Travel:Block(name)
+    name = tostring(name or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
+    if name == "" then return false end
+    self.blocked[name] = true
+    if Engine.RefreshNavigationContext then Engine:RefreshNavigationContext() end
+    return true
+end
+
+function Travel:Unblock(name)
+    name = tostring(name or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
+    if name == "" or name == "all" then self.blocked = {} else self.blocked[name] = nil end
+    if Engine.RefreshNavigationContext then Engine:RefreshNavigationContext() end
 end
 
 -- What to tell the player now: the first leg that isn't just running to the
@@ -227,7 +276,7 @@ function Travel:FirstHint(plan, start)
                      text = L["Fly from %s to %s."]:format(ShortName(leg.fromName), ShortName(leg.toName)) }
         elseif leg.kind == "ship" then
             local fmt = leg.shipKind == "zeppelin" and L["Take the zeppelin from %s to %s."] or (leg.shipKind=="airship" and "Take the airship from %s to %s." or L["Take the boat from %s to %s."])
-            return { kind = "ship", target = leg.from,
+            return { kind = "ship", target = leg.from, arrivalName = leg.toName,
                      text = fmt:format(ShortName(leg.fromName), ShortName(leg.toName)) }
         elseif leg.kind == "walk" and nextLeg and (nextLeg.kind == "fly" or nextLeg.kind == "ship") then
             -- Running to the flight master or dock: the next leg says what to do there.
@@ -388,6 +437,10 @@ function Travel:Context()
     if Engine.ReferenceWorld and Engine.ReferenceWorld:Enabled() then
         ctx = Engine.ReferenceWorld:TransportContext(ctx) or {taxi={},ships={},flightEdges={},hearth=ctx.hearth,speed=ctx.speed}
     end
+    if next(self.blocked) then
+        ctx.blocked = {}
+        for k in pairs(self.blocked) do ctx.blocked[k] = true end
+    end
     -- 8.0: learned times, departures and movement speed add to it (RouteKnowledge.lua, RouteAnalysis.lua).
     for _, h in ipairs(self.contextHooks) do pcall(h.fn, ctx) end
     return ctx
@@ -400,20 +453,25 @@ function Travel:AddContextHook(id, fn)
     self.contextHooks[#self.contextHooks + 1] = { id = id, fn = fn }
 end
 
+local function EntranceHint(step)
+    if step.manualEntrance then
+        return { kind = "blocked", blocked = true, text = L["Check the guide for the approach."] }
+    end
+end
+
 -- The hint for a step, cached for two seconds.
 local cache = { at = -100 }
 function Engine:GetTravelHint(step)
     if not step then return nil end
     local hardcore = self:IsHardcoreProfile() and self.HardcoreTravel
-    if not hardcore and not Travel:Enabled() then return nil end
+    if not hardcore and not Travel:Enabled() then return EntranceHint(step) end
     if UnitOnTaxi and AetherGuide.Plain(UnitOnTaxi("player")) then
         if hardcore then return {kind="blocked",blocked=true,text=L["Hardcore: wait until you land."]} end
         return nil
     end
-    -- Logging in (Core.lua): the terrain route hint comes a moment later; the arrow points straight meanwhile.
+    -- Logging in (Core.lua): wait for the terrain route hint before pointing.
     if self.loginQuietHint and not hardcore then return nil end
     local now = GetTime and GetTime() or 0
-    if cache.step == step and cache.hardcore == hardcore and now - cache.at < (hardcore and .5 or 2) then return cache.hint end
     local hint
     local mapId, nx, ny
     if hardcore and step.gameWaypoint then
@@ -423,6 +481,9 @@ function Engine:GetTravelHint(step)
             if ok and type(m)=="number" and m>0 and type(x)=="number" and type(y)=="number" and x>=0 and x<=1 and y>=0 and y<=1 then mapId,nx,ny=m,x,y end
         end
     else mapId,nx,ny=self:GetStepPoint(step) end
+    if cache.step == step and cache.hardcore == hardcore and cache.guide == self:GetActiveGuide()
+        and cache.map == mapId and cache.x == nx and cache.y == ny
+        and now - cache.at < (hardcore and .5 or 2) then return cache.hint end
     local goal = mapId and ToWorld(mapId, nx, ny)
     local start = Travel:PlayerWorld()
     if hardcore then
@@ -433,7 +494,16 @@ function Engine:GetTravelHint(step)
         if ref then pm,px,py=self.ReferenceWorld:PlayerPoint() end
         if ref and pm==mapId and self.TerrainNavigation then hint=self.TerrainNavigation:Hint(pm,px,py,nx,ny) end
         if not hint then
-            local plan = Travel:Plan(start, goal, Travel:Context())
+            local context = Travel:Context()
+            local terrain = self.TerrainNavigation
+            if pm == mapId and terrain and terrain.RuntimeCampaignCost then
+                context.walkYards = function(a,b)
+                    if a == start and b == goal then
+                        return terrain:RuntimeCampaignCost(pm,px,py,nx,ny,true)
+                    end
+                end
+            end
+            local plan = Travel:Plan(start, goal, context)
             hint = Travel:FirstHint(plan, start)
             if hint then
                 hint.plan=plan
@@ -455,11 +525,54 @@ function Engine:GetTravelHint(step)
             -- No hint means running straight there is quickest: the arrow points the way.
         end
     end
+    hint = hint or EntranceHint(step)
     cache.step, cache.at, cache.hint, cache.hardcore = step, now, hint, hardcore
+    cache.guide, cache.map, cache.x, cache.y = self:GetActiveGuide(), mapId, nx, ny
     return hint
 end
 
-function Engine:ResetTravelHint() cache.at = -100 end
+function Engine:ResetTravelHint() cache = { at = -100 } end
+
+-- Both arrow surfaces use the same policy for transport, unavailable points,
+-- and explicit safety blocks.
+function Engine:GetNavigationTarget(step, continent)
+    if not step then return nil, "inactive" end
+    if UnitOnTaxi and AetherGuide.Plain(UnitOnTaxi("player")) then return nil, "taxi" end
+    local ok, hint = pcall(self.GetTravelHint, self, step)
+    if hint and hint.kind == "arrived" then return nil, "arrived", hint end
+    if not ok or (hint and hint.blocked) then return nil, "blocked", hint end
+    if hint and (hint.target or hint.kind == "hearth") then
+        if hint.target and continent ~= nil and hint.target.cont == continent then
+            return hint.target, "travel", hint
+        end
+        return nil, "transport", hint
+    end
+    if self:IsHardcoreProfile() and self.HardcoreTravel then return nil, "blocked", hint end
+    if self.loginQuietHint then return nil, "pending", hint end
+    if step.manualEntrance then
+        return nil, "blocked", EntranceHint(step)
+    end
+    local cont, x, y = self:GetStepWorldPos(step)
+    if x and y and continent ~= nil and cont == continent then
+        return { cont = cont, x = x, y = y }, "step", hint
+    end
+    return nil, "unavailable", hint
+end
+
+function Engine:RefreshNavigationContext()
+    self:InvalidatePlayerWorldPosition()
+    self:ResetTravelHint()
+    self:FireEvent("NAVIGATION_CONTEXT_CHANGED")
+end
+
+-- Register before the tracker and arrow so their step listeners see fresh advice.
+Engine:RegisterCallback("STEP_CHANGED", function() Engine:ResetTravelHint() end)
+Engine:RegisterCallback("GUIDE_COMPLETED", function() Engine:ResetTravelHint() end)
+for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "ZONE_CHANGED", "ZONE_CHANGED_INDOORS", "PLAYER_CONTROL_GAINED" }) do
+    Engine:OnGameEvent(event, "TravelNavigation", function()
+        Engine:RefreshNavigationContext()
+    end)
+end
 
 -- A line per leg, for /ag travel.
 function Travel:Describe(plan)
@@ -481,6 +594,57 @@ function Travel:Describe(plan)
     return lines
 end
 
+-- Route advice for the active destination, shared by the command and page.
+function Travel:HandoffLine(step, hint)
+    if not step then return end
+    if step.action == "HEARTH" and step.hearth == "SET" then
+        return step.bindNearStep and L["Bind at the intended inn near the guide marker."]
+            or L["Bind your Hearthstone with the innkeeper."]
+    end
+    if (step.action == "FLY" or step.action == "HEARTH") and step.arrivalMapId then
+        local map = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(step.arrivalMapId)
+        local name = map and map.name or tostring(step.arrivalMapId)
+        if step.action == "FLY" then return L["Continue after landing in %s."]:format(name) end
+        return L["Continue once you reach the intended inn in %s."]:format(name)
+    end
+    if hint and hint.arrivalName then return L["Disembark at %s before following the next direction."]:format(ShortName(hint.arrivalName)) end
+    if step.manualEntrance then return L["Check the guide for the approach."] end
+    if step.action == "FLY" then return L["Use the flight master and follow the guide's flight instructions."] end
+    if step.action == "HEARTH" then return L["Check your bind location before using the Hearthstone."] end
+end
+
+Engine:RegisterNoteLine("travelHandoff", function(step)
+    local line = Travel:HandoffLine(step)
+    if line then return line end
+    if step and Engine:GetActiveStep() == step then return Travel:HandoffLine(step, Engine:GetTravelHint(step)) end
+end, 9)
+
+function Travel:AdviceLines(step)
+    if not step then return { L["No active destination."] } end
+    if UnitOnTaxi and AetherGuide.Plain(UnitOnTaxi("player")) then
+        return { L["Wait until you land."] }
+    end
+    local ok, hint = pcall(Engine.GetTravelHint, Engine, step)
+    local lines = {}
+    if not ok then hint = nil end
+    local handoff = self:HandoffLine(step, hint)
+    if self:HandoffLine(step) and type(step.note) == "string" and step.note ~= "" then lines[#lines + 1] = step.note end
+    if hint and hint.text then lines[#lines + 1] = hint.text end
+    if handoff and (not hint or handoff ~= hint.text) then lines[#lines + 1] = handoff end
+    if hint and hint.blocked then return lines end
+    if Engine:IsHardcoreProfile() then
+        if not hint then lines[#lines + 1] = L["No reviewed travel advice is available."] end
+        return lines
+    end
+    if not hint or not hint.plan then
+        lines[#lines + 1] = L["No transport itinerary is available for this step."]
+        return lines
+    end
+    for _, line in ipairs(self:Describe(hint.plan)) do lines[#lines + 1] = line end
+    lines[#lines + 1] = L["Travel times are estimates. Check the route in game."]
+    return lines
+end
+
 ---------------------------------------------------------------------------
 -- Events
 ---------------------------------------------------------------------------
@@ -491,10 +655,10 @@ events:SetScript("OnEvent", Engine:Guard("travel", function(_, event)
     if event == "TAXIMAP_OPENED" then
         local before = #Travel:KnownTaxi()
         Travel:RecordTaxiMap()
-        if #Travel:KnownTaxi() ~= before then Engine:ResetTravelHint() end
+        if #Travel:KnownTaxi() ~= before then Engine:RefreshNavigationContext() end
     elseif event == "HEARTHSTONE_BOUND" then
         Travel:RecordHearth()
-        Engine:ResetTravelHint()
+        Engine:RefreshNavigationContext()
     end
 end))
 

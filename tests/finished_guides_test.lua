@@ -19,6 +19,7 @@ function UnitLevel() return 22 end
 function UnitClass() return "Hunter", "HUNTER" end
 function UnitFactionGroup() return "Alliance" end
 UI.login()
+UI.classicLook() -- the classic dashboard and tracker, still a choice
 
 local FG, D = Engine.FinishedGuides, Engine.Dashboard
 local function G(id, title, nextId)
@@ -65,6 +66,9 @@ test("For you: a row of them; a click plays one again from the first step", func
     AetherGuideCharDB.finishedGuides = nil
     Engine:SelectGuide(c.id, 1)
     Engine:FinishGuide(c)
+    -- DEV14: a finished chapter is never played again by a hand-on, so b
+    -- starts unplayed here for a to hand on to it.
+    AetherGuideCharDB.guideProgress[b.id] = nil
     Engine:SelectGuide(a.id, 1)
     Engine:FinishGuide(a)              -- now on b
     AetherGuideCharDB.guideProgress[c.id] = #c.steps + 1

@@ -131,18 +131,25 @@ end
 
 -- One catch: items = { [id] = n }. A new zone or a long gap starts a new
 -- session. Returns the session it went into, and the one it closed.
-function FI.Catch(state, zone, items, now)
+-- 9.0: skill (your fishing skill at the catch: N085) and map (N090) are
+-- kept with the session when given.
+function FI.Catch(state, zone, items, now, skill, map)
     if type(zone) ~= "string" or zone == "" then return nil end
     now = tonumber(now) or 0
     local closed
     local s = state.cur
     if type(s) == "table" and (s.zone ~= zone or now - (s.last or 0) > FI.GAP) then closed = FI.Close(state); s = nil end
     if type(s) ~= "table" then
-        s = { zone = zone, at = now, last = now, catches = 0, items = {} }
+        s = { zone = zone, at = now, last = now, catches = 0, items = {}, map = tonumber(map) }
         state.cur = s
     end
     s.catches = s.catches + 1
     s.last = now
+    skill = tonumber(skill)
+    if skill then
+        if not s.skill0 then s.skill0, s.skillAt = skill, s.catches end
+        s.skill1 = skill
+    end
     for id, n in pairs(items or {}) do
         id, n = tonumber(id), tonumber(n)
         if id and n and n > 0 and (s.items[id] or #FI.Keys(s.items) < FI.MAX_ITEMS) then s.items[id] = (s.items[id] or 0) + n end
@@ -181,6 +188,8 @@ function FI.Compare(list, worth, now)
             z.minutes = z.minutes + sum.minutes
             z.value = z.value + sum.value
             z.unknown = math.max(z.unknown, sum.unknown)
+            z.items = z.items or {}
+            for id, n in pairs(s.items or {}) do z.items[id] = (z.items[id] or 0) + n end
             if not z.last or s.last > z.last then z.last = s.last end
         end
     end
@@ -197,6 +206,120 @@ function FI.Compare(list, worth, now)
         return a.zone < b.zone
     end)
     return order
+end
+
+---------------------------------------------------------------------------
+-- 9.0 N083 Where to fish: what a zone asks of you. Pure.
+---------------------------------------------------------------------------
+-- zone: a zone name; doc: the data's entry for it ({ skill, water, lure })
+-- or nil; fish: your catches there ({ [id] = { n, lo, hi } }); pools: the
+-- pools the data documents there. Each requirement is { value, label }:
+-- label "documented" (the data), "observed" (only your catches: the lowest
+-- skill you caught anything at, which is not the game's rule) or "unknown".
+function FI.Card(zone, doc, fish, pools)
+    doc = type(doc) == "table" and doc or {}
+    local out = { zone = zone, pools = pools or {} }
+    local function Field(v) if v ~= nil and v ~= "" then return { value = v, label = "documented" } end end
+    out.water = Field(doc.water) or { label = "unknown" }
+    out.lure = Field(doc.lure) or { label = "unknown" }
+    out.skill = Field(tonumber(doc.skill))
+    if not out.skill then
+        local lo, n = nil, 0
+        for _, e in pairs(type(fish) == "table" and fish or {}) do
+            if type(e) == "table" then
+                n = n + (tonumber(e.n) or 0)
+                if tonumber(e.lo) and (not lo or e.lo < lo) then lo = e.lo end
+            end
+        end
+        out.skill = lo and { value = lo, label = "observed", n = n } or { label = "unknown" }
+    end
+    return out
+end
+
+FI.LABEL_TEXT = { documented = L["documented"], observed = L["your catches only, not the game's rule"], unknown = L["unknown"] }
+
+function FI.CardLines(c)
+    local out = {}
+    local function Line(what, f, fmt)
+        local v = f.value ~= nil and (fmt and fmt:format(f.value) or tostring(f.value)) or L["unknown"]
+        local text = ("%s: %s"):format(what, v)
+        if f.label ~= "unknown" then text = text .. " (" .. FI.LABEL_TEXT[f.label] .. ")" end
+        out[#out + 1] = text
+    end
+    Line(L["Skill"], c.skill, c.skill.label == "observed" and L["caught at %d"] or nil)
+    Line(L["Water"], c.water)
+    Line(L["Lure"], c.lure)
+    if #c.pools > 0 then out[#out + 1] = (L["Pools the data documents here: %s"]):format(table.concat(c.pools, ", ")) end
+    return out
+end
+
+---------------------------------------------------------------------------
+-- 9.0 N084 What the catch is made of. Pure.
+---------------------------------------------------------------------------
+-- A catch's kind: "junk" (grey quality), "fish" (the data documents it from
+-- fishing, or its name says it's raw fish), else "other" (chests, keys,
+-- quest items). info = { quality, name, documented }.
+function FI.Classify(info)
+    info = info or {}
+    if tonumber(info.quality) == 0 then return "junk" end
+    if info.documented then return "fish" end
+    if type(info.name) == "string" and info.name:find("^Raw ") then return "fish" end
+    return "other"
+end
+
+-- items = { [id] = n }; classify(id) -> kind. { fish, junk, other = { n,
+-- kinds = { ids } }, total }. Pure.
+function FI.Composition(items, classify)
+    local out = { total = 0, fish = { n = 0, kinds = {} }, junk = { n = 0, kinds = {} }, other = { n = 0, kinds = {} } }
+    local ids = {}
+    for id in pairs(items or {}) do ids[#ids + 1] = id end
+    table.sort(ids)
+    for _, id in ipairs(ids) do
+        local n = tonumber(items[id]) or 0
+        if n > 0 then
+            local k = out[classify(id)] or out.other
+            k.n = k.n + n
+            k.kinds[#k.kinds + 1] = id
+            out.total = out.total + n
+        end
+    end
+    return out
+end
+
+function FI.CompositionText(c)
+    if c.total <= 0 then return nil end
+    local function P(k) return math.floor(c[k].n * 100 / c.total + 0.5) end
+    return (L["fish %d%%, junk %d%%, other %d%%"]):format(P("fish"), P("junk"), P("other"))
+end
+
+---------------------------------------------------------------------------
+-- 9.0 N085 Skill from your catches. Pure.
+---------------------------------------------------------------------------
+FI.SKILL_BAND = 25        -- sessions that started this close to your skill count
+FI.SKILL_SAMPLES = 50     -- catches before the estimate stops warning
+FI.SKILL_POINTS = 3       -- points gained before the estimate stops warning
+
+-- list: sessions with skill0, skill1; skill: yours now. Returns { catches,
+-- points, perPoint (catches a point), sessions, few } or nil with no
+-- usable session. Catches get-aways aren't noted, so a cast that caught
+-- nothing isn't in it.
+function FI.SkillProgress(list, skill)
+    skill = tonumber(skill)
+    local out = { catches = 0, points = 0, sessions = 0 }
+    for _, s in ipairs(list or {}) do
+        local a, b = tonumber(s.skill0), tonumber(s.skill1)
+        if a and b and b >= a and (not skill or math.abs(a - skill) <= FI.SKILL_BAND) then
+            -- Catches after the first reading, up to the last.
+            local n = (tonumber(s.catches) or 0) - (tonumber(s.skillAt) or 1)
+            if n > 0 then
+                out.catches, out.points, out.sessions = out.catches + n, out.points + (b - a), out.sessions + 1
+            end
+        end
+    end
+    if out.sessions == 0 then return nil end
+    if out.points > 0 then out.perPoint = out.catches / out.points end
+    out.few = out.catches < FI.SKILL_SAMPLES or out.points < FI.SKILL_POINTS
+    return out
 end
 
 ---------------------------------------------------------------------------
@@ -237,7 +360,10 @@ function FI:NoteLoot()
     local GI = E.GatheringIntel
     local items = GI and GI.ReadLoot and GI.ReadLoot() or {}
     local st = State()
-    FI.Catch(st, zone, items, Now())
+    local B = E.Branches
+    local okS, skill = pcall(function() return B and B.GetProfessionSkill and B:GetProfessionSkill("Fishing") end)
+    local map = E.MyPins and E.MyPins.Here and E.MyPins:Here()
+    FI.Catch(st, zone, items, Now(), okS and tonumber(skill) or nil, map)
     Save(st)
 end
 E:OnGameEvent("LOOT_OPENED", "FishingIntel", function() pcall(FI.NoteLoot, FI) end)
@@ -246,6 +372,107 @@ local function DocumentedNow()
     local PD = E.ProfData
     if PD and PD.Ensure then pcall(PD.Ensure, PD) end
     return FI.Documented(PD and PD.data and PD.data.sources)
+end
+
+local PD0 = E.ProfData
+if PD0 and PD0.data then PD0.data.fishingZones = PD0.data.fishingZones or {} end
+
+local function Classifier()
+    local doc = DocumentedNow()
+    return function(id)
+        local name, quality
+        if GetItemInfo then
+            local ok, n, _, q = pcall(GetItemInfo, id)
+            if ok then name, quality = Plain(n), Plain(q) end
+        end
+        return FI.Classify({ quality = quality, name = name, documented = doc[id] ~= nil })
+    end
+end
+
+local function AllSessions()
+    local st = State()
+    local all = {}
+    if st.cur then all[1] = st.cur end
+    for _, s in ipairs(st.list or {}) do all[#all + 1] = s end
+    return all
+end
+
+local function HereZone(arg)
+    arg = tostring(arg or ""):gsub("^%s+", ""):gsub("%s+$", "")
+    if arg ~= "" then return arg end
+    return GetRealZoneText and Plain(GetRealZoneText()) or nil
+end
+
+function FI:ShowCard(arg)
+    local zone = HereZone(arg)
+    if not zone then Say(L["Type a zone: /ag fishing card Elwynn Forest"]); return end
+    local PD = E.ProfData
+    local data = PD and PD.data or {}
+    local book, entry = Book(), nil
+    local want = zone:lower()
+    for z in pairs(book) do if z:lower() == want then zone = z end end
+    for z, d in pairs(data.fishingZones or {}) do if tostring(z):lower() == want then entry, zone = d, z end end
+    local pools = {}
+    for _, d in pairs(DocumentedNow()) do
+        if d.zone and tostring(d.zone):lower() == zone:lower() then
+            for _, p in ipairs(d.pools) do
+                local dup = false
+                for _, q in ipairs(pools) do if q == p then dup = true end end
+                if not dup then pools[#pools + 1] = p end
+            end
+        end
+    end
+    table.sort(pools)
+    Say((L["Fishing in %s:"]):format(zone))
+    for _, line in ipairs(FI.CardLines(FI.Card(zone, entry, book[zone], pools))) do AetherGuide.Out("  " .. line) end
+end
+
+function FI:ShowCatch(arg)
+    local zone = tostring(arg or ""):gsub("^%s+", ""):gsub("%s+$", ""):lower()
+    local items = {}
+    for _, s in ipairs(AllSessions()) do
+        if zone == "" or tostring(s.zone):lower():find(zone, 1, true) then
+            for id, n in pairs(s.items or {}) do items[id] = (items[id] or 0) + n end
+        end
+    end
+    local c = FI.Composition(items, Classifier())
+    if c.total == 0 then
+        Say(L["No fishing sessions yet."])
+        if not FI.On() then AetherGuide.Out("  " .. L["Turn on \"Compare my fishing sessions\" in the professions settings, then fish."]) end
+        return
+    end
+    Say((L["What you caught (%d): %s"]):format(c.total, FI.CompositionText(c)))
+    for _, k in ipairs({ "fish", "junk", "other" }) do
+        local names = {}
+        for i, id in ipairs(c[k].kinds) do if i <= 6 then names[#names + 1] = Name(id) end end
+        if #names > 0 then
+            local head = k == "fish" and L["Fish"] or (k == "junk" and L["Junk"] or L["Other"])
+            AetherGuide.Out(("  %s %d: %s"):format(head, c[k].n, table.concat(names, ", ")))
+        end
+    end
+    AetherGuide.Out("  " .. L["From your fishing sessions only. Junk is grey quality; fish are what the data documents from fishing or raw fish."])
+end
+
+function FI:ShowSkill(arg)
+    local B = E.Branches
+    local skill = B and B.GetProfessionSkill and tonumber(B:GetProfessionSkill("Fishing")) or nil
+    local target = tonumber(tostring(arg or ""):match("(%d+)"))
+    local p = FI.SkillProgress(AllSessions(), skill)
+    if not p then
+        Say(L["No fishing sessions with your skill noted near your skill yet."])
+        if not FI.On() then AetherGuide.Out("  " .. L["Turn on \"Compare my fishing sessions\" in the professions settings, then fish."]) end
+        return
+    end
+    if not p.perPoint then
+        Say((L["%d catches noted near your skill and no point gained in them yet."]):format(p.catches))
+        return
+    end
+    Say((L["About %.1f catches a point near your skill (%d catches, %d points, %d sessions)."]):format(p.perPoint, p.catches, p.points, p.sessions))
+    if skill and target and target > skill then
+        AetherGuide.Out("  " .. (L["To %d: about %d catches, if the pace holds."]):format(target, math.ceil((target - skill) * p.perPoint)))
+    end
+    if p.few then AetherGuide.Out("  " .. (L["Few samples: fish %d catches and %d points or more for a steadier estimate."]):format(FI.SKILL_SAMPLES, FI.SKILL_POINTS)) end
+    AetherGuide.Out("  " .. L["Only catches are noted, not casts that got away, and points come slower as your skill grows."])
 end
 
 function FI:ShowAtlas(arg)
@@ -329,6 +556,8 @@ function FI:ShowSessions(arg)
             .. " " .. (L["(%d sessions, %d min)"]):format(z.sessions, math.floor(z.minutes + 0.5))
             .. " · " .. E:ConfidenceLabel(z.c)
         if z.unknown > 0 then line = line .. " " .. (L["(%d kinds without a price yet)"]):format(z.unknown) end
+        local comp = z.items and FI.CompositionText(FI.Composition(z.items, Classifier()))
+        if comp then line = line .. " · " .. comp end
         AetherGuide.Out(line)
     end
     local s = st.cur
@@ -343,6 +572,9 @@ FI.words = {
     atlas = function(a) FI:ShowAtlas(a) end,
     sessions = function(a) FI:ShowSessions(a) end,
     session = function(a) FI:ShowSessions(a) end,
+    card = function(a) FI:ShowCard(a) end,
+    catch = function(a) FI:ShowCatch(a) end,
+    skill = function(a) FI:ShowSkill(a) end,
 }
 
 function FI:Run(rest)
@@ -361,5 +593,5 @@ if cmd then
         if FI:Run(rest) then return end
         return base(rest, ...)
     end
-    cmd.help = L["where you've caught a fish most, from your own catches; also atlas (every fish you've caught) and sessions (compare places)"]
+    cmd.help = L["where you've caught a fish most, from your own catches; also atlas, sessions, card, catch and skill"]
 end

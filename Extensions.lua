@@ -67,19 +67,136 @@ function X.Owner(name) return "ext:" .. tostring(name) end
 ---------------------------------------------------------------------------
 -- Registering
 ---------------------------------------------------------------------------
+-- 9.0 (9036): what an extension registers is checked before anything is
+-- kept. A field given with the wrong kind is refused (title, version,
+-- author and description are text; adds a list; recordsPlay true or false;
+-- api a whole number from 1; needs a version like "9.0.0"), and so is a
+-- second registration of a name already registered, unless it says
+-- replace = true. Each refusal, and an extension that needs a newer
+-- AetherGuide or API, is noted in the provider diagnostics under
+-- "ext:<name>:extension" (GetDiagnostics(name) lists it).
+X.TEXT_FIELDS = { title = 60, version = 20, author = 60, description = 200 }
+
+function X.Problem(name, problem, detail)
+    if E.NoteProviderProblem and X.ValidName(name) then
+        E:NoteProviderProblem("extension", X.Owner(name) .. ":extension", problem, detail)
+    end
+end
+
+-- nil when def is well formed, else the reason (English, for the author). Pure.
+function X.CheckDef(def)
+    for field in pairs(X.TEXT_FIELDS) do
+        local v = def[field]
+        if v ~= nil and type(v) ~= "string" and type(v) ~= "number" then return field .. " must be text" end
+    end
+    if def.adds ~= nil and type(def.adds) ~= "table" then return "adds must be a list, like { \"data\", \"widget\" }" end
+    if def.recordsPlay ~= nil and type(def.recordsPlay) ~= "boolean" then return "recordsPlay must be true or false" end
+    local api = def.api
+    if api ~= nil and not (type(api) == "number" and api == api and api >= 1 and api % 1 == 0 and api < 1000) then
+        return "api must be a whole number from 1 (the API version you were written for)"
+    end
+    local needs = def.needs
+    if needs ~= nil then
+        local n = type(needs) == "number" and needs or (type(needs) == "string" and E.VersionNumber and E.VersionNumber(needs)) or nil
+        if not (type(n) == "number" and n == n and n >= 0 and n < math.huge) then return "needs must be an AetherGuide version, like \"9.0.0\"" end
+    end
+    if def.replace ~= nil and type(def.replace) ~= "boolean" then return "replace must be true or false" end
+    if def.requires ~= nil then
+        if type(def.requires) ~= "table" then return "requires must be a table, like { services = { \"dataProviders\" } }" end
+        for field, list in pairs(def.requires) do
+            if not X.REQUIRE_FIELDS[field] then return "requires." .. tostring(field) .. " isn't known: use services, client or optional" end
+            if type(list) ~= "table" or #list > X.MAX_REQUIRES then return ("requires.%s must be a list of at most %d names"):format(field, X.MAX_REQUIRES) end
+            for _, v in ipairs(list) do
+                if type(v) ~= "string" or not v:match("^[%a_][%w_%.]*$") or #v > 64 then return "requires." .. field .. " must list names" end
+            end
+        end
+    end
+    return nil
+end
+
+---------------------------------------------------------------------------
+-- 9.0 (9281) The capability manifest: what an extension needs before it is
+-- turned on, said when it registers:
+--   requires = { services = { "dataProviders", "homeWidgets" },  -- AetherGuide.API.CAPABILITIES (or a service)
+--                client = { "C_Map", "C_QuestLog.GetQuestObjectives" }, -- the client's interface
+--                optional = { "FantasyGlassUI" } }               -- add-ons it uses when they're there
+-- A missing service or client feature keeps the extension off ("unmet":
+-- nothing it adds is used) and is noted in the provider diagnostics; a
+-- missing optional add-on is only listed. Nothing is called to find out:
+-- the client's tables and functions are only looked up.
+---------------------------------------------------------------------------
+X.REQUIRE_FIELDS = { services = true, client = true, optional = true }
+X.MAX_REQUIRES = 20
+
+local function HasClient(name)
+    local top, sub = name:match("^([^%.]+)%.?(.*)$")
+    local t = rawget(_G, top)
+    if t == nil then return false end
+    if sub == "" then return true end
+    return type(t) == "table" and rawget(t, sub) ~= nil
+end
+
+local function HasService(word)
+    local API = E.API
+    for _, c in ipairs(API and API.CAPABILITIES or {}) do if c == word then return true end end
+    return E.HasService and E:HasService(word) or false
+end
+
+local function AddOnThere(name)
+    if X.list[name] or X.products[name] then return true end
+    local A = E.AddOns or rawget(_G, "C_AddOns")
+    local is = A and A.IsAddOnLoaded
+    if is then local ok, v = pcall(is, name); if ok and v then return true end end
+    return false
+end
+
+-- { services = { { name, ok } }, client = {...}, optional = {...}, missing =
+-- { names of required ones not there }, ok = all required there }. Pure but
+-- for looking things up.
+function X.Manifest(requires)
+    local out = { services = {}, client = {}, optional = {}, missing = {} }
+    requires = type(requires) == "table" and requires or {}
+    for _, n in ipairs(type(requires.services) == "table" and requires.services or {}) do
+        local ok = HasService(n)
+        out.services[#out.services + 1] = { name = n, ok = ok }
+        if not ok then out.missing[#out.missing + 1] = n end
+    end
+    for _, n in ipairs(type(requires.client) == "table" and requires.client or {}) do
+        local ok = HasClient(n)
+        out.client[#out.client + 1] = { name = n, ok = ok }
+        if not ok then out.missing[#out.missing + 1] = n end
+    end
+    for _, n in ipairs(type(requires.optional) == "table" and requires.optional or {}) do
+        out.optional[#out.optional + 1] = { name = n, ok = AddOnThere(n) }
+    end
+    out.ok = #out.missing == 0
+    return out
+end
+
 -- def = { name, title, version, author, description, adds = { "data", ... },
---         recordsPlay = bool, needs = "8.0.0" (AetherGuide version), api = 1 }
+--         recordsPlay = bool, needs = "8.0.0" (AetherGuide version), api = 1,
+--         replace = true to register a name again on purpose }
+-- implicit: registered by the API on first use (PublicAPI.lua); one explicit
+-- registration may still fill it in.
 -- Returns the record, or nil and a reason (English, for the add-on's author).
-function X:Register(def)
+function X:Register(def, implicit)
     if type(def) ~= "table" then return nil, "RegisterExtension expects a table" end
     if not X.ValidName(def.name) then return nil, "name must be 1-48 letters, digits, spaces, _ - or ." end
+    local bad = X.CheckDef(def)
+    if bad then X.Problem(def.name, "rejected", bad); return nil, bad end
     local ext = self.list[def.name]
+    if ext and implicit then return ext end
+    if ext and ext.declared and def.replace ~= true then
+        X.Problem(def.name, "duplicate", "RegisterExtension was called again for this name")
+        return nil, "an extension called " .. def.name .. " is already registered; pass replace = true to register it again on purpose"
+    end
     if not ext then
-        if #self.order >= self.MAX then return nil, "too many extensions" end
+        if #self.order >= self.MAX then X.Problem(def.name, "rejected", "too many extensions"); return nil, "too many extensions" end
         ext = { name = def.name, provides = { data = 0, recommendations = 0, widget = 0, guides = 0, events = 0 }, guides = {}, toggles = {} }
         self.list[def.name] = ext
         self.order[#self.order + 1] = def.name
     end
+    ext.declared = ext.declared or not implicit
     ext.title = X.Clean(def.title, 60) or def.name
     ext.version = X.Clean(def.version, 20)
     ext.author = X.Clean(def.author, 60)
@@ -89,12 +206,23 @@ function X:Register(def)
     if type(def.adds) == "table" then
         for _, a in ipairs(def.adds) do if X.ADDS[a] then ext.adds[#ext.adds + 1] = a end end
     end
-    ext.blocked = nil
+    ext.blocked, ext.needs = nil, nil
     local needs = def.needs ~= nil and (tonumber(def.needs) or (E.VersionNumber and E.VersionNumber(def.needs))) or nil
-    if needs and needs > (E.ENGINE_VERSION or 0) then ext.blocked = "needs"; ext.needs = tostring(def.needs) end
+    if needs and needs > (E.ENGINE_VERSION or 0) then
+        ext.blocked = "needs"; ext.needs = tostring(def.needs)
+        X.Problem(def.name, "incompatible", "needs AetherGuide " .. tostring(def.needs))
+    end
     local api = tonumber(def.api)
     local mine = E.API and E.API.VERSION or 1
-    if api and api > mine then ext.blocked = "api" end
+    if api and api > mine then
+        ext.blocked = "api"; ext.needs = ext.needs or ("API " .. api)
+        X.Problem(def.name, "incompatible", ("needs API version %d; this AetherGuide has %d"):format(api, mine))
+    end
+    ext.manifest = X.Manifest(def.requires)
+    if not ext.blocked and not ext.manifest.ok then
+        ext.blocked = "requires"; ext.needs = table.concat(ext.manifest.missing, ", ")
+        X.Problem(def.name, "unmet", "needs " .. ext.needs .. ", which this client or AetherGuide doesn't have")
+    end
     E:FireEvent("EXTENSION_REGISTERED", ext.name)
     return ext
 end
@@ -117,6 +245,7 @@ end
 function X:State(name)
     local ext = self.list[name]
     if not ext then return "missing" end
+    if ext.blocked == "requires" then return "unmet" end
     if ext.blocked then return "needs" end
     if E.disabledFeatures and E.disabledFeatures[X.Owner(name)] then return "failed" end
     local c = Choices(false)
@@ -161,9 +290,22 @@ function X:SetOn(name, on)
 end
 
 -- fn wrapped for the extension: nothing while it's off, and its errors
--- count against it (five within a minute turn it off).
-function X:Wrap(name, fn)
+-- count against it (five within a minute turn it off). where = { registry,
+-- id } (optional): an error is also noted in the provider diagnostics
+-- (Ascension.lua, 9.0 F10), with the extension's provider id.
+function X:Wrap(name, fn, where)
     local owner = X.Owner(name)
+    if type(where) == "table" and E.NoteProviderProblem then
+        local inner = fn
+        fn = function(...)
+            local res = { pcall(inner, ...) }
+            if not res[1] then
+                E:NoteProviderProblem(where[1], where[2], "error", res[2])
+                error(res[2], 0)
+            end
+            return unpack(res, 2, table.maxn(res))
+        end
+    end
     local isolated = E.Isolate and E:Isolate(owner, fn) or function(...)
         local ok, a, b, c = pcall(fn, ...)
         if ok then return a, b, c end
@@ -200,13 +342,14 @@ end
 X.STATE_WORDS = {
     on = L["on"], off = L["off"], waiting = L["off until you turn it on (it records your play)"],
     failed = L["turned off after errors"], needs = L["needs a newer AetherGuide"], missing = L["not installed"],
+    unmet = L["off: something it needs is missing here"],
 }
 
 -- One line about an extension. Pure.
 function X.Line(r)
     local head = r.version and ("%s %s"):format(r.title, r.version) or r.title
     local text = ("%s: %s"):format(head, X.STATE_WORDS[r.state] or r.state)
-    if r.state == "needs" and r.needs then text = text .. " (" .. r.needs .. ")" end
+    if (r.state == "needs" or r.state == "unmet") and r.needs then text = text .. " (" .. r.needs .. ")" end
     if r.adds ~= "" then text = text .. ". " .. (L["Adds %s."]):format(r.adds) end
     return text
 end
@@ -284,9 +427,72 @@ function X:Products()
 end
 
 ---------------------------------------------------------------------------
+-- 9.0 (9285) The isolation report: everything that went wrong this session
+-- that belongs to one extension, as plain lines its author can be sent:
+-- its state, what its manifest is missing, its provider problems, whether
+-- it was turned off after errors, and the time and results each of its
+-- providers took (9283). Only that extension's entries are in it, never
+-- another add-on's or AetherGuide's own, and the text is redacted: the
+-- character's name and realm (and the bug report's other private values,
+-- Resilience.lua), group members' names and the folders of your computer
+-- become <you>, <realm>, <name> and <folder>.
+---------------------------------------------------------------------------
+local function Escape(s) return (s:gsub("[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%0")) end
+
+function X.Redact(text, names)
+    text = tostring(text == nil and "" or text):gsub("[%c]", " ")
+    local R = E.Resilience
+    if R and R.Redact then text = R.Redact(text) end
+    local me = E.Plain(UnitName and UnitName("player"))
+    local realm = E.Plain(GetRealmName and GetRealmName())
+    if type(me) == "string" and me ~= "" then text = text:gsub("%f[%w]" .. Escape(me) .. "%f[%W]", "<you>") end
+    if type(realm) == "string" and realm ~= "" then text = text:gsub(Escape(realm), "<realm>") end
+    for _, n in ipairs(type(names) == "table" and names or {}) do
+        if type(n) == "string" and n ~= "" then text = text:gsub("%f[%w]" .. Escape(n) .. "%f[%W]", "<name>") end
+    end
+    -- A path into someone's own folders: C:\Users\Me\..., /home/me/..., /Users/me/...
+    text = text:gsub("%a:[\\/][Uu]sers[\\/][^\\/%s]+", "<folder>"):gsub("/home/[^/%s]+", "<folder>"):gsub("/Users/[^/%s]+", "<folder>")
+    return text
+end
+
+-- Lines (English, for the extension's author), or nil when there's no such extension.
+function X:IsolationReport(name, names)
+    local ext = self.list[name]
+    if not ext then return nil end
+    local out = {}
+    local function add(t) out[#out + 1] = X.Redact(t, names) end
+    add(("Extension %s %s (API %s): %s"):format(ext.name, ext.version or "?", tostring(E.API and E.API.VERSION or "?"), self:State(name)))
+    if ext.manifest and #ext.manifest.missing > 0 then add("Missing requirements: " .. table.concat(ext.manifest.missing, ", ")) end
+    local off = E.disabledFeatures and E.disabledFeatures[X.Owner(name)]
+    if type(off) == "table" then add("Turned off after errors: " .. tostring(off.error or "?")) end
+    local diags = E.ProviderDiagnostics and E:ProviderDiagnostics(name) or {}
+    add(("Problems: %d"):format(#diags))
+    for _, d in ipairs(diags) do
+        add(("  %s %s: %s x%d%s"):format(d.registry, d.id, d.problem, d.count, d.detail ~= "" and (" (" .. d.detail .. ")") or ""))
+    end
+    local budgets = E.ProviderBudgets and E:ProviderBudgets(name) or {}
+    if #budgets > 0 then add("Provider time this session:") end
+    for _, b in ipairs(budgets) do
+        add(("  %s %s: %d runs, %d results, %.1f ms (longest %.1f ms)"):format(b.registry, b.id, b.calls, b.results, b.ms, b.maxMs))
+    end
+    local p = ext.provides
+    add(("Adds: %d data, %d suggestion, %d home row, %d guide, %d event providers"):format(p.data, p.recommendations, p.widget, p.guides, p.events))
+    return out
+end
+
+---------------------------------------------------------------------------
 -- /ag extensions, the page and the settings button
 ---------------------------------------------------------------------------
 local function Say(text) E:Print(text) end
+
+X.PROBLEM_WORDS = {
+    incompatible = L["needs a newer AetherGuide"],
+    duplicate = L["registered twice, the first one kept"],
+    error = L["raised an error and was skipped"],
+    rejected = L["sent records that were left out"],
+    unmet = L["needs something this client doesn't have"],
+    deprecated = L["uses a part of the API that is going away"],
+}
 
 local function Find(word)
     word = tostring(word or ""):lower()
@@ -307,6 +513,37 @@ function X:Command(rest)
             Say(verb == "on" and (L["%s is on."]):format(X.list[name].title) or (L["%s is off."]):format(X.list[name].title))
         else
             Say((L["%s needs a newer AetherGuide, so it can't be turned on."]):format(X.list[name].title))
+        end
+        return
+    end
+    if verb == "problems" then
+        local list = E.ProviderDiagnostics and E:ProviderDiagnostics() or {}
+        if #list == 0 then Say(L["No problems with add-on providers this session."]); return end
+        Say(L["Problems with providers this session (newest first):"])
+        for i, d in ipairs(list) do
+            if i > 15 then break end
+            local what = X.PROBLEM_WORDS[d.problem] or d.problem
+            local line = (L["%s (%s): %s. Count: %d."]):format(d.id, d.registry, what, d.count)
+            if d.detail ~= "" then line = line .. " " .. d.detail end
+            Say("  " .. line)
+        end
+        return
+    end
+    if verb == "report" then
+        local name = Find(arg)
+        local lines = name and X:IsolationReport(name)
+        if not lines then Say((L["No add-on called %s extends AetherGuide."]):format(arg)); return end
+        Say(L["What went wrong with this add-on this session (names and folders taken out):"])
+        for _, l in ipairs(lines) do Say("  " .. l) end
+        return
+    end
+    if verb == "budget" then
+        local list = E.ProviderBudgets and E:ProviderBudgets(arg ~= "" and Find(arg) or nil) or {}
+        if #list == 0 then Say(L["No provider has run yet this session."]); return end
+        Say(L["Time and results by provider this session (most time first):"])
+        for i, b in ipairs(list) do
+            if i > 15 then break end
+            Say("  " .. (L["%s (%s): %d runs, %d results, %.1f ms"]):format(b.id, b.registry, b.calls, b.results, b.ms))
         end
         return
     end
@@ -334,7 +571,7 @@ end
 
 if E.RegisterSlash then
     E:RegisterSlash("extensions", function(rest) X:Command(rest) end,
-        "add-ons that extend AetherGuide: see them, turn one off or on (/ag extensions off <name>), check a guide's format (/ag extensions check)")
+        L["add-ons that extend AetherGuide: list them, off or on <name>, check a guide, problems, report <name>, budget"])
 end
 
 E.ActivityPages = E.ActivityPages or {}
@@ -349,7 +586,7 @@ E.ActivityPages.extensions = function(_, rows, open)
     for _, r in ipairs(list) do
         local name, on = r.name, r.state == "on"
         local tip = r.description or nil
-        Row(rows, "  " .. X.Line(r), r.state ~= "needs" and function()
+        Row(rows, "  " .. X.Line(r), r.state ~= "needs" and r.state ~= "unmet" and function()
             X:SetOn(name, not on)
             open("extensions")
         end or nil, tip)

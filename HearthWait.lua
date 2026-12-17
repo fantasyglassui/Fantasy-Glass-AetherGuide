@@ -52,8 +52,10 @@ function HW.Advice(start, goal, ctx, spot, left)
     if not goCost then
         local d = T.Dist(start, goal)
         local speed = (ctx.speed and ctx.speed > 0) and ctx.speed or T.constants.RUN_SPEED
-        goCost = d and d / speed or math.huge
+        goCost = d and d / speed
     end
+    -- No known time the other way (another continent, no path): nothing to compare.
+    if not goCost or goCost ~= goCost or goCost == math.huge then return nil end
     local with = Copy(ctx); with.hearth = spot
     local plan = T:Plan(start, goal, with)
     if not plan then return nil end
@@ -97,6 +99,7 @@ end
 
 local function Duration(s)
     if Engine.Guidance and Engine.Guidance.Duration then return Engine.Guidance.Duration(s) end
+    if s ~= s or s == math.huge or s == -math.huge then s = 0 end
     return ("%d min"):format(math.floor(s / 60 + 0.5))
 end
 

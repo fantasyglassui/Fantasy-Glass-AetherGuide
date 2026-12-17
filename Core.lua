@@ -171,52 +171,69 @@ end
 -- data doesn't know exactly where an objective or turn-in is, e.g. the new
 -- Forever zones) asks the game for the quest's next waypoint first and falls
 -- back to its own coordinates. Returns uiMapID, x, y (0-1) or nil.
+local function ValidStepPoint(map, x, y)
+    return type(map) == "number" and map > 0 and map < math.huge and map % 1 == 0
+        and type(x) == "number" and type(y) == "number" and x >= 0 and x <= 1 and y >= 0 and y <= 1
+end
 function Engine:GetStepPoint(step)
-    if not step then return nil end
+    if type(step) ~= "table" then return nil end
     if step.gameWaypoint and step.questId and C_QuestLog and C_QuestLog.GetNextWaypoint then
         local ok, mapId, x, y = pcall(C_QuestLog.GetNextWaypoint, step.questId)
-        if ok and mapId and type(x) == "number" and type(y) == "number" and x >= 0 and x <= 1 and y >= 0 and y <= 1 then
-            return mapId, x, y
+        if ok then
+            if self.Plain then mapId, x, y = self.Plain(mapId), self.Plain(x), self.Plain(y) end
+            if ValidStepPoint(mapId, x, y) and (x ~= 0 or y ~= 0) then return mapId, x, y end
         end
     end
-    if step.zoneMapId and step.x and step.y then
-        local x, y = tonumber(step.x), tonumber(step.y)
-        if not x or not y or step.zoneMapId <= 0 then return nil end
-        -- Authored routes use percent pairs, including coordinates below 1%.
-        -- Normalized input must explicitly opt in.
-        local unit = step.coordUnit or "percent"
-        if unit == "percent" then x, y = x / 100, y / 100
-        elseif unit ~= "normalized" then return nil end
-        if x < 0 or x > 1 or y < 0 or y > 1 then return nil end
-        return step.zoneMapId, x, y
-    end
+    local mapId, x, y = tonumber(step.zoneMapId), tonumber(step.x), tonumber(step.y)
+    if not (mapId and x and y) then return nil end
+    local unit = step.coordUnit or "percent"
+    if unit == "percent" then x, y = x / 100, y / 100
+    elseif unit ~= "normalized" then return nil end
+    if ValidStepPoint(mapId, x, y) and (x ~= 0 or y ~= 0) then return mapId, x, y end
     return nil
 end
 
-function Engine:SetWaypoint(step, force)
-    if self.IsHardcoreProfile and self:IsHardcoreProfile() and self.HardcoreTravel then
-        local own=self.lastNativeWaypoint
-        local current=C_Map and C_Map.GetUserWaypoint and C_Map.GetUserWaypoint()
-        if own and current and current.uiMapID==own.map and current.position and type(current.position.x)=="number" and type(current.position.y)=="number" and math.abs(current.position.x-own.x)<.00001 and math.abs(current.position.y-own.y)<.00001 and C_Map.ClearUserWaypoint then
-            C_Map.ClearUserWaypoint()
-        end
-        self.lastNativeWaypoint=nil
-        return
+-- Never clear a user replacement. Treat inaccessible waypoint data as unknown.
+function Engine:ClearOwnedWaypoint()
+    local own = self.lastNativeWaypoint
+    if not own or not C_Map or not C_Map.GetUserWaypoint or not C_Map.ClearUserWaypoint then return false end
+    local ok, matches = pcall(function()
+        local active = C_Map.GetUserWaypoint()
+        if not active or not active.position then return false end
+        local x, y = active.position.x, active.position.y
+        return active.uiMapID == own.map and ValidStepPoint(own.map,x,y)
+            and math.abs(x-own.x) < .000001 and math.abs(y-own.y) < .000001
+    end)
+    if not ok then return false end
+    if matches then
+        local cleared, result = pcall(C_Map.ClearUserWaypoint)
+        if not cleared or result == false then return false end
     end
-    if not force and AetherGuideDB and AetherGuideDB.autoWaypoint == false then
+    self.lastNativeWaypoint = nil
+    return matches == true
+end
+
+function Engine:SetWaypoint(step, force)
+    if (self.IsHardcoreProfile and self:IsHardcoreProfile())
+        or (not force and AetherGuideDB and AetherGuideDB.autoWaypoint == false) then
+        self:ClearOwnedWaypoint()
         return
     end
     local mapId, nx, ny = self:GetStepPoint(step)
-    if not mapId then return end
-    if not C_Map or not C_Map.CanSetUserWaypointOnMap then return end
-
-    if C_Map.CanSetUserWaypointOnMap(mapId) then
-        local mapPoint = UiMapPoint.CreateFromCoordinates(mapId, nx, ny)
-        C_Map.SetUserWaypoint(mapPoint)
-        self.lastNativeWaypoint={map=mapId,x=nx,y=ny}
-        if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then
-            C_SuperTrack.SetSuperTrackedUserWaypoint(true)
-        end
+    if not mapId or not C_Map or not C_Map.CanSetUserWaypointOnMap or not C_Map.SetUserWaypoint
+        or not UiMapPoint or not UiMapPoint.CreateFromCoordinates then
+        self:ClearOwnedWaypoint()
+        return
+    end
+    local ok, placed = pcall(function()
+        if not C_Map.CanSetUserWaypointOnMap(mapId) then return false end
+        local point = UiMapPoint.CreateFromCoordinates(mapId,nx,ny)
+        return point and C_Map.SetUserWaypoint(point) ~= false
+    end)
+    if not ok or not placed then self:ClearOwnedWaypoint(); return end
+    self.lastNativeWaypoint={map=mapId,x=nx,y=ny}
+    if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then
+        pcall(C_SuperTrack.SetSuperTrackedUserWaypoint,true)
     end
 end
 
@@ -236,11 +253,25 @@ function Engine:AfterLoginQuiet(fn)
 end
 function Engine:FinishLoginQuiet()
     local R = self.ReferenceWorld
-    local steps = { function() self.loginQuietHint = false; Redraw() end }
-    for _, pack in ipairs({ "AetherGuide_Risk", "AetherGuide_Guidance", "AetherGuide_Rewards" }) do
-        steps[#steps + 1] = function() if R and R.Load then pcall(R.Load, R, pack) end end
+    local steps = { function() self.loginQuietHint = false; if self.RefreshNavigationContext then self:RefreshNavigationContext() end; Redraw() end }
+    -- Each pack is a module: compiled a chunk a frame (StageModule, 9042),
+    -- then run; a step answers "again" until its module is in.
+    local function staged(name)
+        local m = self.GetModule and self:GetModule(name)
+        if not (m and self.StageModule) then return nil end
+        local finished = self:StageModule(name)
+        return not finished and "again" or nil
     end
-    steps[#steps + 1] = function() if self.QuestLevel then pcall(self.QuestLevel, self, 1) end end   -- loads the quest names
+    for _, pack in ipairs({ "AetherGuide_Risk", "AetherGuide_Guidance", "AetherGuide_Rewards" }) do
+        steps[#steps + 1] = function()
+            if staged(pack) then return "again" end
+            if R and R.Load then pcall(R.Load, R, pack) end
+        end
+    end
+    steps[#steps + 1] = function()                                     -- loads the quest names
+        if staged("AetherGuide_QuestNames") then return "again" end
+        if self.QuestLevel then pcall(self.QuestLevel, self, 1) end
+    end
     local n, released = 0, false
     local function release()
         released = true
@@ -251,7 +282,8 @@ function Engine:FinishLoginQuiet()
     end
     local queued = self.AddJob and self:AddJob("loginQuiet", function()
         n = n + 1
-        if steps[n] then steps[n]()
+        if steps[n] then
+            if steps[n]() == "again" then n = n - 1 end
         elseif waiting[1] then pcall(table.remove(waiting, 1))
         else release() end
         return released
@@ -349,21 +381,65 @@ function Engine:FindApplicableStep(guide, idx, dir)
     return nil
 end
 
-function Engine:SelectGuide(guideId, stepIndex)
+function Engine:CampaignEntryTarget(guide)
+    local target = guide and tonumber(guide.minLevel)
+    if not target or not UnitLevel then return end
+    local level = UnitLevel("player")
+    if self.Plain then level = self.Plain(level) end
+    if type(level) == "number" and level > 0 then
+        level = math.max(level, self.knownLevel or 0)
+        if level < target then return target, level end
+    end
+end
+
+-- Read the pending handoff without loading content or changing progress.
+function Engine:CampaignHandoff(guide)
+    local db = AetherGuideCharDB
+    if not db or not guide or db.activeGuideId ~= guide.id
+        or db.stepIndex ~= #guide.steps + 1 then return end
+    local id = guide.nextGuideId
+    if not id and guide.campaignLevelGoal then
+        local target, level = self:CampaignEntryTarget({ minLevel = guide.campaignLevelGoal })
+        if target then return { title = L["Level cap"], target = target, level = level, terminal = true } end
+    end
+    local seen = { [guide.id] = true }
+    while type(id) == "string" and id ~= "" and not seen[id] do
+        seen[id] = true
+        local loaded = self:GetGuide(id)
+        local saved = db.guideProgress and db.guideProgress[id]
+        if not loaded or type(saved) ~= "number" or saved <= #loaded.steps then
+            local destination = loaded or (self.CampaignDestination and self:CampaignDestination(id))
+            local target, level = self:CampaignEntryTarget(destination)
+            return { id = id, title = destination and destination.title or id, target = target, level = level }
+        end
+        id = loaded.nextGuideId
+    end
+end
+
+function Engine:SelectGuide(guideId, stepIndex, chaining)
     if not self:GetGuide(guideId) and self.EnsureGuideLoaded then self:EnsureGuideLoaded(guideId) end
     local guide = self:GetGuide(guideId)
     if not guide or (guide.experimental and not self:GetSetting("experimentalRoutes")) then return false end
 
     if guide.experimental and UnitFactionGroup and guide.faction~="Both" and guide.faction~=UnitFactionGroup("player") then return false end
     self:ReconcileRouteLayout(guide)
-    if self.Repeatable and guide.repeatable and not stepIndex and self.Repeatable.restarting ~= guideId and self.Repeatable:IsFinished(guide) then
+    if not chaining and self.Repeatable and guide.repeatable and not stepIndex and self.Repeatable.restarting ~= guideId and self.Repeatable:IsFinished(guide) then
         return self:StartGuideOver(guideId)
     end
     local savedIdx = AetherGuideCharDB.guideProgress and AetherGuideCharDB.guideProgress[guideId]
     local targetIdx = stepIndex or savedIdx or 1
     targetIdx = math.max(1, math.min(math.floor(tonumber(targetIdx) or 1), #guide.steps + 1))
+    local requestedIdx = targetIdx
     targetIdx = self:FindApplicableStep(guide, targetIdx, 1) or (#guide.steps + 1)
 
+    -- A completed or inapplicable chapter must not become an empty tracker.
+    if chaining and targetIdx > #guide.steps then return false, "exhausted" end
+    local minLevel = chaining and self:CampaignEntryTarget(guide)
+    if minLevel then return false, "level", minLevel end
+
+    if targetIdx <= #guide.steps and self.QuestXP and self.QuestXP.RecordCampaignEntry then
+        self.QuestXP:RecordCampaignEntry(guide, requestedIdx)
+    end
     AetherGuideCharDB.activeGuideId = guideId
     AetherGuideCharDB.stepIndex = targetIdx
     AetherGuideCharDB.guideProgress[guideId] = targetIdx
@@ -505,19 +581,47 @@ end
 
 -- The guide is done: on to the next one, or finished.
 function Engine:FinishGuide(activeGuide)
-    AetherGuideCharDB.guideProgress[activeGuide.id] = #activeGuide.steps + 1
-    if activeGuide.nextGuideId and not self:GetGuide(activeGuide.nextGuideId) and self.EnsureGuideLoaded
-        then self:EnsureGuideLoaded(activeGuide.nextGuideId) end
-    if activeGuide.nextGuideId and self:GetGuide(activeGuide.nextGuideId) then
-        PlayStepChime(888)
-        AetherGuideCharDB.guideProgress[activeGuide.nextGuideId] = nil
-        if self.Branches then self.Branches:ForgetPathPlaces(activeGuide.nextGuideId) end
-        self:SelectGuide(activeGuide.nextGuideId)
-    else
-        AetherGuideCharDB.stepIndex = #activeGuide.steps + 1
-        PlayStepChime(888)
-        self:FireEvent("GUIDE_COMPLETED", activeGuide)
+    local db = AetherGuideCharDB
+    if not db or not activeGuide or db.activeGuideId ~= activeGuide.id then return false end
+    local finish = #activeGuide.steps + 1
+    if db.stepIndex == finish and db.guideProgress[activeGuide.id] == finish then return false end
+    db.guideProgress[activeGuide.id], db.stepIndex = finish, finish
+    PlayStepChime(888)
+    if self.QuestXP and self.QuestXP.RecordCampaignFinish then self.QuestXP:RecordCampaignFinish(activeGuide) end
+
+    local resumed, id, minLevel = self:ResumeCampaign(activeGuide)
+    if resumed then return true end
+    self:ClearOwnedWaypoint()
+    self:FireEvent("GUIDE_COMPLETED", activeGuide)
+    if minLevel then
+        self:Print(L["The next chapter starts at level %d. When ready, use /ag campaign resume."]:format(minLevel))
+    elseif id and id ~= "" then
+        self:Print(L["Campaign stopped. Check the next guide: %s"]:format(tostring(id)))
     end
+    return true
+end
+
+-- Retry an interrupted handoff from a completed chapter without replaying it.
+function Engine:ResumeCampaign(activeGuide)
+    activeGuide = activeGuide or self:GetActiveGuide()
+    local db = AetherGuideCharDB
+    if not db or not activeGuide or db.activeGuideId ~= activeGuide.id
+        or db.stepIndex ~= #activeGuide.steps + 1 then return false end
+    -- SelectGuide reconciles changed layouts before reading saved progress.
+    -- Preserve alternate branch positions. Only an explicit restart clears them.
+    local seen = { [activeGuide.id] = true }
+    local id = activeGuide.nextGuideId
+    while type(id) == "string" and id ~= "" do
+        if seen[id] then break end
+        seen[id] = true
+        local selected, reason, minLevel = self:SelectGuide(id, nil, true)
+        if reason == "level" then return false, id, minLevel end
+        if selected then return true end
+        if reason ~= "exhausted" then break end
+        local guide = self:GetGuide(id)
+        id = guide and guide.nextGuideId
+    end
+    return false, id
 end
 
 -- Steps finished by something that happened (trainer closed, flight path
@@ -556,6 +660,8 @@ end
 -- Where you are in world yards (continent, x, y), read once per frame:
 -- closest task first measures many steps in one pass.
 local here = {}
+function Engine:InvalidatePlayerWorldPosition() here.at = nil end
+
 function Engine:GetPlayerWorldPos()
     local now = GetTime and GetTime()
     if now ~= nil and here.at == now then return here.cont, here.x, here.y end
@@ -710,13 +816,24 @@ local function IsStepComplete(step, idx, guide)
         return level >= (tonumber(step.level) or math.huge)
     elseif action == "BUY" then
         return step.itemId ~= nil and GetItemCountSafe(step.itemId) >= (tonumber(step.count) or 1)
+    elseif (action == "FLY" or action == "HEARTH") and step.arrivalMapId then
+        if UnitOnTaxi and Engine.Plain(UnitOnTaxi("player")) then return false end
+        local currentMap = C_Map and C_Map.GetBestMapForUnit and Engine.Plain(C_Map.GetBestMapForUnit("player"))
+        if currentMap ~= step.arrivalMapId then return false end
+        if action == "HEARTH" then
+            local distance = Engine:GetDistanceToStep(step)
+            return distance ~= nil and distance <= 150
+        end
+        return true
     elseif action == "TRAIN" or action == "FLY" or action == "HEARTH" then
         return stepFlags[StepKey(guide, idx)] == true
     elseif action == "TRAVEL" then
         if Engine.Walkthrough and Engine.Walkthrough:ReachedEntrance(guide, step, idx) then return true end
         if Engine.GuideQuality then local evidence=Engine.GuideQuality:TravelEvidence(guide,step,idx);if evidence~=nil then return evidence end end
         local dist = Engine:GetDistanceToStep(step)
-        return dist ~= nil and dist <= (tonumber(step.radius) or DEFAULT_ARRIVAL_RADIUS)
+        -- 9.0 (9134): doors, NPCs and broad areas each have their own radius (Wayfinding.lua).
+        local radius = Engine.ArrivalRadius and Engine:ArrivalRadius(step) or tonumber(step.radius) or DEFAULT_ARRIVAL_RADIUS
+        return dist ~= nil and dist <= radius
     end
 
     if not step.questId then return false end
@@ -904,7 +1021,7 @@ local function TurnInAhead(guide, qid)
         turnInIndex[guide] = map
     end
     for _, i in ipairs(map[qid] or {}) do
-        if Engine:IsStepApplicable(guide.steps[i]) then return i end
+        if Engine:IsStepApplicable(guide.steps[i]) and not Engine:IsStepSkipped(guide.id,i) then return i end
     end
     return nil
 end
@@ -919,13 +1036,17 @@ function Engine:QuestAvailability(step, guide)
     end
     if type(step.pre) == "table" and #step.pre > 0 then
         local need = tonumber(step.preNeed) or #step.pre
-        local have, could = 0, 0
-        for _, q in ipairs(step.pre) do
-            if IsQuestDone(q) then
-                have = have + 1
-                could = could + 1
-            elseif IsOnQuest(q) or (guide and TurnInAhead(guide, q) and not self:IsStepSkipped(guide.id, TurnInAhead(guide, q))) then
-                could = could + 1
+        if need < 0 or need > #step.pre or need % 1 ~= 0 then return "closed" end
+        local have, could, seen = 0, 0, {}
+        for _, raw in ipairs(step.pre) do
+            local q = tonumber(raw)
+            if q and q > 0 and q % 1 == 0 and not seen[q] then
+                seen[q] = true
+                if IsQuestDone(q) then
+                    have, could = have + 1, could + 1
+                elseif IsOnQuest(q) or (guide and TurnInAhead(guide, q)) then
+                    could = could + 1
+                end
             end
         end
         if have < need then
@@ -1446,6 +1567,10 @@ local function StartTravelTicker()
     C_Timer.NewTicker(1, Engine:Guard("ticker", function()
         ticks = ticks + 1
         local step = Engine:GetActiveStep()
+        if step and step.arrivalMapId and (step.action == "FLY" or step.action == "HEARTH") then
+            Engine:EvaluateProgress()
+            return
+        end
         local travel = step and step.action == "TRAVEL"
         -- The closest task changes as you move.
         if not travel and not (ticks % 2 == 0 and Engine:IsSmartOrderOn() and not Engine.holdFocus) then return end
@@ -1470,10 +1595,17 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
         FlagActiveStep("TRAIN", function(step) return not step.profession end)
         return
     elseif event == "TAXIMAP_OPENED" then
-        FlagActiveStep("FLY")
+        FlagActiveStep("FLY", function(step) return not step.arrivalMapId end)
         return
     elseif event == "HEARTHSTONE_BOUND" then
-        FlagActiveStep("HEARTH", function(step) return step.hearth == "SET" end)
+        FlagActiveStep("HEARTH", function(step)
+            if step.hearth ~= "SET" then return false end
+            if not step.bindNearStep then return true end
+            local map = C_Map and C_Map.GetBestMapForUnit and Engine.Plain(C_Map.GetBestMapForUnit("player"))
+            if map ~= step.zoneMapId then return false end
+            local distance = Engine:GetDistanceToStep(step)
+            return distance ~= nil and distance <= 60
+        end)
         return
     elseif event == "UPDATE_FACTION" or event == "PLAYER_EQUIPMENT_CHANGED" or event == "PLAYER_ENTERING_WORLD" then
         if Engine:GetActiveGuide() then Engine:RequestProgressEvaluation() end
@@ -1484,7 +1616,7 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
         return
     elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
         if arg3 == HEARTHSTONE_SPELL_ID then
-            FlagActiveStep("HEARTH", function(step) return step.hearth ~= "SET" end)
+            FlagActiveStep("HEARTH", function(step) return step.hearth ~= "SET" and not step.arrivalMapId end)
         end
         return
     end
@@ -1525,7 +1657,9 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
             C_Timer.After(Engine.LOGIN_QUIET_SECONDS, Engine:Guard("login quiet", function() Engine:FinishLoginQuiet() end))
         end
         Engine:LoadQuestHistory()
-        Engine:MigrateDevelopmentState()
+        -- Tried on a copy first (Resilience.lua, 9126).
+        if Engine.Resilience and Engine.Resilience.UpgradeProgress then Engine.Resilience.UpgradeProgress()
+        else Engine:MigrateDevelopmentState() end
         Engine:LoadDemandModules()
         if Engine.ReferenceWorld and Engine:GetSetting("experimentalRoutes") then Engine.ReferenceWorld:Load("AetherGuide_Experimental") end
         if Engine.ExperimentalGuideIDs and Engine.ExperimentalGuideIDs[AetherGuideCharDB.activeGuideId or ""] and not Engine:GetSetting("experimentalRoutes") then AetherGuideCharDB.activeGuideId=nil;AetherGuideCharDB.stepIndex=1 end
@@ -1558,6 +1692,7 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
         end
 
     elseif event == "ZONE_CHANGED_NEW_AREA" then
+        if Engine:GetActiveGuide() then Engine:RequestProgressEvaluation() end
         if AetherGuideDB and AetherGuideDB.autoSuggestZone then
             local suggested = Engine:FindGuideForCurrentZone()
             if suggested and not (AetherGuideCharDB.dismissedZonePrompts and AetherGuideCharDB.dismissedZonePrompts[suggested.id]) then
@@ -1684,8 +1819,10 @@ function Engine:BuildBugReport()
     local guides = content and (campaign and ("Content %s (campaign routes %s)"):format(content, campaign)
         or ("Content %s"):format(content))
         or ("Campaign %s"):format(tostring(campaign or "not loaded"))
-    add("AetherGuide %s (engine %d)  ·  %s  ·  Fantasy Glass UI %s",
-        tostring(AddOnVersion("AetherGuide") or "?"), self.ENGINE_VERSION or 0, guides,
+    -- The release and the exact build installed (a test build has its own id).
+    add("AetherGuide %s (build %s, engine %d)  ·  %s  ·  Fantasy Glass UI %s",
+        tostring(self.PRODUCT_VERSION or "?"), tostring(self.BuildId and (self:BuildId()) or AddOnVersion("AetherGuide") or "?"),
+        self.ENGINE_VERSION or 0, guides,
         tostring(AddOnVersion("FantasyGlassUI") or "not loaded"))
     if GetBuildInfo then
         local version, build, _, toc = GetBuildInfo()
@@ -1759,6 +1896,10 @@ function Engine:BuildBugReport()
         add("Modules: %d ready, %d failed, %d deferred · %.1f KiB retained source",ready,failed,deferred,bytes/1024)
     end
     add("API %d · route schema %d · save schema %d", self.API_VERSION or 0, self.ROUTE_SCHEMA_VERSION or 0, self.SAVE_SCHEMA_VERSION or 0)
+    -- Providers that failed, sent malformed records or took an id twice (9.0 F10).
+    if self.ProviderDiagnosticLines then
+        for _, l in ipairs(self:ProviderDiagnosticLines(8)) do add("Provider: %s", l) end
+    end
     if guide then local done,total=self:GetApplicableProgress(guide); add("Applicable progress: %d/%d",done,total) end
     add("Smart order %s%s  ·  %d quests in history", self:IsSmartOrderOn() and "on" or "off",
         self.holdFocus and " (holding a step you picked)" or "", count)

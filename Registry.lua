@@ -57,8 +57,8 @@ end
 -- same as a number; both change together (tools/version_check.py). The exact
 -- build a player has installed (a test build: 8.0.0-test13) is what the
 -- packager writes into the TOC: AetherGuide:BuildId() (Foundation.lua).
-AetherGuide.ENGINE_VERSION = 80000
-AetherGuide.PRODUCT_VERSION = "8.0.0"
+AetherGuide.ENGINE_VERSION = 90000
+AetherGuide.PRODUCT_VERSION = "9.0.0"
 AetherGuide.ROUTE_SCHEMA_VERSION = 2
 AetherGuide.SAVE_SCHEMA_VERSION = 2
 AetherGuide.registryRevision = 0
@@ -362,8 +362,12 @@ function AetherGuide:QuestLevel(qid)
     return v[1], v[2]
 end
 
+function AetherGuide:PrepareQuestNameSearch()
+    LoadQuestNames(self)
+end
+
 local asked = {}
-function AetherGuide:QuestTitle(qid)
+function AetherGuide:QuestTitle(qid, noRequest)
     qid = tonumber(qid)
     if not qid or qid <= 0 then return nil end
     if C_QuestLog and C_QuestLog.GetTitleForQuestID then
@@ -371,11 +375,11 @@ function AetherGuide:QuestTitle(qid)
         title = ok and AetherGuide.Plain(title)
         if type(title) == "string" and title ~= "" then return title end
     end
-    if not asked[qid] and C_QuestLog and C_QuestLog.RequestLoadQuestByID then
+    if not noRequest and not asked[qid] and C_QuestLog and C_QuestLog.RequestLoadQuestByID then
         asked[qid] = true
         pcall(C_QuestLog.RequestLoadQuestByID, qid)
     end
-    if self.questNames[qid] == nil then LoadQuestNames(self) end
+    if not noRequest and self.questNames[qid] == nil then LoadQuestNames(self) end
     return self.questNames[qid]
 end
 
@@ -618,25 +622,47 @@ function AetherGuide:KeepsCriticalAlerts()
     end
     return false
 end
+-- Must the danger lines under the step show, whatever the reading mode
+-- (9055)? True for a Hardcore character: minimal mode, "no extra lines",
+-- "first 2", focus mode and the Calm profile all keep them. Chat alerts
+-- follow KeepsCriticalAlerts.
+function AetherGuide:KeepsCriticalLines()
+    if self:KeepsCriticalAlerts() then return true end
+    local sw = self.SafeWay
+    if sw and sw.IsHardcore then
+        local ok, yes = pcall(sw.IsHardcore, sw)
+        if ok and yes then return true end
+    end
+    return false
+end
 -- Print a danger alert to chat. In focus mode chat tips are held back, but
 -- these still show for a Hardcore character.
 function AetherGuide:PrintCritical(text)
     local q = self.QuietChat
     if q and q.Allow and self:KeepsCriticalAlerts() then q:Allow(AetherGuide.Out, text) else AetherGuide.Out(text) end
 end
--- The lines carry .critical = { [position] = true } for the critical ones.
+-- The lines carry .critical = { [position] = true } for the critical ones,
+-- and .providers = { [position] = id } for which line each one is.
 function AetherGuide:GetNoteLines(step, guide, idx)
-    local lines, critical = {}, {}
+    local lines, critical, providers = {}, {}, {}
+    local off = self.disabledFeatures
     for _, p in ipairs(self.noteProviders) do
-        local ok, text = pcall(p.fn, step, guide, idx)
+        -- 9.0 (9124): a line that keeps failing is turned off on its own
+        -- ("note <id>"); the danger lines (CRITICAL_NOTE_LINES) never are.
+        local owner = "note " .. tostring(p.id)
+        local ok, text = true, nil
+        if not (off and off[owner]) then ok, text = pcall(p.fn, step, guide, idx) end
         if not ok then
-            self:ReportError("note " .. tostring(p.id), text)
+            if self.FeatureFailed and not self.CRITICAL_NOTE_LINES[p.id] then self:FeatureFailed(owner, text)
+            else self:ReportError(owner, text) end
         elseif type(text) == "string" and text ~= "" then
             lines[#lines + 1] = text
+            providers[#lines] = p.id
             if self.CRITICAL_NOTE_LINES[p.id] then critical[#lines] = true end
         end
     end
     lines.critical = critical
+    lines.providers = providers
     return lines
 end
 
@@ -644,9 +670,14 @@ end
 -- Lua side effects cannot be undone; failed modules are quarantined until reload.
 local function shallow(t) local out={};for k,v in pairs(t or {}) do out[k]=v end;return out end
 local function restore(t,s) for k in pairs(t) do t[k]=nil end;for k,v in pairs(s) do t[k]=v end end
-function AetherGuide:BeginModuleTransaction()
+-- opts.data: a data module (X-AetherGuide-Data), which only adds reference
+-- tables. The saved variables are kept at their top level only, not table by
+-- table: with a long history that copy took tens of milliseconds per module (9042).
+function AetherGuide:BeginModuleTransaction(opts)
     assert(not self.moduleTransaction,"nested module execution")
-    local tx={events={},tables={},revision=self.registryRevision,engine=shallow(self)}
+    local deepSaved=not (type(opts)=="table" and opts.data)
+    local tx={events={},tables={},revision=self.registryRevision,engine=shallow(self),
+        guides=registeredGuides,guidesBefore=shallow(registeredGuides)}
     local seen={}
     local function save(t,deep)
         if type(t)~="table" or seen[t] then return end
@@ -656,7 +687,7 @@ function AetherGuide:BeginModuleTransaction()
     save(registeredGuides);save(packs);save(listeners)
     for _,v in pairs(listeners) do save(v) end
     for _,k in ipairs({"questNames","settingDefs","settingKeysRegisteredTwice","slashCommands","slashWordsRegisteredTwice","stepConditions","noteProviders"}) do save(self[k],k~="questNames") end
-    save(AetherGuideDB,true); save(AetherGuideCharDB,true)
+    save(AetherGuideDB,deepSaved); save(AetherGuideCharDB,deepSaved)
     local R=self.ReferenceWorld;if R then save(R);save(R.terrain);save(R.gates);for _,v in pairs(R.gates) do save(v) end end
     self.moduleTransaction=tx;return tx
 end

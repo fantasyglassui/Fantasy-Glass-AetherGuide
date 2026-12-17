@@ -210,3 +210,18 @@ events:SetScript("OnEvent", Engine:Guard("gatherheat", function(_, event, unit, 
         GH.pending[P(a) or "last"] = nil
     end
 end))
+
+-- The heat map as a table (9266): the busiest squares where you are, with
+-- how often and how sure. /ag see chart gathering.
+if Engine.Access and Engine.Access.RegisterChart then
+    Engine.Access:RegisterChart("gathering", { label = "Gathering heat map", data = function()
+        local map = Engine.MyPins and Engine.MyPins.Here and Engine.MyPins:Here()
+        if not map then return nil, nil, L["couldn't tell where you are."] end
+        local rows = {}
+        for _, v in ipairs(GH.Top(Store(), map, 10)) do
+            rows[#rows + 1] = { ("%.0f, %.0f"):format(v.x, v.y), tostring(v.n), v.top or "?", GH.SURE_TEXT[GH.Sureness(v.n)] }
+        end
+        return { { label = L["Spot"] }, { label = L["Times"], right = true }, { label = L["Most often"] }, { label = L["How sure"] } }, rows,
+            #rows == 0 and L["no herbs or ore gathered in this zone yet. Every node you gather is noted."] or nil
+    end })
+end

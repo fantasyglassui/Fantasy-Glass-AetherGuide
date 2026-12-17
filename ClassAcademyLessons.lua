@@ -23,9 +23,9 @@ local LESSONS = {
       check = { q = "Where do you learn most new class abilities?", a = { "From your class trainer", "From any vendor", "They appear by themselves" }, right = 1 } },
     { id = "basics_talents", topic = "talents", level = 10, title = "Talent points",
       pages = {
-        "From level 10 you get one talent point each level: 51 by level 60. Spend them in your class's three talent trees (N).",
+        "From level 10 you get talent points as you level. Spend them in your class's three talent trees (N).",
         "Each row of a tree opens after 5 points in that tree. An arrow means a talent needs the one it comes from at full rank first.",
-        "Points can't be moved one at a time. Your class trainer can reset all of them, for a fee that grows each time you do it.",
+        "Points you place in the talent window aren't kept until you press Apply Changes.",
       },
       check = { q = "When does the second row of a tree open?", a = { "After 5 points in that tree", "At level 20", "After 10 points in any tree" }, right = 1 } },
 

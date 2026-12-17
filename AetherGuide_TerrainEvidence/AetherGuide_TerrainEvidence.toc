@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: AetherGuide - terrain evidence
+## Notes: Measured terrain evidence for AetherGuide's campaign checks; loaded only when needed.
+## Version: @project-version@
+## Dependencies: AetherGuide
+## LoadOnDemand: 1
+## X-AetherGuide-Data: 1
+
+Evidence.lua

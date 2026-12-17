@@ -156,3 +156,94 @@ Engine:RegisterNavigationTask("escorts", 1, function() return ES.active ~= nil e
         end
     end
 end)
+
+---------------------------------------------------------------------------
+-- 9.0 (9046): your own escort paths, as evidence. With "Record escort paths"
+-- on (off by default), the spots you walk while an escort is on are noted
+-- (on the map it started on, at most ES.WALK_POINTS). Only a walk that ends
+-- with the quest handed in is kept, as a path you saw: /ag quest escort
+-- shows it as yours, never as the reference data's. A failed or abandoned
+-- escort keeps nothing. Saved: AetherGuideDB.escortWalks = { [quest] = {
+-- map, pts = { x, y, ... }, build, at, seen } }, at most ES.MAX_WALKS quests.
+---------------------------------------------------------------------------
+ES.WALK_POINTS = 60     -- spots kept for one walk
+ES.WALK_STEP = 3        -- map units between two kept spots
+ES.MAX_WALKS = 50       -- escorts kept
+
+Engine:RegisterSetting({ key = "escortPathRecord", section = "quests", default = false,
+    label = L["Record escort paths"],
+    tooltip = L["While you do an escort quest, note the way you walk. Only a walk that ends with the quest handed in is kept, and /ag quest escort shows it as your own path. Saved on this computer."] })
+
+local function Walks()
+    if type(AetherGuideDB) ~= "table" then return nil end
+    if type(AetherGuideDB.escortWalks) ~= "table" then AetherGuideDB.escortWalks = {} end
+    return AetherGuideDB.escortWalks
+end
+ES.Walks = Walks
+
+local function Build()
+    local _, b = nil, nil
+    if GetBuildInfo then _, b = GetBuildInfo() end
+    return tostring(Plain(b) or "unknown")
+end
+
+-- One spot of the walk (map id, x and y in percent). Pure but for ES.walk.
+function ES:WalkPoint(map, x, y)
+    local a = self.active
+    map, x, y = tonumber(map), tonumber(x), tonumber(y)
+    if not (a and map and x and y) or x < 0 or x > 100 or y < 0 or y > 100 then return false end
+    local w = self.walk
+    if not w or w.quest ~= a.quest then w = { quest = a.quest, map = map, pts = {} }; self.walk = w end
+    if w.map ~= map or w.full then return false end
+    local n = #w.pts
+    if n >= 2 and math.sqrt((w.pts[n - 1] - x) ^ 2 + (w.pts[n] - y) ^ 2) < self.WALK_STEP then return false end
+    if n / 2 >= self.WALK_POINTS then w.full = true; return false end
+    w.pts[n + 1] = math.floor(x * 10 + 0.5) / 10
+    w.pts[n + 2] = math.floor(y * 10 + 0.5) / 10
+    return true
+end
+
+-- The escort ended: kept only when it was handed in (done = true).
+function ES:FinishWalk(qid, done)
+    local w = self.walk
+    if not w or w.quest ~= qid then return nil end
+    self.walk = nil
+    if not done or #w.pts < 4 then return nil end
+    local list = Walks()
+    if not list then return nil end
+    local old = list[qid]
+    local rec = { map = w.map, pts = w.pts, build = Build(), at = (time and time()) or os.time(),
+        seen = (type(old) == "table" and tonumber(old.seen) or 0) + 1 }
+    list[qid] = rec
+    local n, oldest, oldestAt = 0, nil, math.huge
+    for q, r in pairs(list) do
+        n = n + 1
+        local at = type(r) == "table" and tonumber(r.at) or 0
+        if at < oldestAt then oldest, oldestAt = q, at end
+    end
+    if n > self.MAX_WALKS and oldest then list[oldest] = nil end
+    return rec
+end
+
+-- Your walk for an escort: { map, pts, build, seen }, or nil.
+function ES:Walk(qid)
+    local list = type(AetherGuideDB) == "table" and type(AetherGuideDB.escortWalks) == "table" and AetherGuideDB.escortWalks
+    local r = list and list[tonumber(qid) or 0]
+    return type(r) == "table" and type(r.pts) == "table" and #r.pts >= 4 and r or nil
+end
+
+Engine:RegisterNavigationTask("escortWalk", 2, function()
+    return ES.active ~= nil and Engine:GetSetting("escortPathRecord") == true
+end, function()
+    local map = C_Map and C_Map.GetBestMapForUnit and tonumber(Plain(C_Map.GetBestMapForUnit("player")))
+    local pos = map and C_Map.GetPlayerMapPosition and C_Map.GetPlayerMapPosition(map, "player")
+    local x, y = pos and tonumber(Plain(pos.x)), pos and tonumber(Plain(pos.y))
+    if x and y then ES:WalkPoint(map, x * 100, y * 100) end
+end)
+
+Engine:OnGameEvent("QUEST_TURNED_IN", "EscortWalk", function(_, qid) ES:FinishWalk(tonumber(Plain(qid)), true) end)
+Engine:OnGameEvent("QUEST_REMOVED", "EscortWalk", function(_, qid)
+    qid = tonumber(Plain(qid))
+    -- QUEST_REMOVED comes with a hand-in too; the hand-in keeps the walk first.
+    if ES.walk and ES.walk.quest == qid and not (Engine.IsQuestDone and Engine:IsQuestDone(qid)) then ES:FinishWalk(qid, false) end
+end)

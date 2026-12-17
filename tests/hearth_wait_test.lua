@@ -32,6 +32,24 @@ C_Container = { GetItemCooldown = function() return clock - 3360, 3600, 1 end }
 local realWorld = C_Map.GetWorldPosFromMapPos
 C_Map.GetWorldPosFromMapPos = function(_, pos) return 0, { x = pos.x * 10000, y = pos.y * 10000 } end
 
+test("no advice and no error when the other way has no known time", function()
+    local T = Engine.Travel
+    local plan, dist = T.Plan, T.Dist
+    T.Plan = function(self, a, b, c) if c.hearth then return plan(self, a, b, c) end return nil end
+    T.Dist = function() return nil end -- another continent: no straight-line distance
+    local ok, a = pcall(HW.Advice, start, goal, ctx, spot, 240)
+    T.Plan, T.Dist = plan, dist
+    assert(ok, tostring(a))
+    eq(a, nil, "nothing to compare against")
+end)
+
+test("times that aren't finite never reach the text", function()
+    for _, v in ipairs({ math.huge, -math.huge, 0/0 }) do
+        local ok, s = pcall(Engine.Guidance.Duration, v)
+        assert(ok and type(s) == "string", tostring(s))
+    end
+end)
+
 test("the cooldown left comes from the game", function()
     eq(math.floor(HW.CooldownLeft() + 0.5), 240, "four minutes")
 end)

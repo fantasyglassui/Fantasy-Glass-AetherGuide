@@ -195,7 +195,54 @@ events:SetScript("OnEvent", Engine:Guard("combatSafety", function(_, event, addo
     CS:Blocked(event, addon, what)
 end))
 
+---------------------------------------------------------------------------
+-- 9.0 (9122): the combat boundary. What AetherGuide may not change in a
+-- fight: a protected frame (its secure buttons) through any of the methods
+-- below. Advice, the tracker and every plain frame update in combat as
+-- usual; only these wait (Foundation.lua's OutOfCombat), and /ag combatcheck
+-- lists what is waiting.
+---------------------------------------------------------------------------
+CS.PROTECTED_METHODS = { SetAttribute = true, Show = true, Hide = true, SetShown = true, SetPoint = true,
+    ClearAllPoints = true, SetAllPoints = true, SetSize = true, SetWidth = true, SetHeight = true, SetParent = true,
+    SetScale = true, EnableMouse = true, RegisterForClicks = true, SetFrameStrata = true, SetFrameLevel = true }
+-- AetherGuide's own operations that touch a secure button (the keys they wait under).
+CS.OPERATIONS = {
+    arrowItem = L["the quest item button by the arrow"],
+    questTarget = L["the target button's macro"],
+}
+
+-- Whether frame:method(...) may run now. A frame is protected when the game
+-- says so (IsProtected), or when it is one of the add-on's secure buttons.
+function CS.CanRunNow(frame, method)
+    if not G.InCombat() then return true end
+    if not CS.PROTECTED_METHODS[method] then return true end
+    local protected = false
+    if type(frame) == "table" and frame.IsProtected then
+        local ok, p = pcall(frame.IsProtected, frame)
+        protected = ok and Engine.Plain(p) == true
+    end
+    return not protected
+end
+
+-- Run fn now when frame:method may run now, otherwise once after the fight
+-- (key: the latest call for a key wins). Returns true when it ran now.
+function CS:Run(key, frame, method, fn)
+    if CS.CanRunNow(frame, method) then fn(); return true end
+    Engine:OutOfCombat(key, fn)
+    return false
+end
+
+-- What's waiting for the fight to end, as lines.
+function CS:WaitingLines()
+    local out = {}
+    for _, key in ipairs(Engine.CombatWaitingKeys and Engine:CombatWaitingKeys() or {}) do
+        out[#out + 1] = (L["Waiting for the fight to end: %s."]):format(CS.OPERATIONS[key] or key)
+    end
+    return out
+end
+
 Engine:RegisterSlash("combatcheck", function()
+    for _, l in ipairs(CS:WaitingLines()) do G.Say(l) end
     local lines = CS:Lines()
     if #lines == 0 then
         return G.Say(L["nothing AetherGuide did has been blocked by the game."])

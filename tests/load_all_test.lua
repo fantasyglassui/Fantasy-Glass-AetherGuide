@@ -153,6 +153,12 @@ test("every /ag command runs without an error", function()
 end)
 
 test("the dashboard's settings open on every section", function()
+    -- Modern Glass first (the primary look), then the classic dashboard.
+    SlashCmdList["AETHERGUIDE"]("config")
+    assert(Engine.ConceptA:IsShown(), "/ag config opens the Modern Glass settings")
+    for _, s in ipairs(Engine.SETTING_SECTIONS or {}) do Engine:ShowSettingsSection(s.id) end
+    Engine.ConceptA:Hide()
+    UI.classicLook()
     SlashCmdList["AETHERGUIDE"]("config")
     assert(Engine.Dashboard:IsShown() and Engine.Dashboard:View() == "settings", "/ag config opens them")
     for _, s in ipairs(Engine.SETTING_SECTIONS or {}) do

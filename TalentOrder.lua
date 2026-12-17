@@ -203,7 +203,13 @@ function TO.TraitTalents()
                     elseif GetSpellInfo then name = Plain((GetSpellInfo(spell))) end
                 end
                 if type(name) == "string" and name ~= "" then
-                    out[#out + 1] = { name = name, nodeID = nodeID,
+                    -- 9.0 (9048): the arrows out of this node (its edges' target nodes).
+                    local edges = {}
+                    for _, e in ipairs(type(node.visibleEdges) == "table" and node.visibleEdges or {}) do
+                        local t = type(e) == "table" and tonumber(Plain(e.targetNode))
+                        if t then edges[#edges + 1] = t end
+                    end
+                    out[#out + 1] = { name = name, nodeID = nodeID, edges = edges,
                         rank = tonumber(Plain(node.currentRank)) or tonumber(Plain(node.ranksPurchased)) or 0,
                         maxRank = tonumber(Plain(node.maxRanks)) or 1,
                         x = tonumber(Plain(node.posX)) or 0, y = tonumber(Plain(node.posY)) or 0 }
@@ -330,8 +336,20 @@ function TO.Shown()
     if w and w.IsShown and w:IsShown() then return w end
 end
 
+-- On WoW: Forever an add-on must not open the talent window itself: the
+-- game's window layout then runs as the add-on's, it lays out the action bars
+-- too, and those bars are blocked in the next fight (ADDON_ACTION_BLOCKED
+-- MainActionBar:SetPointBase). Pressing N or the bar button is the game's own,
+-- and the marks find the window then.
+function TO.MayOpen() return issecretvalue == nil end
+
 function TO:Open()
     if TO.Shown() then return true end
+    if not TO.MayOpen() then
+        if Engine.TalentMarks and Engine.TalentMarks.Look then Engine.TalentMarks:Look() end
+        AetherGuide.Out(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["Press N to open your talent window; the next talent of your build is marked there."])
+        return false
+    end
     if InCombatLockdown and InCombatLockdown() then
         AetherGuide.Out(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["The game doesn't let add-ons open the talent window in combat. Press N, or try again after the fight."])
         return false

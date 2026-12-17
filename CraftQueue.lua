@@ -26,7 +26,19 @@ local function Money(c)
     return tostring(math.floor(c + 0.5)) .. "c"
 end
 
--- How to make an item: { made = n, r = { [id] = count }, prof } or nil.
+-- 9.0 (N071): what one craft makes, as whole numbers: the sure count and,
+-- when it varies, the most. Saved recipes from before kept an average (1.5
+-- for "1 to 2"): its floor is the sure count, its ceiling the most. Pure.
+function CQ.Yield(made, madeMax)
+    made = tonumber(made) or 1
+    local lo = math.max(1, math.floor(made))
+    local hi = tonumber(madeMax)
+    if hi then hi = math.floor(hi) elseif made > lo then hi = math.ceil(made) end
+    if hi and hi <= lo then hi = nil end
+    return lo, hi
+end
+
+-- How to make an item: { made = n, madeMax, madeKnown, r = { [id] = count }, prof } or nil.
 function CQ:Recipe(id)
     id = tonumber(id)
     if not id then return nil end
@@ -38,7 +50,8 @@ function CQ:Recipe(id)
         local recipes=all[prof]
         local r = type(recipes)=="table" and recipes[id]
         if type(r) == "table" and type(r.r) == "table" and next(r.r) then
-            return { made = r.made or 1, r = r.r, prof = prof, confirmed = true }
+            local made, madeMax = CQ.Yield(r.made, r.madeMax)
+            return { made = made, madeMax = madeMax, r = r.r, prof = prof, confirmed = true, madeKnown = true }
         end
     end
     local PD = Engine.ProfData
@@ -48,7 +61,8 @@ function CQ:Recipe(id)
         if learned then
             local r = {}
             for _, v in ipairs(learned) do r[v.id] = v.count end
-            return { made = 1, r = r, confirmed = from == "game" }
+            -- What the craft makes wasn't read with its reagents: one is the floor.
+            return { made = 1, r = r, confirmed = from == "game", madeKnown = false }
         end
         -- The Professions pack knows how it's made, but no profession window
         -- has shown the recipe: usable for plans, never counted as known
@@ -57,7 +71,11 @@ function CQ:Recipe(id)
             if type(p) == "table" and p.makes == id and type(p.reagents) == "table" then
                 local r = {}
                 for _, v in ipairs(p.reagents) do r[v[1]] = v[2] end
-                return { made = 1, r = r, prof = p.profession, confirmed = false, source = "pack" }
+                -- A pack may document what one craft makes (made, madeMax);
+                -- without it, one is the floor and the plan says so.
+                local made, madeMax = CQ.Yield(p.made, p.madeMax)
+                return { made = made, madeMax = madeMax, r = r, prof = p.profession, confirmed = false, source = "pack",
+                    madeKnown = p.made ~= nil }
             end
         end
     end
@@ -214,10 +232,19 @@ Engine:RegisterSlash("craftqueue", function(rest)
     end
     AetherGuide.Out("  " .. L["Shopping list (after your bags and bank):"])
     local PD = Engine.ProfData
+    -- 9.0: where to buy each (BuyList.lua): a vendor, or the Auction House
+    -- with the last price you saw; else where the data says it comes from.
+    local BL, places = Engine.BuyList, {}
+    if BL and BL.Places then
+        local entries = {}
+        for _, b in ipairs(plan.buy) do entries[#entries + 1] = { item = b.id, need = b.count, have = 0 } end
+        places = BL.Places(entries)
+    end
     for _, b in ipairs(plan.buy) do
         local line = ("    %d %s"):format(b.count, CQ:Name(b.id))
         if b.each then line = line .. ": " .. (L["%s each"]):format(Money(b.each)) end
-        local src = PD and PD.Source and PD:Source(b.id)
+        local place = places[b.id] and BL.PlaceText(places[b.id])
+        local src = place or (PD and PD.Source and PD:Source(b.id))
         if src then line = line .. " - " .. src end
         AetherGuide.Out(line)
     end

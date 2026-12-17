@@ -29,6 +29,7 @@ function UnitCharacterPoints() return unspent end
 
 AetherGuideDB = nil
 UI.login()
+UI.classicLook() -- the classic dashboard and tracker, still a choice
 
 local D = Engine.Dashboard
 

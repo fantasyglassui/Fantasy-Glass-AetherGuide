@@ -1925,6 +1925,11 @@ AetherGuide:RegisterQuestNames({
     [4738] = "In Search of Menara Voidrender",
     [4739] = "In Search of Menara Voidrender",
     [4740] = "WANTED: Murkdeep!",
+})
+]])
+E:AddModuleChunk("AetherGuide_QuestNames", "QuestNames.lua#2", [[
+-- (continued: tools/build_modules.py split this file to load a piece a frame)
+AetherGuide:RegisterQuestNames({
     [4741] = "Wild Guardians",
     [4742] = "Seal of Ascension",
     [4743] = "Seal of Ascension",
@@ -3635,6 +3640,11 @@ AetherGuide:RegisterQuestNames({
     [94289] = "Craftsman's Writ: Gyromatic Micro-Adjuster",
     [94290] = "Craftsman's Writ: Mechanical Repair Kit",
     [94291] = "Craftsman's Writ: Dark Iron Bomb",
+})
+]])
+E:AddModuleChunk("AetherGuide_QuestNames", "QuestNames.lua#3", [[
+-- (continued: tools/build_modules.py split this file to load a piece a frame)
+AetherGuide:RegisterQuestNames({
     [94292] = "Craftsman's Writ: Comfortable Leather Hat",
     [94293] = "Craftsman's Writ: Guardian Cloak",
     [94294] = "Craftsman's Writ: Dusky Bracers",
@@ -6158,6 +6168,11 @@ AetherGuide:RegisterQuestLevels({
     [4882] = {59, 52},
     [4883] = {59, 52},
     [4901] = {59, 52},
+})
+]])
+E:AddModuleChunk("AetherGuide_QuestNames", "QuestNames.lua#4", [[
+-- (continued: tools/build_modules.py split this file to load a piece a frame)
+AetherGuide:RegisterQuestLevels({
     [4902] = {57, 52},
     [4903] = {60, 55},
     [4904] = {29, 25},

@@ -104,7 +104,7 @@ test("turning it on says hello with the version and what we take in", function()
     slash("share quests on")
     flush()
     local h = sentKind("GA:1^H^")
-    assert(#h >= 1 and h[#h].text:match(",1$"), "quests bit: " .. tostring(h[#h] and h[#h].text))
+    assert(#h >= 1 and h[#h].text:match(",1,%d+$"), "quests bit: " .. tostring(h[#h] and h[#h].text))
     slash("share quests off")
 end)
 
@@ -125,9 +125,9 @@ test("what arrives is checked: group, channel, size, format, rate", function()
     eq(GA.diag.Anna.refused.invalid, 1, "invalid counted")
     eq(GA:Receive("1^W^t~1429,1,1,", "Anna", "PARTY"), false, "a long kind must come in pieces")
     -- A newer format: the hello is read, the rest is noted and skipped.
-    eq(GA:Receive("2^H^9.0.0,3,extra", "Bo", "PARTY"), true, "newer hello read")
+    eq(GA:Receive("3^H^9.9.0,3,3,extra", "Bo", "PARTY"), true, "newer hello read")
     eq(GA.members.Bo.newer, true, "noted as newer")
-    eq(GA:Receive("2^O^10:1:0", "Bo", "PARTY"), false, "newer body skipped")
+    eq(GA:Receive("3^O^10:1:0", "Bo", "PARTY"), false, "newer body skipped")
     eq(GA.diag.Bo.refused.newer, 1, "counted as newer")
     -- Flood: at most RATE_MAX in the window.
     local ok = 0
@@ -393,6 +393,9 @@ test("8116 drafts: a revision of your own route goes out and updates the other c
     assert(o, "offered")
     eq(o.rel.kind, "update", "an update of our copy")
     eq(E:GetGuide("mine_route").steps[2].note, "Go on", "not changed before accepting")
+    slash("draft accept")
+    -- 9.0 (9255): the first accept shows what changes; the second keeps it.
+    eq(E:GetGuide("mine_route").steps[2].note, "Go on", "shown first, not replaced")
     slash("draft accept")
     eq(E:GetGuide("mine_route").steps[2].note, "Go further", "updated")
     local versions = AetherGuideDB.guideVersions and AetherGuideDB.guideVersions.mine_route

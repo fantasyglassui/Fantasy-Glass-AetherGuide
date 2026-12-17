@@ -45,7 +45,6 @@ SW.SCAN_GUIDES = 600       -- routes scanned for a quest when nothing faster is 
 SW.MAX_SCENARIOS = 8       -- test players in the before and after check
 SW.MAX_BOARD = 40          -- routes on the author dashboard
 SW.BOARD_AGE = 300         -- seconds the dashboard's home line is kept
-SW.MAX_UNDO_TEXT = 262144  -- a route bigger than this isn't kept for undo
 
 local function GS() return E.GuideStudio end
 local function Editor() return E.RouteEditor end
@@ -90,7 +89,10 @@ local function Refresh(ED)
 end
 
 -- The route a change goes into: the editor's draft. One of your routes not
--- in the editor is opened there first; a pack's route is refused.
+-- in the editor is opened there first. A route that isn't yours (a pack's)
+-- gets a copy of your own (9.0, 9031): the change goes into the copy, the
+-- route and your progress in it are left alone. Returns the draft and
+-- whether it is a new copy.
 function SW.Draft(target)
     local ED = Editor()
     if not ED then return nil, L["The route editor isn't loaded."] end
@@ -99,8 +101,16 @@ function SW.Draft(target)
     if type(target) == "table" then g = E:GetGuide(target.id) else g, isDraft = SP.FindRoute(target) end
     if not g then return nil, L["That route isn't loaded."] end
     if isDraft then return g end
-    if ED.work and (ED.work == g or ED.originalId == g.id) then return ED.work end
-    if not SP.IsOwn(g.id) then return nil, L["Only your own routes can be changed here. Copy it first with /ag edit."] end
+    if ED.work and (ED.work == g or ED.originalId == g.id or ED.copyOf == g.id) then return ED.work end
+    if not SP.IsOwn(g.id) then
+        if not ED.CopyOf then return nil, L["Only your own routes can be changed here. Copy it first with /ag edit."] end
+        local work, err = ED:CopyOf(g)
+        if not work then return nil, err end
+        local ok, why = SP.OpenDraft(work, nil)
+        if not ok then return nil, why end
+        ED.copyOf = g.id
+        return ED.work, true
+    end
     local ok, err = SP.OpenDraft(E:CopyRouteData(g), g.id)
     if not ok then return nil, err end
     ED.dirty = false
@@ -196,11 +206,117 @@ local function SetOf(list)
     return out
 end
 
+-- 9.0 (9032): what a field means, not how it is written. Text is trimmed
+-- and compared without case, numbers to 1/1000, a list as the set of what
+-- it holds (so { "MAGE" } and "MAGE" are the same), a table field by field.
+-- Returns a canonical string (nil for nothing). Pure.
+local function Canon(v, depth)
+    depth = depth or 0
+    local t = type(v)
+    if v == nil or v == false then return nil end -- false and absent mean the same
+    if t == "string" then
+        local s = v:gsub("^%s+", ""):gsub("%s+$", ""):gsub("%s+", " "):lower()
+        return s ~= "" and ("s:" .. s) or nil
+    elseif t == "number" then
+        if v ~= v then return nil end
+        return (("n:%.3f"):format(v):gsub("%.?0+$", ""))
+    elseif t == "boolean" then return v and "b:1" or "b:0"
+    elseif t == "table" then
+        if depth > 4 then return "t" end
+        local parts, n = {}, 0
+        for _ in pairs(v) do n = n + 1 end
+        if n == #v then -- a list: what it holds, in any order
+            for _, x in ipairs(v) do local c = Canon(x, depth + 1); if c then parts[#parts + 1] = c end end
+            table.sort(parts)
+            local out, last = {}, nil
+            for _, c in ipairs(parts) do if c ~= last then out[#out + 1] = c; last = c end end
+            if #out == 1 then return out[1] end
+            return #out > 0 and ("[" .. table.concat(out, ",") .. "]") or nil
+        end
+        for k, x in pairs(v) do
+            local c = Canon(x, depth + 1)
+            if c then parts[#parts + 1] = tostring(k) .. "=" .. c end
+        end
+        table.sort(parts)
+        return #parts > 0 and ("{" .. table.concat(parts, ",") .. "}") or nil
+    end
+    return nil
+end
+SW.Canon = Canon
+
+-- A value as a player reads it. Pure apart from L.
+local function Shown(v)
+    if v == nil then return L["(none)"] end
+    if type(v) == "boolean" then return v and L["yes"] or L["no"] end
+    if type(v) == "table" then
+        local out = {}
+        for _, x in ipairs(v) do out[#out + 1] = Clean(tostring(x)) end
+        if #out == 0 then
+            for k, x in pairs(v) do if type(x) ~= "table" then out[#out + 1] = Clean(tostring(k) .. " " .. tostring(x)) end end
+            table.sort(out)
+        end
+        return table.concat(out, ", ")
+    end
+    if type(v) == "number" then return (v % 1 == 0) and tostring(v) or ("%.1f"):format(v) end
+    return Clean(v)
+end
+SW.Shown = Shown
+
+-- Fields that decide whether a step is for this player or can be done now
+-- (besides who it's for, its path and what it waits for), and fields that
+-- say what the step asks for. Each with the words players see. Any other
+-- field a feature registered as a step condition (Registry.lua) counts as
+-- a condition too.
+SW.CONDITION_FIELDS = {
+    minLevel = L["level needed"], elite = L["elite"], groupSize = L["group size"], profession = L["profession"],
+    rep = L["reputation"], skillName = L["skill"], skillTarget = L["skill level"], minSkill = L["skill level"],
+    stageTarget = L["skill level"], wing = L["dungeon wing"], oneTime = L["once only"],
+}
+SW.OBJECTIVE_FIELDS = {
+    objective = L["objective"], objectiveSlot = L["objective"], objectiveType = L["objective"], itemId = L["item"],
+    item = L["item"], count = L["how many"], bossIndex = L["boss"], object = L["object"], objectName = L["object"],
+    factionId = L["faction"], standing = L["standing"], eventQuests = L["event quests"],
+}
+local NOT_CONDITIONS = { questId = true, choice = true, pre = true, class = true, race = true, faction = true }
+
+local function ConditionFields()
+    local out = {}
+    for k, label in pairs(SW.CONDITION_FIELDS) do out[k] = label end
+    for k in pairs(E.stepConditions or {}) do
+        if not NOT_CONDITIONS[k] and not out[k] and not SW.OBJECTIVE_FIELDS[k] then out[k] = k end
+    end
+    return out
+end
+
+local function SortedKeys(t)
+    local keys = {}
+    for k in pairs(t) do keys[#keys + 1] = k end
+    table.sort(keys)
+    return keys
+end
+
+-- Who a step is for, as a set per field, without case: "alliance|mage|".
+local function WhoCanon(s)
+    local parts = {}
+    for _, f in ipairs({ "faction", "class", "race" }) do parts[#parts + 1] = f .. "=" .. tostring(Canon(s[f])) end
+    return table.concat(parts, ";")
+end
+
+-- The step "the same step" means when only its objective changed: its type
+-- and quest. Pure.
+local function BaseKey(s)
+    local q = tonumber(s.questId) or 0
+    if q <= 0 then return nil end
+    return ("%s:q%d"):format(tostring(s.action), q)
+end
+
 -- What changed between two versions, by what it means for a player:
 -- { { kind, text, a, b } } and counts by kind. Kinds: moved, added, removed,
--- place, map, reworded, rewritten, note, who, waits, optional, warning,
--- questEarlier, questLater, questNew, questGone, route. Pure apart from
--- names and map sizes.
+-- place, map, reworded, rewritten, note, who, path, waits, condition,
+-- objective, optional, warning, questEarlier, questLater, questNew,
+-- questGone, route. A change in how something is written only (spacing,
+-- case, field order, a list in another order, map percent or 0-1, 40 or
+-- 40.0) is no change. Pure apart from names and map sizes.
 function SW.Meaning(ga, gb)
     local G = GS()
     local A, B = ga.steps or {}, gb.steps or {}
@@ -210,15 +326,20 @@ function SW.Meaning(ga, gb)
         items[#items + 1] = { kind = kind, text = text, a = a, b = b }
         counts[kind] = (counts[kind] or 0) + 1
     end
-    -- A step gone in one place and added in another is a move.
-    local goneByKey, pairsList, added = {}, {}, {}
+    -- A step gone in one place and added in another is a move; one gone and
+    -- one added for the same quest and step type is that step with another
+    -- objective.
+    local goneByKey, goneByBase, pairsList, added = {}, {}, {}, {}
     for _, r in ipairs(rows) do
         if r.kind == "gone" then
             local k = G.StepKey(A[r.a])
             goneByKey[k] = goneByKey[k] or {}
             table.insert(goneByKey[k], r)
+            local base = BaseKey(A[r.a])
+            if base then goneByBase[base] = goneByBase[base] or {}; table.insert(goneByBase[base], r) end
         end
     end
+    local unpaired = {}
     for _, r in ipairs(rows) do
         if r.kind == "added" then
             local list = goneByKey[G.StepKey(B[r.b])]
@@ -227,19 +348,34 @@ function SW.Meaning(ga, gb)
                 g.moved = true
                 pairsList[#pairsList + 1] = { a = g.a, b = r.b, moved = true }
             else
-                added[#added + 1] = r.b
+                unpaired[#unpaired + 1] = r
             end
         elseif r.kind == "same" or r.kind == "changed" then
             pairsList[#pairsList + 1] = { a = r.a, b = r.b }
         end
     end
+    for _, r in ipairs(unpaired) do
+        local base = BaseKey(B[r.b])
+        local g
+        for _, cand in ipairs(base and goneByBase[base] or {}) do
+            if not cand.moved and not cand.paired then g = cand; break end
+        end
+        if g then
+            g.paired = true
+            pairsList[#pairsList + 1] = { a = g.a, b = r.b }
+        else
+            added[#added + 1] = r.b
+        end
+    end
     for _, r in ipairs(rows) do
-        if r.kind == "gone" and not r.moved then
+        if r.kind == "gone" and not r.moved and not r.paired then
             item("removed", L["Step %d (%s) is gone."]:format(r.a, SP.Describe(A[r.a])), r.a, nil)
         end
     end
     for _, b in ipairs(added) do item("added", L["New step %d: %s."]:format(b, SP.Describe(B[b])), nil, b) end
     table.sort(pairsList, function(x, y) return x.b < y.b end)
+    local conditionFields = ConditionFields()
+    local conditionKeys, objectiveKeys = SortedKeys(conditionFields), SortedKeys(SW.OBJECTIVE_FIELDS)
     for _, p in ipairs(pairsList) do
         local a, b = A[p.a], B[p.b]
         local name = SP.Describe(b)
@@ -262,25 +398,67 @@ function SW.Meaning(ga, gb)
         elseif nc == "rewritten" then item("rewritten", L["Step %d's note says something new: %s"]:format(p.b, Clean(b.note)), p.a, p.b)
         elseif nc == "added" then item("note", L["Step %d has a note now: %s"]:format(p.b, Clean(b.note)), p.a, p.b)
         elseif nc == "removed" then item("note", L["Step %d's note was taken off."]:format(p.b), p.a, p.b) end
-        -- Who and what it waits for
-        local wa, wb = G.WhoTag(a, ga) or "", G.WhoTag(b, gb) or ""
-        if wa ~= wb then
-            item("who", wb ~= "" and L["Step %d is only for %s now."]:format(p.b, Clean(G.WhoText(b, gb) or wb))
+        -- Who it's for (side, class, race) and its path
+        if WhoCanon(a) ~= WhoCanon(b) then
+            local wb = G.WhoTag({ faction = b.faction, class = b.class, race = b.race }, gb)
+            item("who", wb and L["Step %d is only for %s now."]:format(p.b, Clean(wb))
                 or L["Step %d is for everyone now."]:format(p.b), p.a, p.b)
         end
+        if Canon(a.choice) ~= Canon(b.choice) then
+            local wb = b.choice ~= nil and G.WhoTag({ choice = b.choice }, gb) or nil
+            item("path", wb and L["Step %d is only on the path %s now."]:format(p.b, Clean(wb))
+                or L["Step %d is on every path now."]:format(p.b), p.a, p.b)
+        end
+        -- What it waits for and can't be done with
         local pa, pb = SetOf(a.pre), SetOf(b.pre)
-        for q in pairs(pb) do if not pa[q] then item("waits", L["Step %d waits for %s now."]:format(p.b, SP.QuestName(q)), p.a, p.b) end end
-        for q in pairs(pa) do if not pb[q] then item("waits", L["Step %d no longer waits for %s."]:format(p.b, SP.QuestName(q)), p.a, p.b) end end
+        for _, q in ipairs(SortedKeys(pb)) do if not pa[q] then item("waits", L["Step %d waits for %s now."]:format(p.b, SP.QuestName(q)), p.a, p.b) end end
+        for _, q in ipairs(SortedKeys(pa)) do if not pb[q] then item("waits", L["Step %d no longer waits for %s."]:format(p.b, SP.QuestName(q)), p.a, p.b) end end
+        -- How many of them it needs: all, or some ("1 of 2").
+        local function Need(s)
+            local n, of = tonumber(s.preNeed), #List(s.pre)
+            if not n or n >= of then return "all", of end
+            return n, of
+        end
+        local na = Need(a)
+        local nb, ofb = Need(b)
+        if na ~= nb and ofb > 0 then
+            item("waits", nb == "all" and L["Step %d needs all the quests it waits for now."]:format(p.b)
+                or L["Step %d needs only %d of the %d quests it waits for now."]:format(p.b, nb, ofb), p.a, p.b)
+        end
+        local xa, xb = SetOf(a.excl), SetOf(b.excl)
+        for _, q in ipairs(SortedKeys(xb)) do if not xa[q] then item("waits", L["Step %d can't be done once you have %s now."]:format(p.b, SP.QuestName(q)), p.a, p.b) end end
+        for _, q in ipairs(SortedKeys(xa)) do if not xb[q] then item("waits", L["Step %d can be done with %s again."]:format(p.b, SP.QuestName(q)), p.a, p.b) end end
+        -- Conditions and objectives
+        local said = {}
+        for _, k in ipairs(conditionKeys) do
+            local label = conditionFields[k]
+            if Canon(a[k]) ~= Canon(b[k]) and not said[label] then
+                said[label] = true
+                item("condition", L["Step %d's %s changed: %s, was %s."]:format(p.b, label, Shown(b[k]), Shown(a[k])), p.a, p.b)
+            end
+        end
+        said = {}
+        for _, k in ipairs(objectiveKeys) do
+            local label = SW.OBJECTIVE_FIELDS[k]
+            if Canon(a[k]) ~= Canon(b[k]) and not said[label] then
+                said[label] = true
+                item("objective", L["Step %d's %s changed: %s, was %s."]:format(p.b, label, Shown(b[k]), Shown(a[k])), p.a, p.b)
+            end
+        end
+        if tostring(a.action) ~= tostring(b.action) then
+            item("objective", L["Step %d is a %s step now, was %s."]:format(p.b, Clean(E.RouteEditor and E.RouteEditor.ActionName(b.action) or b.action),
+                Clean(E.RouteEditor and E.RouteEditor.ActionName(a.action) or a.action)), p.a, p.b)
+        end
         if (a.optional and true or false) ~= (b.optional and true or false) then
             item("optional", b.optional and L["Step %d is optional now."]:format(p.b) or L["Step %d isn't optional any more."]:format(p.b), p.a, p.b)
         end
-        if (a.warn or "") ~= (b.warn or "") then item("warning", L["Step %d's warning changed."]:format(p.b), p.a, p.b) end
+        if Canon(a.warn) ~= Canon(b.warn) then item("warning", L["Step %d's warning changed."]:format(p.b), p.a, p.b) end
     end
     -- Quests: new, gone, and taken in another order.
     local oa, alla = QuestOrder(ga)
     local ob, allb = QuestOrder(gb)
-    for q in pairs(allb) do if not alla[q] then item("questNew", L["%s is new in the route."]:format(SP.QuestName(q))) end end
-    for q in pairs(alla) do if not allb[q] then item("questGone", L["%s isn't in the route any more."]:format(SP.QuestName(q))) end end
+    for _, q in ipairs(SortedKeys(allb)) do if not alla[q] then item("questNew", L["%s is new in the route."]:format(SP.QuestName(q))) end end
+    for _, q in ipairs(SortedKeys(alla)) do if not allb[q] then item("questGone", L["%s isn't in the route any more."]:format(SP.QuestName(q))) end end
     local ca, cb = {}, {}
     for _, q in ipairs(oa) do if allb[q] then ca[#ca + 1] = q end end
     for _, q in ipairs(ob) do if alla[q] then cb[#cb + 1] = q end end
@@ -306,7 +484,8 @@ SW.MEANING_GROUPS = {
     { L["Quests"], { questNew = true, questGone = true, questEarlier = true, questLater = true } },
     { L["Places"], { place = true, map = true } },
     { L["Instructions"], { reworded = true, rewritten = true, note = true, warning = true } },
-    { L["Requirements"], { who = true, waits = true, optional = true } },
+    { L["Requirements"], { who = true, path = true, waits = true, condition = true, optional = true } },
+    { L["Objectives"], { objective = true } },
 }
 
 function SW.MeaningLines(ga, gb)
@@ -368,6 +547,12 @@ end
 
 SW.fixes = nil -- { guide, list, skipped }
 
+-- Is draft a new copy of guide (a route that isn't yours)?
+local function CopyNote(draft, guide)
+    local ED = Editor()
+    return ED and ED.work == draft and draft ~= guide and ED.copyOf ~= nil and ED.copyOf == guide.id
+end
+
 function SW.FixLines(guide, list)
     local lines = { Color("ffd966", Clean(guide.title or guide.id)), L["%d proposed fixes. Each one is only made when you apply it."]:format(#list), " " }
     for n, p in ipairs(list) do
@@ -383,6 +568,17 @@ end
 function SW:FixesCommand(rest)
     local word, arg = Trim(rest):match("^(%S*)%s*(.-)$")
     word = (word or ""):lower()
+    if word == "undo" then
+        -- The last fix taken back: the editor's undo, then the list again.
+        local ED = Editor()
+        local st = SW.fixes
+        if not (ED and st and ED.work and ED.work == st.guide) then return Say(L["There's no fix to take back."]) end
+        local ok, why = ED:Undo()
+        if not ok then return Say(why) end
+        if ED.Refresh then pcall(ED.Refresh) end
+        st.list = SW.Proposals(st.guide, st.skipped)
+        return Say(L["the last change to the draft is taken back. %d fixes left."]:format(#st.list))
+    end
     if word == "apply" or word == "skip" then
         local st = SW.fixes
         local n = tonumber(arg)
@@ -395,6 +591,7 @@ function SW:FixesCommand(rest)
         end
         local draft, err = SW.Draft(st.guide)
         if not draft then return Say(err) end
+        if CopyNote(draft, st.guide) then Say(L["%s isn't yours, so the fix goes into your own copy of it, %s. The route itself is left as it is."]:format(Clean(st.guide.title or st.guide.id), Clean(draft.id))) end
         -- Worked out again on the draft: the step may have changed since.
         local found
         for _, q in ipairs(SW.Proposals(draft, st.skipped)) do if q.key == p.key then found = q end end
@@ -411,7 +608,7 @@ function SW:FixesCommand(rest)
     local list = SW.Proposals(g, skipped)
     SW.fixes = { guide = g, list = list, skipped = skipped }
     SP.Show("AetherGuideStudioFixes", L["Proposed fixes"], { SW.FixLines(g, list) })
-    if #list > 0 then Say(L["/ag studio fixes apply <n> makes one in the draft, skip <n> leaves it out."]) end
+    if #list > 0 then Say(L["/ag studio fixes apply <n> makes one in the draft, skip <n> leaves it out, undo takes the last one back."]) end
     return list
 end
 
@@ -505,48 +702,12 @@ function SW.ReplaceLines(rows, applied)
     return out
 end
 
--- Replace across your routes. Keeps each route's text before, for undo.
--- Returns how many routes changed.
-function SW.ReplaceApply(rows, what)
-    local imported = type(AetherGuideDB) == "table" and AetherGuideDB.importedGuides or {}
-    local recorded = type(AetherGuideDB) == "table" and AetherGuideDB.recordedGuides or {}
-    local undo = { at = SP.Now(), what = Clean(what), routes = {} }
-    local n = 0
-    for _, r in ipairs(rows) do
-        if r.ok and r.guide then
-            local before = imported[r.id] or recorded[r.id]
-            if type(before) == "table" then before = E:ExportGuideToString(before) end
-            local ok, err = SP.SaveOwn(r.guide)
-            if ok then
-                n = n + 1
-                local after = imported[r.id]
-                if type(before) == "string" and #before <= SW.MAX_UNDO_TEXT and type(after) == "string" then
-                    undo.routes[#undo.routes + 1] = { id = r.id, before = before, after = after }
-                end
-            else
-                r.ok, r.why = false, Clean(err)
-            end
-        end
-    end
-    if n > 0 then SP.Store().undo = undo end
-    return n
-end
+-- Replace across your routes: saved with the batch edit's undo and audit
+-- trail (StudioPro.lua, 9033). Returns how many routes changed.
+function SW.ReplaceApply(rows, what) return SP.ApplyRows(rows, what, "replace") end
 
--- Take the last replace back. A route changed again since is left alone.
--- Returns restored, left.
-function SW.ReplaceUndo()
-    local s = SP.Store()
-    local undo = type(s.undo) == "table" and s.undo or nil
-    if not undo then return nil end
-    local imported = type(AetherGuideDB) == "table" and AetherGuideDB.importedGuides or {}
-    local done, left = 0, 0
-    for _, r in ipairs(type(undo.routes) == "table" and undo.routes or {}) do
-        local g = type(r) == "table" and imported[r.id] == r.after and E:ParseGuideString(r.before)
-        if g and SP.SaveOwn(g) then done = done + 1 else left = left + 1 end
-    end
-    s.undo = nil
-    return done, left
-end
+-- Take the last replace (or batch edit) back. Returns restored, left.
+function SW.ReplaceUndo() return SP.Rollback() end
 
 function SW:ReplaceCommand(rest)
     local arg = Trim(rest)
@@ -731,13 +892,16 @@ end
 ---------------------------------------------------------------------------
 -- Play a route through as one test player, with the test run's rules (the
 -- same as /ag tryroute and the scenarios). Returns { reached, quests,
--- length, yards, total }: steps reached, quests handed in, the walking
--- between steps on the same map (yards when every map's size is known).
+-- length, yards, total, keys, handed }: steps reached, quests handed in, the
+-- walking between steps on the same map (yards when every map's size is
+-- known), and (9.0, 9035) which steps were reached (by what makes two steps
+-- the same step, GuideStudio's StepKey: a list) and which quests were
+-- handed in (a sorted list). Pure apart from the quest data.
 function SW.Play(guide, sc)
     local G = GS()
     local sim = G.NewSim(E:CopyRouteData(guide), { faction = sc and sc.faction, class = sc and sc.class, race = sc and sc.race })
     if sc and SP.ApplyScenario then SP.ApplyScenario(sim, sc) end
-    local res = { reached = 0, quests = 0, length = 0, yards = true, total = #(guide.steps or {}) }
+    local res = { reached = 0, quests = 0, length = 0, yards = true, total = #(guide.steps or {}), keys = {}, handed = {} }
     local handed, prev = {}, nil
     local guard = 0
     while sim.idx and guard <= res.total do
@@ -745,10 +909,12 @@ function SW.Play(guide, sc)
         local i = sim.idx
         local s = sim.guide.steps[i]
         res.reached = res.reached + 1
+        res.keys[#res.keys + 1] = G.StepKey(s)
         local q = tonumber(s.questId) or 0
         if s.action == "TURNIN" and q > 0 and not handed[q] and (sim.taken[q] or sim.done[q]) then
             handed[q] = true
             res.quests = res.quests + 1
+            res.handed[#res.handed + 1] = q
         end
         if SP.Place(s) then
             local d, yards
@@ -762,11 +928,15 @@ function SW.Play(guide, sc)
         local after = G.SimNext(sim)
         if after and after <= i then break end
     end
+    table.sort(res.handed)
     return res
 end
 
--- The test players: your saved scenarios, else you and each side, class
--- and race either version names.
+-- The test players (9.0, 9035): your saved scenarios, else players made
+-- from the two versions alone, never from who you are, so the check gives
+-- the same answer for anyone who runs it: each side the routes are for,
+-- then (on the first side) each class and race they name, then each path
+-- after the first. Same order every time.
 function SW.Players(ga, gb)
     local saved = SP.Scenarios and SP.Scenarios() or {}
     local out = {}
@@ -774,26 +944,100 @@ function SW.Players(ga, gb)
         for i = 1, math.min(#saved, SW.MAX_SCENARIOS) do out[#out + 1] = saved[i] end
         return out
     end
-    local seen = {}
+    local G = GS()
+    local sides, seenSide = {}, {}
     for _, g in ipairs({ gb, ga }) do
-        for _, sc in ipairs(SP.DefaultScenarios(g)) do
-            local k = ("%s:%s:%s"):format(tostring(sc.faction), tostring(sc.class), tostring(sc.race))
-            if not seen[k] and #out < SW.MAX_SCENARIOS then seen[k] = true; out[#out + 1] = sc end
+        local f = g.faction
+        if (f == "Alliance" or f == "Horde") and not seenSide[f] then seenSide[f] = true; sides[#sides + 1] = f end
+    end
+    if #sides == 0 then sides = { "Alliance", "Horde" } end
+    local seen = {}
+    local function add(sc)
+        local k = ("%s:%s:%s:%s"):format(tostring(sc.faction), tostring(sc.class), tostring(sc.race), tostring(sc.paths[1]))
+        if seen[k] or #out >= SW.MAX_SCENARIOS then return end
+        seen[k] = true
+        local label = G.WhoTag({ faction = sc.faction, class = sc.class, race = sc.race }) or L["Anyone"]
+        if sc.paths[1] then
+            local _, _, o = G.FindOption(gb, sc.paths[1])
+            if not o then _, _, o = G.FindOption(ga, sc.paths[1]) end
+            label = L["%s, path %s"]:format(label, tostring(o and o.text or sc.paths[1]))
+        end
+        sc.name = label
+        out[#out + 1] = sc
+    end
+    for _, side in ipairs(sides) do add({ faction = side, done = {}, paths = {} }) end
+    local base = sides[1]
+    for _, g in ipairs({ gb, ga }) do
+        for _, st in ipairs(g.steps or {}) do
+            for _, c in ipairs(List(st.class)) do add({ faction = base, class = c, done = {}, paths = {} }) end
+            for _, r in ipairs(List(st.race)) do add({ faction = base, race = r, done = {}, paths = {} }) end
+        end
+    end
+    for _, g in ipairs({ gb, ga }) do
+        for _, c in ipairs(g.choices or {}) do
+            for i = 2, #(c.options or {}) do add({ faction = base, done = {}, paths = { c.options[i].id } }) end
         end
     end
     return out
 end
 
--- Both versions side by side: { players = { { name, before, after } },
--- before/after = { unreachable, stalled, score, blockers }, checks =
--- { { label, before, after } }, worse = bool }.
-function SW.Regress(ga, gb)
+-- Steps in a that b has fewer of (by StepKey, counted). Pure.
+local function Fewer(a, b)
+    local nb = {}
+    for _, k in ipairs(b) do nb[k] = (nb[k] or 0) + 1 end
+    local out = {}
+    for _, k in ipairs(a) do
+        if (nb[k] or 0) > 0 then nb[k] = nb[k] - 1 else out[#out + 1] = k end
+    end
+    return out
+end
+local function Missing(a, b)
+    local inB = {}
+    for _, q in ipairs(b) do inB[q] = true end
+    local out = {}
+    for _, q in ipairs(a) do if not inB[q] then out[#out + 1] = q end end
+    return out
+end
+
+-- Both versions side by side: { players = { { name, before, after, lost,
+-- gained, lostSteps, gainedSteps } }, before/after = { unreachable,
+-- stalled, score, blockers }, checks = { { label, before, after } },
+-- changed = { { player, kind, text } }, digest, worse = bool }. lost and
+-- gained are quests a player no longer hands in or hands in now; lostSteps
+-- and gainedSteps the steps they no longer reach or reach now. The digest
+-- is the outcome as one text: the same versions give the same digest on
+-- any computer, for any character (9.0, 9035).
+function SW.Regress(ga, gb, players)
     local G = GS()
-    local res = { players = {}, checks = {}, worse = false }
-    for _, sc in ipairs(SW.Players(ga, gb)) do
+    local res = { players = {}, checks = {}, changed = {}, worse = false }
+    local stepName = {}
+    for _, g in ipairs({ ga, gb }) do
+        for _, st in ipairs(g.steps or {}) do
+            local k = G.StepKey(st)
+            if not stepName[k] then stepName[k] = SP.Describe(st) end
+        end
+    end
+    local digest = {}
+    for _, sc in ipairs(players or SW.Players(ga, gb)) do
         local a, b = SW.Play(ga, sc), SW.Play(gb, sc)
-        res.players[#res.players + 1] = { name = sc.name, before = a, after = b }
-        if b.reached < a.reached or b.quests < a.quests then res.worse = true end
+        local p = { name = sc.name, before = a, after = b, lost = Missing(a.handed, b.handed), gained = Missing(b.handed, a.handed),
+            lostSteps = Fewer(a.keys, b.keys), gainedSteps = Fewer(b.keys, a.keys) }
+        res.players[#res.players + 1] = p
+        if b.reached < a.reached or b.quests < a.quests or #p.lost > 0 then res.worse = true end
+        for _, q in ipairs(p.lost) do
+            res.changed[#res.changed + 1] = { player = sc.name, kind = "questLost", text = L["%s no longer hands in %s."]:format(Clean(sc.name), SP.QuestName(q)) }
+        end
+        for _, q in ipairs(p.gained) do
+            res.changed[#res.changed + 1] = { player = sc.name, kind = "questGained", text = L["%s hands in %s now."]:format(Clean(sc.name), SP.QuestName(q)) }
+        end
+        for _, k in ipairs(p.lostSteps) do
+            res.changed[#res.changed + 1] = { player = sc.name, kind = "stepLost", text = L["%s no longer gets the step %s."]:format(Clean(sc.name), stepName[k] or k) }
+        end
+        for _, k in ipairs(p.gainedSteps) do
+            res.changed[#res.changed + 1] = { player = sc.name, kind = "stepGained", text = L["%s gets the step %s now."]:format(Clean(sc.name), stepName[k] or k) }
+        end
+        digest[#digest + 1] = ("%s|%d>%d|%d>%d|%s>%s|%s>%s"):format(tostring(sc.name), a.reached, b.reached, a.quests, b.quests,
+            table.concat(a.handed, ","), table.concat(b.handed, ","), table.concat(a.keys, ","), table.concat(b.keys, ","))
     end
     local function side(g)
         local sim = G.Simulate(g)
@@ -815,8 +1059,12 @@ function SW.Regress(ga, gb)
     for _, c in ipairs(E:GuideChecks()) do
         if (ca[c.id] or 0) ~= (cb[c.id] or 0) then
             res.checks[#res.checks + 1] = { label = c.label, before = ca[c.id] or 0, after = cb[c.id] or 0 }
+            digest[#digest + 1] = ("check %s %d>%d"):format(tostring(c.id), ca[c.id] or 0, cb[c.id] or 0)
         end
     end
+    digest[#digest + 1] = ("route %d>%d %d>%d %d>%d %s>%s"):format(res.before.unreachable, res.after.unreachable, res.before.stalled,
+        res.after.stalled, res.before.blockers, res.after.blockers, tostring(res.before.score), tostring(res.after.score))
+    res.digest = table.concat(digest, "\n")
     return res
 end
 
@@ -836,6 +1084,18 @@ function SW.RegressLines(ga, gb, res)
     }
     local n = tostring
     local function len(p) return SC.LengthText(p.length, p.yards) end
+    if #(res.changed or {}) > 0 then
+        lines[#lines + 1] = Color("ffd966", L["What turns out differently (%d)"]:format(#res.changed))
+        for i, c in ipairs(res.changed) do
+            if i > SW.MAX_SHOWN then lines[#lines + 1] = "  " .. L["...and %d more."]:format(#res.changed - SW.MAX_SHOWN); break end
+            local bad = c.kind == "questLost" or c.kind == "stepLost"
+            lines[#lines + 1] = "  " .. Color(bad and "ff7777" or "66ff99", c.text)
+        end
+        lines[#lines + 1] = " "
+    elseif res.changed then
+        lines[#lines + 1] = L["Every test player gets the same steps and quests in both versions."]
+        lines[#lines + 1] = " "
+    end
     for _, p in ipairs(res.players) do
         lines[#lines + 1] = Color("ffd966", Clean(p.name))
         lines[#lines + 1] = "  " .. L["Steps reached: %s"]:format(Arrow(p.before.reached, p.after.reached, n))
@@ -1160,7 +1420,7 @@ local HELP = {
     L["/ag studio board: your routes, their scores and what's ready to publish"],
     L["/ag studio score [route]: the route's score and what costs it points"],
     L["/ag studio rules: your rules for every route (add, remove, off, on, apply)"],
-    L["/ag studio fixes [route]: fixes the checks propose (apply <n>, skip <n>)"],
+    L["/ag studio fixes [route]: fixes the checks propose (apply <n>, skip <n>, undo)"],
     L["/ag studio changes [<route> to <route> || version <n>]: what changed for a player"],
     L["/ag studio regress [like changes]: both versions played through"],
     L["/ag studio replace <old> => <new>: across all your routes (apply, undo)"],

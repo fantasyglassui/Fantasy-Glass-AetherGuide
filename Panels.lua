@@ -39,6 +39,8 @@ local function RestorePosition(f, key, default)
     end
 end
 
+Panels.RestorePosition = RestorePosition
+
 -- opts = { name, key, title, width, height, point = { ... }, escCloses = true }
 function Panels:Create(opts)
     local f = CreateFrame("Frame", opts.name, UIParent, "BackdropTemplate")
@@ -69,6 +71,9 @@ function Panels:Create(opts)
     end
 
     RestorePosition(f, opts.key, opts.point)
+    -- Every window made, for the layout check (Windows.lua, 9264).
+    self.made = self.made or {}
+    self.made[#self.made + 1] = { key = opts.key, title = opts.title, frame = f, point = opts.point }
     if opts.escCloses ~= false and opts.name and type(UISpecialFrames) == "table" then
         table.insert(UISpecialFrames, opts.name)
     end

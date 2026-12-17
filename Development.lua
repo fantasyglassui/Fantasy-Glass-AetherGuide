@@ -73,6 +73,25 @@ function E:RestoreChoiceProgress(g,oldKey,oldApplicable)
     self:ClearStepFlags(g.id); self.passedPoint[g.id]=nil
     if db.activeGuideId==g.id then self:SelectGuide(g.id) end
 end
+-- 9.0 (9034): a route you edit keeps your place. Before the edited copy goes
+-- in, the layout your progress points into is noted (only when you have
+-- progress in it); after, ReconcileRouteLayout moves your step, skipped
+-- steps and path places with their steps, and rewinds to the first changed
+-- step where one is gone. Returns true when there was progress to carry.
+function E:NoteRouteLayoutBeforeEdit(g)
+    local db=AetherGuideCharDB
+    if not (db and type(g)=="table" and type(g.steps)=="table" and g.id) then return false end
+    local has=db.activeGuideId==g.id or (type(db.guideProgress)=="table" and db.guideProgress[g.id]~=nil)
+        or (type(db.skippedSteps)=="table" and db.skippedSteps[g.id]~=nil)
+    if not has then return false end
+    db.routeLayouts=db.routeLayouts or {}
+    db.routeLayouts[g.id]=self:RouteLayoutOf(g)
+    return true
+end
+function E:CarryRouteProgress(g)
+    if not g then return end
+    self:ReconcileRouteLayout(g)
+end
 function E:ResetEditedRouteProgress(id)
     local db=AetherGuideCharDB; if not db then return end
     for _,key in ipairs({"guideProgress","skippedSteps","skipGroups","choiceProgress","routeChoices","repeatLaps","routeLayouts"}) do
@@ -80,8 +99,10 @@ function E:ResetEditedRouteProgress(id)
     end
     self:ClearStepFlags(id); self.passedPoint[id]=nil; self.lastSkipped=nil
 end
-function E:MigrateDevelopmentState()
-    local db=AetherGuideCharDB; if not db then return end
+-- db: the character's saved table (AetherGuideCharDB unless a copy is given:
+-- the dry run of SavedUpgrade.lua, 9126).
+function E:MigrateDevelopmentState(db)
+    db=db or AetherGuideCharDB; if not db then return end
     if (tonumber(db.developmentSaveSchema) or 0)>=self.SAVE_SCHEMA_VERSION then return end
     for _,k in ipairs({"guideProgress","skippedSteps","skipGroups","choiceProgress","routeChoices","routeLayouts"}) do
         if type(db[k])~="table" then db[k]={} end
@@ -150,10 +171,25 @@ function E:ReconcileRouteLayout(g)
     -- once; otherwise it goes back to the first step that changed.
     local function anchor(i)
         i=tonumber(i) or 1
+        if i~=i or i==math.huge or i==-math.huge then i=1 end
+        i=math.max(1,math.min(math.floor(i),#old+1))
         local key=old[i]
-        if key and counts[key]==1 and oldCounts[key]==1 then return locations[key] end
-        if i>#old then return #new+1 end
-        return math.max(1,math.min(i,first,#new+1))
+        local target
+        if key and counts[key]==1 and oldCounts[key]==1 then target=locations[key]
+        elseif i>#old then target=#new+1
+        else target=math.max(1,math.min(i,first,#new+1)) end
+        -- A moved anchor must not silently pass a newly inserted step or a
+        -- previously unpassed step that moved ahead of it. Completed routes
+        -- also reopen at the first genuinely new or ambiguous step.
+        local passed={}
+        for j=1,i-1 do
+            local k=old[j]
+            if k and oldCounts[k]==1 and counts[k]==1 then passed[k]=true end
+        end
+        for j=first,target-1 do
+            if not passed[new[j]] then return j end
+        end
+        return target
     end
     local id=g.id
     if db.guideProgress and db.guideProgress[id] then db.guideProgress[id]=anchor(db.guideProgress[id]) end
@@ -161,7 +197,9 @@ function E:ReconcileRouteLayout(g)
     if db.skippedSteps then db.skippedSteps[id]=remap(db.skippedSteps[id]) end
     if db.skipGroups then db.skipGroups[id]=nil end -- plans contain positional dependencies; never reuse stale ones
     for _,state in pairs((db.choiceProgress or {})[id] or {}) do
-        state.anchor=anchor(state.anchor); state.skipped=remap(state.skipped); state.groups=nil
+        if type(state)=="table" then
+            state.anchor=anchor(state.anchor); state.skipped=remap(state.skipped); state.groups=nil
+        end
     end
     -- Each route path's own place (Branches.lua) moves the same way.
     for _,place in pairs(type(db.pathProgress)=="table" and type(db.pathProgress[id])=="table" and db.pathProgress[id] or {}) do
@@ -186,6 +224,7 @@ function E.Every(seconds,fn,frame)
     return {Cancel=function() frame:SetScript("OnUpdate",nil) end}
 end
 -- Shared bounded navigation scheduler: no catch-up burst after a long frame.
+E.ESSENTIAL_TASKS={tracker=true,trackerWhere=true,trackerLayout=true,trackerFade=true}
 local navTasks,navFrame={},nil
 function E:NavigationTiming()
     local out={}
@@ -234,10 +273,17 @@ function E:RunNavigationTasks(dt)
     end
     -- 8.2 (8242): timers of a system the player turned off (ProductSystems.lua) wait.
     local paused=self.pausedNavigationTasks
+    -- 9.0 (9124): a timer that keeps failing is turned off like a feature
+    -- (Foundation.lua's FeatureFailed), so it can't throw every frame; the
+    -- tracker's own timers are only reported.
+    local off=self.disabledFeatures
     for id,task in pairs(navTasks) do
         local ok,err=true,nil
-        if not (paused and paused[id]) then ok,err=pcall(RunTask,task,dt,onTaxi) end
-        if not ok then self:ReportError("navigation "..id,err) end
+        if not (paused and paused[id]) and not (off and off[id]) then ok,err=pcall(RunTask,task,dt,onTaxi) end
+        if not ok then
+            if self.ESSENTIAL_TASKS[id] or not self.FeatureFailed then self:ReportError("navigation "..id,err)
+            else self:FeatureFailed(id,err,"navigation "..id) end
+        end
     end
 end
 -- Cache static-only applicable indices by character identity and guide revision.
@@ -278,7 +324,7 @@ function E:NeedsCampaignForResume()
 end
 function E:IsHardcoreProfile(g)
     g=g or self:GetActiveGuide()
-    return self:GetSetting("hardcoreConservative")~=false and g and g.category=="Hardcore-safe route (12-60)" or false
+    return self:GetSetting("hardcoreConservative")~=false and g and (g.category=="Hardcore-safe route (12-60)" or g.category=="Hardcore duo route (12-60)") or false
 end
 E:RegisterSetting({key="hardcoreConservative",section="safety",default=true,label="Extra-careful Hardcore mode",tooltip="In hardcore guides, don't take or hand in quests for you, and keep the steps in strict order."})
 E:RegisterNoteLine("hardcoreProfile",function(s,g)

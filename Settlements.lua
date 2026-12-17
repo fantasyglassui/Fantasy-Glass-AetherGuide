@@ -367,6 +367,82 @@ function ST.SummaryLines(t)
     local lines = {}
     if #bits > 0 then lines[1] = (L["Services: %s."]):format(table.concat(bits, ", ")) end
     if t.side ~= "Both" then lines[#lines + 1] = (L["A %s town."]):format(t.side == "Horde" and L["Horde"] or L["Alliance"]) end
+    local cond = ST.ConditionLines(t, WI().Side())
+    if #cond > 0 then lines[#lines + 1] = (L["%d services have recorded conditions (/ag directory %s)."]):format(#cond, ST.Name(t)) end
+    return lines
+end
+
+---------------------------------------------------------------------------
+-- 9.0 (9226): when a service is open to you
+---------------------------------------------------------------------------
+-- Packs (or the data team) may record what a source documents about a
+-- service NPC being there for you:
+--   AetherGuide:RegisterServiceConditions({ [npcId] = { faction = "Alliance"|"Horde",
+--       quest = questId (done first), phase = "text", note = "text", source = "where it's documented" } })
+-- Only what is recorded is said; a phase can't be checked from here, so it
+-- is shown as a condition, never as met or unmet.
+ST.conditions = {}
+
+function AetherGuide:RegisterServiceConditions(t)
+    if type(t) ~= "table" then return 0 end
+    local n = 0
+    for id, c in pairs(t) do
+        id = tonumber(id)
+        if id and type(c) == "table" then
+            local row = {}
+            if c.faction == "Alliance" or c.faction == "Horde" then row.faction = c.faction end
+            if tonumber(c.quest) and tonumber(c.quest) > 0 then row.quest = math.floor(tonumber(c.quest)) end
+            if type(c.phase) == "string" and c.phase ~= "" then row.phase = c.phase:sub(1, 80) end
+            if type(c.note) == "string" and c.note ~= "" then row.note = c.note:sub(1, 120) end
+            if type(c.source) == "string" and c.source ~= "" then row.source = c.source:sub(1, 80) end
+            if (row.faction or row.quest or row.phase) and row.source then ST.conditions[id] = row; n = n + 1 end
+        end
+    end
+    return n
+end
+
+-- Whether a recorded condition is met: true, false, or nil when it can't be
+-- told here (a phase). Returns met, { { text, met } }.
+function ST.ConditionCheck(c, side, questDone)
+    if not c then return true, {} end
+    local parts, all = {}, true
+    if c.faction then
+        local met = side == nil and nil or side == c.faction
+        parts[#parts + 1] = { (L["for the %s only"]):format(c.faction == "Horde" and L["Horde"] or L["Alliance"]), met }
+        if met == false then all = false elseif met == nil and all then all = nil end
+    end
+    if c.quest then
+        local met = questDone and questDone(c.quest) or false
+        local okN, name = pcall(function() return E.QuestTitle and E:QuestTitle(c.quest) or nil end)
+        name = okN and type(name) == "string" and name or nil
+        parts[#parts + 1] = { (L["after the quest %s"]):format(name or ("#" .. c.quest)), met }
+        if not met then all = false end
+    end
+    if c.phase then
+        parts[#parts + 1] = { (L["only in phase: %s"]):format(c.phase), nil }
+        if all then all = nil end
+    end
+    return all, parts
+end
+
+-- Lines on the services of a town that have recorded conditions.
+function ST.ConditionLines(t, side)
+    local lines = {}
+    local done = function(q) return E.IsQuestDone and E:IsQuestDone(q) or false end
+    for _, sv in ipairs(t and t.services or {}) do
+        local c = ST.conditions[sv.id]
+        if c then
+            local met, parts = ST.ConditionCheck(c, side, done)
+            local bits = {}
+            for _, p in ipairs(parts) do
+                local mark = p[2] == true and L["met"] or p[2] == false and L["not met"] or L["can't check"]
+                bits[#bits + 1] = ("%s (%s)"):format(p[1], mark)
+            end
+            local state = met == true and L["open to you"] or met == false and L["not open to you yet"] or L["may be open to you"]
+            lines[#lines + 1] = (L["%s: %s - %s. Source: %s."]):format(sv.name or "?", state, table.concat(bits, ", "), c.source)
+            if c.note then lines[#lines] = lines[#lines] .. " " .. c.note end
+        end
+    end
     return lines
 end
 
@@ -392,6 +468,7 @@ function ST:ShowTown(t)
     end
     if not any then AetherGuide.Out("  " .. L["No services for your side in the data here."]) end
     if t.side ~= "Both" and side and t.side ~= side then AetherGuide.Out("  " .. L["This town isn't friendly to your side."]) end
+    for _, line in ipairs(ST.ConditionLines(t, side)) do AetherGuide.Out("  " .. line) end
     AetherGuide.Out("  " .. L["/ag directory <service> finds the nearest one: repair, inn, flight, food, a class or a profession."])
 end
 

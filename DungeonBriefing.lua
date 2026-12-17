@@ -121,7 +121,7 @@ function DC.QuestInfo(q, e, applies)
             if s.action == "ACCEPT" and not info.pickup then
                 info.pickup, info.minLevel, info.acceptStep, info.acceptGuide = s.note, tonumber(s.minLevel), s, g
             elseif s.action == "TURNIN" and not info.turnin then
-                info.turnin = s.note
+                info.turnin, info.turninStep = s.note, s
             elseif s.action == "COMPLETE" and not info.task then
                 info.task = s.note
             end
@@ -498,6 +498,9 @@ function DC:AfterFacts(after)
         end
         local DG = E.DungeonGear
         if DG and E:GetSetting("lootWishlist") ~= false then f.wishLeft = #DG:InDungeon(tonumber(g.instanceId)) end
+        -- 9.0 (9170): the way out (InstanceRoutes.lua).
+        local IR = E.InstanceRoutes
+        if IR and IR.ExitLine then f.exit = IR.ExitLine(g) end
     end
     local step, idx, guide = E:GetActiveStep()
     if step and guide and guide.kind ~= "walkthrough" then
@@ -531,6 +534,7 @@ function DC.AfterLines(f)
     if (f.wishLeft or 0) > 0 then
         out[#out + 1] = (L["%d wishlist drops still wait in %s (/ag wishlist here)."]):format(f.wishLeft, f.name)
     end
+    if f.exit then out[#out + 1] = f.exit end
     if f.nextStep and f.nextStep ~= "" then out[#out + 1] = (L["Next on your route: %s"]):format(f.nextStep) end
     return out
 end

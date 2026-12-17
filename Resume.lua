@@ -237,7 +237,14 @@ function RS:LoginLines(now)
     local days = BB and E:GetSetting("backFromBreak") and BB.BREAK_DAYS or nil
     local why = RS.Why(old, now or Now(), days)
     if not why then return nil end
-    return RS.Lines(old, why, now or Now(), self:Current(old))
+    local lines = RS.Lines(old, why, now or Now(), self:Current(old))
+    -- 9.0 (9157): after a long break, the campaign briefing too.
+    local CC = E.CampaignContinuity
+    if why == "long" and lines and CC and CC.BriefNow then
+        local ok, b = pcall(CC.BriefNow, CC)
+        for _, l in ipairs(ok and b and b.lines or {}) do lines[#lines + 1] = l end
+    end
+    return lines
 end
 
 function RS:Show(lines)
@@ -291,6 +298,9 @@ end)
 
 E:RegisterSlash("resume", function(rest)
     local word = tostring(rest or ""):lower():match("^%s*(%S*)")
+    -- 9.0 (9157): what's unfinished and the nearest step to carry on at.
+    local CC = E.CampaignContinuity
+    if word == "brief" and CC then return CC:SayBrief() end
     if word == "clear" then
         if type(AetherGuideCharDB) == "table" then AetherGuideCharDB.resumePoint = nil end
         RS.last = nil

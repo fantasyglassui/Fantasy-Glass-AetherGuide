@@ -347,6 +347,8 @@ end)
 ---------------------------------------------------------------------------
 local logRow
 CombatLogGetCurrentEventInfo = function() return unpack(logRow, 1, 20) end
+-- A client with an open combat log (9121: the journal needs it).
+if E.RecheckCapabilities then E:RecheckCapabilities() end
 local function Log(row) logRow = row; UI.fire("COMBAT_LOG_EVENT_UNFILTERED") end
 
 test("off by default: nothing is read or kept", function()

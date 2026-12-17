@@ -22,7 +22,8 @@ local L = E.L or setmetatable({}, { __index = function(_, k) return k end })
 local X = E.Extensions
 local API = {}
 E.API = API
-API.VERSION = 1
+API.VERSION = 3 -- 2 (9.0): GetDiagnostics, provider ids kept per extension, replace = true, CONTRACT
+                -- 3 (9.0, 9281-9285): requires, CheckRequirements, GetProviderBudget, GetDeprecations, GetIsolationReport
 API.MAX_TRUST = 0.6         -- outside facts never count as more than estimated
 API.MAX_REWARD = 0.8        -- outside suggestions can't push everything else down
 API.MAX_ITEMS = 10          -- suggestions per provider per ask
@@ -39,6 +40,16 @@ local function clamp(x, lo, hi)
 end
 local function finite(n) return type(n) == "number" and n == n and n ~= math.huge and n ~= -math.huge end
 local Clean = X and X.Clean or function(s) return type(s) == "string" and s or nil end
+
+-- An extension's own provider id: "ext:<extension>:<local id>" (9.0 F09).
+-- Two extensions can both use the local id "main"; each gets its own.
+local function ProviderId(name, localId)
+    local Asc = E.Ascension
+    return Asc and Asc.ExtensionId and Asc.ExtensionId(name, localId) or ("ext:" .. name .. ":" .. localId)
+end
+API.ProviderId = ProviderId
+-- What a registration may say about replacing its own earlier one.
+local function Opts(name, replace) return { extension = name, replace = replace == true } end
 
 -- A deep copy of plain data (no functions), at most `depth` levels down.
 local function Copy(v, depth)
@@ -57,10 +68,55 @@ end
 API.Copy = Copy
 
 -- Each public function takes its arguments with a dot (API.GetCurrentStep())
--- and with a colon (API:GetCurrentStep()) alike.
+-- and with a colon (API:GetCurrentStep()) alike. 9.0 (9037): API.CONTRACT
+-- names every one of them, in the order they come here; docs/API.md has a
+-- row for each (tests/developer_platform_test.lua checks both ways). The
+-- other functions on the table (API.INTERNAL) are AetherGuide's own helpers
+-- and aren't promised to stay.
+API.CONTRACT = {}
+API.INTERNAL = { CleanFields = true, CleanOpportunity = true, CleanWidgetItem = true, Copy = true, ProviderId = true, Deprecate = true }
+
+-- 9.0 (9284) Deprecations. API.DEPRECATED[name] = { since = "9.0",
+-- replacement = "OtherName" (or a sentence), removal = "11.0", note }.
+-- A deprecated function keeps working, unchanged, until its removal
+-- version, which is never inside the major version it was deprecated in.
+-- Each call is noted in the provider diagnostics as "deprecated" (registry
+-- "api"), under the calling extension when the first argument names one
+-- (GetDiagnostics(name) shows it), with the replacement and the removal.
+-- GetDeprecations() lists them; docs/API.md has a row for each under
+-- "Deprecations" (the test checks both ways).
+API.DEPRECATED = API.DEPRECATED or {}
+
+local function Major(v) return tonumber(tostring(v or ""):match("^(%d+)")) end
+
+-- Marks a public function deprecated. true, or false and why.
+function API.Deprecate(name, info)
+    if type(name) ~= "string" or type(info) ~= "table" then return false, "Deprecate expects a name and { since, replacement, removal }" end
+    local since, removal = Major(info.since), Major(info.removal)
+    if not since or not removal then return false, "since and removal must be versions like \"9.0\"" end
+    if removal <= since then return false, "removal must be in a later major version than since" end
+    if type(info.replacement) ~= "string" or info.replacement == "" then return false, "say what to use instead" end
+    API.DEPRECATED[name] = { since = tostring(info.since), replacement = info.replacement, removal = tostring(info.removal),
+        note = type(info.note) == "string" and info.note or nil }
+    return true
+end
+
+local function NoteDeprecated(name, d, first)
+    if not E.NoteProviderProblem then return end
+    local owner = type(first) == "string" and X and X:Get(first) and first or nil
+    local id = owner and ProviderId(owner, name) or ("api:" .. name)
+    E:NoteProviderProblem("api", id, "deprecated", ("%s is deprecated since %s and goes in %s; use %s"):format(name, d.since, d.removal, d.replacement))
+end
+
 local function Public(name, fn)
+    if not API[name] then API.CONTRACT[#API.CONTRACT + 1] = name end
     API[name] = function(first, ...)
-        if first == API then return fn(...) end
+        local d = API.DEPRECATED[name]
+        if first == API then
+            if d then NoteDeprecated(name, d, (...)) end
+            return fn(...)
+        end
+        if d then NoteDeprecated(name, d, first) end
         return fn(first, ...)
     end
 end
@@ -70,19 +126,28 @@ local function Ext(owner)
     if not X then return nil, "extensions are not available" end
     if type(owner) ~= "string" then return nil, "the first argument is your add-on's name" end
     local ext = X:Get(owner)
-    if ext then return ext end
-    return X:Register({ name = owner })
+    if not ext then
+        local why
+        ext, why = X:Register({ name = owner }, true)
+        if not ext then return nil, why end
+    end
+    -- 9.0 (9036): an extension that needs a newer AetherGuide adds nothing.
+    if ext.blocked == "requires" then return nil, "this extension needs " .. tostring(ext.needs or "?") .. ", which isn't here, so nothing it adds is used" end
+    if ext.blocked then return nil, "this extension needs a newer AetherGuide (" .. tostring(ext.needs or "?") .. "), so nothing it adds is used" end
+    return ext
 end
 
 ---------------------------------------------------------------------------
 -- About AetherGuide (8150 too)
 ---------------------------------------------------------------------------
 Public("GetVersion", function()
-    return { api = API.VERSION, addon = E.PRODUCT_VERSION, engine = E.ENGINE_VERSION, routeFormat = E.ROUTE_SCHEMA_VERSION }
+    return { api = API.VERSION, addon = E.PRODUCT_VERSION, build = E.BuildId and (E:BuildId()) or E.PRODUCT_VERSION,
+        engine = E.ENGINE_VERSION, routeFormat = E.ROUTE_SCHEMA_VERSION }
 end)
 
 API.CAPABILITIES = { "guides", "steps", "progress", "opportunities", "knowledge", "entities", "confidence",
-    "extensions", "dataProviders", "recommendationProviders", "homeWidgets", "guideValidation", "theme", "events" }
+    "extensions", "dataProviders", "recommendationProviders", "homeWidgets", "guideValidation", "theme", "events", "diagnostics",
+    "requirements", "budgets", "deprecations", "isolationReports" }
 
 local function Theme()
     local cfg = E.GetGlassConfig and E.GetGlassConfig() or {}
@@ -96,7 +161,7 @@ Public("GetTheme", Theme)
 Public("GetProduct", function()
     local caps = {}
     for _, c in ipairs(API.CAPABILITIES) do caps[c] = true end
-    return { name = "AetherGuide", title = "AetherGuide", version = E.PRODUCT_VERSION, api = API.VERSION,
+    return { name = "AetherGuide", title = "AetherGuide", version = E.PRODUCT_VERSION, build = E.BuildId and (E:BuildId()) or nil, api = API.VERSION,
         capabilities = caps, theme = Theme() }
 end)
 
@@ -270,7 +335,7 @@ local function Handle(name)
     local h = { name = name }
     function h:IsOn() return X:IsOn(name) end
     function h:AddData(id, def) return API.RegisterDataProvider(name, id, def) end
-    function h:AddRecommendations(id, fn) return API.RegisterRecommendationProvider(name, id, fn) end
+    function h:AddRecommendations(id, fn, opts) return API.RegisterRecommendationProvider(name, id, fn, opts) end
     function h:AddHomeWidget(def) return API.RegisterHomeWidget(name, def) end
     function h:AddGuide(guide) return API.RegisterGuide(name, guide) end
     function h:On(event, fn) return API.OnEvent(name, event, fn) end
@@ -292,7 +357,63 @@ end)
 
 Public("IsExtensionOn", function(name) return X and X:IsOn(name) or false end)
 
+-- What went wrong with your providers this session (9.0 F10): newest first,
+-- { registry, id, problem = "duplicate"|"error"|"rejected", detail, count,
+--   first, last, hint }. Without a name: every extension's.
+Public("GetDiagnostics", function(name)
+    if not E.ProviderDiagnostics then return {} end
+    if name ~= nil and type(name) ~= "string" then return nil, "GetDiagnostics expects your add-on's name or nothing" end
+    local out = {}
+    for _, d in ipairs(E:ProviderDiagnostics(name)) do
+        if d.owner then out[#out + 1] = d end
+    end
+    return out
+end)
+
 Public("ListExtensions", function() return X and Copy(X:Rows(), 3) or {} end)
+
+-- 9.0 (9281): what a requires list would find here, without registering:
+-- { ok, missing = { names }, services, client, optional = { { name, ok } } }.
+Public("CheckRequirements", function(requires)
+    if not X then return nil, "extensions are not available" end
+    if type(requires) ~= "table" then return nil, "CheckRequirements expects { services = { ... }, client = { ... }, optional = { ... } }" end
+    local bad = X.CheckDef({ requires = requires })
+    if bad then return nil, bad end
+    return Copy(X.Manifest(requires), 3)
+end)
+
+-- 9.0 (9283): time and results per provider this session, most time first:
+-- { registry, id, calls, results, ms, maxMs, avgMs }. Without a name: every
+-- extension's (never AetherGuide's own).
+Public("GetProviderBudget", function(name)
+    if name ~= nil and type(name) ~= "string" then return nil, "GetProviderBudget expects your add-on's name or nothing" end
+    if not E.ProviderBudgets then return {} end
+    local out = {}
+    for _, b in ipairs(E:ProviderBudgets(name)) do
+        if b.owner then out[#out + 1] = { registry = b.registry, id = b.id, calls = b.calls, results = b.results, ms = b.ms, maxMs = b.maxMs, avgMs = b.avgMs } end
+    end
+    return out
+end)
+
+-- 9.0 (9284): every deprecated function: { { name, since, replacement, removal, note } }, by name.
+Public("GetDeprecations", function()
+    local out = {}
+    for name, d in pairs(API.DEPRECATED) do
+        out[#out + 1] = { name = name, since = d.since, replacement = d.replacement, removal = d.removal, note = d.note }
+    end
+    table.sort(out, function(a, b) return a.name < b.name end)
+    return out
+end)
+
+-- 9.0 (9285): your extension's isolation report, lines of plain text with
+-- private values taken out, or nil and a reason.
+Public("GetIsolationReport", function(name)
+    if not X then return nil, "extensions are not available" end
+    if type(name) ~= "string" then return nil, "GetIsolationReport expects your add-on's name" end
+    local lines = X:IsolationReport(name)
+    if not lines then return nil, "no extension called " .. name end
+    return lines
+end)
 
 ---------------------------------------------------------------------------
 -- Facts from other add-ons (8143)
@@ -322,7 +443,8 @@ function API.CleanFields(fields)
     return any and out or nil
 end
 
--- def = { kinds = { "quest", "npc" } or { quest = true }, get = function(kind, id), trust = 0..0.6 }
+-- def = { kinds = { "quest", "npc" } or { quest = true }, get = function(kind, id), trust = 0..0.6,
+--         replace = true to replace your own provider with this id }
 Public("RegisterDataProvider", function(owner, id, def)
     local ext, why = Ext(owner)
     if not ext then return false, why end
@@ -337,13 +459,15 @@ Public("RegisterDataProvider", function(owner, id, def)
     end
     if n == 0 then return false, "kinds is empty" end
     local trust = clamp(def.trust, 0, API.MAX_TRUST) or 0.5
-    local get = X:Wrap(ext.name, def.get)
-    local ok = E:RegisterEntitySource("ext:" .. ext.name .. ":" .. id, {
+    local sid = ProviderId(ext.name, id)
+    local get = X:Wrap(ext.name, def.get, { "entity", sid })
+    local ok = E:RegisterEntitySource(sid, {
         kinds = kinds, trust = trust, build = def.build,
         get = function(kind, eid) return API.CleanFields(get(kind, eid)) end,
-    })
-    if ok then ext.provides.data = ext.provides.data + 1 end
-    return ok
+    }, Opts(ext.name, def.replace))
+    if not ok then return false, "you already have a data provider called " .. id .. "; pass replace = true to replace it" end
+    ext.provides.data = ext.provides.data + 1
+    return true
 end)
 
 ---------------------------------------------------------------------------
@@ -369,15 +493,16 @@ end
 
 -- fn(ctx) returns a list of { title, why, kind, minutes, difficulty, reward,
 -- relevance, id, command = "/ag ...", onClick = function() }.
-Public("RegisterRecommendationProvider", function(owner, id, fn)
+-- opts = { replace = true } replaces your own provider with this id.
+Public("RegisterRecommendationProvider", function(owner, id, fn, opts)
     local ext, why = Ext(owner)
     if not ext then return false, why end
     if type(id) ~= "string" or not X.ValidName(id) then return false, "the provider id must be 1-48 letters, digits, spaces, _ - or ." end
     if type(fn) ~= "function" then return false, "RegisterRecommendationProvider expects a function(ctx)" end
     if not E.RegisterOpportunitySource then return false, "suggestions are not available" end
     local name = ext.name
-    local sid = "ext:" .. name .. ":" .. id
-    local call = X:Wrap(name, fn)
+    local sid = ProviderId(name, id)
+    local call = X:Wrap(name, fn, { "opportunity", sid })
     local ok = E:RegisterOpportunitySource(sid, function(ctx)
         local c = type(ctx) == "table" and { level = ctx.level, map = ctx.map, x = ctx.x, y = ctx.y, minutes = ctx.minutes, limit = ctx.limit } or {}
         local list = call(c)
@@ -389,11 +514,12 @@ Public("RegisterRecommendationProvider", function(owner, id, fn)
             if clean then out[#out + 1] = clean end
         end
         return out
-    end)
+    end, Opts(name, type(opts) == "table" and opts.replace))
+    if not ok then return false, "you already have a recommendation provider called " .. id .. "; pass { replace = true } to replace it" end
     local AD = E.AdventureDirector
-    if ok and AD and AD.SOURCE_NAMES then AD.SOURCE_NAMES[sid] = (L["%s (another add-on)"]):format(ext.title) end
-    if ok then ext.provides.recommendations = ext.provides.recommendations + 1 end
-    return ok
+    if AD and AD.SOURCE_NAMES then AD.SOURCE_NAMES[sid] = (L["%s (another add-on)"]):format(ext.title) end
+    ext.provides.recommendations = ext.provides.recommendations + 1
+    return true
 end)
 
 ---------------------------------------------------------------------------
@@ -418,7 +544,9 @@ function API.CleanWidgetItem(item, name)
     if type(item.onClick) == "function" then
         out.click = X:Wrap(name, item.onClick)
     elseif cmd then
+        -- A row still on screen after its add-on was turned off does nothing (9038).
         out.click = function()
+            if not X:IsOn(name) then return end
             local KC = E.KnowledgeCenter
             if KC and KC.RunCommand then KC.RunCommand(cmd) end
         end
@@ -426,7 +554,8 @@ function API.CleanWidgetItem(item, name)
     return out
 end
 
--- def = { id, title, order = 83..99, items = function() return { "text" or { text, tip, icon, command, onClick }, ... } end }
+-- def = { id, title, order = 83..99, items = function() return { "text" or { text, tip, icon, command, onClick }, ... } end,
+--         replace = true to replace your own row with this id }
 Public("RegisterHomeWidget", function(owner, def)
     local ext, why = Ext(owner)
     if not ext then return false, why end
@@ -438,9 +567,18 @@ Public("RegisterHomeWidget", function(owner, def)
     local D = E.Dashboard
     if not (D and D.AddHomeSection) then return false, "the dashboard is not available" end
     local name = ext.name
-    local items = X:Wrap(name, def.items)
+    local wid = ProviderId(name, id)
+    ext.widgets = ext.widgets or {}
+    if ext.widgets[id] and def.replace ~= true then
+        if E.NoteProviderProblem then E:NoteProviderProblem("widget", wid, "duplicate", "") end
+        return false, "you already have a home row called " .. id .. "; pass replace = true to replace it"
+    end
+    local items = X:Wrap(name, def.items, { "widget", wid })
     local order = math.floor(clamp(def.order, API.WIDGET_ORDER[1], API.WIDGET_ORDER[2]) or 95)
-    D:AddHomeSection({ id = "ext:" .. name .. ":" .. id, order = order, head = title, addon = name,
+    local fresh = not ext.widgets[id]
+    ext.widgets[id] = true
+    ext.widgetDefs = ext.widgetDefs or {}
+    local section = { id = wid, order = order, head = title, addon = name,
         items = function(entries)
             local list = items()
             local out = {}
@@ -451,10 +589,27 @@ Public("RegisterHomeWidget", function(owner, def)
                 if clean then out[#out + 1] = clean end
             end
             return out
-        end })
-    ext.provides.widget = ext.provides.widget + 1
+        end }
+    ext.widgetDefs[id] = section
+    -- On the home only while the extension is on (9038): see EXTENSION_CHANGED below.
+    if X:IsOn(name) or not D.RemoveHomeSection then D:AddHomeSection(section) end
+    if fresh then ext.provides.widget = ext.provides.widget + 1 end
     return true
 end)
+
+-- An extension turned off takes its rows off the home (and out of
+-- Customize); turned back on, they come back where they were.
+if E.RegisterCallback then
+    E:RegisterCallback("EXTENSION_CHANGED", function(name, on)
+        local ext = X and X:Get(name)
+        local D = E.Dashboard
+        if not (ext and ext.widgetDefs and D and D.AddHomeSection) then return end
+        for _, section in pairs(ext.widgetDefs) do
+            if on then D:AddHomeSection(section)
+            elseif D.RemoveHomeSection then D:RemoveHomeSection(section.id) end
+        end
+    end)
+end
 
 ---------------------------------------------------------------------------
 -- Guides from other add-ons, and checking a guide (8146)

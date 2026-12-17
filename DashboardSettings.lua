@@ -235,21 +235,133 @@ local function Visible(row)
     return ok and on and true or false
 end
 
+---------------------------------------------------------------------------
+-- Pinned commands (9263): the /ag commands you use most, pinned from the
+-- Commands section (or /ag panel pin <word>), at the top of that section,
+-- in the side panel and in a row on the dashboard's home. Each says when it
+-- won't do much now (not in a group, not in an instance, in combat, its part
+-- of AetherGuide turned off); that is advice only, the command still runs.
+-- Pinning only runs a command when you click it. Saved account wide in
+-- AetherGuideDB.pinnedCommands, at most S.PIN_MAX words.
+---------------------------------------------------------------------------
+S.PIN_MAX = 8
+S.GROUP_WORDS = { party = true, sendstep = true, groupsync = true, raidcheck = true, signup = true, council = true }
+S.INSTANCE_WORDS = { bosscard = true, encounter = true, instance = true }
+S.NOT_IN_COMBAT = { keys = true, reset = true, safemode = true, repair = true }
+
+local function Known(word)
+    local Help = E.SlashHelp
+    return type(word) == "string" and Help and Help:Line(word) ~= nil
+end
+
+-- The pinned words, cleaned: known commands, no repeats, at most PIN_MAX.
+function S.Pins()
+    local db = DB()
+    local list = db and db.pinnedCommands
+    if type(list) ~= "table" then return {} end
+    local out, seen = {}, {}
+    for _, w in ipairs(list) do
+        if type(w) == "string" and not seen[w] and Known(w) and #out < S.PIN_MAX then seen[w] = true; out[#out + 1] = w end
+    end
+    if db then db.pinnedCommands = out end
+    return out
+end
+
+function S.IsPinned(word)
+    for _, w in ipairs(S.Pins()) do if w == word then return true end end
+    return false
+end
+
+-- Pin or unpin a word: true, or false and why ("unknown", "full").
+function S.SetPinned(word, on)
+    word = tostring(word or ""):lower():gsub("^%s*/?ag%s+", ""):gsub("^%s+", ""):gsub("%s+$", "")
+    local db = DB()
+    if not db then return false, "unknown" end
+    local pins = S.Pins()
+    if on then
+        if not Known(word) then return false, "unknown" end
+        if S.IsPinned(word) then return true end
+        if #pins >= S.PIN_MAX then return false, "full" end
+        pins[#pins + 1] = word
+    else
+        for i = #pins, 1, -1 do if pins[i] == word then table.remove(pins, i) end end
+    end
+    db.pinnedCommands = pins
+    E:FireEvent("PINNED_COMMANDS_CHANGED")
+    return true
+end
+function S.TogglePin(word) return S.SetPinned(word, not S.IsPinned(word)) end
+
+-- Where you are, for the hints: { combat, group, instance }.
+function S.PinContext()
+    local P = E.Plain
+    local inside = IsInInstance and P(IsInInstance())
+    return {
+        combat = InCombatLockdown and P(InCombatLockdown()) == true or false,
+        group = IsInGroup and P(IsInGroup()) == true or false,
+        instance = inside == true,
+    }
+end
+
+-- Why a command won't do much now, or nil. ctx: S.PinContext(). Pure but
+-- for which parts of AetherGuide are on.
+function S.Availability(word, ctx)
+    ctx = ctx or {}
+    local PS = E.ProductSystems
+    local sys = PS and PS.ForWord and PS:ForWord(word)
+    if sys and PS:IsOff(sys) then
+        return (L["Turned off: /ag setup on %s turns it back on."]):format(sys)
+    end
+    if ctx.combat and S.NOT_IN_COMBAT[word] then return L["Waits until the fight is over."] end
+    if S.GROUP_WORDS[word] and not ctx.group then return L["Only does something in a group."] end
+    if S.INSTANCE_WORDS[word] and not ctx.instance then return L["Only does something in a dungeon or raid."] end
+    return nil
+end
+
+-- Run a command as if typed.
+function S.RunCommand(word)
+    local run = SlashCmdList and SlashCmdList.AETHERGUIDE
+    if run then run(word) end
+end
+
+-- The pinned commands with their hints: { { word, label, help, hint } }.
+function S.Palette(ctx)
+    ctx = ctx or S.PinContext()
+    local Help = E.SlashHelp
+    local out = {}
+    for _, w in ipairs(S.Pins()) do
+        out[#out + 1] = { word = w, label = "/ag " .. w, help = Help and Help:Line(w) or "", hint = S.Availability(w, ctx) }
+    end
+    return out
+end
+
 -- The Commands section: every /ag command, by topic, with a Run button (the
--- same as typing it; one that needs more words says what to add).
+-- same as typing it; one that needs more words says what to add). Pinned
+-- commands come first, with their hints; each row can be pinned or unpinned.
 function S.CommandRows()
     local out = {}
     local Help = E.SlashHelp
     if not Help then return out end
+    local ctx = S.PinContext()
+    local topicOf = {}
+    for _, t in ipairs(Help:Topics()) do for _, word in ipairs(t.words) do topicOf[word] = t end end
+    local function Row(word, t, pinned)
+        local line = Help:Line(word) or ""
+        local hint = pinned and S.Availability(word, ctx) or nil
+        return { id = "cmd:" .. word, kind = "action", section = "commands",
+            label = "/ag " .. word, button = L["Run"],
+            tip = (pinned and ((hint or L["Pinned"]) .. "  ·  ") or "") .. L[t.label] .. ": " .. line,
+            pinned = pinned or nil, hint = hint,
+            pin = { get = function() return S.IsPinned(word) end, toggle = function() return S.TogglePin(word) end },
+            run = function() S.RunCommand(word) end }
+    end
+    local pinned = {}
+    for _, w in ipairs(S.Pins()) do
+        if topicOf[w] then pinned[w] = true; out[#out + 1] = Row(w, topicOf[w], true) end
+    end
     for _, t in ipairs(Help:Topics()) do
         for _, word in ipairs(t.words) do
-            local line = Help:Line(word) or ""
-            out[#out + 1] = { id = "cmd:" .. word, kind = "action", section = "commands",
-                label = "/ag " .. word, tip = L[t.label] .. ": " .. line, button = L["Run"],
-                run = function()
-                    local run = SlashCmdList and SlashCmdList.AETHERGUIDE
-                    if run then run(word) end
-                end }
+            if not pinned[word] then out[#out + 1] = Row(word, t, false) end
         end
     end
     return out
@@ -312,6 +424,32 @@ function S.Search(query)
     end
     return out
 end
+
+-- The pinned commands on the dashboard's home, after Favorites and recent.
+do
+    local D = E.Dashboard
+    if D and D.AddHomeSection then
+        D:AddHomeSection({ id = "pinnedCommands", order = 12, head = L["Pinned commands"], items = function()
+            local out = {}
+            for _, p in ipairs(S.Palette()) do
+                local pal = p
+                out[#out + 1] = { text = pal.label .. (pal.hint and " *" or ""), icon = "Interface\\Icons\\INV_Misc_Note_01",
+                    tip = function()
+                        local lines = { { text = pal.help } }
+                        if pal.hint then lines[#lines + 1] = { text = pal.hint, color = "gold" } end
+                        return pal.label, lines
+                    end,
+                    click = function() S.RunCommand(pal.word) end,
+                    rightClick = function() S.SetPinned(pal.word, false); if D.Refresh then D:Refresh() end end }
+            end
+            return out
+        end })
+    end
+end
+E:RegisterCallback("PINNED_COMMANDS_CHANGED", function()
+    local SP = E.SidePanel
+    if SP and SP.Refresh then pcall(SP.Refresh, SP) end
+end)
 
 ---------------------------------------------------------------------------
 -- The inspector, as actions in Other

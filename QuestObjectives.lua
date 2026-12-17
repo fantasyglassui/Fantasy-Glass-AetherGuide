@@ -295,6 +295,16 @@ function QM.Explain(q, look)
         obj[#obj + 1] = L["The quest data lists no objectives: it's likely a delivery or a talk, so take it to whoever it names."]
     end
 
+    -- 9.0 (9141): how each kind of objective counts (QuestState.lua).
+    local QS = E.QuestState
+    if QS and QS.Adapt then
+        local kinds = QS.KindLines(QS.Adapt(q, look))
+        if #kinds > 0 then
+            local how = section(L["How each objective counts:"])
+            for _, l in ipairs(kinds) do how[#how + 1] = l end
+        end
+    end
+
     -- Where it ends.
     local fin = section(L["To finish:"])
     local ender = look.ender and look.ender(q)
@@ -427,17 +437,35 @@ function QM:ItemPlan(q)
     look.map = map or look.map
     look.item = QM.Item
     local log = QM.LogObjectives(q)
+    local BL = E.BuyList
     local out = {}
     for _, i in ipairs(QM.NeededItems(f)) do
         local name = QM.ItemName(i)
         local need
-        for _, o in ipairs(log) do
-            if o.need and o.text:lower():find(name:lower(), 1, true) then need = o.need end
+        -- 9.0: how many from the quest log, else the quest data's count.
+        if BL then
+            local game = GetItemInfo and Plain((GetItemInfo(i)))
+            need = BL.QuestItemNeed(i, { name, type(game) == "string" and game or nil }, log, f, nil)
+        else
+            for _, o in ipairs(log) do
+                if o.need and o.text:lower():find(name:lower(), 1, true) then need = o.need end
+            end
         end
-        out[#out + 1] = { item = i, name = name, have = ItemCount(i), need = need, sources = QM.Sources(i, look, yardsTo) }
+        local row = { item = i, name = name, have = ItemCount(i), need = need, sources = QM.Sources(i, look, yardsTo) }
+        -- Whether it can be bought: a vendor, or the Auction House when the
+        -- game says it can be traded (with the last price you saw).
+        if BL then
+            local bind = BL.ItemBind(i)
+            row.buy = BL.Kind(QM.Item(i), bind, BL.VendorSells(i))
+            if row.buy == "auction" then row.price, row.days = BL.AuctionPrice(i) end
+        end
+        out[#out + 1] = row
     end
     return out
 end
+
+-- 9.0 Items to buy: BuyList.lua (E.BuyList) has the lists of what to buy
+-- for quests and steps, and keeps the QM names the Guides page uses.
 
 function QM:SayItems(q, go)
     local plan = self:ItemPlan(q)
@@ -453,6 +481,10 @@ function QM:SayItems(q, go)
             if i > QM.SHOW then AetherGuide.Out("    " .. (L["... and %d more."]):format(#p.sources - QM.SHOW)); break end
             AetherGuide.Out("    " .. QM.SourceText(s))
             if not first and s.map and not (p.need and (p.have or 0) >= p.need) then first = s end
+        end
+        local BL = E.BuyList
+        if BL and p.buy == "auction" and not (p.need and (p.have or 0) >= p.need) then
+            AetherGuide.Out("    " .. BL.PlaceText({ kind = "auction", price = p.price, days = p.days }))
         end
     end
     AetherGuide.Out("  " .. L["Sources come from the quest data; it has no drop rates, so none are given."])

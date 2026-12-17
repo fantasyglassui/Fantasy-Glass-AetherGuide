@@ -64,7 +64,16 @@ function E:StableStepIdentity(step)
 end
 
 -- Verification tracks edits even when an authored step keeps its ID.
+-- Fields that only name a part of the guide (section, Modern Glass's Guide
+-- sections) are not what the step is: adding or renaming one never moves
+-- or rewinds anyone's saved place.
+E.STEP_NAME_ONLY_FIELDS={section=true}
 function E:StepContentFingerprint(step)
+    if step.section~=nil then
+        local copy={}
+        for k,v in pairs(step) do if not E.STEP_NAME_ONLY_FIELDS[k] then copy[k]=v end end
+        step=copy
+    end
     local body=encode(step)
     local a,b=0,0
     local n=#body
@@ -193,6 +202,8 @@ end
 function E:ExportGuideToLua(g)
     local function literal(v,d)
         if type(v)=="string" then return ("%q"):format(v) end
+        -- Every number exactly (9.0, 9039): tostring keeps 14 digits only.
+        if type(v)=="number" then local s=tostring(v); if tonumber(s)~=v then s=("%.17g"):format(v) end; return s end
         if type(v)~="table" then return tostring(v) end
         local keys={}; for k in pairs(v) do keys[#keys+1]=k end
         table.sort(keys,function(a,b) if type(a)==type(b) then return a<b end return type(a)<type(b) end)

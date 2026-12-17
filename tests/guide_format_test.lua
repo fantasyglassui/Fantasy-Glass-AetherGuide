@@ -51,6 +51,82 @@ test("guide-level errors are listed and the steps are still checked", function()
     eq(r.errors, 3)
 end)
 
+test("DEV14 campaign fields are known and checked: arrivalMapId, bindNearStep, manualEntrance, campaignLevelGoal", function()
+    local g = good()
+    g.campaignLevelGoal = 60
+    g.steps[5] = { action = "FLY", zoneMapId = 1429, x = 30, y = 30, arrivalMapId = 1453, note = "Fly." }
+    g.steps[6] = { action = "HEARTH", hearth = "SET", zoneMapId = 1429, x = 42, y = 65, bindNearStep = true, note = "Bind." }
+    g.steps[7] = { action = "TRAVEL", zoneMapId = 1429, x = 50, y = 50, manualEntrance = true, note = "Go in." }
+    local r = GF.Validate(g)
+    eq(r.ok, true); eq(r.warnings, 0); eq(r.notes, 0, "no unknown fields")
+    g.campaignLevelGoal = 61
+    g.steps[5].arrivalMapId = 1.5
+    g.steps[6].bindNearStep = "yes"
+    g.steps[7].manualEntrance = 1
+    g.steps[4].arrivalMapId = 1453 -- not a FLY or HEARTH step
+    r = GF.Validate(g)
+    assert(Has(r, nil, 2, "campaignLevelGoal"), "goal out of range")
+    assert(Has(r, 5, 2, "arrivalMapId"), "map id")
+    assert(Has(r, 6, 2, "bindNearStep"), "true or false")
+    assert(Has(r, 7, 2, "manualEntrance"), "true or false")
+    assert(Has(r, 4, 2, "FLY or HEARTH"), "wrong step kind")
+    eq(r.notes, 0, "still no unknown fields")
+end)
+
+test("Guide sections and the description: known fields, short texts", function()
+    local g = good()
+    g.description = "Continue the Alliance leveling campaign."
+    g.steps[1].section = "Northshire Valley"
+    g.steps[3].section = "Goldshire"
+    local r = GF.Validate(g)
+    eq(r.ok, true); eq(r.warnings, 0); eq(r.notes, 0, "section and description are known fields")
+    g.steps[1].section = ""
+    g.steps[3].section = ("x"):rep(41)
+    g.steps[2].section = 7
+    g.description = ("y"):rep(201)
+    r = GF.Validate(g)
+    assert(Has(r, 1, 2, "section"), "empty section")
+    assert(Has(r, 3, 2, "40"), "too long a section")
+    assert(Has(r, 2, 2, "section"), "not a text")
+    assert(Has(r, nil, 2, "200"), "too long a description")
+    eq(r.notes, 0, "still no unknown fields")
+    -- Letters, not bytes: a Russian place name of 20 letters is 40 bytes and more.
+    g.steps[1].section = ("Ж"):rep(40)
+    g.steps[2].section, g.steps[3].section, g.description = nil, nil, nil
+    r = GF.Validate(g)
+    eq(r.warnings, 0, "40 Cyrillic letters are fine")
+end)
+
+test("shortTitle: a known field, a short text of at most 40 letters", function()
+    local g = good()
+    g.shortTitle = "Westfall campaign"
+    local r = GF.Validate(g)
+    eq(r.warnings, 0, "a short name is fine"); eq(r.notes, 0, "and a field AetherGuide reads")
+    eq(GF.GUIDE_FIELDS.shortTitle, true, "listed")
+    g.shortTitle = ("z"):rep(41)
+    r = GF.Validate(g)
+    assert(Has(r, nil, 2, "shortTitle"), "too long")
+    g.shortTitle = 12
+    r = GF.Validate(g)
+    assert(Has(r, nil, 2, "40"), "not a text")
+    g.shortTitle = ("Ж"):rep(40)
+    eq(GF.Validate(g).warnings, 0, "letters, not bytes")
+end)
+
+test("the starter guides' sections are real place names, each a short text", function()
+    for _, file in ipairs({ "AetherGuide_Starter/Alliance_Elwynn.lua", "AetherGuide_Starter/Horde_Durotar.lua" }) do
+        local fh = assert(io.open(file, "r"))
+        local text = fh:read("*a"); fh:close()
+        local n = 0
+        for name in text:gmatch('section = "([^"]*)"') do
+            n = n + 1
+            assert(GF.ShortText(name, GF.SECTION_MAX), file .. ": " .. name)
+        end
+        assert(n >= 5, file .. ": sections " .. n)
+        assert(text:match('{ action = "%u+", section = "[^"]+"'), file .. ": the first step starts a section")
+    end
+end)
+
 test("not a guide at all", function()
     eq(GF.Validate(nil).ok, false)
     eq(GF.Validate({ id = "x", title = "x", steps = {} }).ok, false, "no steps")

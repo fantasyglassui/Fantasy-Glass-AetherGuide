@@ -212,25 +212,57 @@ local function LuckGot(id)
     return type(d) == "table" and d.got ~= nil, type(d) == "table" and tonumber(d.attempts) or 0
 end
 
--- Do you have it? true / false. have: optional stand-ins for tests.
-function CO.Has(e, have)
+-- 9.0 (9238): acquisitions you confirmed yourself (/ag collect got), per
+-- character: { [key] = { at } }, at most CO.MAX_CONFIRMED. The game shows
+-- only this character's bags, bank and, where it answers, its journal, so
+-- a collectible held elsewhere can only be known when you say so.
+CO.MAX_CONFIRMED = 200
+local function Confirmed()
+    if type(AetherGuideCharDB) ~= "table" then return {} end
+    if type(AetherGuideCharDB.collectConfirmed) ~= "table" then AetherGuideCharDB.collectConfirmed = {} end
+    return AetherGuideCharDB.collectConfirmed
+end
+CO.Confirmed = Confirmed
+
+-- Toggle your own confirmation: true when added, false when taken back,
+-- nil when full. Pure on the map.
+function CO.Confirm(map, key, at, max)
+    if map[key] then map[key] = nil; return false end
+    local n = 0
+    for _ in pairs(map) do n = n + 1 end
+    if n >= (max or CO.MAX_CONFIRMED) then return nil end
+    map[key] = { at = at or 0 }
+    return true
+end
+
+-- How you're known to have it: "bags" (bags or bank), "journal", "luck"
+-- (a drop you noted), "quest" (its quest is done), "confirmed" (you said
+-- so) or nil. have: optional stand-ins for tests.
+function CO.HasHow(e, have)
     have = have or {}
     local count, done, journal = have.count or Count, have.done or Done, have.journal or Journal
     local ids = {}
     if e.itemId then ids[#ids + 1] = e.itemId end
     for _, id in ipairs(e.items or {}) do ids[#ids + 1] = id end
     for _, id in ipairs(ids) do
-        if count(id) > 0 then return true end
+        if count(id) > 0 then return "bags" end
     end
-    if journal(e) == true then return true end
-    if e.itemId and (have.luck or LuckGot)(e.itemId) then return true end
-    if e.how == "class" and e.last then return done(e.last.id) end
+    if journal(e) == true then return "journal" end
+    if e.itemId and (have.luck or LuckGot)(e.itemId) then return "luck" end
+    if e.how == "class" and e.last and done(e.last.id) then return "quest" end
     if e.how == "quest" then
         for _, q in ipairs(e.quests or {}) do
-            if (e.kind ~= "mount" or StepFits(q.step)) and done(q.id) then return true end
+            if (e.kind ~= "mount" or StepFits(q.step)) and done(q.id) then return "quest" end
         end
     end
-    return false
+    local conf = have.confirmed or Confirmed()
+    if type(conf) == "table" and conf[e.key] then return "confirmed" end
+    return nil
+end
+
+-- Do you have it? true / false. have: optional stand-ins for tests.
+function CO.Has(e, have)
+    return CO.HasHow(e, have) ~= nil
 end
 
 local function Standing(fid)
@@ -255,6 +287,56 @@ function CO.Needs(e, me)
 end
 
 local function Me() return { level = Level(), rep = Standing } end
+
+-- 9.0 (9237): owning a mount isn't riding it. What the data documents
+-- about riding: the first mount quest gets you riding (the Mounts and pets
+-- pack's first-mount guides say so), the epic mount quest comes with epic
+-- riding (the pack's own note: not confirmed in game), and the other
+-- cities' vendors' notes say "you need riding skill too". Riding is known
+-- when that quest is done or you've been seen riding (Travel.lua notes your
+-- mounted speed); else it's unknown, never assumed.
+-- me = { owned (how or nil), firstDone, epicDone, seenRiding, level }.
+-- { owned, riding = "known"|"unknown", why, needs = { texts } }. Pure.
+function CO.Riding(e, me)
+    me = me or {}
+    local out = { owned = me.owned, needs = {} }
+    if me.firstDone then out.riding, out.why = "known", L["your first mount quest is done, and it teaches riding"]
+    elseif me.seenRiding then out.riding, out.why = "known", L["you've been seen riding"]
+    else out.riding, out.why = "unknown", L["the game hasn't shown that you can ride"] end
+    local gid = type(e.guide) == "table" and tostring(e.guide.id or "") or ""
+    local detail = type(e.detail) == "string" and e.detail or (type(e.step) == "table" and type(e.step.note) == "string" and e.step.note) or ""
+    if gid:find("_60$") then
+        if not me.epicDone then
+            out.needs[#out.needs + 1] = L["epic riding: the pack says it comes with the epic mount quest at level 60 (not confirmed in game)"]
+        end
+    elseif gid:find("_40$") then
+        if not me.firstDone then out.needs[#out.needs + 1] = L["riding: the first mount quest at level 40 teaches it"] end
+    elseif detail:lower():find("riding skill", 1, true) then
+        if out.riding ~= "known" then out.needs[#out.needs + 1] = L["riding skill: the pack's note says you need it"] end
+    elseif e.kind == "mount" then
+        out.needs[#out.needs + 1] = L["which riding it needs isn't in the data"]
+    end
+    return out
+end
+
+-- Your riding facts for CO.Riding.
+function CO:RidingFacts(e)
+    local me = { owned = CO.HasHow(e), level = Level() }
+    local T = E.Travel
+    local run = T and T.constants and T.constants.RUN_SPEED or 7
+    me.seenRiding = T and T.Speed and (tonumber(T:Speed()) or 0) > run or false
+    local side = Side()
+    for _, x in ipairs(self:Data().entries) do
+        local gid = type(x.guide) == "table" and tostring(x.guide.id or "") or ""
+        if x.how == "quest" and x.kind == "mount" and (not x.faction or x.faction == side) then
+            local fits = false
+            for _, q in ipairs(x.quests or {}) do if StepFits(q.step) and Done(q.id) then fits = true end end
+            if fits and gid:find("_40$") then me.firstDone = true end
+            if fits and gid:find("_60$") then me.epicDone = true end
+        end
+    end
+    return me
+end
 
 function CO.Name(e)
     if e.itemId then
@@ -473,12 +555,37 @@ local function World(p)
     return p and T and T.ToWorld and T.ToWorld(p.map, p.x, p.y) or nil
 end
 
+-- 9.0 (9239): rows to suggest, without what you're seen to have already:
+-- a row you have, and a row for an item you have through another entry
+-- (the same mount or pet listed twice), each left out unless again = true.
+-- Returns kept rows and how many were left out. Pure on rows.
+function CO.Suppress(rows, again)
+    local held = {}
+    for _, r in ipairs(rows or {}) do
+        if r.have then
+            if r.e.itemId then held[r.e.itemId] = true end
+            for _, id in ipairs(r.e.items or {}) do held[tonumber(id) or 0] = true end
+        end
+    end
+    local out, left, seen = {}, 0, {}
+    for _, r in ipairs(rows or {}) do
+        local dup = r.e.itemId and (held[r.e.itemId] or seen[r.e.itemId])
+        if not again and (r.have or dup) then left = left + 1
+        else
+            out[#out + 1] = r
+            if r.e.itemId then seen[r.e.itemId] = true end
+        end
+    end
+    return out, left
+end
+
 -- Rows worth a trip now: not had, nothing missing, with a place; dungeon
--- and raid stops only with all. Pure on rows.
-function CO.Routable(rows, all)
+-- and raid stops only with all; again = true keeps the ones you have.
+-- Pure on rows.
+function CO.Routable(rows, all, again)
     local out = {}
-    for _, r in ipairs(rows) do
-        if not r.have and #r.needs == 0 and (all or not r.e.dungeon) and r.e.step then out[#out + 1] = r end
+    for _, r in ipairs((CO.Suppress(rows, again))) do
+        if (again or not r.have) and #r.needs == 0 and (all or not r.e.dungeon) and r.e.step then out[#out + 1] = r end
     end
     return out
 end
@@ -795,13 +902,16 @@ function CO:Slash(rest)
         return Say((on and L["%s is on your wanted list."] or L["%s is no longer on your wanted list."]):format(CO.Name(e)))
     elseif word == "route" then
         local all = arg:lower():find("all") ~= nil
+        local again = arg:lower():find("again") ~= nil
         local kind = arg:lower():find("mount") and "mount" or (arg:lower():find("pet") and "pet") or nil
         local rows = kind and CO:List(kind) or CO:GoalRows()
         if not kind and #rows == 0 then rows = CO:List(nil) end
-        local route, sum = CO:Route(CO.Routable(rows, all))
+        local _, left = CO.Suppress(rows, again)
+        local route, sum = CO:Route(CO.Routable(rows, all, again))
         if #route == 0 then return Say(L["Nothing you can get now has a place on the map. /ag collect forecast says what's missing."]) end
         Say(L["Collection route, the quickest order from here:"])
         for _, l in ipairs(CO:RouteLines(route, sum)) do AetherGuide.Out("  " .. l) end
+        if left > 0 then AetherGuide.Out("  " .. (L["%d you have already are left out (/ag collect route again takes them too)."]):format(left)) end
         return Say((L["%d stops added to your trip. /ag trip go starts it."]):format(CO:ToTrip(route)))
     elseif word == "forecast" then
         local rows = CO:GoalRows()

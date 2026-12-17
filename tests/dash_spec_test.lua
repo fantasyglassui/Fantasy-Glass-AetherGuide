@@ -33,6 +33,7 @@ function Engine:LoadAdaptivePack() return false end
 
 AetherGuideDB = nil
 UI.login()
+UI.classicLook() -- the classic dashboard and tracker, still a choice
 
 local D, SP, TO = Engine.Dashboard, Engine.SpecPicker, Engine.TalentOrder
 local function P() return D.Parts() end

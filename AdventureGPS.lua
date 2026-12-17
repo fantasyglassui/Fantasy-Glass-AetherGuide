@@ -264,10 +264,106 @@ function GPS:Lines()
     return out
 end
 
-E:RegisterSlash("gps", function()
+---------------------------------------------------------------------------
+-- 9.0 (9133): a landmark card for each verified leg: the few things you
+-- pass, in order. A flight or a boat names where you board and get off; a
+-- leg on foot lists the landmarks along the checked terrain path. A leg the
+-- data doesn't vouch for gets no card, and says so.
+---------------------------------------------------------------------------
+GPS.CARD_MAX = 5
+
+-- The landmarks of a set of directions, in the order you reach them, each
+-- once, at most max. Pure.
+function GPS.LandmarkSequence(dirs, max)
+    max = max or GPS.CARD_MAX
+    local out, seen = {}, {}
+    local function add(lm)
+        if lm and not seen[lm.label] and #out < max then seen[lm.label] = true; out[#out + 1] = lm.label end
+    end
+    for _, d in ipairs(dirs or {}) do
+        for _, lm in ipairs(d.past or {}) do add(lm) end
+        add(d.lm)
+    end
+    return out
+end
+
+-- Cards: { { title, marks = { labels }, verified } } for a plan's legs and
+-- the walk on this map. plan = the travel planner's plan (or nil); dirs =
+-- directions along the checked terrain path (or nil); pathChecked = the
+-- path is from the terrain data. Pure.
+function GPS.LegCards(plan, dirs, pathChecked)
+    local cards = {}
+    local Short = E.Travel and E.Travel.ShortName or tostring
+    local function verified(leg) return leg.conf ~= nil and E:ConfidenceLevel(leg.conf) == "verified" end
+    for _, leg in ipairs(plan and plan.legs or {}) do
+        if leg.kind == "fly" or leg.kind == "ship" then
+            local title = leg.kind == "fly" and (L["Flight from %s to %s"]):format(Short(leg.fromName), Short(leg.toName))
+                or (L["Boat or zeppelin from %s to %s"]):format(Short(leg.fromName), Short(leg.toName))
+            if verified(leg) then
+                cards[#cards + 1] = { title = title, verified = true, marks = {
+                    (leg.kind == "fly" and L["the flight master at %s"] or L["the dock at %s"]):format(Short(leg.fromName)),
+                    (leg.kind == "fly" and L["the flight master at %s"] or L["the dock at %s"]):format(Short(leg.toName)) } }
+            else
+                cards[#cards + 1] = { title = title, verified = false, marks = {} }
+            end
+        elseif leg.kind == "hearth" then
+            cards[#cards + 1] = { title = (L["Hearthstone to %s"]):format(Short(leg.toName)), verified = true,
+                marks = { (L["the inn at %s"]):format(Short(leg.toName)) } }
+        end
+    end
+    if dirs then
+        local marks = GPS.LandmarkSequence(dirs)
+        cards[#cards + 1] = { title = L["On foot on this map"], verified = pathChecked == true and #marks > 0,
+            marks = pathChecked and marks or {} }
+    end
+    return cards
+end
+
+function GPS.CardLines(cards)
+    local out = {}
+    for _, c in ipairs(cards or {}) do
+        if c.verified then
+            out[#out + 1] = c.title .. ": " .. table.concat(c.marks, " > ")
+        elseif c.title then
+            out[#out + 1] = c.title .. ": " .. L["not verified, so no landmark card."]
+        end
+    end
+    if #out == 0 then out[1] = L["No verified leg with landmarks on the way to this step."] end
+    return out
+end
+
+function GPS:CardsNow()
+    local step = E:GetActiveStep()
+    if not step then return { L["Pick a guide first."] } end
+    local hint = Hint(step)
+    local dirs = self:Way(hint)
+    local W = E.Wayfinding
+    local checked = W and W.PathState and W:PathState() == "checked"
+    return GPS.CardLines(GPS.LegCards(hint and hint.plan, dirs, checked))
+end
+
+E:RegisterSlash("gps", function(rest)
+    local word = tostring(rest or ""):lower():match("^%s*(%S*)")
+    if word == "landmarks" then
+        E:Print(L["Landmarks on each verified leg:"])
+        for _, l in ipairs(GPS:CardsNow()) do AetherGuide.Out("  " .. l) end
+        return
+    elseif word == "floors" then
+        local FL = E.Floors
+        local lines = FL and FL.LedgerLines and FL.LedgerLines(FL:LedgerNow()) or {}
+        if #lines == 0 then return E:Print(L["No floor changes in the next steps."]) end
+        E:Print(L["Floor changes on the way:"])
+        for _, l in ipairs(lines) do AetherGuide.Out("  " .. l) end
+        return
+    end
     E:Print(L["The way to your step:"])
     for _, l in ipairs(GPS:Lines()) do AetherGuide.Out("  " .. l) end
-end, L["the way to your step: distance, flights and every turn, with landmarks"])
+    -- 9.0 (9131): the way in apart from the spot inside.
+    local W = E.Wayfinding
+    local step, _, guide = E:GetActiveStep()
+    local split = W and W.EntranceNow and W:EntranceNow(step, guide)
+    for _, l in ipairs(split and W.EntranceLines(split) or {}) do AetherGuide.Out("  " .. l) end
+end, L["the way to your step: distance, flights and every turn, with landmarks (also: landmarks, floors)"])
 
 ---------------------------------------------------------------------------
 -- Return-to-route assistant (#6004)

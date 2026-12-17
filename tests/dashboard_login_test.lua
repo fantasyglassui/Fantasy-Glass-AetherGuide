@@ -20,6 +20,7 @@ local D, DL = Engine.Dashboard, Engine.DashboardLogin
 test("off at first: logging in doesn't open it", function()
     eq(Engine:GetSetting("dashboardOnLogin"), false, "off")
     UI.login()
+    UI.classicLook() -- the classic dashboard and tracker, still a choice
     UI.fire("PLAYER_ENTERING_WORLD", true, false)
     UI.runTimers(3)
     eq(D:IsShown(), false, "not opened")

@@ -8439,6 +8439,2086 @@
    "version": "8.0",
    "title": "Complete product experience orchestrator",
    "text": "Coordinate onboarding, feature discovery, recommendations and help through one consistent interface."
+  },
+  {
+   "n": 9001,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Align engine, product and installation versions",
+   "text": "Check Registry.lua, both TOCs, Quest Facts packaging and release notes; distinguish product version from exact build ID."
+  },
+  {
+   "n": 9002,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Fix incorrect entity confidence calculations",
+   "text": "A 0.1-trust reagent-only record must not receive 1.0 confidence; cover all entity types."
+  },
+  {
+   "n": 9003,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Reject empty and malformed entity records",
+   "text": "Reject empty records, invalid IDs, non-finite numbers and malformed field types without breaking callers."
+  },
+  {
+   "n": 9004,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Fix geometry cache invalidation",
+   "text": "Repeat the 2-to-8 synthetic distance test after an in-place edit and route revision; expect 8. Also invalidate GuideQuality preparation cache on edits and route revisions."
+  },
+  {
+   "n": 9005,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Fix unknown-recipe shopping plans",
+   "text": "Repeat the skill 74-to-75 unknown-recipe case; return incomplete or explicitly conditional, never complete."
+  },
+  {
+   "n": 9006,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Prevent accidental provider replacement",
+   "text": "Duplicate registration must preserve the original unless an authorized replacement is explicit."
+  },
+  {
+   "n": 9007,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Validate opportunity record schemas",
+   "text": "Reject NaN IDs, invalid durations and malformed records individually; preserve valid results."
+  },
+  {
+   "n": 9008,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Validate knowledge search result schemas",
+   "text": "Reject invalid scores and unexpected types before sorting; preserve valid results."
+  },
+  {
+   "n": 9009,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Namespace extension provider identifiers",
+   "text": "Prove two extensions can use the same local ID without overwriting one another."
+  },
+  {
+   "n": 9010,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Add provider failure and collision diagnostics",
+   "text": "Record bounded actionable diagnostics for a throwing provider and a duplicate ID."
+  },
+  {
+   "n": 9011,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Verify the 8,824 new reference entries",
+   "text": "Recount by table and compare records against applicable Forever sources; log unsupported records."
+  },
+  {
+   "n": 9012,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Implement entity-type-specific confidence rules",
+   "text": "Test sparse, conflicting, missing and low-trust records for each supported entity type."
+  },
+  {
+   "n": 9013,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Validate structured field comparisons",
+   "text": "Equivalent nested values must compare consistently; meaningful conflicts must be reported."
+  },
+  {
+   "n": 9014,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Bound entity caching and invalidate stale records",
+   "text": "Stress the cache past its capacity and change source revisions; confirm eviction and fresh values."
+  },
+  {
+   "n": 9015,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Verify reference provenance and client-build applicability",
+   "text": "Every accepted dataset has source, version, scope and documented licensing; quarantine mismatches."
+  },
+  {
+   "n": 9041,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Profile all 84 new Lua files",
+   "text": "Attribute initialization and representative activity costs to modules; record test environment."
+  },
+  {
+   "n": 9042,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Reduce synchronous module execution costs",
+   "text": "Measure startup and frame-time spikes before and after staged loading; retain dependency order."
+  },
+  {
+   "n": 9043,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Implement incremental knowledge searching",
+   "text": "Cancel stale searches and compare result completeness with synchronous baseline."
+  },
+  {
+   "n": 9044,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Bound recommendation cache growth",
+   "text": "Stress many contexts; verify capacity, expiry and revision invalidation."
+  },
+  {
+   "n": 9045,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Measure live login time, CPU, memory and frame-time impact",
+   "text": "Collect repeated client measurements with equivalent settings and report median and tail latency."
+  },
+  {
+   "n": 9016,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Test generated quest prerequisite ordering",
+   "text": "Test branching, missing prerequisites, cycles and faction-specific requirements."
+  },
+  {
+   "n": 9017,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Validate profession guide generation",
+   "text": "Known recipes, trainer requirements, materials and skill constraints must produce feasible or conditional drafts."
+  },
+  {
+   "n": 9018,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Validate reputation and collection guide generation",
+   "text": "Test faction restrictions, unlocks, repeated activities and missing acquisition evidence."
+  },
+  {
+   "n": 9019,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Test generated dungeon walkthroughs",
+   "text": "Verify boss order, entrance, floors, prerequisite quests and unsupported path handling."
+  },
+  {
+   "n": 9020,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Require semantic validation before publication",
+   "text": "Block drafts with unresolved fatal findings; retain evidence and reviewer decision."
+  },
+  {
+   "n": 9021,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Audit the complete authored leveling library",
+   "text": "Execute full registration, report guide and step counts, and produce per-guide findings."
+  },
+  {
+   "n": 9022,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Improve unclear quest instructions",
+   "text": "Review actual authored steps; demonstrate before/after examples and evidence for corrections."
+  },
+  {
+   "n": 9023,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Optimize verified quest clusters and travel legs",
+   "text": "Compare baseline routes with legal alternatives while preserving prerequisites and turn-ins."
+  },
+  {
+   "n": 9024,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Review removed mount acquisition content",
+   "text": "Document whether each removed mount route is unavailable, incorrect or should be restored."
+  },
+  {
+   "n": 9025,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Verify updated class talent sequences",
+   "text": "Check talent points, prerequisites and applicability against the intended client build."
+  },
+  {
+   "n": 9026,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Benchmark exact route optimization",
+   "text": "Compare small solutions with exhaustive search; record time and objective value."
+  },
+  {
+   "n": 9027,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Validate inaccessible transportation handling",
+   "text": "Test missing flight paths, blocked transfers and unavailable travel abilities."
+  },
+  {
+   "n": 9028,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Verify terrain-aware route recommendations",
+   "text": "Walk representative paths in-game; mark unsupported terrain and uncertain paths."
+  },
+  {
+   "n": 9029,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Compare modeled and observed experience progression",
+   "text": "Use representative gameplay sessions; report prediction error and assumptions."
+  },
+  {
+   "n": 9030,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Benchmark complete leveling campaigns",
+   "text": "Compare routes with equal starting conditions; document modeled versus observed results."
+  },
+  {
+   "n": 9031,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Test content repair acceptance and rollback",
+   "text": "Apply a repair to a copy, undo it, and verify original content and progress remain intact."
+  },
+  {
+   "n": 9032,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Verify semantic differences between guide revisions",
+   "text": "Detect changed conditions, coordinates, objectives and dependencies, not formatting alone."
+  },
+  {
+   "n": 9033,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Test library-wide batch corrections",
+   "text": "Run dry-run, apply and rollback on representative guides; retain an audit trail."
+  },
+  {
+   "n": 9034,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Protect progression during guide revisions",
+   "text": "Test stable step mapping and migration when steps are added, removed or reordered."
+  },
+  {
+   "n": 9035,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Complete reproducible content regression simulations",
+   "text": "Run deterministic scenarios before and after edits and report changed outcomes."
+  },
+  {
+   "n": 9036,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Validate third-party extension registration",
+   "text": "Test incompatible versions, duplicate IDs, malformed data and registration failure."
+  },
+  {
+   "n": 9037,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Complete public API documentation and tests",
+   "text": "Document each supported contract and run sample extension contract tests."
+  },
+  {
+   "n": 9038,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Verify extension disable and recovery behavior",
+   "text": "Disable an extension and confirm callbacks, widgets and recommendations are removed safely."
+  },
+  {
+   "n": 9039,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Complete offline authoring application integration",
+   "text": "Verify an external tool can round-trip a guide; distinguish deliverables outside the addon."
+  },
+  {
+   "n": 9040,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Verify community repository publishing and imports",
+   "text": "Test reviewed catalog export, versioned import, validation and rollback; website work is separate."
+  },
+  {
+   "n": 9046,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Expand verified escort and dungeon floor information",
+   "text": "Add evidence-backed routes; preserve unknown coverage rather than inventing paths."
+  },
+  {
+   "n": 9047,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Validate crafting dependencies and material reservations",
+   "text": "Test recursive recipes, cycles, shared materials and unknown recipe ownership."
+  },
+  {
+   "n": 9048,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Verify equipment and talent progression",
+   "text": "Test class, level, slot, faction and prerequisite restrictions."
+  },
+  {
+   "n": 9049,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Test cumulative Hardcore risk recommendations",
+   "text": "Unknown hazards must not be classified as safe; check conservative defaults."
+  },
+  {
+   "n": 9050,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Validate reputation and collection acquisition requirements",
+   "text": "Test repeatability, faction restrictions, costs and event availability."
+  },
+  {
+   "n": 9051,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Test all new dashboards and workspaces",
+   "text": "Open, resize, switch and close every new panel under representative UI scales."
+  },
+  {
+   "n": 9052,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Verify modular feature disabling",
+   "text": "Confirm disabled systems stop optional processing and retain user data."
+  },
+  {
+   "n": 9053,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Validate localization format signatures",
+   "text": "Compare placeholders and format types against English; test runtime lookup and fallback."
+  },
+  {
+   "n": 9054,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Review native translations and text clipping",
+   "text": "Record native review status by locale; test long strings and narrow panels."
+  },
+  {
+   "n": 9055,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Test accessibility settings and reduced-complexity modes",
+   "text": "Verify contrast, scaling, reduced motion and critical warning visibility."
+  },
+  {
+   "n": 9056,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Run full embedded module execution tests",
+   "text": "Execute all embedded chunks with dependency-aware client mocks; report unresolved APIs."
+  },
+  {
+   "n": 9057,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Run full guide registration and validation suite",
+   "text": "Record actual registered guide/step counts and fatal versus advisory findings."
+  },
+  {
+   "n": 9058,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Test fresh installations and SavedVariables upgrades",
+   "text": "Use clean, prior-version and corrupted fixtures; verify preservation and recovery."
+  },
+  {
+   "n": 9059,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Execute acceptance tests for all 250 Legacy proposals",
+   "text": "Maintain per-ID evidence; do not count partial or external-only capabilities as certified."
+  },
+  {
+   "n": 9060,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Perform representative live gameplay and release certification",
+   "text": "Test client behavior, performance and regressions; require explicit release sign-off."
+  },
+  {
+   "n": 9101,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Step evidence drawer",
+   "text": "Show the exact source revision and evidence for each instruction; distinguish observation from inference."
+  },
+  {
+   "n": 9102,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "In-game guide issue capture",
+   "text": "Export a sanitized report with guide ID, step ID, build and failure reason without private chat."
+  },
+  {
+   "n": 9103,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Correction triage queue",
+   "text": "Group exported reports by stable step ID and severity; link repeated reports to a single issue."
+  },
+  {
+   "n": 9104,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Reproducible step replay",
+   "text": "Save a small synthetic state fixture for a failed step and replay its eligibility logic offline."
+  },
+  {
+   "n": 9105,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Guide contradiction detector",
+   "text": "Flag incompatible instructions such as simultaneous accept and abandon requirements."
+  },
+  {
+   "n": 9106,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Objective quantity consistency audit",
+   "text": "Compare instruction quantities with structured quest requirements; flag mismatches for review."
+  },
+  {
+   "n": 9107,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Map coordinate unit inspector",
+   "text": "Identify percentage versus normalized coordinate confusion before route publication."
+  },
+  {
+   "n": 9108,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Guide handoff contract checker",
+   "text": "Verify outgoing guide completion requirements against the next guide's entry conditions."
+  },
+  {
+   "n": 9109,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Guide evidence expiry policy",
+   "text": "Mark old observations for revalidation when the associated data build changes."
+  },
+  {
+   "n": 9110,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Player correction preview",
+   "text": "Show proposed step corrections and their effects without modifying the published guide."
+  },
+  {
+   "n": 9111,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Canonical guide manifest",
+   "text": "Generate stable IDs, hashes and dependency lists for every packaged guide; compare releases."
+  },
+  {
+   "n": 9112,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Content migration mapping editor",
+   "text": "Map old step IDs to replacements and flag ambiguous migration targets before shipping."
+  },
+  {
+   "n": 9113,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Reproducible content build",
+   "text": "Build identical guide bundles from pinned inputs and verify matching hashes."
+  },
+  {
+   "n": 9114,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Content license manifest",
+   "text": "Record redistribution terms and required attribution per dataset; block unknown-license exports."
+  },
+  {
+   "n": 9115,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Guide test fixture library",
+   "text": "Maintain small documented fixtures for faction, level, quest states and client capability cases."
+  },
+  {
+   "n": 9116,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Coverage-driven scenario selection",
+   "text": "Select test scenarios that exercise otherwise untested guide conditions and branches."
+  },
+  {
+   "n": 9117,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Minimal failing guide export",
+   "text": "Reduce a failing guide to the smallest reproducible sequence while preserving the failure."
+  },
+  {
+   "n": 9118,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Content change approval log",
+   "text": "Record reviewer, evidence and approval for each accepted correction; no automatic approval."
+  },
+  {
+   "n": 9119,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Staged guide pack activation",
+   "text": "Enable a new pack only after validation; restore the prior pack on failed activation."
+  },
+  {
+   "n": 9120,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Release delta digest",
+   "text": "Produce a player-readable list of changed guide objectives and migration effects from manifests."
+  },
+  {
+   "n": 9121,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Capability negotiation service",
+   "text": "Expose supported API capabilities and disable only features that require missing calls."
+  },
+  {
+   "n": 9122,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Protected-action boundary inspector",
+   "text": "Identify advisory UI operations that cannot run in combat; defer permissible UI updates."
+  },
+  {
+   "n": 9123,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Feature dependency startup graph",
+   "text": "Detect cyclic or missing module dependencies before initializing affected tools."
+  },
+  {
+   "n": 9124,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Module fault containment panel",
+   "text": "Disable a failing optional feature without suppressing unrelated guide operation."
+  },
+  {
+   "n": 9125,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Event storm coalescer",
+   "text": "Collapse repeated refresh events into bounded work while preserving the latest state."
+  },
+  {
+   "n": 9126,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "SavedVariables dry-run upgrade",
+   "text": "Preview migrations on a copy and report changed keys before committing a supported upgrade."
+  },
+  {
+   "n": 9127,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Session crash recovery checkpoint",
+   "text": "Restore the last valid guide state after an interrupted session without replaying protected actions."
+  },
+  {
+   "n": 9128,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Compatibility fixture recorder",
+   "text": "Export sanitized API shapes and return types for offline compatibility tests."
+  },
+  {
+   "n": 9129,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Diagnostic redaction preview",
+   "text": "Let users see precisely which fields leave the addon in a diagnostic export."
+  },
+  {
+   "n": 9130,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Regression bisect manifest",
+   "text": "Associate test failures with changed modules and content hashes to narrow suspected revisions."
+  },
+  {
+   "n": 9131,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Map entrance disambiguator",
+   "text": "Show verified entrance coordinates separately from internal target locations."
+  },
+  {
+   "n": 9132,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Multi-floor transition ledger",
+   "text": "Explain supported stairs, portals and floor transitions rather than drawing direct cross-floor lines."
+  },
+  {
+   "n": 9133,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Route landmark sequence cards",
+   "text": "Present a short ordered list of landmarks for each verified travel leg."
+  },
+  {
+   "n": 9134,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Waypoint arrival tolerance profiles",
+   "text": "Use appropriate arrival radii for doors, NPCs and broad objective areas; test edge cases."
+  },
+  {
+   "n": 9135,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Route deviation explanation",
+   "text": "Explain whether a changed route resulted from travel availability, missed stops or uncertainty."
+  },
+  {
+   "n": 9136,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Manual waypoint correction review",
+   "text": "Capture a proposed coordinate correction with map ID and observation provenance."
+  },
+  {
+   "n": 9137,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Indoor map fallback instructions",
+   "text": "Offer textual directions when coordinate APIs are unavailable, provided evidence exists."
+  },
+  {
+   "n": 9138,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Travel unlock checklist",
+   "text": "Explain prerequisites for an unavailable transfer and show manually confirmed completion."
+  },
+  {
+   "n": 9139,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Return-trip transport comparison",
+   "text": "Compare hearthstone availability, known portals and walking estimates for a selected destination."
+  },
+  {
+   "n": 9140,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Low-vision navigation cues",
+   "text": "Use configurable text, shapes and optional permitted sound cues without color-only information."
+  },
+  {
+   "n": 9141,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Quest objective type adapter",
+   "text": "Display distinct instructions for item, kill, exploration, dialogue and scripted objectives."
+  },
+  {
+   "n": 9142,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Quest credit uncertainty indicator",
+   "text": "Show when observed progress cannot establish eligibility or credit sharing rules."
+  },
+  {
+   "n": 9143,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Quest item use readiness",
+   "text": "Explain verified item-use conditions and target requirements without invoking the item."
+  },
+  {
+   "n": 9144,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Quest starter item index",
+   "text": "Identify documented dropped or purchased items that begin quests and their requirements."
+  },
+  {
+   "n": 9145,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Quest giver availability windows",
+   "text": "Show sourced time or phase restrictions and label unknown availability explicitly."
+  },
+  {
+   "n": 9146,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Quest chain breadcrumb recovery",
+   "text": "Explain how to resume a chain when earlier breadcrumbs were skipped."
+  },
+  {
+   "n": 9147,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Quest turn-in destination resolver",
+   "text": "Distinguish alternate turn-in NPCs and locations by documented conditions."
+  },
+  {
+   "n": 9148,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Quest reward capacity check",
+   "text": "Warn when bag capacity may prevent collecting a reward; distinguish unknown slots."
+  },
+  {
+   "n": 9149,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Quest repeatability classifier",
+   "text": "Separate daily, repeatable, one-time and unknown quests in planning results."
+  },
+  {
+   "n": 9150,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Quest log reconciliation report",
+   "text": "Compare guide assumptions with observed quest-log state and propose manual recovery steps."
+  },
+  {
+   "n": 9151,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Level-band route entry selector",
+   "text": "Recommend a valid entry point in a campaign for a player joining at an unusual level."
+  },
+  {
+   "n": 9152,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Outleveled objective review",
+   "text": "Explain whether a low-level quest still unlocks useful content before suggesting skipping it."
+  },
+  {
+   "n": 9153,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "XP uncertainty intervals",
+   "text": "Show modeled XP ranges with explicit assumptions for optional combat and rested bonuses."
+  },
+  {
+   "n": 9154,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Campaign branch checkpoints",
+   "text": "Save logical branch milestones independent of mutable step indexes."
+  },
+  {
+   "n": 9155,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Catch-up route mini-packs",
+   "text": "Create reviewable short plans to bridge documented level gaps between campaigns."
+  },
+  {
+   "n": 9156,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Leveling downtime analysis",
+   "text": "Separate observed travel, preparation and objective time with unknown time accounted for."
+  },
+  {
+   "n": 9157,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Campaign resumption briefing",
+   "text": "Summarize unfinished prerequisites and nearest valid continuation after a long absence."
+  },
+  {
+   "n": 9158,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Guide pace normalization",
+   "text": "Compare observed sessions using equivalent level bands and activity categories."
+  },
+  {
+   "n": 9159,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Optional objective value labels",
+   "text": "Explain why optional objectives are included, such as unlocks or travel convenience."
+  },
+  {
+   "n": 9160,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Maximum-level transition plan",
+   "text": "Create a manual checklist moving from leveling to documented endgame unlocks."
+  },
+  {
+   "n": 9161,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Instance entrance access cards",
+   "text": "Document entry restrictions, exterior route and required unlocks for an instance."
+  },
+  {
+   "n": 9162,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Boss optionality matrix",
+   "text": "Separate required, optional and unavailable encounters for a selected route."
+  },
+  {
+   "n": 9163,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Encounter mechanic glossary links",
+   "text": "Link each documented mechanic to a reusable explanatory entry and role guidance."
+  },
+  {
+   "n": 9164,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Dungeon wipe recovery briefing",
+   "text": "Present verified regroup locations and restart requirements without controlling gameplay."
+  },
+  {
+   "n": 9165,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Instance quest pickup checklist",
+   "text": "Identify outside pickup locations and flag quests not currently accepted."
+  },
+  {
+   "n": 9166,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Loot eligibility explanation",
+   "text": "Distinguish item source from class, level and other documented use restrictions."
+  },
+  {
+   "n": 9167,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Dungeon route accessibility variants",
+   "text": "Offer verified simpler or optional routes when prerequisites differ."
+  },
+  {
+   "n": 9168,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Boss evidence revision cards",
+   "text": "Show source build and last review date for each mechanic summary."
+  },
+  {
+   "n": 9169,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Instance lockout interpretation",
+   "text": "Explain supported observed lockouts and reset uncertainty without assuming eligibility."
+  },
+  {
+   "n": 9170,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Dungeon exit and onward route card",
+   "text": "Provide verified exits and next turn-in or travel options after completion."
+  },
+  {
+   "n": 9171,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Recipe output quantity accounting",
+   "text": "Calculate batches using actual output counts and show rounding surplus."
+  },
+  {
+   "n": 9172,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Alternative reagent branch planner",
+   "text": "Compare documented substitute reagents without treating unavailable substitutions as valid."
+  },
+  {
+   "n": 9173,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Skill-up probability range",
+   "text": "Show estimated material ranges for uncertain skill gains instead of guaranteed advancement."
+  },
+  {
+   "n": 9174,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Trainer affordability checkpoint",
+   "text": "Combine documented training costs with planned materials and current observed gold."
+  },
+  {
+   "n": 9175,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Recipe rank transition planner",
+   "text": "Distinguish recipe ranks and skill restrictions where supported by client data."
+  },
+  {
+   "n": 9176,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Crafting byproduct accounting",
+   "text": "Credit documented byproducts separately and avoid double-counting their value."
+  },
+  {
+   "n": 9177,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Crafting project dependency schedule",
+   "text": "Produce a topological sequence and flag impossible or cyclic material dependencies."
+  },
+  {
+   "n": 9178,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Material reservation conflict resolver",
+   "text": "Show competing projects and require an explicit allocation choice."
+  },
+  {
+   "n": 9179,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Recipe source verification queue",
+   "text": "Separate confirmed acquisition locations from unverified suggestions."
+  },
+  {
+   "n": 9180,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Profession reset impact preview",
+   "text": "Explain documented consequences of abandoning or changing a profession before manual action."
+  },
+  {
+   "n": 9181,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Resource route seasonality tags",
+   "text": "Distinguish documented time-dependent resources from ordinary observations."
+  },
+  {
+   "n": 9182,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Gathering sample effort denominator",
+   "text": "Record observed duration and eligible attempts so yield statistics are comparable."
+  },
+  {
+   "n": 9183,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Fishing location requirement card",
+   "text": "Show verified water type, skill and applicable lure requirements with unknowns labeled."
+  },
+  {
+   "n": 9184,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Fishing catch composition report",
+   "text": "Separate species, junk and other catches in opted-in session data."
+  },
+  {
+   "n": 9185,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Fishing skill progression estimate",
+   "text": "Estimate skill progression from observed attempts with sample-size warnings."
+  },
+  {
+   "n": 9186,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Resource location duplication audit",
+   "text": "Merge nearby duplicate observations without combining distinct documented nodes."
+  },
+  {
+   "n": 9187,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Gathering route interruption markers",
+   "text": "Annotate segments affected by downtime or missing data in comparison reports."
+  },
+  {
+   "n": 9188,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Gathering objective detour budget",
+   "text": "Allow a player-defined extra travel budget when adding optional resource stops."
+  },
+  {
+   "n": 9189,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Resource source alternative matrix",
+   "text": "Compare gathering, vendor and crafting sources with eligibility and evidence labels."
+  },
+  {
+   "n": 9190,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Field observation export pack",
+   "text": "Export selected sanitized observations with map IDs, timestamps and build information."
+  },
+  {
+   "n": 9191,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Weighted acquisition cost ledger",
+   "text": "Track documented unit acquisition costs across mixed purchases; expose accounting method."
+  },
+  {
+   "n": 9192,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Unmatched transaction inbox",
+   "text": "List transactions not confidently associated with purchases or sales for manual reconciliation."
+  },
+  {
+   "n": 9193,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Auction fee sensitivity table",
+   "text": "Compare net proceeds across documented fee and deposit assumptions."
+  },
+  {
+   "n": 9194,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Price sample provenance panel",
+   "text": "Show observation date, realm context and sample count for each valuation."
+  },
+  {
+   "n": 9195,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Market outlier review",
+   "text": "Flag exceptional prices for exclusion or manual review without silently discarding them."
+  },
+  {
+   "n": 9196,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Project cash-flow timeline",
+   "text": "Estimate when crafting expenses and optional sale proceeds occur; separate estimates from cash."
+  },
+  {
+   "n": 9197,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Inventory valuation method switch",
+   "text": "Compare cost basis, observed median and conservative estimated liquidation values."
+  },
+  {
+   "n": 9198,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Gold reserve policy",
+   "text": "Let players define a minimum reserve and warn when proposed purchases exceed it."
+  },
+  {
+   "n": 9199,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Economic uncertainty ranges",
+   "text": "Display plausible cost/profit intervals for incomplete or volatile price observations."
+  },
+  {
+   "n": 9200,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Transaction export reconciliation",
+   "text": "Export a bounded ledger and verify totals match the local accounting report."
+  },
+  {
+   "n": 9201,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Equipment slot eligibility inspector",
+   "text": "Explain class, level, proficiency and slot restrictions before recommending an item."
+  },
+  {
+   "n": 9202,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Two-handed versus dual-slot comparison",
+   "text": "Evaluate compatible full slot combinations rather than isolated item scores."
+  },
+  {
+   "n": 9203,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Set bonus scenario preview",
+   "text": "Compare documented set bonuses at different equipped piece counts."
+  },
+  {
+   "n": 9204,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Item stat uncertainty labels",
+   "text": "Flag missing, conditional or unsupported stats instead of substituting zeros silently."
+  },
+  {
+   "n": 9205,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Equipment quest choice worksheet",
+   "text": "Compare mutually exclusive rewards against configurable player preferences."
+  },
+  {
+   "n": 9206,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Talent respec cost planner",
+   "text": "Show documented costs and assumptions; never modify talents automatically."
+  },
+  {
+   "n": 9207,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Ability rank upgrade checklist",
+   "text": "Identify missing supported ranks and documented trainer requirements."
+  },
+  {
+   "n": 9208,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Class quest reward dependency cards",
+   "text": "Link class unlock rewards to the verified quest chain and eligibility."
+  },
+  {
+   "n": 9209,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Training course knowledge checks",
+   "text": "Offer short optional quizzes with explanations from reviewed class reference material."
+  },
+  {
+   "n": 9210,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Role terminology localization glossary",
+   "text": "Maintain consistent translated terms across class, dungeon and combat lessons."
+  },
+  {
+   "n": 9211,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Unknown-risk route exclusion report",
+   "text": "Explain which stops were excluded because evidence was insufficient."
+  },
+  {
+   "n": 9212,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Hazard evidence age indicator",
+   "text": "Display when a hazard observation was made and whether it matches the current build."
+  },
+  {
+   "n": 9213,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Risk factor contribution breakdown",
+   "text": "Show which documented factors influenced a risk recommendation without implying safety."
+  },
+  {
+   "n": 9214,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Retreat endpoint verification card",
+   "text": "Distinguish observed reachable endpoints from unverified bookmarks."
+  },
+  {
+   "n": 9215,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Escort risk briefing variants",
+   "text": "Explain known escort hazards and optional alternatives; omit unsupported encounter claims."
+  },
+  {
+   "n": 9216,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Emergency panel readability test mode",
+   "text": "Preview critical warning text at selected scales without simulating real danger."
+  },
+  {
+   "n": 9217,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Hardcore preparation rule presets",
+   "text": "Offer conservative, user-editable rules and preserve critical alerts across profiles."
+  },
+  {
+   "n": 9218,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Incident annotation categories",
+   "text": "Allow players to label voluntary incident records by cause, uncertainty and context."
+  },
+  {
+   "n": 9219,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Risk model calibration holdout",
+   "text": "Evaluate recommendations on separate observations and report uncertainty before adopting changes."
+  },
+  {
+   "n": 9220,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Hardcore guide downgrade notice",
+   "text": "Warn when a route revision loses previously verified safety-related evidence."
+  },
+  {
+   "n": 9221,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Map fog coverage uncertainty",
+   "text": "Separate observed exploration completion from areas the client cannot report."
+  },
+  {
+   "n": 9222,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Points-of-interest taxonomy filters",
+   "text": "Filter documented landmarks by category, accessibility and evidence status."
+  },
+  {
+   "n": 9223,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Scenic itinerary difficulty labels",
+   "text": "Classify known terrain and travel requirements without promising traversability."
+  },
+  {
+   "n": 9224,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Travel stamp provenance",
+   "text": "Distinguish manually awarded stamps from supported observed visits."
+  },
+  {
+   "n": 9225,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Exploration boundary preview",
+   "text": "Show documented area boundaries when available and avoid inferred precise borders."
+  },
+  {
+   "n": 9226,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "World service opening conditions",
+   "text": "Record documented faction, quest or phase restrictions for settlement services."
+  },
+  {
+   "n": 9227,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Location alias directory",
+   "text": "Map localized and alternate names to stable map and entity identifiers."
+  },
+  {
+   "n": 9228,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Exploration duplicate-visit suppression",
+   "text": "Avoid repeated milestone awards from repeated zone events."
+  },
+  {
+   "n": 9229,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Regional discovery export cards",
+   "text": "Export selected discoveries with optional location redaction."
+  },
+  {
+   "n": 9230,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "World atlas offline index pack",
+   "text": "Produce a versioned searchable reference index for supported maps without live requests."
+  },
+  {
+   "n": 9231,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Reputation cap awareness",
+   "text": "Flag documented daily or standing caps before estimating further progression."
+  },
+  {
+   "n": 9232,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Reputation turn-in batch calculator",
+   "text": "Compute required batches with rounding and display excess reputation assumptions."
+  },
+  {
+   "n": 9233,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Faction eligibility explanation",
+   "text": "Explain documented restrictions and missing unlock evidence for each activity."
+  },
+  {
+   "n": 9234,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Collection acquisition evidence tiers",
+   "text": "Separate confirmed obtainable items from historical or uncertain availability."
+  },
+  {
+   "n": 9235,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Collection prerequisite reuse",
+   "text": "Identify a verified unlock that serves multiple selected acquisition goals."
+  },
+  {
+   "n": 9236,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Collectible cost breakdown",
+   "text": "Separate purchase, travel and prerequisite costs with evidence labels."
+  },
+  {
+   "n": 9237,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Mount skill requirement checker",
+   "text": "Distinguish ownership from riding eligibility and documented training requirements."
+  },
+  {
+   "n": 9238,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Pet source availability tracker",
+   "text": "Record sourced restrictions and user-confirmed acquisitions without claiming full account visibility."
+  },
+  {
+   "n": 9239,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Collection route duplicate suppression",
+   "text": "Avoid suggesting an already observed acquired collectible unless explicitly requested."
+  },
+  {
+   "n": 9240,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Collection change audit",
+   "text": "Compare availability claims between content versions and review removed entries."
+  },
+  {
+   "n": 9241,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Attunement checkpoint map",
+   "text": "Show documented unlock dependencies with observed versus manually confirmed completion."
+  },
+  {
+   "n": 9242,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Endgame weekly objective board",
+   "text": "Organize verified reset-dependent goals and label unsupported schedules."
+  },
+  {
+   "n": 9243,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Repeatable activity cooldown notes",
+   "text": "Show supported observed timers or user-entered reminders with source labels."
+  },
+  {
+   "n": 9244,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Endgame preparation loadout worksheet",
+   "text": "Compare selected supplies and gear requirements across planned activities."
+  },
+  {
+   "n": 9245,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Currency acquisition and spending planner",
+   "text": "Track supported currencies and documented reward requirements without invented exchange rates."
+  },
+  {
+   "n": 9246,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Endgame alternative route matrix",
+   "text": "Compare documented solo, group and profession acquisition paths."
+  },
+  {
+   "n": 9247,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Event participation prerequisite card",
+   "text": "Explain verified entry requirements and unavailable event conditions."
+  },
+  {
+   "n": 9248,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Reward claim checklist",
+   "text": "Track manually confirmed unclaimed rewards without assuming complete server state."
+  },
+  {
+   "n": 9249,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Endgame group-size eligibility filter",
+   "text": "Filter activities by documented group-size requirements and player preferences."
+  },
+  {
+   "n": 9250,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Endgame progression recap",
+   "text": "Summarize observed completed unlocks and remaining documented dependencies."
+  },
+  {
+   "n": 9261,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Keyboard-oriented panel navigation",
+   "text": "Provide supported tab order and visible focus for interactive addon controls."
+  },
+  {
+   "n": 9262,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Search result evidence filters",
+   "text": "Filter by verified, uncertain and historical reference status without hiding labels."
+  },
+  {
+   "n": 9263,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Pinned tool action palette",
+   "text": "Let players pin manual advisory commands with contextual availability hints."
+  },
+  {
+   "n": 9264,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Panel layout collision inspector",
+   "text": "Detect overlapping addon panels and offer a reversible reset to defaults."
+  },
+  {
+   "n": 9265,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Information density per panel",
+   "text": "Store compact or expanded display preferences independently by workspace."
+  },
+  {
+   "n": 9266,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Accessible chart text equivalents",
+   "text": "Provide tabular summaries for analytics visualizations."
+  },
+  {
+   "n": 9267,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Localization pseudo-language mode",
+   "text": "Expand strings and mark missing translations to reveal layout and formatting defects."
+  },
+  {
+   "n": 9268,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "First-run preference undo",
+   "text": "Restore previous settings after onboarding changes without resetting progression."
+  },
+  {
+   "n": 9269,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Critical alert preview and test",
+   "text": "Provide a clearly marked manual preview for each supported warning presentation."
+  },
+  {
+   "n": 9270,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Context help deep links",
+   "text": "Open the relevant help entry directly from a panel, with a return path."
+  },
+  {
+   "n": 9271,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Selective settings export",
+   "text": "Export chosen configuration categories without including unrelated history or character records."
+  },
+  {
+   "n": 9272,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Import conflict resolution wizard",
+   "text": "Preview differing fields and allow keep, replace or skip before applying settings."
+  },
+  {
+   "n": 9273,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Profile schema version inspector",
+   "text": "Display supported configuration schema versions and migration requirements."
+  },
+  {
+   "n": 9274,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "History storage budget dashboard",
+   "text": "Show counts and approximate serialized size by retention category."
+  },
+  {
+   "n": 9275,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Per-category history deletion",
+   "text": "Allow explicit deletion of selected optional histories without touching guide progress."
+  },
+  {
+   "n": 9276,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Local data retention presets",
+   "text": "Offer configurable retention windows and explain which records are exempt."
+  },
+  {
+   "n": 9277,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Portable guide progress snapshot",
+   "text": "Export stable guide progress IDs and validate compatibility on manual import."
+  },
+  {
+   "n": 9278,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Snapshot integrity checksum",
+   "text": "Detect accidental corruption before accepting a portable export."
+  },
+  {
+   "n": 9279,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Personal data inventory report",
+   "text": "List categories collected, defaults, storage locations and export options."
+  },
+  {
+   "n": 9280,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Configuration rollback points",
+   "text": "Keep bounded snapshots of settings and restore them transactionally on request."
+  },
+  {
+   "n": 9281,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Extension capability manifest",
+   "text": "Declare required services, client features and optional dependencies before activation."
+  },
+  {
+   "n": 9282,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Extension contract test kit",
+   "text": "Ship minimal mock fixtures and examples for documented public API contracts."
+  },
+  {
+   "n": 9283,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Provider resource budget telemetry",
+   "text": "Attribute result counts and processing time to each registered provider."
+  },
+  {
+   "n": 9284,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Public API deprecation registry",
+   "text": "Warn about deprecated interfaces and document replacement and removal schedules."
+  },
+  {
+   "n": 9285,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Extension isolation diagnostic",
+   "text": "Report failures attributable to each extension without exposing unrelated user data."
+  },
+  {
+   "n": 9286,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Guide format round-trip fuzzer",
+   "text": "Generate bounded malformed and valid fixtures and verify safe parser behavior."
+  },
+  {
+   "n": 9287,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Reference adapter conformance tests",
+   "text": "Check source adapters for stable IDs, provenance, build scope and schema adherence."
+  },
+  {
+   "n": 9288,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Data pack dependency manifests",
+   "text": "Declare required reference pack revisions and reject incompatible combinations."
+  },
+  {
+   "n": 9289,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Third-party integration example library",
+   "text": "Provide opt-in examples for widgets and recommendation providers without mandatory dependencies."
+  },
+  {
+   "n": 9290,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "External tool interchange specification",
+   "text": "Publish versioned guide and evidence schemas usable by offline applications."
+  },
+  {
+   "n": 9251,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Party sharing field selector",
+   "text": "Preview and select each shared field before sending an opt-in snapshot."
+  },
+  {
+   "n": 9252,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Expiring shared objective offers",
+   "text": "Expire pending offers and require manual acceptance before adding objectives."
+  },
+  {
+   "n": 9253,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Group protocol compatibility matrix",
+   "text": "Report supported message versions and reject incompatible payloads safely."
+  },
+  {
+   "n": 9254,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Group message replay rejection",
+   "text": "Detect repeated message IDs and avoid duplicate objective imports."
+  },
+  {
+   "n": 9255,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Shared route conflict preview",
+   "text": "Compare received and local routes before merging, preserving the local original."
+  },
+  {
+   "n": 9256,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Group availability checklist",
+   "text": "Allow participants to manually share available duration and activity preferences."
+  },
+  {
+   "n": 9257,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Group role preference cards",
+   "text": "Exchange voluntarily selected roles without inferring another player's preferences."
+  },
+  {
+   "n": 9258,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Party objective completion acknowledgments",
+   "text": "Track explicit confirmations separately from locally observed progress."
+  },
+  {
+   "n": 9259,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Shared data revoke controls",
+   "text": "Stop further sharing and clear retained received snapshots where possible; explain limitations."
+  },
+  {
+   "n": 9260,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Multiplayer sandbox simulator",
+   "text": "Replay synthetic malformed, delayed and duplicated messages in offline tests."
+  },
+  {
+   "n": 9291,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Community guide compatibility labels",
+   "text": "Display declared client build, faction and required addon version before import."
+  },
+  {
+   "n": 9292,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Author attribution and license cards",
+   "text": "Preserve source attribution and redistribution permissions through export and import."
+  },
+  {
+   "n": 9293,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Community guide quarantine preview",
+   "text": "Inspect untrusted drafts without executing embedded code or activating content."
+  },
+  {
+   "n": 9294,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Community guide review rubric",
+   "text": "Record structural, semantic, evidence and gameplay review separately."
+  },
+  {
+   "n": 9295,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Community catalog revision history",
+   "text": "Show versioned metadata and allow rollback to a previously accepted pack."
+  },
+  {
+   "n": 9296,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Guide feedback export template",
+   "text": "Produce a sanitized structured report for manual submission to the website."
+  },
+  {
+   "n": 9297,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Known-issues knowledge pack",
+   "text": "Ship a versioned list of confirmed problems and safe workarounds for each release."
+  },
+  {
+   "n": 9298,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Support bundle minimal mode",
+   "text": "Include build, capability and selected errors only, with a preview before export."
+  },
+  {
+   "n": 9299,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Community content conflict namespace",
+   "text": "Keep imported guide identifiers separate from official content and other authors."
+  },
+  {
+   "n": 9300,
+   "group": "addon",
+   "status": "progress",
+   "version": "9.0",
+   "title": "Release migration help cards",
+   "text": "Show build-specific instructions for changed features and provide manual recovery steps."
   }
  ]
 }

@@ -50,7 +50,9 @@ test("target: smart travel's leg first, else the step", function()
     eq(why, "travel", "travel target"); eq(t.x, 7, "leg x")
     Engine.GetTravelHint = function() return { text = "Take the boat", target = { cont = 1, x = 7, y = 8 } } end
     t, why = MA:Target(step, me)
-    eq(why, "step", "leg on another continent: the step"); near(t.x, 300, "step x")
+    -- DEV14: a leg on another continent is travel to do first, not a bearing
+    -- (the step there may lie the other way).
+    eq(why, "transport", "leg on another continent: travel first"); eq(t, nil, "no bearing")
     Engine.GetTravelHint = function() return { text = "Use your Hearthstone" } end
     t, why = MA:Target(step, me)
     eq(why, "step", "no leg target: the step")

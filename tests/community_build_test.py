@@ -129,6 +129,30 @@ class Library(unittest.TestCase):
         self.assertNotIn("community_fixture-r2.txt", page)
         self.assertEqual(B.LUA.read_text().count('id = "community_fixture"'), 2, "the game knows both revisions")
 
+    def test_author_attribution_goes_on_the_page(self):
+        """9.0 (9292): the author's own credit, sharing wish and terms, and earlier authors."""
+        g = B.parse(RAW)
+        g["publish"]["attribution"] = {"sharing": "ask", "terms": "Ask me <first>", "credit": "Thanks|all",
+                                       "upstream": {1.0: {"id": "wolf_run", "author": "Max", "sharing": "free"}}}
+        (self.tmp / "attr.txt").write_bytes(rewrap(g))
+        e = B.add(self.tmp / "attr.txt", "", "2026-12-01")
+        self.assertEqual(e["attribution"]["sharing"], "ask")
+        self.assertEqual(e["attribution"]["credit"], "Thanks all", "no escape codes")
+        self.assertEqual(e["attribution"]["upstream"], [{"id": "wolf_run", "author": "Max", "sharing": "free"}])
+        B.build()
+        B.build(check=True)
+        page = B.OUT.read_text()
+        self.assertIn("Ask its author before you share it again.", page)
+        self.assertIn("Terms: Ask me &lt;first&gt;", page)
+        self.assertIn("Based on wolf_run by Max. Anyone may share and change it.", page)
+
+    def test_a_route_kept_under_its_own_id_checks_as_first_shared(self):
+        """9.0 (9299): the same content check as StudioPublish's SP.ContentHash."""
+        g = B.parse(RAW)
+        g["source"] = {"id": g["id"], "author": "Zoe"}
+        g["id"] = "community:zoe:" + g["id"]
+        self.assertEqual(B.content_hash(g), LUA_HASH)
+
 
 if __name__ == "__main__":
     result = unittest.main(exit=False, verbosity=1).result

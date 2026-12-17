@@ -9,7 +9,7 @@ language is reviewed and how much is still machine-written.
 
     python3 tools/translations.py export [deDE ...]      # translations/<locale>.csv
     python3 tools/translations.py import translations/deDE.csv [--dry-run]
-    python3 tools/translations.py status                 # reviewed share per language
+    python3 tools/translations.py status [--json]        # reviewed share and review state per language
     python3 tools/translations.py check [deDE ...]       # translations whose %s or |c codes differ from English
     python3 tools/translations.py counts                 # rewrite TranslationCounts.lua
 
@@ -337,6 +337,17 @@ def do_import(path, code, dry):
 
 # --- counts for the game -----------------------------------------------------------
 
+def review_state(s):
+    """A language's native review state (9.0 9054): "not started" until a
+    person has checked a string, "reviewed" once every string is, else
+    "in review"."""
+    if s["reviewed"] <= 0:
+        return "not started"
+    if s["reviewed"] >= s["total"] and s["total"] > 0:
+        return "reviewed"
+    return "in review"
+
+
 def counts_lua():
     keys, rev = english(), load_reviewed()
     lines = ["-- AetherGuide/TranslationCounts.lua",
@@ -365,7 +376,8 @@ def main():
     p.add_argument("sheet")
     p.add_argument("--locale")
     p.add_argument("--dry-run", action="store_true")
-    sub.add_parser("status")
+    p = sub.add_parser("status")
+    p.add_argument("--json", action="store_true")
     p = sub.add_parser("check")
     p.add_argument("locales", nargs="*")
     p = sub.add_parser("counts")
@@ -381,10 +393,16 @@ def main():
         sys.exit(do_import(a.sheet, code_from(a.sheet, a.locale), a.dry_run))
     elif a.cmd == "status":
         keys, rev = english(), load_reviewed()
+        out = {}
         for code in LANGS:
             s = stats(code, keys, rev)
-            print(f"{code}  {s['reviewed']:5d} reviewed  {s['machine']:5d} machine-written  "
-                  f"{s['total'] - s['translated']:5d} still English  (of {s['total']})")
+            out[code] = {"reviewed": s["reviewed"], "machine": s["machine"], "english": s["total"] - s["translated"],
+                         "total": s["total"], "state": review_state(s)}
+            if not a.json:
+                print(f"{code}  {s['reviewed']:5d} reviewed  {s['machine']:5d} machine-written  "
+                      f"{s['total'] - s['translated']:5d} still English  (of {s['total']})  native review: {out[code]['state']}")
+        if a.json:
+            print(json.dumps(out, indent=1, sort_keys=True))
     elif a.cmd == "check":
         keys, bad = english(), 0
         for code in a.locales or LANGS:

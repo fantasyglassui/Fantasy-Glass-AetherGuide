@@ -295,11 +295,25 @@ function RF.Simulate(r, goal, plan)
         return list
     end
     local s = RF.StandingAt(p) + 1
-    local qi = 1
+    -- 9.0 (9050): a quest that only counts from a standing waits for it, and
+    -- one that stops counting at a standing gives nothing past it (its gain
+    -- is cut at that standing's start).
+    local used = {}
+    local function NextQuest()
+        local at = RF.StandingAt(p)
+        for k, q in ipairs(quests) do
+            if not used[k] and (not q.upTo or at < q.upTo) and (not q.from or at >= q.from) then return k, q end
+        end
+    end
     while s <= goal do
         local need = RF.Start(s)
-        while p < need and qi <= #quests do
-            p = p + quests[qi].amount; done = done + 1; qi = qi + 1
+        while p < need do
+            local k, q = NextQuest()
+            if not k then break end
+            used[k] = true
+            local np = p + q.amount
+            if q.upTo then np = math.min(np, RF.Start(q.upTo)) end
+            p, done = np, done + 1
         end
         if p < need and gain and gain > 0 then
             local at = RF.StandingAt(p)
@@ -315,6 +329,8 @@ function RF.Simulate(r, goal, plan)
             end
         end
         local m = { standing = s, quests = done, handins = handins, items = Items(handins) }
+        -- 9.0 (9050): a daily is one hand-in a day, so its hand-ins are days too.
+        if h and h.daily and handins > 0 then m.days = handins; out.days = handins end
         if p < need then
             local short = need - p
             if plan.pace and plan.pace > 0 then m.hours = short / plan.pace end
@@ -324,7 +340,8 @@ function RF.Simulate(r, goal, plan)
             -- Later standings are as short as this one plus their width.
             for later = s + 1, goal do
                 out.milestones[#out.milestones + 1] = { standing = later, quests = done, handins = handins, items = Items(handins),
-                    short = RF.Start(later) - p, hours = plan.pace and plan.pace > 0 and (RF.Start(later) - p) / plan.pace or nil }
+                    short = RF.Start(later) - p, hours = plan.pace and plan.pace > 0 and (RF.Start(later) - p) / plan.pace or nil,
+                    days = m.days }
                 out.short = RF.Start(later) - p
             end
             break
@@ -332,6 +349,73 @@ function RF.Simulate(r, goal, plan)
         out.milestones[#out.milestones + 1] = m
         s = s + 1
     end
+    return out
+end
+
+-- 9.0 (9231): the documented caps a plan runs into on the way from r to
+-- goal, said before any estimate: { { kind = "standing"|"daily"|"locked",
+-- label, standing } }. A quest or hand-in that stops counting at or
+-- before the goal, a daily hand-in (one a day), and a hand-in that only
+-- counts from a standing above yours. Pure.
+function RF.Caps(plan, r, goal)
+    local out = {}
+    goal = tonumber(goal) or 8
+    local at = r and r.standing or nil
+    local capped = {}
+    for _, q in ipairs(plan and plan.quests or {}) do
+        if q.upTo and q.upTo <= goal and (not at or at < goal) then
+            capped[q.upTo] = (capped[q.upTo] or 0) + 1
+        end
+    end
+    for st, n in pairs(capped) do out[#out + 1] = { kind = "standing", standing = st, n = n } end
+    local h = plan and plan.handin
+    if h then
+        if h.upTo and h.upTo <= goal then out[#out + 1] = { kind = "standing", label = h.label, standing = h.upTo } end
+        if h.from and at and at < h.from then out[#out + 1] = { kind = "locked", label = h.label, standing = h.from } end
+        if h.daily then out[#out + 1] = { kind = "daily", label = h.label } end
+    end
+    table.sort(out, function(a, b)
+        if a.kind ~= b.kind then return a.kind > b.kind end
+        return (a.standing or 0) < (b.standing or 0)
+    end)
+    return out
+end
+
+-- 9.0 (9233): whether you can do an activity for a faction, from what's
+-- documented, and what's missing to say. act = { label, rec (the quest's
+-- documented record) or nil, from, upTo, side ("A"|"H"), level }; ctx = {
+-- side, level, r (your standing with the faction, nil when unmet), fid }.
+-- { state = "ok"|"blocked"|"capped"|"unknown", reasons = { texts },
+-- missing = { texts } }. Pure apart from L.
+function RF.Eligibility(act, ctx)
+    ctx = ctx or {}
+    local rec = type(act.rec) == "table" and act.rec or {}
+    local out = { state = "ok", reasons = {}, missing = {} }
+    local function Block(text) out.state = "blocked"; out.reasons[#out.reasons + 1] = text end
+    local side = act.side or rec.sd
+    if side and ctx.side and side ~= ctx.side then
+        Block((L["only for the %s (documented)"]):format(side == "A" and L["Alliance"] or L["Horde"]))
+    end
+    local lvl = tonumber(act.level) or tonumber(rec.rl)
+    if lvl and ctx.level and ctx.level < lvl then Block((L["needs level %d (documented)"]):format(lvl)) end
+    local from = act.from or (type(rec.mn) == "table" and tonumber(rec.mn[1]) == ctx.fid and tonumber(rec.mn[2])) or nil
+    local upTo = act.upTo or (type(rec.mx) == "table" and tonumber(rec.mx[1]) == ctx.fid and tonumber(rec.mx[2])) or nil
+    local r = ctx.r
+    if from then
+        if not r then
+            out.missing[#out.missing + 1] = (L["it needs %s and your standing isn't known (you haven't met them)"]):format(L[RF.NAMES[from]] or "?")
+        elseif r.standing < from then
+            Block((L["needs %s; you're %s (documented)"]):format(L[RF.NAMES[from]] or "?", L[RF.NAMES[r.standing]] or "?"))
+        end
+    end
+    if upTo and r and r.standing >= upTo and out.state == "ok" then
+        out.state = "capped"
+        out.reasons[#out.reasons + 1] = (L["gives nothing from %s on (documented)"]):format(L[RF.NAMES[upTo]] or "?")
+    end
+    if not act.rec and not act.from and not act.side and not act.level then
+        out.missing[#out.missing + 1] = L["the data documents no restriction for it, nor that it has none"]
+    end
+    if out.state == "ok" and #out.missing > 0 then out.state = "unknown" end
     return out
 end
 
@@ -368,8 +452,11 @@ function RF:QuestsFor(fid, name)
             local amount, src = RF.Adjust(g.amount), "documented"
             local e = Learned(g.q)
             if e and type(e.rep) == "table" and name and tonumber(e.rep[name]) then amount, src = tonumber(e.rep[name]), "learned" end
+            local rec = g.rec
             out[#out + 1] = { q = g.q, label = RC and RC.QName and RC.QName(g.q) or tostring(g.q), amount = amount,
-                source = src, confidence = RF.CONF[src], rec = g.rec }
+                source = src, confidence = RF.CONF[src], rec = rec,
+                from = type(rec.mn) == "table" and tonumber(rec.mn[1]) == fid and tonumber(rec.mn[2]) or nil,
+                upTo = type(rec.mx) == "table" and tonumber(rec.mx[1]) == fid and tonumber(rec.mx[2]) or nil }
         end
     end
     return out
@@ -409,6 +496,7 @@ function RF:RepeatsFor(fid, name)
             if e and type(e.rep) == "table" and name and tonumber(e.rep[name]) then gain, src = tonumber(e.rep[name]), "learned" end
             local rec = g.rec
             out[#out + 1] = { kind = "repeat", label = RC and RC.QName and RC.QName(g.q) or tostring(g.q), gain = gain, q = g.q,
+                daily = e and e.daily and true or nil,
                 from = rec.mn and tonumber(rec.mn[1]) == fid and tonumber(rec.mn[2]) or nil,
                 upTo = rec.mx and tonumber(rec.mx[1]) == fid and tonumber(rec.mx[2]) or nil,
                 source = src, confidence = RF.CONF[src], rec = rec }
@@ -424,7 +512,7 @@ function RF:RepeatsFor(fid, name)
         table.sort(qs)
         for _, q in ipairs(qs) do
             out[#out + 1] = { kind = "repeat", label = RC and RC.QName and RC.QName(q) or tostring(q), gain = tonumber(store[q].rep[name]),
-                q = q, learned = true, source = "learned", confidence = RF.CONF.learned }
+                q = q, learned = true, daily = true, source = "learned", confidence = RF.CONF.learned }
         end
     end
     return out
@@ -446,7 +534,7 @@ end
 function RF:PlanFor(fid, name, r)
     local plan = { quests = {} }
     for _, q in ipairs(self:QuestsFor(fid, name)) do
-        if q.amount then plan.quests[#plan.quests + 1] = { label = q.label, amount = q.amount } end
+        if q.amount then plan.quests[#plan.quests + 1] = { label = q.label, amount = q.amount, from = q.from, upTo = q.upTo } end
     end
     plan.handin = RF.BestRepeat(self:RepeatsFor(fid, name), r and r.standing)
     local RH = E.RepHistory

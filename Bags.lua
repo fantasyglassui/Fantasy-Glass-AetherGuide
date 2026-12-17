@@ -99,6 +99,7 @@ function Bags:FreeSlots()
     local free = 0
     for bag = 0, LastBag() do
         local n, family = f(bag)
+        n, family = tonumber(Engine.Plain(n)), tonumber(Engine.Plain(family))
         if (family or 0) == 0 then free = free + (n or 0) end
     end
     return free

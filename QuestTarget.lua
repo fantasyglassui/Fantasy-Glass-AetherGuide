@@ -59,7 +59,12 @@ end
 
 QT.macro = ""
 function QT:Update()
-    if InCombatLockdown and InCombatLockdown() then self.dirty = true return end
+    -- The button is secure: in combat its macro waits for the fight to end (9122).
+    if InCombatLockdown and Engine.Plain(InCombatLockdown()) == true then
+        self.dirty = true
+        if Engine.OutOfCombat then Engine:OutOfCombat("questTarget", function() if QT.dirty then QT:Update() end end) end
+        return
+    end
     self.dirty = false
     local current = Engine.Plain(UnitName and UnitName("target"))
     local text = QT.Macro(QT.Pick(self:Names(), current))
@@ -70,20 +75,10 @@ function QT:Update()
 end
 
 local events = AetherGuide:EventFrame("QuestTarget")
-for _, e in ipairs({ "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "QUEST_LOG_UPDATE", "PLAYER_REGEN_ENABLED", "PLAYER_TARGET_CHANGED" }) do
+for _, e in ipairs({ "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "QUEST_LOG_UPDATE", "PLAYER_TARGET_CHANGED" }) do
     AetherGuide.SafeRegister(events, e)
 end
-local pending = false
-events:SetScript("OnEvent", Engine:Guard("questTarget", function(_, event)
-    if event == "PLAYER_REGEN_ENABLED" then
-        if QT.dirty then QT:Update() end
-        return
-    end
-    if pending then return end
-    if C_Timer and C_Timer.After then
-        pending = true
-        C_Timer.After(0.3, function() pending = false; QT:Update() end)
-    else
-        QT:Update()
-    end
-end))
+-- Nameplates come and go in storms: one update per burst (9125).
+local refresh = Engine.Coalesce and Engine:Coalesce("questTarget", function() QT:Update() end, 0.3)
+    or function() QT:Update() end
+events:SetScript("OnEvent", Engine:Guard("questTarget", function() refresh() end))

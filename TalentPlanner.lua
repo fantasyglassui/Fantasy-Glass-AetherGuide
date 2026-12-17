@@ -74,9 +74,79 @@ end
 
 -- { tabs = { { name, talents = { t } } }, byKey = { ["Tree: Name"] = t } }, t =
 -- { key, name, tree, tab, index, tier, column, rank, maxRank, prereqs = { keys } }.
+-- 9.0 (9048): WoW: Forever's talent window is on the newer talent system
+-- (C_Traits nodes), where GetTalentInfo gives nothing. The same tree from
+-- its nodes: which tree a node is in comes from the class guide's builds
+-- ("<Tree>: <Talent>"; a node no build names is left out, as it can't be
+-- placed), its row from the order of the rows in that tree (top first) and
+-- its arrows from the node's edges. talents = TalentOrder.TraitTalents().
+-- Pure on its inputs.
+function TP.ReadTraitTree(talents, builds)
+    local tree = { tabs = {}, byKey = {}, traits = true }
+    local treeOf = {}
+    for _, b in ipairs(builds or {}) do
+        for _, key in ipairs(b.picks or {}) do
+            local tname, name = tostring(key):match("^(.-): (.+)$")
+            if tname and not treeOf[name] then treeOf[name] = tname end
+        end
+    end
+    local tabAt, byNode, rows = {}, {}, {}
+    for _, t in ipairs(talents or {}) do
+        local tname = treeOf[t.name]
+        if tname and t.nodeID and not byNode[t.nodeID] then
+            local tab = tabAt[tname]
+            if not tab then
+                tab = { name = tname, talents = {} }
+                tree.tabs[#tree.tabs + 1] = tab
+                tabAt[tname] = tab
+                tab.index = #tree.tabs
+                rows[tname] = {}
+            end
+            local x = { key = tname .. ": " .. t.name, name = t.name, tree = tname, tab = tab.index, index = t.nodeID,
+                nodeID = t.nodeID, y = tonumber(t.y) or 0, column = tonumber(t.x) or 0, rank = tonumber(t.rank) or 0,
+                maxRank = tonumber(t.maxRank) or 1, prereqs = {}, edges = t.edges }
+            tab.talents[#tab.talents + 1] = x
+            tree.byKey[x.key] = x
+            byNode[t.nodeID] = x
+            rows[tname][x.y] = true
+        end
+    end
+    for tname, ys in pairs(rows) do
+        local list = {}
+        for y in pairs(ys) do list[#list + 1] = y end
+        table.sort(list)
+        local tierOf = {}
+        for i, y in ipairs(list) do tierOf[y] = i end
+        for _, x in ipairs(tabAt[tname].talents) do x.tier = tierOf[x.y] end
+    end
+    for _, x in pairs(byNode) do
+        for _, target in ipairs(x.edges or {}) do
+            local to = byNode[target]
+            if to then to.prereqs[#to.prereqs + 1] = x.key end
+        end
+        x.edges = nil
+    end
+    for _, tab in ipairs(tree.tabs) do
+        table.sort(tab.talents, function(a, b)
+            if a.tier ~= b.tier then return a.tier < b.tier end
+            return a.column < b.column
+        end)
+    end
+    return tree
+end
+
 function TP.ReadTree()
     local tree = { tabs = {}, byKey = {} }
-    if not (GetNumTalentTabs and GetTalentTabInfo and GetNumTalents and GetTalentInfo) then return tree end
+    local classic = GetNumTalentTabs and GetTalentTabInfo and GetNumTalents and GetTalentInfo
+        and (tonumber(P(GetNumTalentTabs())) or 0) > 0
+    if not classic then
+        local TO = E.TalentOrder
+        if TO and TO.TraitTalents then
+            local builds = TO.Builds and TO:Builds(true) or {}
+            return TP.ReadTraitTree(TO.TraitTalents(), builds)
+        end
+        return tree
+    end
     for tab = 1, tonumber(P(GetNumTalentTabs())) or 0 do
         local tname = TabName(tab)
         if tname then
@@ -610,6 +680,96 @@ end, L["your own talent plan (/ag academy plan [from <build>||add <talent> [rank
 CA:AddPart("switch", function(arg)
     CA.Show("AcademySwitch", L["Changing spec"], TP:SwitchLines(arg))
 end, L["what changing to another build takes (/ag academy switch <build>)"], L["Changing spec"])
+
+---------------------------------------------------------------------------
+-- 9.0 (9206) Talent reset cost planner: what a reset would take for a build
+-- or your plan, at the price your own trainer asked last (the game shows it
+-- in the reset dialog; no price is written here, as none is documented for
+-- WoW: Forever). It reads only: talents are never reset or spent.
+---------------------------------------------------------------------------
+-- o = { current = { [key] = rank }, picks, level, seen = { cost, at } or
+-- nil, money, reserve }. { needed, off = { { key, n } }, offPoints, spent,
+-- respend, cost, costKnown, short, belowReserve, assumptions = { kind } }. Pure.
+function TP.RespecPlan(o)
+    local current = o.current or {}
+    local spent = 0
+    for _, r in pairs(current) do spent = spent + r end
+    local fits, off = TP.Fits(current, o.picks or {})
+    local offPoints = 0
+    for _, x in ipairs(off) do offPoints = offPoints + x.n end
+    local res = { needed = not fits, off = off, offPoints = offPoints, spent = spent, assumptions = {} }
+    res.respend = math.min(#(o.picks or {}), TP.PointsAt(o.level or 1))
+    local seen = type(o.seen) == "table" and tonumber(o.seen.cost) or nil
+    if seen then
+        res.cost, res.costKnown, res.seenAt = seen, true, tonumber(o.seen.at)
+        res.assumptions[#res.assumptions + 1] = "lastseen"
+        local money = tonumber(o.money)
+        if res.needed and money then
+            if money < seen then res.short = seen - money end
+            local reserve = tonumber(o.reserve)
+            if reserve and money - seen < reserve then res.belowReserve = reserve - (money - seen) end
+        end
+    else
+        res.assumptions[#res.assumptions + 1] = "unknown"
+    end
+    res.assumptions[#res.assumptions + 1] = "noauto"
+    return res
+end
+
+local function RespecSeen()
+    local t = type(AetherGuideCharDB) == "table" and AetherGuideCharDB.respecSeen
+    return type(t) == "table" and t or nil
+end
+
+-- The price the game asked when you opened the reset dialog.
+E:OnGameEvent("CONFIRM_TALENT_WIPE", "TalentPlanner", function(_, cost)
+    cost = tonumber(P(cost))
+    if cost and cost >= 0 and type(AetherGuideCharDB) == "table" then
+        AetherGuideCharDB.respecSeen = { cost = cost, at = (time and time()) or os.time() }
+    end
+end)
+
+TP.RESPEC_ASSUME = {
+    lastseen = L["The price is the one your trainer asked last time; it may have changed since."],
+    unknown = L["No price known: the game shows it when you ask your class trainer to reset (you can still say no)."],
+    noauto = L["AetherGuide never resets or spends talents: you do it at the trainer and in the talent window."],
+}
+
+function TP:RespecLines(word)
+    local target = self:Target(word)
+    if not target then return { L["Which build? /ag academy respec [build||plan]. /ag spec lists the builds."] } end
+    local tree = TP.ReadTree()
+    local current = TP.Ranks(tree)
+    local money = tonumber(P(GetMoney and GetMoney())) or nil
+    local ACC = E.Accounting
+    local plan = TP.RespecPlan({ current = current, picks = target.picks, level = CA.Level(), seen = RespecSeen(), money = money,
+        reserve = ACC and ACC.Reserve and ACC.Reserve() or nil })
+    local Money = (ACC and ACC.Money) or function(c) return tostring(c) .. "c" end
+    local out = { CA.Head((L["Resetting for %s"]):format(target.name)) }
+    if not plan.needed then
+        out[#out + 1] = (L["No reset needed: your %d points all fit it. Spend the rest as it says."]):format(plan.spent)
+    else
+        out[#out + 1] = (L["A reset clears all %d points you spent; %d of them are on talents it doesn't take:"]):format(plan.spent, plan.offPoints)
+        for i, x in ipairs(plan.off) do
+            if i > 6 then out[#out + 1] = "  " .. (L["... and %d more."]):format(#plan.off - 6); break end
+            out[#out + 1] = ("  %s x%d"):format(x.key, x.n)
+        end
+        out[#out + 1] = (L["Then spend %d points again as it says (/ag academy sim %s)."]):format(plan.respend, target.id)
+        if plan.costKnown then
+            out[#out + 1] = (L["Cost: %s, the price you saw on %s."]):format(Money(plan.cost), (E.Dates and E.Dates.Date and E.Dates:Date(plan.seenAt)) or "?")
+            if plan.short then out[#out + 1] = (L["You're %s short."]):format(Money(plan.short)) end
+            if plan.belowReserve then out[#out + 1] = (L["It takes you %s under your gold reserve."]):format(Money(plan.belowReserve)) end
+        end
+    end
+    for _, a in ipairs(plan.assumptions) do
+        if plan.needed or a == "noauto" then out[#out + 1] = TP.RESPEC_ASSUME[a] end
+    end
+    return out
+end
+
+CA:AddPart("respec", function(arg)
+    CA.Show("AcademyRespec", L["Talent reset"], TP:RespecLines(arg))
+end, L["what a talent reset would take and cost, without changing anything (/ag academy respec [build||plan])"], L["Talent reset"])
 
 -- The guide checks: your class guide's builds against your talent window.
 -- Other classes' guides can't be checked here (the game only shows yours).

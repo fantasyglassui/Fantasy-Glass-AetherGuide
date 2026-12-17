@@ -28,6 +28,8 @@
 --                         your activities first, each line a click away from
 --                         trying it, and parts of AetherGuide that are new.
 --                         The What's new window gets a button for it.
+--   Undo (9268)           /ag setup undo: the settings from before the
+--                         setup back, progress untouched.
 --   Your AetherGuide (8250) /ag setup: one page that brings the rest
 --                         together (setup, parts on and off, experience,
 --                         tour, help center, suggestions, what changed, what
@@ -402,6 +404,115 @@ function PX:ArrangeHome()
 end
 
 ---------------------------------------------------------------------------
+-- Undo the first-run setup (9.0 9268). When the setup starts (the wizard,
+-- the first welcome or a suggested setting applied), the settings as they
+-- are are kept once in AetherGuideDB.onboardingUndo: every setting's value,
+-- the tracker's look (full or slim), which parts are on, the activities you
+-- picked and the order of the dashboard's home. /ag setup undo (or the row
+-- in the setup, or under Other in the settings) puts all of that back.
+-- Progress is never touched: your guides and steps, Getting started and
+-- tour ticks, and the setup being done all stay.
+---------------------------------------------------------------------------
+local function Copy(v)
+    if type(v) ~= "table" then return v end
+    local t = {}
+    for k, x in pairs(v) do t[k] = Copy(x) end
+    return t
+end
+
+function PX:UndoData()
+    local u = type(AetherGuideDB) == "table" and AetherGuideDB.onboardingUndo
+    return type(u) == "table" and type(u.settings) == "table" and u or nil
+end
+function PX:CanUndoSetup() return self:UndoData() ~= nil end
+
+-- Keep things as they are, unless a setup already kept them (and hasn't
+-- finished: a setup run again after finishing keeps them again).
+function PX:KeepBeforeSetup(again)
+    local db = AetherGuideDB
+    if type(db) ~= "table" then return false end
+    local u = self:UndoData()
+    if u and not (again and u.finished) then return false end
+    local settings, nils = {}, {}
+    for _, def in ipairs(E.settingDefs or {}) do
+        local v = db[def.key]
+        if v == nil then nils[def.key] = true elseif type(v) ~= "table" then settings[def.key] = v end
+    end
+    local d = Data()
+    db.onboardingUndo = { at = Now(), settings = settings, nils = nils, compact = db.compact == true,
+        off = Copy(type(d.off) == "table" and d.off or {}), activities = Copy(type(d.activities) == "table" and d.activities or {}),
+        panels = type(AetherGuideCharDB) == "table" and Copy(AetherGuideCharDB.dashPanels) or nil }
+    return true
+end
+
+-- What undoing would change: { { key, label, now, was } } for settings,
+-- and whether the look, the parts or the home order differ.
+function PX:UndoChanges()
+    local u = self:UndoData()
+    if not u then return nil end
+    local out = {}
+    for _, def in ipairs(E.settingDefs or {}) do
+        local was
+        if u.settings[def.key] ~= nil then was = u.settings[def.key] elseif u.nils[def.key] then was = nil else was = AetherGuideDB[def.key] end
+        if (u.settings[def.key] ~= nil or u.nils[def.key]) and AetherGuideDB[def.key] ~= was then
+            out[#out + 1] = { key = def.key, label = def.label, now = AetherGuideDB[def.key], was = was }
+        end
+    end
+    local d = Data()
+    local function Same(a, b)
+        for k, v in pairs(a or {}) do if (b or {})[k] ~= v then return false end end
+        for k, v in pairs(b or {}) do if (a or {})[k] ~= v then return false end end
+        return true
+    end
+    return out, { look = (AetherGuideDB.compact == true) ~= u.compact, parts = not Same(d.off, u.off),
+        activities = not Same(d.activities, u.activities) }
+end
+
+-- Put everything kept back. Returns how many settings changed, or nil
+-- when there's nothing to undo.
+function PX:UndoSetup()
+    local u = self:UndoData()
+    if not u then return nil end
+    local changes = self:UndoChanges()
+    local n = 0
+    for _, c in ipairs(changes) do
+        E:SetSetting(c.key, c.was)
+        n = n + 1
+    end
+    local db = AetherGuideDB
+    if (db.compact == true) ~= u.compact then
+        db.compact = u.compact
+        if E.ApplyCompactMode then pcall(E.ApplyCompactMode) end
+    end
+    local d = Data()
+    d.off = Copy(u.off or {})
+    d.activities = Copy(u.activities or {})
+    PS:Apply()
+    E:FireEvent("PRODUCT_SYSTEM_CHANGED")
+    if type(AetherGuideCharDB) == "table" then AetherGuideCharDB.dashPanels = Copy(u.panels) end
+    db.onboardingUndo = nil
+    local D = E.Dashboard
+    if D and D.Refresh then pcall(D.Refresh, D) end
+    if E.RedrawTracker then pcall(E.RedrawTracker) end
+    return n
+end
+
+do
+    -- A suggested setting applied outside the wizard keeps things first too.
+    local apply0 = PX.ApplyRec
+    function PX:ApplyRec(id)
+        self:KeepBeforeSetup()
+        return apply0(self, id)
+    end
+    local finish0 = PX.FinishSetup
+    function PX:FinishSetup()
+        local u = self:UndoData()
+        if u then u.finished = true end
+        return finish0(self)
+    end
+end
+
+---------------------------------------------------------------------------
 -- The one thing to do next (8250)
 ---------------------------------------------------------------------------
 -- { { id, text, page or run } }, most useful first.
@@ -568,6 +679,7 @@ E.ActivityPages.psetup = function(page, rows, open)
         Row(rows, Good(label or L["Next ›"]), function() open("psetup:" .. next) end)
     end
     Row(rows, L["‹ Your AetherGuide"], function() open("product") end)
+    PX:KeepBeforeSetup(n == 1)
     if n == 1 then
         Row(rows, Head((L["Setup %d of %d: what do you like to do?"]):format(1, PX.SETUP_STEPS)), nil, L["Pick as many as you like. Click again to unpick."])
         local a = PX:Activities()
@@ -614,6 +726,13 @@ E.ActivityPages.psetup = function(page, rows, open)
         end)
         Row(rows, "  " .. L["Help center"], function() open("phelp") end)
         Row(rows, "  " .. L["Your AetherGuide"], function() open("product") end)
+        if PX:CanUndoSetup() then
+            Row(rows, "  " .. L["Undo: put my settings back as they were before the setup"], function()
+                local n = PX:UndoSetup()
+                if n then Say((L["Settings put back as they were before the setup (%d changed). Your guides and progress are as they were."]):format(n)) end
+                open("product")
+            end, L["Your guides, steps and Getting started stay as they are."])
+        end
     end
 end
 
@@ -785,13 +904,17 @@ local function SetupCommand(rest)
         end
     elseif word == "home" then
         if PX:ArrangeHome() then Say(L["Your activities come first on the dashboard home now. Customize on the home changes it."]) end
+    elseif word == "undo" then
+        local n = PX:UndoSetup()
+        if not n then return Say(L["Nothing to undo: the setup hasn't changed your settings."]) end
+        Say((L["Settings put back as they were before the setup (%d changed). Your guides and progress are as they were."]):format(n))
     else
-        Say(L["/ag setup, or: wizard, tools, on <part>, off <part>, mode, tour [part], help <words>, tips, new, usage, home."])
+        Say(L["/ag setup, or: wizard, tools, on <part>, off <part>, mode, tour [part], help <words>, tips, new, usage, home, undo."])
     end
 end
 
 E:RegisterSlash("setup", SetupCommand,
-    L["your AetherGuide: set it up, turn its parts on or off, your experience level, tours, help, suggested settings and what's new"])
+    L["your AetherGuide: set it up (or undo it), its parts, your experience level, tours, help, suggested settings and what's new"])
 
 ---------------------------------------------------------------------------
 -- Joining the rest: Getting started, the Knowledge Center, the activity
@@ -841,3 +964,11 @@ do
 end
 
 E:RegisterCallback("ENGINE_READY", function() PX:NoteVersion() end)
+
+E:RegisterSettingAction({ id = "setupUndo", section = "other", label = "Undo the first-run setup",
+    tooltip = "Puts your settings, the tracker's look, the parts that are on and the home's order back as they were before the setup. Your guides and progress stay.",
+    button = "Undo", shown = function() return PX:CanUndoSetup() end,
+    run = function()
+        local n = PX:UndoSetup()
+        if n then Say((L["Settings put back as they were before the setup (%d changed). Your guides and progress are as they were."]):format(n)) end
+    end })

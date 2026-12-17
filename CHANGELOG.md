@@ -1,5 +1,21 @@
 # Changelog
 
+## v9.0.0
+* **Modern Glass:** the new default look for the dashboard (Today, Guides, Tools) and the tracker; `/ag glass on|off` switches between it and the classic look. Guide sections with place names, short chapter names and descriptions, rounded pictures, one blue action per page.
+* **Tracker:** smaller; one danger line per risk; the arrow and distance above it ("Arrow above the tracker"); a menu to unlock, snap, reset and resize it; a shopping list when the guide enters a new zone (`/ag shoplist zone`).
+* **Buying:** every buy list (Items to buy, town visits, `/ag quest items`, `/ag inventory`, recipe and crafting lists) shows Need / Have / Missing and a vendor or the Auction House with the last price seen; quest item counts now come with the quest data.
+* **Hints (advice only, each a setting):** bag space before a zone, turn-ins in one place, time left at your pace, hearthstone and flight tips, a ready-for-a-dungeon card, and your group's steps on duo and group routes.
+* **Accessibility:** text up to 1.5x on every Glass page, keyboard navigation, contrast checked for every colour pair, high contrast for the Glass look; a short paste-ready summary on top of `/ag bug`.
+* **Campaign content:** the owner's route work (directions, objective counts, corrected positions and order), confirmed in game.
+* **9.0:** 260 items on the roadmap page (9001-9300): 60 corrections to the 8.0 Legacy features (9001-9060) and 200 new ones (9101-9300). Anything that records your play or shares it is off until you turn it on, stays on your computer and is capped in size.
+* **Corrections:** confidence worked out by the kind of record, empty and broken records refused, caches cleared when a guide or the data changes, providers that can't replace each other by accident, shopping plans for unknown recipes marked as incomplete, and guide drafts checked before they can be approved or published.
+* **Guide reliability:** what backs each step and where it came from (`/ag report evidence`), step reports you can export without your name, issues grouped across reports, and a fix tried on a copy first (`/ag report fix`); contradictions, objective numbers, coordinate units and the hand-off between guides are checked (`/ag studio quality`).
+* **Steadier and quicker:** big data modules load a piece at a time, dependencies first; a guide pack that doesn't fit the others isn't loaded; a feature that keeps failing turns itself off and the dashboard offers to turn it back on; `/ag perf live` measures your logins, memory, CPU and frame times; `/ag features api` copies which parts of the game's interface your client has.
+* **Playing:** the experience of the hand-ins ahead (`/ag pace range`), campaign checkpoints that keep your place when the route changes (`/ag campaign checkpoints`), dungeon entrances and floors, materials set aside for your projects (`/ag reserve`), fishing and gathering tools (`/ag fishing`), careful Hardcore plans (`/ag risk lock`, `/ag hazards`), reputation and collection accuracy (`/ag reps`, `/ag collect`) and endgame plans for your role (`/ag endgame`).
+* **Your data:** its size, how long history is kept, your progress to export or bring back and a dry run before an upgrade (`/ag savedata`); settings by section, sealed so a damaged copy shows (`/ag settings export`).
+* **Community and support:** shared routes keep their author, licence and the game build they're for, untrusted routes are previewed without running anything, and a review and its history are kept (`/ag studio community`); known issues and help after an update (`/ag changes issues`, `/ag changes migrate`); a minimal bug report you see before you send it (`/ag bug minimal`).
+* Certification: every module the add-on and the content ship runs under each client the tests describe, every guide registers, and saved variables from 7.0 and 8.0 (also damaged ones) upgrade with progress and settings kept (docs/9.0-CERTIFICATION-EVIDENCE.md). Fixed: listing old add-on folders at login no longer fails when the client gives no add-on count.
+
 ## v8.0.0
 * **Legacy:** 250 new features in four parts, listed on the roadmap page (8001-8250): 8.0 Foundation, 8.1 Mastery, 8.2 World Progression and 8.3 Living Adventure. Anything that records your play or shares it is off until you turn it on, stays on your computer and is capped in size.
 * **Guides you can trust:** one record for each quest, NPC, item and place, merged from every source, with how sure it is; guide checks and scores; the studio repairs, compares and publishes guides (`/ag studio`); the chapters of the guide you're on (`/ag chapters`).
@@ -8,13 +24,8 @@
 * **Professions and supplies:** the workshop (`/ag workshop`), your bags by purpose and supplies before a trip (`/ag inventory`), the best order for your errands in town (`/ag town`).
 * **Help and setup:** your setup, tours, help and what's new in one place (`/ag setup`); more about any step, with game words explained (`/ag explain`); workflows that run several commands in one go (`/ag flow`).
 * **Other add-ons:** a documented API (docs/API.md) lets other add-ons add facts, suggestions, home rows and guides; see and turn them off with `/ag extensions`.
-* **Settings:** a Commands section lists every `/ag` command by topic, each with a Run button; settings search finds them too.
-* Talent builds come from WoW: Forever's own trees and Wowhead's Forever leveling orders, and the next talent is marked on Forever's talent window (the ring and numbers show on the talents tab only).
-* Fixed: the action bars and stance bar could be blocked in combat ("blocked by the game"): AetherGuide no longer changes how the game prints chat, and no longer asks for the combat log where the game closes it to add-ons.
-* Fixed: errors about "secret" values (the break reminder and other checks of away, combat, flying, group, health or XP); a hidden answer now counts as unknown.
-* Fixed: "Hide in cities" now hides the tracker as you arrive, not on your next click; a tracker you show yourself in a city stays until you leave.
-* Fixed: party and guild messages wait until a fight ends instead of being refused by the game.
-* Changed: the version is the same everywhere: the add-on says 8.0.0 (it said 7.0.2). The bug report gives memory after clearing garbage and the largest saved data.
+* Changed: the version is the same everywhere: the add-on says 8.0.0 (it said 7.0.2), and `/ag version` and the bug report also give the exact build you have installed (a test build such as 8.0.0-test13 has its own).
+* Fixed: the quest facts data folder was packaged twice (as its own folder and inside AetherGuide); it now ships only inside AetherGuide, like the other data.
 
 ## v7.0.2
 * Fixed: the bug report showed the race and class as "nil".

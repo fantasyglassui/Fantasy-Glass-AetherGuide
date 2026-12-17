@@ -176,11 +176,22 @@ end
 
 function E:AddDungeonFloorRows(rows, guide)
     for _, route in ipairs((self.DungeonFloors or {})[guide.instanceId] or {}) do
-        rows[#rows+1] = {text = route.name}
+        rows[#rows+1] = {text = route.approximate and (route.name .. " " .. L["(approximate route)"]) or route.name}
         for _, floor in ipairs(route.floors) do
             local selectedRoute, selectedFloor = route, floor
             local label = L["Open floor diagram: %s"]:format(floor.name)
             rows[#rows+1] = {text = label, onClick = function() E:OpenDungeonFloor(selectedRoute, selectedFloor) end}
+        end
+    end
+    -- 9.0 (9046): floors with no drawn path say so; none is guessed.
+    local DA = self.DungeonAtlas
+    if DA and DA.FloorCoverage then
+        for _, f in ipairs(DA.FloorCoverage(guide, (self.DungeonFloors or {})[guide.instanceId])) do
+            if f.state == "unknown" then
+                local info = not f.name and C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(f.map)
+                local name = f.name or (info and self.Plain(info.name)) or ("#" .. tostring(f.map))
+                rows[#rows+1] = {text = L["%s: no path known for this floor yet"]:format(tostring(name))}
+            end
         end
     end
 end

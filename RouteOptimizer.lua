@@ -174,6 +174,13 @@ function RO.Solve(n, cost)
         local o, t = RO.Exact(n, cost)
         return o, t, "exact"
     end
+    local best, bestT = RO.Heuristic(n, cost)
+    return best, bestT, "improved"
+end
+
+-- The quick way on its own, whatever n is: insertion and nearest first,
+-- each improved for up to RO.ROUNDS rounds; the better one wins.
+function RO.Heuristic(n, cost)
     local best, bestT
     for _, start in ipairs({ RO.Insertion, RO.Nearest }) do
         local o, t = start(n, cost)
@@ -184,7 +191,126 @@ function RO.Solve(n, cost)
         end
         if not bestT or t < bestT then best, bestT = o, t end
     end
-    return best, bestT, "improved"
+    return best or {}, bestT or 0
+end
+
+---------------------------------------------------------------------------
+-- 9.0 (9026): benchmark. Small trips are also solved by trying every order
+-- one by one (RO.Brute, n! orders), so the exact solver (Held-Karp) and the
+-- quick way can be checked against the true best, with the time each took.
+-- The trips are made-up travel times from a fixed generator, so every run
+-- (and every computer) weighs the same trips. /ag lab optimize prints it.
+---------------------------------------------------------------------------
+RO.BENCH_SIZES = { 4, 5, 6, 7, 8 }
+RO.BENCH_SEEDS = 6
+RO.BRUTE_MAX = 8      -- n! orders: 40,320 at 8
+
+function RO.Brute(n, cost)
+    if n == 0 then return {}, 0 end
+    local best, bestO, used, o = nil, nil, {}, {}
+    local function Go(k, t)
+        if best and t >= best then return end
+        if k > n then best = t; bestO = { unpack(o) }; return end
+        local prev = k == 1 and 0 or o[k - 1]
+        for j = 1, n do
+            if not used[j] then
+                used[j] = true; o[k] = j
+                Go(k + 1, t + C(cost, prev, j))
+                used[j] = false
+            end
+        end
+        o[k] = nil
+    end
+    Go(1, 0)
+    return bestO, best
+end
+
+-- Travel times between 30 and 600 seconds, different each way. Pure: the
+-- same (n, seed) always gives the same trip.
+function RO.BenchTrip(n, seed)
+    local state = (seed * 7919 + n * 104729) % 2147483647
+    if state == 0 then state = 1 end
+    local function Next()
+        state = (state * 16807) % 2147483647
+        return state / 2147483647
+    end
+    local m = {}
+    for i = 0, n do
+        m[i] = {}
+        for j = 1, n do m[i][j] = (i == j) and 0 or math.floor(30 + Next() * 570) end
+    end
+    return function(i, j) return m[i][j] end
+end
+
+local function Clock()
+    if debugprofilestop then return debugprofilestop() end
+    return os.clock() * 1000
+end
+
+-- rows = { { n, seed, brute, exact, heuristic, gap (share over the best),
+--   bruteMs, exactMs, heuristicMs } }. opts = { sizes, seeds, clock }.
+function RO.Benchmark(opts)
+    opts = opts or {}
+    local clock = opts.clock or Clock
+    local rows = {}
+    for _, n in ipairs(opts.sizes or RO.BENCH_SIZES) do
+        for seed = 1, opts.seeds or RO.BENCH_SEEDS do
+            local cost = RO.BenchTrip(n, seed)
+            local row = { n = n, seed = seed }
+            local t0 = clock()
+            if n <= RO.BRUTE_MAX then
+                local _, bt = RO.Brute(n, cost)
+                row.brute = bt
+            end
+            local t1 = clock()
+            local _, et = RO.Exact(n, cost)
+            local t2 = clock()
+            local _, ht = RO.Heuristic(n, cost)
+            local t3 = clock()
+            row.exact, row.heuristic = et, ht
+            row.bruteMs, row.exactMs, row.heuristicMs = row.brute and (t1 - t0) or nil, t2 - t1, t3 - t2
+            local best = row.brute or et
+            row.gap = best > 0 and (ht - best) / best or 0
+            row.exactOk = row.brute == nil or math.abs(et - row.brute) < 1e-6
+            rows[#rows + 1] = row
+        end
+    end
+    return rows
+end
+
+-- Per size: { n, cases, exactOk (all exact = best), heuristicBest (cases
+-- the quick way found the best), worstGap, meanGap, ms = { brute, exact, heuristic } }.
+function RO.BenchSummary(rows)
+    local by, order = {}, {}
+    for _, r in ipairs(rows) do
+        local s = by[r.n]
+        if not s then
+            s = { n = r.n, cases = 0, exactOk = true, heuristicBest = 0, worstGap = 0, gapSum = 0, ms = { brute = 0, exact = 0, heuristic = 0 } }
+            by[r.n] = s; order[#order + 1] = s
+        end
+        s.cases = s.cases + 1
+        s.exactOk = s.exactOk and r.exactOk
+        if r.gap < 1e-9 then s.heuristicBest = s.heuristicBest + 1 end
+        s.worstGap = math.max(s.worstGap, r.gap)
+        s.gapSum = s.gapSum + r.gap
+        if r.bruteMs then s.ms.brute = s.ms.brute + r.bruteMs else s.ms.brute = nil end
+        s.ms.exact, s.ms.heuristic = s.ms.exact + r.exactMs, s.ms.heuristic + r.heuristicMs
+    end
+    for _, s in ipairs(order) do
+        s.meanGap = s.gapSum / s.cases
+        for k, v in pairs(s.ms) do s.ms[k] = v / s.cases end
+    end
+    return order
+end
+
+function RO.BenchLines(summary)
+    local out = {}
+    for _, s in ipairs(summary) do
+        out[#out + 1] = (L["%d stops, %d trips: exact %s; quick way best in %d, worst %.1f%% over, mean %.1f%%; ms each: every order %s, exact %.2f, quick %.2f"]):format(
+            s.n, s.cases, s.exactOk and L["always the best"] or L["NOT always the best"], s.heuristicBest,
+            s.worstGap * 100, s.meanGap * 100, s.ms.brute and ("%.2f"):format(s.ms.brute) or "-", s.ms.exact, s.ms.heuristic)
+    end
+    return out
 end
 
 -- The same, a step a frame in the background: done(order, total, how).

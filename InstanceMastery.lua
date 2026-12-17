@@ -758,12 +758,26 @@ function IM.RouteOptions(g, info)
         if not info.median or n == 0 then return nil end
         return math.floor(info.median * #list / n + 0.5)
     end
-    out[#out + 1] = { key = "full", title = L["Full clear in the usual order"], bosses = all, seconds = info.median, timed = info.median and "runs" or nil }
+    out[#out + 1] = { key = "full", title = L["Full clear in the usual order"], bosses = all, seconds = info.median, timed = info.median and "runs" or nil, verified = true }
     local wings = IM.Wings(g)
     if #wings > 1 then
         for _, w in ipairs(wings) do
             out[#out + 1] = { key = "wing:" .. (w.wing or ""), title = (L["Only the %s wing"]):format(w.wing or "?"), bosses = w.list,
-                seconds = est(w.list), timed = info.median and "estimate" or nil }
+                seconds = est(w.list), timed = info.median and "estimate" or nil, verified = true,
+                when = L["When you only want this wing."] }
+        end
+    end
+    -- 9.0 (9167): the simpler way, from the walkthrough's own marks: only
+    -- the bosses its steps don't call optional (and that are for you).
+    local required = {}
+    if type(info.optional) == "table" then
+        for i = 1, n do if not info.optional[i] and not (info.unavailable and info.unavailable[i]) then required[#required + 1] = i end end
+        if #required > 0 and #required < n then
+            out[#out + 1] = { key = "required", title = L["Only the bosses the walkthrough doesn't call optional (a simpler way)"], bosses = required,
+                seconds = est(required), timed = info.median and "estimate" or nil, verified = true,
+                when = info.belowLevel and L["Suggested: you're below the walkthrough's level range."]
+                    or L["When you have nothing to chase on the optional bosses, or less time."],
+                note = L["From the walkthrough's own optional marks."] }
         end
     end
     local need = {}
@@ -771,6 +785,7 @@ function IM.RouteOptions(g, info)
     if #need > 0 and #need < n then
         out[#out + 1] = { key = "need", title = L["Only the bosses you need (quests and wishlist)"], bosses = need,
             seconds = est(need), timed = info.median and "estimate" or nil,
+            when = L["When you have quests or wishlist drops here."],
             note = L["Bosses on the way may still block the path."] }
     end
     local t = info.timeline
@@ -793,8 +808,36 @@ function IM.RouteOptions(g, info)
     return out
 end
 
+-- Which bosses the walkthrough's steps call optional, and which have no
+-- step for you (9162, 9167): { optional = { [i] = true }, unavailable = { [i] = why } }.
+-- applies(step) says whether a step is for you. Pure.
+function IM.BossMarks(g, applies)
+    local optional, unavailable, seen = {}, {}, {}
+    for _, s in ipairs(g.steps or {}) do
+        local i = type(s) == "table" and s.action == "BOSS" and tonumber(s.bossIndex)
+        if i then
+            if not applies or applies(s) then
+                seen[i] = true
+                if s.optional then optional[i] = true else optional[i] = nil end
+            elseif not seen[i] then
+                unavailable[i] = unavailable[i] or "notyou"
+            end
+        end
+    end
+    for i, b in ipairs(g.bosses or {}) do
+        if b.unavailable or b.removed then unavailable[i] = "data"; seen[i] = nil
+        elseif seen[i] then unavailable[i] = nil
+        elseif not unavailable[i] then unavailable[i] = "nostep" end
+    end
+    return { optional = optional, unavailable = unavailable }
+end
+
 function IM:RouteInfo(g)
     local info = { need = {} }
+    local marks = IM.BossMarks(g, function(s) return E:IsStepApplicable(s) end)
+    info.optional, info.unavailable = marks.optional, marks.unavailable
+    local level = DD.Level and DD.Level() or nil
+    info.belowLevel = level and tonumber(g.minLevel) and level < tonumber(g.minLevel) or false
     local links = IM.BossLinks(g, Quests(g), Wished())
     for i, link in ipairs(links) do
         local open = false
@@ -823,6 +866,7 @@ local function RouteRows(g, rows, open)
         else time = L["no time yet"] end
         Row(rows, E:ThemeText("|cffffd966" .. o.title .. "|r") .. " - " .. time)
         Row(rows, "  " .. (L["%d bosses: %s"]):format(#o.bosses, table.concat(names, " > ")))
+        if o.when then Row(rows, "  " .. o.when) end
         if o.note then Row(rows, "  " .. o.note) end
     end
     Row(rows, L["The usual order comes from the walkthrough; times come from your saved runs."])
@@ -1171,6 +1215,8 @@ local function Picker(rows, open, prefix, title, filter)
     if not any then Row(rows, L["The dungeon walkthroughs come with the Dungeons and classes pack."]) end
 end
 
+IM.GuideFromPage, IM.Picker, IM.Row, IM.Name = GuideFromPage, Picker, Row, Name
+
 E.ActivityPages.imtree = function(page, rows, open)
     DD:Extras(true)
     local g = GuideFromPage(page, "imtree")
@@ -1272,6 +1318,7 @@ end
 ---------------------------------------------------------------------------
 -- /ag instance <word> (DungeonIntel hands these here)
 ---------------------------------------------------------------------------
+IM.COMMANDS = IM.COMMANDS or {}
 IM.WORDS = { tree = "imtree", learn = "imlearn", loot = "imloot", quests = "imquests", routes = "imroutes",
     roles = "imroles", supplies = "imsupplies", journal = "imjournal", mastery = "immastery", raidprep = "imraidprep" }
 
@@ -1279,6 +1326,12 @@ IM.WORDS = { tree = "imtree", learn = "imlearn", loot = "imloot", quests = "imqu
 function IM:Command(rest)
     local word, arg = Trim(rest):match("^(%S*)%s*(.-)$")
     word = Lower(word)
+    -- 9.0: words with their own argument (InstanceRoutes.lua).
+    if IM.COMMANDS[word] then
+        DD:Extras(true)
+        IM.COMMANDS[word](Trim(arg))
+        return true
+    end
     local base = IM.WORDS[word]
     if not base then return false end
     DD:Extras(true)

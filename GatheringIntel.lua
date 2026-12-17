@@ -89,6 +89,71 @@ local function Oldest(t)
     return key
 end
 
+-- A node's note in a zone's note, made when missing. Pure on m.
+function GI.NodeRec(m, node, now)
+    local rec = m.nodes[node]
+    if type(rec) ~= "table" then
+        if Count(m.nodes) >= GI.MAX_NODES then m.nodes[Oldest(m.nodes)] = nil end
+        rec = { n = 0, looted = 0, items = 0, sq = 0, first = now, loot = {} }
+        m.nodes[node] = rec
+    end
+    return rec
+end
+
+-- 9.0 (N082): a gather begun (it may fail or be cut short). Returns the
+-- node's note, or nil. Pure on store.
+function GI.Attempt(store, map, node, now)
+    if type(store) ~= "table" or type(map) ~= "number" or type(node) ~= "string" or node == "" then return nil end
+    local m = store[map]
+    if type(m) ~= "table" then
+        if Count(store) >= GI.MAX_MAPS then store[Oldest(store)] = nil end
+        m = { t = 0, g = 0, nodes = {} }
+        store[map] = m
+    end
+    m.nodes = type(m.nodes) == "table" and m.nodes or {}
+    local rec = GI.NodeRec(m, node, tonumber(now) or 0)
+    rec.att = (rec.att or 0) + 1
+    return rec
+end
+
+-- 9.0 (N082): the effort behind a node's yield: { attempts (gathers begun;
+-- notes from before count their gathers), gathers, eligible (gathers whose
+-- loot was seen: the yield's denominator), seconds (timed), timed (gathers
+-- timed), perAttempt, perEligible, perHour, comparable }. comparable: enough
+-- timed gathering and loot to set beside another. Pure.
+function GI.Effort(rec)
+    if type(rec) ~= "table" then return nil end
+    local gathers = tonumber(rec.n) or 0
+    local attempts = math.max(tonumber(rec.att) or 0, gathers)
+    local eligible = tonumber(rec.looted) or 0
+    local items = tonumber(rec.items) or 0
+    local seconds, timed = tonumber(rec.t) or 0, tonumber(rec.tg) or 0
+    local out = { attempts = attempts, gathers = gathers, eligible = eligible, seconds = seconds, timed = timed }
+    if attempts > 0 and eligible > 0 then
+        out.perEligible = items / eligible
+        -- Gathers without seen loot are left out of the yield, so a try counts at the success rate.
+        out.perAttempt = out.perEligible * gathers / attempts
+    end
+    out.comparable = seconds >= GI.MIN_RATE_SECONDS and timed >= GI.MIN_RATE_GATHERS and eligible >= GI.MIN_RATE_GATHERS
+    if out.comparable and out.perEligible then out.perHour = out.perEligible * timed * 3600 / seconds end
+    return out
+end
+
+-- Can two efforts be set side by side? true, or false and why. Pure.
+function GI.Comparable(a, b)
+    for _, e in ipairs({ a, b }) do
+        if type(e) ~= "table" then return false, L["no notes"] end
+        if e.seconds < GI.MIN_RATE_SECONDS or e.timed < GI.MIN_RATE_GATHERS then return false, L["too little timed gathering"] end
+        if e.eligible < GI.MIN_RATE_GATHERS then return false, L["too few gathers with their loot seen"] end
+    end
+    return true
+end
+
+function GI.EffortText(e)
+    if not e then return "" end
+    return (L["%d tries, %d with loot seen, %d min timed"]):format(e.attempts, e.eligible, math.floor(e.seconds / 60 + 0.5))
+end
+
 -- Note one gather of `node` on `map` at `now`, at `skill`. Returns the
 -- node's note, or nil when the input can't be used. Pure on store.
 function GI.Note(store, map, node, now, skill)
@@ -102,18 +167,18 @@ function GI.Note(store, map, node, now, skill)
     end
     m.nodes = type(m.nodes) == "table" and m.nodes or {}
     -- Time spent gathering: the gaps between gathers of one outing.
+    local gap
     if m.last and now >= m.last and now - m.last <= GI.GAP then
-        m.t = (m.t or 0) + (now - m.last)
+        gap = now - m.last
+        m.t = (m.t or 0) + gap
         m.g = (m.g or 0) + 1
     end
     m.last = now
-    local rec = m.nodes[node]
-    if type(rec) ~= "table" then
-        if Count(m.nodes) >= GI.MAX_NODES then m.nodes[Oldest(m.nodes)] = nil end
-        rec = { n = 0, looted = 0, items = 0, sq = 0, first = now, loot = {} }
-        m.nodes[node] = rec
-    end
+    local rec = GI.NodeRec(m, node, now)
     rec.n = rec.n + 1
+    -- 9.0 (N082): the time behind this node's own gathers, so yields from
+    -- different outings can be put side by side.
+    if gap then rec.t, rec.tg = (rec.t or 0) + gap, (rec.tg or 0) + 1 end
     rec.last = now
     skill = tonumber(skill)
     if skill and (not rec.skill or skill < rec.skill) then rec.skill = skill end
@@ -516,8 +581,10 @@ function GI.ParseNodes(text)
     return out
 end
 
--- The spots of these nodes on a map: data spots, and your busiest squares
--- where the data has none of a node. { {x, y, name, w} }, and which came from you.
+-- The spots of these nodes on a map: data spots, and your busiest squares.
+-- 9.0 (N086): your squares close to a data spot of the same node are the
+-- same place and merge into it; data spots never merge with each other.
+-- { {x, y, name, w} }, and which nodes have spots only you found.
 function GI.Spots(map, names)
     local want = {}
     for _, n in ipairs(names or {}) do want[n] = true end
@@ -530,16 +597,19 @@ function GI.Spots(map, names)
     local mine = {}
     local heat = type(AetherGuideDB) == "table" and type(AetherGuideDB.gatherHeat) == "table" and AetherGuideDB.gatherHeat[map]
     local GH = E.GatheringHeat
+    local FT = E.FieldTools
     for key, v in pairs(type(heat) == "table" and heat or {}) do
         local cx, cy = tostring(key):match("^(%d+):(%d+)$")
         for name, c in pairs(type(v) == "table" and v.k or {}) do
-            if want[name] and not fromData[name] and cx then
+            if want[name] and cx and (FT or not fromData[name]) then
                 local cell = GH and GH.CELL or 2
-                out[#out + 1] = { x = (tonumber(cx) + 0.5) * cell / 100, y = (tonumber(cy) + 0.5) * cell / 100, name = name, w = c }
-                mine[name] = true
+                out[#out + 1] = { x = (tonumber(cx) + 0.5) * cell / 100, y = (tonumber(cy) + 0.5) * cell / 100, name = name, w = c, mine = true }
             end
         end
     end
+    for _, p in ipairs(out) do if not p.mine then p.doc = true end end
+    if FT and FT.Dedupe then out = FT.Dedupe(out) end
+    for _, p in ipairs(out) do if p.mine then mine[p.name] = true end end
     return out, mine
 end
 
@@ -621,6 +691,17 @@ if GH and GH.Done then
     end
 end
 
+if GH and GH.Sent then
+    local sent = GH.Sent
+    function GH:Sent(target, guid, spellId)
+        sent(self, target, guid, spellId)
+        if GI.On() and type(target) == "string" and target ~= "" and self.pending and self.pending[guid or "last"] == target then
+            local map = E.MyPins and E.MyPins.Here and E.MyPins:Here()
+            if map then pcall(GI.Attempt, Store(), map, target, Now()) end
+        end
+    end
+end
+
 function GI:Gathered(node)
     local map = E.MyPins and E.MyPins.Here and E.MyPins:Here()
     if not map then return end
@@ -681,7 +762,8 @@ function GI:ShowYield(arg)
             else
                 text = (L["%s: gathered %d times, loot not seen"]):format(Zone(r.map), r.gathers)
             end
-            AetherGuide.Out("  " .. text .. ", " .. GI.SureText(r.c, r.yield and r.yield.n or r.gathers, nil))
+            local rec = store[r.map] and store[r.map].nodes and store[r.map].nodes[node]
+            AetherGuide.Out("  " .. text .. ", " .. GI.SureText(r.c, r.yield and r.yield.n or r.gathers, nil) .. " · " .. GI.EffortText(GI.Effort(rec)))
         end
         return Off()
     end
@@ -699,7 +781,7 @@ function GI:ShowYield(arg)
             local top = r.yield.items[1]
             local what = top and PD and PD.ItemName and PD:ItemName(top.id) or "?"
             AetherGuide.Out("  " .. (L["%s: %.1f items a node (%d to %d), mostly %s; %s"]):format(r.node, r.yield.mean, r.yield.lo or 0,
-                r.yield.hi or 0, what, GI.SureText(r.c, r.yield.n, r.age)))
+                r.yield.hi or 0, what, GI.SureText(r.c, r.yield.n, r.age)) .. " · " .. GI.EffortText(GI.Effort(store[map].nodes[r.node])))
         else
             AetherGuide.Out("  " .. (L["%s: gathered %d times, loot not seen"]):format(r.node, r.gathers))
         end
@@ -925,5 +1007,5 @@ if cmd then
         if GI:Run(rest) then return end
         return base(rest, ...)
     end
-    cmd.help = L["regional resource intelligence: compare zones for herbs and ore; also yield, route, routes, expedition, skills, records, scarce, space and supply"]
+    cmd.help = L["regional resource intelligence: compare zones for herbs and ore; also yield, route, routes, expedition, skills, records, scarce, space, supply, dupes and export"]
 end

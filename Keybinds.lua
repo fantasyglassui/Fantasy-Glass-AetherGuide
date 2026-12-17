@@ -162,4 +162,6 @@ Engine:RegisterSlash("keys", function(rest)
         AetherGuide.Out(("  %s: %s"):format(name, Keys:KeyFor(a) or AetherGuide:ThemeText(L["|cff99aabbnot set|r"])))
     end
     AetherGuide.Out("  " .. L["One hand: /ag keys left puts them all around W A S D with Alt, /ag keys right around I J K L."])
+    -- 9261: the dashboard without the mouse.
+    AetherGuide.Out("  " .. L["In the dashboard: Tab and Shift-Tab move between its controls, Enter or Space uses one, Escape closes it."])
 end, L["which keys are set; left or right puts them all on one side of the keyboard"])

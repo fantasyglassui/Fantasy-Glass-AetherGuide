@@ -299,7 +299,9 @@ test("on-demand loading: places for a guide that isn't loaded yet are kept", fun
     eq(H.activeIdx(), 5, "road a's place after loading again")
 end)
 
-test("chaining into the next guide starts its paths fresh", function()
+-- DEV14: a hand-on keeps the next guide's saved path places (only an
+-- explicit restart clears them), so a chapter resumes where you were.
+test("chaining into the next guide keeps its saved path places", function()
     local nextG = pathGuide("pp_next")
     local first = H.newGuide({ at("ACCEPT", { questId = 9501 }) })
     first.nextGuideId = nextG.id
@@ -309,7 +311,8 @@ test("chaining into the next guide starts its paths fresh", function()
     Engine:SelectGuide(first.id)
     finish(9501)
     eq((Engine:GetActiveGuide() or {}).id, "pp_next", "chained on")
-    eq(AetherGuideCharDB.pathProgress.pp_next, nil, "old places forgotten")
+    assert(AetherGuideCharDB.pathProgress.pp_next, "saved places kept")
+    eq(AetherGuideCharDB.pathProgress.pp_next["road=b"].step, 9, "road b's place")
 end)
 
 test("a quest on both paths, done on the other one, doesn't pass your place", function()

@@ -196,6 +196,7 @@ Engine.trackerCount:SetJustifyH("RIGHT")
 -- Time left in this guide at your pace ("about 2 h to 30"), in the header.
 do
     local fs = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    Engine.trackerTimeText = fs -- in trackerParts too, as timeText
     fs:SetPoint("RIGHT", Engine.trackerCount, "LEFT", -8, 0)
     fs:SetJustifyH("RIGHT")
     selectorBtn:SetPoint("RIGHT", fs, "LEFT", -4, 0)
@@ -526,22 +527,26 @@ local function BuildObjectiveSummary(step)
     if not step or step.action ~= "COMPLETE" or not step.questId then return "" end
     if not C_QuestLog or not C_QuestLog.GetQuestObjectives then return "" end
 
-    local objectives = C_QuestLog.GetQuestObjectives(step.questId)
-    if type(objectives) ~= "table" or #objectives == 0 then return "" end
+    local ok, objectives = pcall(C_QuestLog.GetQuestObjectives, step.questId)
+    if not ok or type(objectives) ~= "table" or #objectives == 0 then return "" end
 
-    local lines = {}
-    for _, obj in ipairs(objectives) do
-        local fulfilled = obj.numFulfilled or 0
-        local required = obj.numRequired or 0
+    local lines, completed, focused = {}, 0, nil
+    local slot = tonumber(step.objectiveSlot) or (#objectives == 1 and 1)
+    for i, obj in ipairs(objectives) do
+        if type(obj) ~= "table" then return "" end
+        local fulfilled = tonumber(AetherGuide.Plain(obj.numFulfilled)) or 0
+        local required = tonumber(AetherGuide.Plain(obj.numRequired)) or 0
         -- The game's text already carries the count ("5/5 Iron Pike" or
         -- "Iron Pike: 5/5"); take it off so the count shows once, at the end.
-        local text = (obj.text or "Objective")
+        local text = (AetherGuide.Plain(obj.text) or L["Objective"])
             :gsub("^%s*%d+%s*/%s*%d+%s+", "")
             :gsub("%s*:?%s*%d+%s*/%s*%d+%s*$", "")
             :gsub("^%s+", ""):gsub("%s+$", "")
         if text == "" then text = L["Objective"] end
 
-        local finished = obj.finished or (required > 0 and fulfilled >= required)
+        local finished = AetherGuide.Plain(obj.finished) == true or (required > 0 and fulfilled >= required)
+        if finished then completed = completed + 1 end
+        if i == slot and required > 0 then focused = ("%d/%d"):format(fulfilled, required) end
         -- Step text icons (StepIcons.lua): kill, loot or use before the name.
         if Engine.StepIcons then text = Engine.StepIcons:Prefix(obj) .. text end
         if finished and Engine:GetSetting("hideFinishedObjectives") then
@@ -557,13 +562,16 @@ local function BuildObjectiveSummary(step)
             table.insert(lines, (AetherGuide:ThemeText("|cffffd966%s|r")):format(text))
         end
     end
-    return table.concat(lines, "   ·   ")
+    local compact = focused or L["%d/%d objectives"]:format(completed, #objectives)
+    return table.concat(lines, "   ·   "), compact
 end
 
 -- What's next, as small chips above the buttons: the next three steps. A step
 -- whose quest is in your log shows its count so far ("Harvest Watchers 6/15")
 -- instead of what to kill; no distances. Click a chip to jump to that step.
 chips = {}
+-- The look ApplyLiveGlassTheme last gave the chips, for chips made after it.
+local chipLook
 do
 -- 5.0 #104: one, three or five of them ("Upcoming steps", TrackerLayout.lua).
 local CHIP_COUNT, CHIP_H = 5, 18
@@ -575,10 +583,13 @@ local chipRow = CreateFrame("Frame", nil, frame)
 chipRow:SetHeight(CHIP_H)
 chipRow:SetPoint("BOTTOMLEFT", 10, 38)
 chipRow:SetPoint("BOTTOMRIGHT", -10, 38)
-for i = 1, CHIP_COUNT do
+-- 9.0 memory: a chip is made the first time a step needs it (never while
+-- the Modern Glass tracker shows the next steps in its own place).
+local function Chip(i)
+    if chips[i] then return chips[i] end
     local chip = CreateFrame("Button", nil, chipRow, "BackdropTemplate")
     chip:SetHeight(CHIP_H)
-    ApplyGlassStyle(chip, 0.6)
+    if chipLook then ApplyGlassStyle(chip, 0.6, unpack(chipLook)) else ApplyGlassStyle(chip, 0.6) end
     Engine.RoundGlass(chip, "pill", true)
     local dot = chip:CreateTexture(nil, "ARTWORK")
     dot:SetSize(6, 6)
@@ -605,6 +616,7 @@ for i = 1, CHIP_COUNT do
     end)
     chip:SetScript("OnLeave", function() GameTooltip:Hide() end)
     chips[i] = chip
+    return chip
 end
 
 -- An objective's name without the count the game puts in its text.
@@ -636,8 +648,33 @@ local function ChipText(step)
 end
 Engine.TrackerChipText = ChipText -- for tests
 
+-- Another tracker look can show the next steps in its own place: while
+-- Engine.TrackerChipsReplaced() says true, the chips stay hidden (nil-safe;
+-- an error in it counts as false and is reported).
+local function ChipsReplaced()
+    local fn = Engine.TrackerChipsReplaced
+    if type(fn) ~= "function" then return false end
+    local ok, v = pcall(fn)
+    if not ok then Engine:ReportError("tracker chips", v); return false end
+    return v == true
+end
+
+-- The Modern Glass tracker on screen (or about to be): this frame is parked
+-- out of sight and the Glass tracker lists the next steps itself.
+local function GlassTrackerOwns()
+    local C = Engine.ConceptA
+    if not C then return false end
+    local ok, v = pcall(function()
+        if C.GlassTrackerActive and C:GlassTrackerActive() then return true end
+        -- Before it's built at ENGINE_READY (GlassTracker.lua), the setting.
+        return not C.glassTrackerTried and C.TrackerEnabled and C.TrackerEnabled() == true
+    end)
+    return ok and v == true
+end
+
 local function ChipsWanted()
     return Engine:GetSetting("trackerChips") ~= false and not (AetherGuideDB and AetherGuideDB.compact)
+        and not ChipsReplaced() and not GlassTrackerOwns()
 end
 
 RefreshChips = function()
@@ -647,10 +684,13 @@ RefreshChips = function()
         and Engine:GetUpcomingSteps(guide, idx + 1, math.min(CHIP_COUNT, ChipsShown())) or {}
     local room = (chipRow:GetWidth() or 0) > 0 and chipRow:GetWidth() or 370
     local x, shown = 0, 0
-    for i, chip in ipairs(chips) do
+    for i = 1, CHIP_COUNT do
         local stepIdx = list[i]
         local step = stepIdx and guide.steps[stepIdx]
-        if step then
+        local chip = step and Chip(i) or chips[i]
+        if not chip then
+            -- never made: nothing to hide
+        elseif step then
             local text = ChipText(step)
             chip.txt:SetText(text)
             chip.full, chip.stepIdx = Engine:DescribeStep(step) or text, stepIdx
@@ -716,7 +756,9 @@ function UpdateObjectiveProgress()
     local compact = AetherGuideDB and AetherGuideDB.compact
     LayoutObjectives(compact)
     local step = Engine:GetActiveStep()
-    local summary = BuildObjectiveSummary(step)
+    local summary, count = BuildObjectiveSummary(step)
+    local kind = actionText.aetherKind or ""
+    actionText:SetText(compact and count and (count .. "  ·  " .. kind) or kind)
     if summary ~= "" and not compact then
         objectiveText:SetText(summary)
         objectiveText:Show()
@@ -724,6 +766,8 @@ function UpdateObjectiveProgress()
         objectiveText:SetText("")
         objectiveText:Hide()
     end
+    -- Shown or hidden: the tracker may need more or less room (ConceptATracker.lua).
+    Engine:FireEvent("TRACKER_LAYOUT_CHANGED", "objectives")
     if compact then
         local h = summary ~= "" and COMPACT_WITH_OBJECTIVES or COMPACT_HEIGHT
         if math.abs((frame:GetHeight() or 0) - h) > 0.5 then frame:SetHeight(h) end
@@ -740,27 +784,12 @@ local function TravelHint(step)
 end
 
 local function GetStepDistanceAndAngle(step)
-    local hint = TravelHint(step)
-    if hint and hint.blocked then return nil,nil end
-    if hint and hint.target and Engine.Travel then
-        local me = Engine.Travel:PlayerWorld()
-        local t = hint.target
-        if me and me.cont == t.cont then
-            local dx, dy = t.x - me.x, t.y - me.y
-            local facing = AetherGuide.Plain(GetPlayerFacing and GetPlayerFacing()) or 0
-            return math.sqrt(dx * dx + dy * dy), math.atan2(dy, dx) - facing
-        end
-    end
-    if Engine:IsHardcoreProfile() and Engine.HardcoreTravel then return nil,nil end
-    -- The step's world spot is worked out once and your own position once a
-    -- frame (Core.lua), so this runs ten times a second without garbage.
-    local tCont, tx, ty = Engine:GetStepWorldPos(step)
-    if not tx then return nil, nil end
-    local pCont, px, py = Engine:GetPlayerWorldPos()
-    if not px or pCont ~= tCont then return nil, nil end
-    local dx, dy = tx - px, ty - py
+    local cont, x, y = Engine:GetPlayerWorldPos()
+    local target, state, hint = Engine:GetNavigationTarget(step, cont)
+    if not target or not x or not y then return nil, nil, state, nil, hint end
+    local dx, dy = target.x - x, target.y - y
     local facing = AetherGuide.Plain(GetPlayerFacing and GetPlayerFacing()) or 0
-    return math.sqrt(dx * dx + dy * dy), math.atan2(dy, dx) - facing
+    return math.sqrt(dx * dx + dy * dy), math.atan2(dy, dx) - facing, state, target, hint
 end
 
 -- When the step is in another zone, say where it is above the note, and on
@@ -771,6 +800,8 @@ local function WhereLine(step)
     if hint and hint.text then
         return AetherGuide:ThemeText("|cffffd966") .. hint.text .. "|r", Engine:GetStepWhere(step)
     end
+    if hint and hint.blocked then return Engine:ColorText("warning", L["Route blocked"]), Engine:GetStepWhere(step) end
+    if UnitOnTaxi and AetherGuide.Plain(UnitOnTaxi("player")) then return nil, Engine:GetStepWhere(step) end
     if Engine:IsHardcoreProfile() and Engine.HardcoreTravel then return Engine:ColorText("warning",L["Hardcore: no checked path to this step. Watch the road, cliffs and enemies."]),Engine:GetStepWhere(step) end
     local where = Engine:GetStepWhere(step)
     if not where or where.sameZone or not where.zone then return nil, where end
@@ -799,7 +830,7 @@ end
 local NO_LINES = {}
 local function CurrentNoteLines(step, fresh)
     -- Logging in (Core.lua): the feature lines come a moment later.
-    if Engine.loginQuiet then return noteLines.lines or NO_LINES end
+    if Engine.loginQuiet then return noteLines.step == step and noteLines.lines or NO_LINES end
     local now = GetTime and GetTime() or 0
     if fresh or noteLines.dirty or noteLines.step ~= step or not noteLines.lines or now - noteLines.at >= NOTE_LINES_MAX_AGE then
         local _, idx, guide = Engine:GetActiveStep()
@@ -811,12 +842,25 @@ local function CurrentNoteLines(step, fresh)
 end
 Engine.TrackerNoteLinesFor = CurrentNoteLines -- (the tests)
 
+-- TRACKER_NOTES (step, main text, lines): the note's parts before the
+-- layout trims the feature lines, when they change. lines is the list from
+-- Engine:GetNoteLines with its .critical, .providers (and in minimal mode
+-- .all); nil without a step. Listeners must not change it.
+local notesSent = {}
+local function SendNotes(step, text, extra)
+    if notesSent.step == step and notesSent.text == text and notesSent.extra == extra then return end
+    notesSent.step, notesSent.text, notesSent.extra = step, text, extra
+    Engine:FireEvent("TRACKER_NOTES", step, text, extra)
+end
+
 local function UpdateWhere(step, fresh)
     local line = step and WhereLine(step)
     local text = line and (baseNote ~= "" and (line .. "\n" .. baseNote) or line) or baseNote
+    if not (step and Engine.GetNoteLines) then SendNotes(step, text, nil) end
     -- Lines from features (Engine:RegisterNoteLine).
     if step and Engine.GetNoteLines then
         local extra = CurrentNoteLines(step, fresh)
+        SendNotes(step, text, extra)
         -- All of them, the first two or none (TrackerLayout.lua).
         if Engine.TrackerLayout then extra = Engine.TrackerLayout:NoteLines(extra) end
         if #extra > 0 then
@@ -826,6 +870,7 @@ local function UpdateWhere(step, fresh)
     if text ~= shownNote then
         shownNote = text
         noteText:SetText(text)
+        Engine:FireEvent("TRACKER_LAYOUT_CHANGED", "note") -- the tracker may need more room (ConceptATracker.lua)
     end
 end
 
@@ -837,22 +882,33 @@ local function SetDistText(key, text)
     if Engine.DistanceMark then key, text = Engine:DistanceMark(key, text) end
     if key ~= shownDistKey then
         shownDistKey = key
-        distText:SetText(text)
+        AW:SetReadout(text)
     end
 end
-local farZone = { step = nil, zone = nil }
+local navigationStep, navigationX, navigationY
 local function UpdateNavigationIndicator()
     local step = Engine:GetActiveStep()
-    if not Engine:GetStepPoint(step) then
-        arrowTex:Hide()
+    if not step then
+        AW:ShowBearing(nil)
+        AW:SetNavigationState("inactive")
         shownAngle = nil
         SetDistText("none", "")
         AW:SetArrived(false)
+        navigationStep, navigationX, navigationY = nil, nil, nil
+        if Engine.arrowNow then Engine.arrowNow.dist, Engine.arrowNow.angle, Engine.arrowNow.step = nil, nil, nil end
         return
     end
 
-    local dist, angle = GetStepDistanceAndAngle(step)
-    AW:SetArrived(dist ~= nil and dist <= AW.ARRIVE_YARDS)
+    local dist, angle, state, target, hint = GetStepDistanceAndAngle(step)
+    AW:SetNavigationState(state, hint and hint.text)
+    local tx, ty
+    if target then tx, ty = target.x, target.y end
+    if navigationStep ~= step or navigationX ~= tx or navigationY ~= ty then shownAngle = nil end
+    navigationStep, navigationX, navigationY = step, tx, ty
+    AW:SetArrived(state == "arrived" or (dist ~= nil and dist <= (Engine.ArrivalRadius and Engine:ArrivalRadius(step, "arrow") or AW.ARRIVE_YARDS)))
+    -- 9.0 (9140): the low-vision cue reads the arrow's last distance and turn (Accessibility.lua).
+    Engine.arrowNow = Engine.arrowNow or {}
+    Engine.arrowNow.dist, Engine.arrowNow.angle, Engine.arrowNow.step = dist, angle, step
     if dist then
         local meters = Engine.TrackerOptions and Engine:GetSetting("useMeters")
         -- Time instead of yards (ArrowHints.lua): "~40 s" at the speed you move.
@@ -870,16 +926,23 @@ local function UpdateNavigationIndicator()
             SetDistText(yards, L["%d yds"]:format(yards))
         end
     else
-        -- No distance: the step is on another continent (or the game won't say).
-        if farZone.step ~= step then
+        local label = ""
+        if state == "arrived" then
+            label = L["Arrived"]
+        elseif state == "blocked" then
+            label = L["Route blocked"]
+        elseif state == "taxi" then
+            label = L["In flight"]
+        elseif state == "transport" then
+            label = hint and hint.kind == "hearth" and L["Use Hearthstone"] or L["Travel required"]
+        elseif state == "unavailable" then
             local where = Engine:GetStepWhere(step)
-            farZone.step, farZone.zone = step, where and where.zone or "-- yds"
+            label = where and where.zone or ""
         end
-        SetDistText(farZone.zone, farZone.zone)
+        SetDistText(label, label)
     end
 
     if angle then
-        if not shownAngle then arrowTex:Show() end
         -- Smoother arrow (4.0): ease towards the new heading, and hold still
         -- in the last few yards, where your position wobbles more than the step.
         if shownAngle and Engine:GetSetting("smoothArrow") ~= false then
@@ -893,10 +956,10 @@ local function UpdateNavigationIndicator()
         if Engine.Motion and Engine.Motion:HoldArrow(shownAngle, angle) then angle = shownAngle end
         if not shownAngle or math.abs(angle - shownAngle) > 0.005 then
             shownAngle = angle
-            arrowTex:SetRotation(angle)
+            AW:ShowBearing(angle)
         end
     else
-        arrowTex:Hide()
+        AW:ShowBearing(nil)
         shownAngle = nil
     end
 end
@@ -906,9 +969,28 @@ local questLogWatcher = AetherGuide:EventFrame("UI")
 AetherGuide.SafeRegister(questLogWatcher, "QUEST_LOG_UPDATE")
 AetherGuide.SafeRegister(questLogWatcher, "UNIT_QUEST_LOG_CHANGED")
 AetherGuide.SafeRegister(questLogWatcher, "QUEST_WATCH_UPDATE")
-questLogWatcher:SetScript("OnEvent", Engine:Guard("objectives", function()
-    if frame:IsShown() then UpdateObjectiveProgress() end
-end))
+do
+    local queued
+    local refresh = Engine:Guard("objectives", function()
+        queued = nil
+        MarkNoteLinesDirty()
+        if frame:IsShown() then
+            UpdateObjectiveProgress()
+            UpdateWhere(Engine:GetActiveStep())
+        end
+        UpdateNavigationIndicator()
+    end)
+    questLogWatcher:SetScript("OnEvent", function(_, event, unit)
+        if event == "UNIT_QUEST_LOG_CHANGED" and unit ~= "player" then return end
+        if queued then return end
+        if C_Timer and C_Timer.After then
+            queued = true
+            C_Timer.After(0, refresh)
+        else
+            refresh()
+        end
+    end)
+end
 
 Engine:RegisterNavigationTask("tracker",0.1,function() return frame:IsVisible() or (AW.frame and AW.frame:IsVisible()) end,UpdateNavigationIndicator)
 Engine:RegisterNavigationTask("trackerWhere",0.5,function() return frame:IsVisible() end,function() UpdateWhere(Engine:GetActiveStep()) end)
@@ -1029,14 +1111,31 @@ end)
 local skipBtn = CreateGlassButton(frame, 90, 22, L["Skip"])
 Engine.RoundGlass(skipBtn, "pill", true)
 skipBtn:SetPoint("LEFT", prevBtn, "RIGHT", 6, 0)
-stepsToggleBtn:SetPoint("LEFT", skipBtn, "RIGHT", 6, 0)
--- The three share the width, leaving the corner for the resize grip.
+local function UndoLastSkip()
+    if not Engine:UnskipStep() then
+        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["nothing to bring back. To return to an older skipped step, use the Back button or pick it in the step list."])
+    end
+end
+
+local undoSkipBtn = CreateGlassButton(frame, 90, 22, L["Undo Skip"])
+Engine.RoundGlass(undoSkipBtn, "pill", true)
+undoSkipBtn:SetPoint("LEFT", skipBtn, "RIGHT", 6, 0)
+undoSkipBtn:SetScript("OnClick", UndoLastSkip)
+stepsToggleBtn:SetPoint("LEFT", undoSkipBtn, "RIGHT", 6, 0)
+-- The four share the width, leaving room for the resize grip.
 do
     local function SizeButtonRow()
-        local w = math.floor(((frame:GetWidth() or 392) - 10 - 24 - 12) / 3)
+        local parts = Engine.trackerParts
+        local report = parts and parts.reportButton
+        local extra = report and report:GetWidth() + 4 or 0
+        local w = math.floor(((frame:GetWidth() or 392) - 10 - 24 - 18 - extra) / 4)
         if w < 40 then w = 40 end
-        prevBtn:SetWidth(w); skipBtn:SetWidth(w); stepsToggleBtn:SetWidth(w)
+        prevBtn:SetWidth(w)
+        skipBtn:SetWidth(w)
+        undoSkipBtn:SetWidth(w)
+        stepsToggleBtn:SetWidth(w)
     end
+    Engine.SizeTrackerButtonRow = SizeButtonRow
     frame:HookScript("OnSizeChanged", SizeButtonRow)
     SizeButtonRow()
 end
@@ -1338,26 +1437,60 @@ end)
 
 local function OpenInspectorDialog(auditMode)
     inspectorDialog:Show()
+    if Engine.InspectorBugMode then Engine.InspectorBugMode(false) end
     RefreshInspectorContent(auditMode)
 end
 
--- /ag bug: the report, selected, ready to copy with Ctrl+C.
-local function OpenBugReport()
-    inspectorDialog:Show()
-    inspectorTitle:SetText(AetherGuide:ThemeText("|cff66d9ffAetherGuide — ") .. L["Bug report"] .. "|r  " .. L["(Ctrl+C to copy)"])
-    inspectorBox:SetText(Engine:BuildBugReport())
+-- /ag bug: the report (a short summary on top, BugReport.lua), selected,
+-- ready to copy with Ctrl+C. "Copy short" puts only the summary in the box,
+-- selected; "Copy full" the whole report. The inspector's own buttons step
+-- aside while the report shows.
+local bugButtons, inspectorButtons = {}, { inspectStepBtn, runAuditBtn, bugReportBtn }
+local function BugMode(on)
+    for _, b in ipairs(bugButtons) do b:SetShown(on) end
+    for _, b in ipairs(inspectorButtons) do b:SetShown(not on) end
+end
+local function ShowBugText(which)
+    local BR = Engine.BugReport
+    local short, full
+    if BR and BR.Texts then short, full = BR.Texts() end
+    full = full or Engine:BuildBugReport()
+    inspectorBox:SetText(which == "short" and short or full)
+    inspectorBox:SetCursorPosition(0)
     inspectorBox:SetFocus()
     inspectorBox:HighlightText()
 end
+local copyShortBtn = CreateGlassButton(inspectorDialog, 96, 22, L["Copy short"])
+copyShortBtn:SetPoint("BOTTOMLEFT", 12, 10)
+copyShortBtn:SetScript("OnClick", function() ShowBugText("short") end)
+local copyFullBtn = CreateGlassButton(inspectorDialog, 96, 22, L["Copy full"])
+copyFullBtn:SetPoint("LEFT", copyShortBtn, "RIGHT", 6, 0)
+copyFullBtn:SetScript("OnClick", function() ShowBugText("full") end)
+bugButtons[1], bugButtons[2] = copyShortBtn, copyFullBtn
+BugMode(false)
+inspectorDialog:HookScript("OnHide", function() BugMode(false) end)
+
+local function OpenBugReport()
+    inspectorDialog:Show()
+    BugMode(true)
+    inspectorTitle:SetText(AetherGuide:ThemeText("|cff66d9ffAetherGuide — ") .. L["Bug report"] .. "|r  " .. L["(Ctrl+C to copy)"])
+    ShowBugText("full")
+end
 Engine.OpenBugReport = OpenBugReport
+Engine.InspectorBugMode = BugMode
 -- Any text to copy, in the same window (settings sharing and others).
 function Engine.OpenCopyText(title, text)
+    -- Another face for it when one is set (ConceptAExchange.lua); else this window.
+    if Engine.TextExchange and Engine.TextExchange("copy", title, text) then return end
     inspectorDialog:Show()
+    BugMode(false)
     inspectorTitle:SetText(Engine:ColorText("accent", title) .. "  " .. L["(Ctrl+C to copy)"])
     inspectorBox:SetText(text); inspectorBox:SetFocus(); inspectorBox:HighlightText()
 end
 function Engine.OpenVerificationExport(text)
+    if Engine.TextExchange and Engine.TextExchange("copy", L["Quest verification export"], text) then return end
     inspectorDialog:Show()
+    BugMode(false)
     inspectorTitle:SetText(Engine:ColorText("accent",L["Quest verification export"]).."  "..L["(Ctrl+C to copy)"])
     inspectorBox:SetText(text); inspectorBox:SetFocus(); inspectorBox:HighlightText()
 end
@@ -1385,7 +1518,8 @@ local function ApplyLiveGlassTheme()
     Engine:RecolorHeaderBands()
     Engine:StyleTitle(selectorText, 13)
     StylePrimary(nextBtn, bc)
-    for _, chip in ipairs(chips) do ApplyGlassStyle(chip, 0.6, bc[1], bc[2], bc[3], (bc[4] or 0.6) * 0.45) end
+    chipLook = { bc[1], bc[2], bc[3], (bc[4] or 0.6) * 0.45 }
+    for _, chip in ipairs(chips) do ApplyGlassStyle(chip, 0.6, unpack(chipLook)) end
     ApplyGlassStyle(selectorBtn, 0, bc[1], bc[2], bc[3], 0) -- sits on the header band
     ApplyGlassStyle(menuFrame, 0.90, bc[1], bc[2], bc[3], bc[4])
     ApplyGlassStyle(pill, cfg.bgAlpha or 0.66, bc[1], bc[2], bc[3], bc[4])
@@ -1398,7 +1532,7 @@ local function ApplyLiveGlassTheme()
     ApplyGlassStyle(drawerFrame, 0.78, bc[1], bc[2], bc[3], bc[4])
 
     topSheen:SetColorTexture(bc[1], bc[2], bc[3], 0.12)
-    arrowTex:SetVertexColor(Engine:HexRGB(Engine:EdgeHex()))
+    if not AW.conceptSkin then arrowTex:SetVertexColor(Engine:HexRGB(Engine:EdgeHex())) end
     -- Lets features (Accessibility.lua) put their look back on top of the theme.
     Engine:FireEvent("GLASS_THEME_APPLIED")
 end
@@ -1438,6 +1572,11 @@ local ApplyCompactMode
 -- DashboardSettings.lua); the old settings window is gone. A setting changed
 -- by a slash command shows there at once.
 local function SyncAllSettingsStates()
+    local C = Engine.ConceptA
+    if C and C:IsShown() and C.tab == "settings" then
+        C.cardCache, C.embedRows = nil, nil
+        C:Render()
+    end
     local D = Engine.Dashboard
     if D and D.IsShown and D:IsShown() and D.Refresh then D:Refresh() end
 end
@@ -1445,8 +1584,10 @@ end
 -- Open the dashboard's settings, on one section ("look", "quests", ...) or
 -- the list of sections.
 function Engine:ShowSettingsSection(id)
+    local C = self.ConceptA
+    if C and C.Enabled() and C.OpenRegisteredSettings and C:OpenRegisteredSettings(id) then return true end
     local D = Engine.Dashboard
-    if D and D.OpenSettings then D:OpenSettings(id) end
+    if D and D.OpenSettings then return D:OpenSettings(id) end
 end
 -- What the settings show now, for tests: the section and its row labels
 -- (all = every row of it, scrolled to or not).
@@ -1495,7 +1636,9 @@ Engine.trackerParts = {
     utilityText = utilityText, selectorText = selectorText,
     drawer = drawerFrame, drawerRows = drawerRows,
     selector = selectorBtn, menu = menuFrame, menuRows = menuRows,
-    prevButton = prevBtn, skipButton = skipBtn, stepsButton = stepsToggleBtn,
+    prevButton = prevBtn, skipButton = skipBtn, undoSkipButton = undoSkipBtn, stepsButton = stepsToggleBtn,
+    progressFill = progressFill, progressBg = progressBg, nextButton = nextBtn,
+    timeText = Engine.trackerTimeText, countText = Engine.trackerCount,
 }
 
 -- Minimap Button & Add-On Compartment
@@ -1552,6 +1695,7 @@ minimapBtn:SetScript("OnDragStop", function(self)
 end)
 
 Engine.OpenImport = function()
+    if Engine.TextExchange and Engine.TextExchange("import") then return end
     importStatus:SetText("")
     RefreshSavedImportsList()
     importDialog:Show()
@@ -1708,7 +1852,8 @@ end
 local MARKS = { ACCEPT = "!", TURNIN = "?", HANDIN = "?", DONE = "*" }
 function Engine.SetTrackerStep(title, kind, action)
     Engine.TrackerPill.title:SetText(title or "")
-    actionText:SetText(kind or "")
+    actionText.aetherKind = kind or ""
+    actionText:SetText(actionText.aetherKind)
     Engine.TrackerPill.mark.glyph:SetText(MARKS[action] or (action and ">" or "!"))
 end
 
@@ -1719,6 +1864,7 @@ local function RefreshUI(guide, step, idx)
         Engine.trackerCount:SetText("")
         baseNote, shownNote = "", nil
         noteText:SetText("")
+        SendNotes(nil, "", nil)
         utilityBadge:Hide()
         progressFill:SetWidth(1)
         UpdateNavigationIndicator()
@@ -1740,6 +1886,7 @@ local function RefreshUI(guide, step, idx)
         Engine.SetTrackerStep(L["Route complete"], guide.title or "", "DONE")
         baseNote, shownNote = L["All steps in this guide module are finished."], nil
         noteText:SetText(baseNote)
+        SendNotes(nil, baseNote, nil)
         utilityBadge:Hide()
         UpdateNavigationIndicator()
         UpdateObjectiveProgress()
@@ -1858,7 +2005,7 @@ pill:SetScript("OnEnter", function(self)
     if not step then return end
     GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
     GameTooltip:SetText(pill.title:GetText() or "", 1, 1, 1, 1, true)
-    local kind = actionText:GetText()
+    local kind = actionText.aetherKind
     if kind and kind ~= "" then GameTooltip:AddLine(kind, 1, 1, 1, true) end
     local note = noteText:GetText()
     if note and note ~= "" then GameTooltip:AddLine(note, 0.92, 0.95, 1, true) end
@@ -1878,6 +2025,7 @@ ApplyCompactMode = function()
         noteText:Hide()
         utilityBadge:Hide()
         skipBtn:Hide()
+        undoSkipBtn:Hide()
         stepsToggleBtn:Hide()
         pinBtn:Hide()
         prevBtn:Hide()
@@ -1890,6 +2038,7 @@ ApplyCompactMode = function()
         frame:SetSize(SavedSize())
         noteText:Show()
         skipBtn:Show()
+        undoSkipBtn:Show()
         stepsToggleBtn:Show()
         prevBtn:Show()
         nextBtn:Show()
@@ -1906,6 +2055,7 @@ ApplyCompactMode = function()
         local pct = Engine:GetGuideProgressPercent(guide)
         progressFill:SetWidth(math.max(1, (progressBg:GetWidth() or 260) * (pct / 100)))
     end
+    Engine:FireEvent("TRACKER_LAYOUT_CHANGED", "compact") -- compact on or off: features re-place their parts
 end
 
 Engine.ApplyCompactMode = function() ApplyCompactMode() end -- for tests and features
@@ -1988,10 +2138,12 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
     local lower = raw:lower()
 
     if lower == "import" then
+        if Engine.TextExchange and Engine.TextExchange("import") then return end
         importStatus:SetText("")
         RefreshSavedImportsList()
         importDialog:Show()
     elseif lower == "export" then
+        if Engine.TextExchange and Engine.TextExchange("export") then return end
         OpenExportForActiveGuide()
     elseif lower == "config" or lower == "settings" then
         OpenSettingsDialog()
@@ -2005,7 +2157,7 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
     elseif lower == "travel" or lower == "travel on" or lower == "travel off" then
         if lower ~= "travel" then
             AetherGuideDB.smartTravel = lower == "travel on"
-            if Engine.ResetTravelHint then Engine:ResetTravelHint() end
+            if Engine.RefreshNavigationContext then Engine:RefreshNavigationContext() end
             SyncAllSettingsStates()
         end
         local T = Engine.Travel
@@ -2015,13 +2167,8 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
             AetherGuide.Out("  " .. L["Flight paths known: %d%s"]:format(known, known == 0 and L[" (open any flight master's map so AetherGuide can see them)"] or ""))
             local hs = T:HearthSpot()
             AetherGuide.Out("  " .. L["Hearthstone:"] .. " " .. (hs and (T.ShortName(hs.name or "set") .. (T:HearthReady() and L[", ready"] or L[", on cooldown"])) or L["unknown (bind it at an innkeeper)"]))
-            local step = Engine:GetActiveStep()
-            local mapId, nx, ny = Engine:GetStepPoint(step)
-            local goal, me = mapId and T.ToWorld(mapId, nx, ny), T:PlayerWorld()
-            if Engine:IsHardcoreProfile() and Engine.HardcoreTravel then
-                local hint=Engine:GetTravelHint(step); if hint then AetherGuide.Out("  "..hint.text) end
-            elseif goal and me and AetherGuideDB.smartTravel ~= false then
-                for _, line in ipairs(T:Describe(T:Plan(me, goal, T:Context()))) do AetherGuide.Out("  " .. line) end
+            for _, line in ipairs(T:AdviceLines(Engine:GetActiveStep())) do
+                AetherGuide.Out("  " .. line)
             end
         end
     elseif lower == "gear" then
@@ -2037,9 +2184,7 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
     elseif lower == "fgui" then
         Engine:ToggleFantasyGlassMatch()
     elseif lower == "unskip" then
-        if not Engine:UnskipStep() then
-            AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["nothing to bring back. To return to an older skipped step, use the Back button or pick it in the step list."])
-        end
+        UndoLastSkip()
     elseif lower == "discord" then
         -- WoW can't open links, so show it selected, ready to copy.
         inspectorDialog:Show()
@@ -2049,6 +2194,11 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         inspectorBox:HighlightText()
     elseif lower == "bug" then
         OpenBugReport()
+    elseif lower:match("^bug minimal") and Engine.CommunityContent then
+        -- 9.0 (9298): versions, capabilities and only the errors you pick.
+        Engine.CommunityContent:BugMinimal(lower:match("^bug minimal%s*(.-)%s*$"))
+    elseif lower == "bug preview" and Engine.Resilience then
+        Engine.OpenCopyText(L["What a bug report sends"], Engine.Resilience.PreviewText())
     elseif lower == "minimap" then
         AetherGuideDB.showMinimap = AetherGuideDB.showMinimap == false
         ApplyMinimapVisibility()
@@ -2128,7 +2278,8 @@ do
     end)
 end
 
-Engine:RegisterCallback("STEP_CHANGED", function(guide, step, idx)
+Engine:RegisterCallback("STEP_CHANGED", function()
+    local step, idx, guide = Engine:GetActiveStep()
     RefreshUI(guide, step, idx)
 end)
 -- Draw the tracker again for the step it's on (a look setting changed).
@@ -2139,4 +2290,9 @@ end
 
 Engine:RegisterCallback("GUIDE_COMPLETED", function(guide)
     RefreshUI(guide, nil, #guide.steps + 1)
+end)
+
+Engine:RegisterCallback("NAVIGATION_CONTEXT_CHANGED", function()
+    UpdateNavigationIndicator()
+    if frame:IsShown() then UpdateWhere(Engine:GetActiveStep()) end
 end)

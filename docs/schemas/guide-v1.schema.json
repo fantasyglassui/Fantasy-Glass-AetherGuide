@@ -1,0 +1,391 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "urn:aetherguide:schema:guide:1",
+ "title": "AetherGuide guide document, version 1",
+ "description": "Guides for WoW: Forever as tools outside the game read and write them (tools/interchange.lua; docs/API.md, Interchange). A document passing this schema can still hold a guide the game refuses: the game's own check (tools/validate_guide.lua) is the final word. Version 1 changes only by adding optional fields; a change that could break a reader is version 2.",
+ "type": "object",
+ "required": [
+  "format",
+  "version",
+  "guides"
+ ],
+ "properties": {
+  "format": {
+   "const": "aetherguide.guide"
+  },
+  "version": {
+   "const": 1
+  },
+  "guides": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/guide"
+   }
+  }
+ },
+ "$defs": {
+  "guide": {
+   "type": "object",
+   "required": [
+    "id",
+    "title",
+    "steps"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "pattern": "^[^|\\u0000-\\u001f]+$"
+    },
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2000
+    },
+    "faction": {
+     "enum": [
+      "Alliance",
+      "Horde",
+      "Both"
+     ]
+    },
+    "category": {
+     "type": "string"
+    },
+    "nextGuideId": {
+     "type": "string"
+    },
+    "kind": {
+     "type": "string"
+    },
+    "pack": {
+     "type": "string"
+    },
+    "purpose": {
+     "type": "string"
+    },
+    "minLevel": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 255
+    },
+    "maxLevel": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 255
+    },
+    "steps": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 20000,
+     "items": {
+      "$ref": "#/$defs/step"
+     }
+    }
+   }
+  },
+  "step": {
+   "type": "object",
+   "description": "One step. Fields not listed here are allowed (a route's own data goes under names starting with x_; translated notes are note_<locale>), but AetherGuide reads only the documented ones (docs/GUIDE-FORMAT.md).",
+   "required": [
+    "action"
+   ],
+   "properties": {
+    "action": {
+     "enum": [
+      "ACCEPT",
+      "COMPLETE",
+      "TURNIN",
+      "TRAVEL",
+      "FLY",
+      "HEARTH",
+      "TRAIN",
+      "GRIND",
+      "BUY",
+      "LEARN_PROFESSION",
+      "TRAIN_RANK",
+      "SKILL_TARGET",
+      "GATHER_LOOP",
+      "GATHER",
+      "CRAFT",
+      "LEARN_RECIPE",
+      "EVENT_WAIT",
+      "HANDIN",
+      "CHECKLIST",
+      "ACQUIRE",
+      "EQUIP",
+      "REPUTATION",
+      "ATTUNE",
+      "INSTANCE",
+      "BOSS",
+      "ENCHANT"
+     ]
+    },
+    "stepId": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Stable id: keeps a step's identity across edits."
+    },
+    "questId": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 2147483647
+    },
+    "zoneMapId": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2147483647
+    },
+    "x": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "y": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "coordUnit": {
+     "enum": [
+      "percent",
+      "normalized"
+     ]
+    },
+    "radius": {
+     "type": "number",
+     "minimum": 0
+    },
+    "gameWaypoint": {
+     "type": "boolean"
+    },
+    "note": {
+     "type": "string"
+    },
+    "title": {
+     "type": "string"
+    },
+    "objective": {
+     "type": "string"
+    },
+    "warn": {
+     "type": "string"
+    },
+    "hearth": {
+     "type": "string"
+    },
+    "dungeon": {
+     "type": "string"
+    },
+    "itemName": {
+     "type": "string"
+    },
+    "objectiveType": {
+     "type": "string"
+    },
+    "objectName": {
+     "type": "string"
+    },
+    "level": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2147483647
+    },
+    "minLevel": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2147483647
+    },
+    "itemId": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2147483647
+    },
+    "count": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2147483647
+    },
+    "objectiveSlot": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2147483647
+    },
+    "reward": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2147483647
+    },
+    "gossipOptionId": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2147483647
+    },
+    "groupSize": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2147483647
+    },
+    "item": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2147483647
+    },
+    "object": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2147483647
+    },
+    "minSkill": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2147483647
+    },
+    "recipeId": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2147483647
+    },
+    "instanceId": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2147483647
+    },
+    "factionId": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2147483647
+    },
+    "bossIndex": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 1000
+    },
+    "standing": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 8
+    },
+    "class": {
+     "oneOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "minItems": 1,
+       "maxItems": 100
+      }
+     ]
+    },
+    "race": {
+     "oneOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "minItems": 1,
+       "maxItems": 100
+      }
+     ]
+    },
+    "faction": {
+     "oneOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "minItems": 1,
+       "maxItems": 100
+      }
+     ]
+    },
+    "choice": {
+     "oneOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "minItems": 1,
+       "maxItems": 100
+      }
+     ]
+    },
+    "pre": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+     },
+     "maxItems": 1000
+    },
+    "excl": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+     },
+     "maxItems": 1000
+    },
+    "preNeed": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "optional": {
+     "type": "boolean"
+    },
+    "oneTime": {
+     "type": "boolean"
+    },
+    "skillName": {
+     "type": "string",
+     "minLength": 1
+    },
+    "skillTarget": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 1000
+    },
+    "skillCap": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 1000
+    },
+    "stageTarget": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 1000
+    },
+    "eventQuests": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+     },
+     "minItems": 1,
+     "maxItems": 100
+    }
+   }
+  }
+ }
+}

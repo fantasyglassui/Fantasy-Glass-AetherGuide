@@ -86,6 +86,162 @@ def compact_npcs(text):
     return body + "\nfor _,n in pairs(N) do setmetatable(n,DEFAULT) end\n"
 
 
+# 9.0 (9042, staged loading): a big data file becomes several chunks of at
+# most SPLIT_BYTES, so the engine can compile one a frame (Modules.lua,
+# QueueModule) instead of the whole file at once. Cuts fall only between
+# top-level statements, or between the one-line entries of a top-level table
+# (NAME={ ... }) or of an additive registration call (ADDITIVE_CALLS). Every
+# chunk after the first starts with the file's top-level `local` lines (they
+# only look things up), and a table continued in a later chunk is filled in
+# with `for k,v in pairs({...}) do NAME[k]=v end`. Anything else (a guide,
+# a terrain line) is never cut. Chunks are named Data.lua, Data.lua#2, ...
+SPLIT_BYTES = 64 * 1024
+ADDITIVE_CALLS = ("AetherGuide:RegisterQuestNames", "AetherGuide:RegisterQuestLevels")
+_ENTRY = re.compile(r'^\s*(\[[^\]]+\]|[A-Za-z_]\w*)\s*=')
+_ASSIGN_OPEN = re.compile(r'^([A-Za-z_][\w.]*)\s*=\s*\{\s*$')
+_CALL_OPEN = re.compile(r'^([A-Za-z_][\w.:]*)\(\{\s*$')
+
+
+def _depth_change(line):
+    """Net change in bracket depth over one line ({ ( [ vs } ) ]), outside strings and comments."""
+    d, i, n, quote = 0, 0, len(line), None
+    while i < n:
+        c = line[i]
+        if quote:
+            if c == "\\":
+                i += 2
+                continue
+            if c == quote:
+                quote = None
+        elif c in "\"'":
+            quote = c
+        elif c == "-" and line.startswith("--", i):
+            break
+        elif c in "{([":
+            d += 1
+        elif c in "})]":
+            d -= 1
+        i += 1
+    return d
+
+
+def _units(lines):
+    """Top-level units: ("line", [text]) or ("block", head, [entries], close, kind) or ("whole", [lines])."""
+    out, i, n = [], 0, len(lines)
+    while i < n:
+        line = lines[i]
+        d = _depth_change(line)
+        if d == 0:
+            out.append(("line", [line]))
+            i += 1
+            continue
+        # A multi-line construct: find where it closes.
+        j, depth, entries_ok = i + 1, d, True
+        while j < n and depth > 0:
+            dj = _depth_change(lines[j])
+            if depth + dj > 0 and (depth != d or dj != 0 or not _ENTRY.match(lines[j])):
+                entries_ok = False
+            depth += dj
+            j += 1
+        body = lines[i + 1:j - 1]
+        close = lines[j - 1] if j - 1 > i else ""
+        m_assign, m_call = _ASSIGN_OPEN.match(line), _CALL_OPEN.match(line)
+        kind = None
+        if entries_ok and d == 1 and m_assign and close.strip() == "}":
+            kind = ("assign", m_assign.group(1))
+        elif entries_ok and d == 2 and m_call and m_call.group(1) in ADDITIVE_CALLS and close.strip() == "})":
+            kind = ("call", m_call.group(1))
+        if kind and body:
+            out.append(("block", line, body, close, kind))
+        else:
+            out.append(("whole", lines[i:j]))
+        i = j
+    return out
+
+
+_KEYWORDS = re.compile(r"\b(function|do|then|repeat|end|until|elseif|return|break|goto)\b")
+_STRINGS = re.compile(r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'|--.*$')
+
+
+def _plain_statement(line):
+    """True when a top-level line opens and closes no block and has no return (safe to cut around)."""
+    words = _KEYWORDS.findall(_STRINGS.sub("", line))
+    if any(w in ("return", "break", "goto") for w in words):
+        return False
+    opens = sum(1 for w in words if w in ("function", "do", "then", "repeat"))
+    closes = sum(1 for w in words if w in ("end", "until", "elseif"))
+    return opens == closes
+
+
+def split_chunk(text, limit=SPLIT_BYTES):
+    """[text, ...]: one file as chunks of about `limit` bytes (just [text] when small or not cuttable)."""
+    if len(text.encode("utf-8")) <= limit:
+        return [text]
+    lines = text.split("\n")
+    trailing_newline = lines and lines[-1] == ""
+    if trailing_newline:
+        lines = lines[:-1]
+    units = _units(lines)
+    # Only files made of plain statements and cuttable tables are cut: a
+    # guard that returns early, a block over several lines or a nested
+    # construct keeps the file whole.
+    for u in units:
+        if u[0] == "whole" or (u[0] == "line" and not _plain_statement(u[1][0])):
+            return [text]
+    pieces, cur, size, prelude = [], [], 0, []
+
+    def flush():
+        nonlocal cur, size
+        if cur:
+            pieces.append((list(prelude_at_start), cur))
+        cur, size = [], 0
+
+    prelude_at_start = []
+    for u in units:
+        if u[0] in ("line", "whole"):
+            ulines = u[1]
+            usize = sum(len(x) + 1 for x in ulines)
+            if cur and size + usize > limit and any(x.strip() and not x.lstrip().startswith("--") for x in cur):
+                flush()
+                prelude_at_start = list(prelude)
+            cur.extend(ulines)
+            size += usize
+            if ulines[0].startswith("local "):
+                prelude.extend(ulines)
+            continue
+        _, head, body, close, (how, name) = u
+        first = True
+        k = 0
+        while k < len(body):
+            room = limit - size
+            take, got = [], 0
+            while k < len(body) and (not take or got + len(body[k]) + 1 <= room):
+                take.append(body[k])
+                got += len(body[k]) + 1
+                k += 1
+            if first:
+                opener, closer = head, close
+            elif how == "assign":
+                opener, closer = "for k,v in pairs({", "}) do %s[k]=v end" % name
+            else:
+                opener, closer = head, close
+            cur.extend([opener] + take + [closer])
+            size += got + len(opener) + len(closer) + 2
+            first = False
+            if k < len(body):
+                flush()
+                prelude_at_start = list(prelude)
+        if size >= limit:
+            flush()
+            prelude_at_start = list(prelude)
+    flush()
+    out = []
+    for i, (pre, body) in enumerate(pieces):
+        part = ([] if i == 0 else ["-- (continued: tools/build_modules.py split this file to load a piece a frame)"] + pre) + body
+        out.append("\n".join(part) + ("\n" if trailing_newline else ""))
+    return out
+
+
 def module_source(folder):
     name = folder.name
     meta, files = read_toc(folder / f"{name}.toc")
@@ -104,7 +260,9 @@ def module_source(folder):
         text = (folder / f).read_text(encoding="utf-8")
         if folder.name == "AetherGuide_NPC" and f == "Data.lua":
             text = compact_npcs(text)
-        out.append(f"E:AddModuleChunk({lua_str(name)}, {lua_str(f)}, {long_str(text)})")
+        for i, part in enumerate(split_chunk(text) if lod else [text]):
+            chunk = f if i == 0 else f"{f}#{i + 1}"
+            out.append(f"E:AddModuleChunk({lua_str(name)}, {lua_str(chunk)}, {long_str(part)})")
     return "\n".join(out) + "\n"
 
 

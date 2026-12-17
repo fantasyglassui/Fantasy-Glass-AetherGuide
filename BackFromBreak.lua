@@ -175,6 +175,9 @@ function BB:OnLogin(now)
     now = now or Now()
     local days = BB.DaysAway(cdb.lastSeen, now)
     local since, lastVersion = cdb.lastSeen, cdb.lastVersion
+    -- 9.0 (9300): the version played before this one, for the help cards on
+    -- what changed (CommunityContent.lua). Kept for this session only.
+    BB.fromVersion = lastVersion
     cdb.lastSeen = now
     cdb.lastVersion = Engine.PRODUCT_VERSION
     if days and days >= BB.BREAK_DAYS and Engine:GetSetting("backFromBreak") then

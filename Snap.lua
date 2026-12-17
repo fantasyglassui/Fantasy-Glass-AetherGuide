@@ -29,6 +29,34 @@ function Snap.Place(left, top, w, h, sw, sh)
     return left, top
 end
 
+-- The Modern Glass tracker (Feature 7): its edges to the screen's edges,
+-- and its middle or its edges to the screen's centre lines, each within
+-- Snap.LINE_DISTANCE. Pure: left, top (top-left origin, y down), width,
+-- height, screen width and height. Returns left, top and what it lined up
+-- with ({ x = "left"|"right"|"centre"|nil, y = "top"|"bottom"|"centre"|nil }).
+Snap.LINE_DISTANCE = 12
+local function Axis(pos, size, screen, d)
+    local mid = screen / 2
+    local best, bestGap, what
+    local function Try(at, kind)
+        local gap = math.abs(at - pos)
+        if gap <= d and (not bestGap or gap < bestGap) then best, bestGap, what = at, gap, kind end
+    end
+    Try(0, "start")
+    Try(screen - size, "end")
+    Try(mid - size / 2, "centre")
+    Try(mid, "centre")         -- its near edge on the centre line
+    Try(mid - size, "centre")  -- its far edge on the centre line
+    return best or pos, what
+end
+function Snap.PlaceLines(left, top, w, h, sw, sh, d)
+    d = d or Snap.LINE_DISTANCE
+    local x, xs = Axis(left, w, sw, d)
+    local y, ys = Axis(top, h, sh, d)
+    local names = { start = { x = "left", y = "top" }, ["end"] = { x = "right", y = "bottom" }, centre = { x = "centre", y = "centre" } }
+    return x, y, { x = xs and names[xs].x or nil, y = ys and names[ys].y or nil }
+end
+
 function Engine.SnapFrame(f)
     if Engine:GetSetting("snapTracker") == false then return end
     if not (f.GetLeft and f.GetTop and UIParent and UIParent.GetWidth) then return end

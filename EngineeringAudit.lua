@@ -24,15 +24,19 @@ function A:Guide(g)
  end
  return out
 end
--- Kept per guide until its steps or the loaded reference data change.
+-- Kept per guide until its steps, the guide list, the route or the loaded
+-- reference data change (9.0 F04): a step edited in place changes the
+-- guide's stamp (E:GuideStamp), a route revision E.routeContentRevision.
 local cache=setmetatable({},{__mode="k"})
+A.cache=cache
 function A:GuideCached(g)
  if type(g)~="table" or type(g.steps)~="table" then return nil end
  local c=cache[g]
- local rev=E.dataRevision or 0
- if not c or c.steps~=g.steps or c.len~=#g.steps or c.rev~=rev then
+ local rev,reg,route=E.dataRevision or 0,E.registryRevision or 0,E.routeContentRevision or 0
+ local stamp=E.GuideStamp and E:GuideStamp(g) or 0
+ if not c or c.steps~=g.steps or c.len~=#g.steps or c.rev~=rev or c.reg~=reg or c.route~=route or c.stamp~=stamp then
   local ok,r=pcall(self.Guide,self,g);if not ok then return nil end
-  c={steps=g.steps,len=#g.steps,rev=rev,r=r};cache[g]=c
+  c={steps=g.steps,len=#g.steps,rev=rev,reg=reg,route=route,stamp=stamp,r=r};cache[g]=c
  end
  return c.r
 end

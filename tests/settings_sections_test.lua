@@ -7,6 +7,7 @@ local UI = dofile("tests/uistub.lua")
 UI.installFull()
 local Engine = UI.loadAddon(UI.tocFiles())
 UI.login()
+UI.classicLook() -- the classic dashboard and tracker, still a choice
 
 local passed, failed = 0, 0
 local function test(name, fn)

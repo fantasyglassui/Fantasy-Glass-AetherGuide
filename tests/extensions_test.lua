@@ -93,7 +93,8 @@ test("at most fifty extensions", function()
     X.list, X.order = {}, {}
     for i = 1, X.MAX do assert(X:Register({ name = "E" .. i })) end
     eq(select(1, X:Register({ name = "One more" })), nil)
-    assert(X:Register({ name = "E1", version = "2" }), "registering again updates it")
+    eq(select(1, X:Register({ name = "E1", version = "2" })), nil, "registering again is refused (9036)")
+    assert(X:Register({ name = "E1", version = "2", replace = true }), "registering again on purpose updates it")
     X.list, X.order = saved, order
 end)
 

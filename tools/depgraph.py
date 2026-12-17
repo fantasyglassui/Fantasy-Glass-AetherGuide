@@ -67,6 +67,9 @@ def scan(src):
     pat = "|".join(sorted(map(re.escape, al), key=len, reverse=True))
     defs = set(re.findall(rf"\bfunction\s+(?:{pat})[.:](\w+)\s*\(", src))
     defs |= set(re.findall(rf"(?<![\w.])(?:{pat})\.(\w+)\s*=(?!=)", src))
+    # Several at once: "AetherGuide.A, AetherGuide.B = ..."
+    for lhs in re.findall(rf"^[ \t]*((?:(?:{pat})\.\w+[ \t]*,[ \t]*)+(?:{pat})\.\w+)[ \t]*=(?!=)", src, re.M):
+        defs |= set(re.findall(rf"(?:{pat})\.(\w+)", lhs))
     uses = set(re.findall(rf"(?<![\w.])(?:{pat})[.:](\w+)", src))
     # Load time: lines outside any function body. Lua's blocks are tracked by
     # counting function/do/then/repeat ... end on each line (good enough here).

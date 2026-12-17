@@ -78,12 +78,12 @@ function XH.Items()
     local AT = E.Atlas
     if AT then
         local ok, rows = pcall(AT.Zones, AT)
-        if ok and type(rows) == "table" and #rows > 0 then
-            local s = AT.Summary(rows)
-            local lines = { (L["%d of %d areas, %d zones done."]):format(s.explored, s.areas, s.done) }
+        local s = ok and type(rows) == "table" and #rows > 0 and AT.Summary(rows) or nil
+        if s and s.reported > 0 then
+            local lines = { (L["%d of %d areas, %d zones done."]):format(s.explored, s.reported, s.done) }
             local here = map and AT:Zone(map)
             if here then lines[#lines + 1] = (L["Here: %s."]):format(AT.ZoneLine(here)) end
-            Chip((L["Explored %d%%"]):format(AT.Pct(s.explored, s.areas)), "atlas", nil, L["Exploration atlas"], lines)
+            Chip((L["Explored %d%%"]):format(AT.Pct(s.explored, s.reported)), "atlas", nil, L["Exploration atlas"], lines)
         end
     end
 

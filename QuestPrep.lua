@@ -246,6 +246,18 @@ function QM.EscortLines(q, look)
             pts[1], pts[2], pts[#pts - 1], pts[#pts], yards and (", " .. (L["about %d yards"]):format(math.floor(yards / 10 + 0.5) * 10)) or "")
     else
         lines[#lines + 1] = L["The data doesn't document the escort's path."]
+        -- 9.0 (9046): a walk you recorded is evidence too, shown as yours, never
+        -- as the data's; with neither, the path stays unknown (nothing drawn
+        -- between the start and the end).
+        local w = look.observed and look.observed(q)
+        if w and type(w.pts) == "table" and #w.pts >= 4 then
+            local pts = w.pts
+            local yards = look.between and QM.PathYards(w.map, pts, look.between)
+            lines[#lines + 1] = (L["Your recorded path in %s (seen by you %d times, not reference data): from (%.0f, %.0f) to (%.0f, %.0f)%s."]):format(
+                QM.MapName(w.map), tonumber(w.seen) or 1, pts[1], pts[2], pts[#pts - 1], pts[#pts],
+                yards and (", " .. (L["about %d yards"]):format(math.floor(yards / 10 + 0.5) * 10)) or "")
+                .. (w.revalidate and (" " .. L["(recorded on another game build: check again)"]) or "")
+        end
     end
     local f = look.facts(q) or {}
     if type(f.t) == "table" then
@@ -266,7 +278,8 @@ function QM.EscortLines(q, look)
             names[#names + 1] = (n and n.name or (L["creature %d"]):format(id)) .. (bits ~= "" and (" (" .. bits .. ")") or "")
         end
         lines[#lines + 1] = (L["Creatures the data places near its start or path: %s."]):format(table.concat(names, ", "))
-        lines[#lines + 1] = L["The data doesn't list ambushes: expect a few attacks on the way."]
+        -- 9.0 (9215): nothing is said about attacks the data doesn't document.
+        lines[#lines + 1] = L["The data doesn't list ambushes, so none are named here."]
     end
     local ready = look.ready and look.ready(q)
     if ready then lines[#lines + 1] = ready end
@@ -292,6 +305,7 @@ function QM.EscortLook(q)
         facts = QM.Facts, npc = QM.Npc, level = PlayerLevel(), questLevel = function(q) return E:QuestLevel(q) end,
         path = function(q) return d.escortPaths and d.escortPaths[q] end,
         foes = function(q) return d.escortFoes and d.escortFoes[q] end,
+        observed = function(q) return ES and ES.Walk and ES:Walk(q) or nil end,
         between = QI and QI.Between,
         ender = base.ender,
         giver = function(q)
@@ -330,11 +344,113 @@ local function EscortQuest()
 end
 QM.EscortQuest = EscortQuest
 
-function QM:SayEscort(q)
+-- 9.0 (9046): how much of the escorts is covered, and by what: { list =
+-- { { q, kind = "documented" | "observed" | "unknown" } }, documented,
+-- observed, unknown }. escorts = { [q] = true }, paths(q), walk(q). Pure.
+function QM.EscortCoverage(escorts, paths, walk)
+    local out = { list = {}, documented = 0, observed = 0, unknown = 0 }
+    local ids = {}
+    for q, on in pairs(escorts or {}) do if on then ids[#ids + 1] = tonumber(q) end end
+    table.sort(ids)
+    for _, q in ipairs(ids) do
+        local p = paths(q)
+        local kind = (type(p) == "table" and type(p[3]) == "table" and #p[3] >= 4) and "documented"
+            or (walk(q) and "observed") or "unknown"
+        out[kind] = out[kind] + 1
+        out.list[#out.list + 1] = { q = q, kind = kind }
+    end
+    return out
+end
+
+function QM:SayEscortCoverage()
+    local d = QM.Data() or {}
+    local G = E.Guidance and E.Guidance.Data and E.Guidance:Data()
+    local ES = E.Escorts
+    local c = QM.EscortCoverage(G and G.escorts, function(q) return d.escortPaths and d.escortPaths[q] end,
+        function(q) return ES and ES.Walk and ES:Walk(q) end)
+    Say((L["Escort paths: %d documented by the data, %d recorded by you, %d unknown."]):format(c.documented, c.observed, c.unknown))
+    local names = {}
+    for _, e in ipairs(c.list) do if e.kind == "unknown" and #names < 8 then names[#names + 1] = Title(e.q) end end
+    if #names > 0 then AetherGuide.Out("  " .. (L["No path known for: %s. Turn on Record escort paths to note yours."]):format(table.concat(names, ", "))) end
+end
+
+-- 9.0 (9215): escort briefings in variants. "full" is EscortLines; "short"
+-- keeps the level, the start, the end and the known hazards; "hardcore"
+-- adds the known hazards (elite or higher-level creatures the data places on
+-- the way, your own deaths and close calls on it) and the options the route
+-- and the data document. Nothing is said about encounters no source has.
+-- look adds record(q) -> { deaths, close } and optional(q) -> true. Pure on look.
+function QM.EscortHazards(q, look)
+    local out = {}
+    local lvl, me = look.questLevel and look.questLevel(q), look.level or 0
+    if lvl and lvl - me >= QM.HARD_GAP then out[#out + 1] = (L["the quest is %d levels above you"]):format(lvl - me) end
+    for _, id in ipairs(look.foes and look.foes(q) or {}) do
+        local n = look.npc and look.npc(id)
+        if type(n) == "table" then
+            local top = tonumber(n.maxLevel) or tonumber(n.minLevel)
+            if n.elite then out[#out + 1] = (L["%s is elite (quest data)"]):format(n.name or (L["creature %d"]):format(id))
+            elseif top and top - me >= QM.HARD_GAP then
+                out[#out + 1] = (L["%s, up to level %d (quest data)"]):format(n.name or (L["creature %d"]):format(id), top)
+            end
+        end
+    end
+    local rec = look.record and look.record(q)
+    if type(rec) == "table" and ((rec.deaths or 0) + (rec.close or 0)) > 0 then
+        out[#out + 1] = (L["your characters had %d deaths and %d close calls on it (your record)"]):format(rec.deaths or 0, rec.close or 0)
+    end
+    return out
+end
+
+function QM.EscortBriefing(q, look, variant)
+    variant = variant or "full"
+    if not look.isEscort(q) or variant == "full" then return QM.EscortLines(q, look) end
+    local full = QM.EscortLines(q, look)
+    local lines = {}
+    if variant == "short" then
+        for _, l in ipairs(full) do
+            if l:find(L["Quest level %d, you're %d."]:match("^[^%%]+"), 1, true) or l:find(L["It starts with %s."]:match("^[^%%]+"), 1, true)
+                or l:find(L["It ends at: %s, %s (%.0f, %.0f)."]:match("^[^%%]+"), 1, true) or l:find(L["Hand it in to %s in %s (%.0f, %.0f)."]:match("^[^%%]+"), 1, true) then
+                lines[#lines + 1] = l
+            end
+        end
+    else
+        for _, l in ipairs(full) do lines[#lines + 1] = l end
+    end
+    local hz = QM.EscortHazards(q, look)
+    if #hz > 0 then lines[#lines + 1] = (L["Known hazards: %s."]):format(table.concat(hz, "; "))
+    else lines[#lines + 1] = L["No hazard is documented for it. That isn't proof it's safe."] end
+    if variant == "hardcore" then
+        local opts = {}
+        if look.optional and look.optional(q) then opts[#opts + 1] = L["the route marks it optional, so you can leave it out"] end
+        if #hz > 0 then
+            opts[#opts + 1] = L["come back with a group or at a higher level"]
+            opts[#opts + 1] = (L["/ag quest elite %d lists quests near your level to do instead"]):format(q)
+        end
+        if #opts > 0 then lines[#lines + 1] = (L["Options: %s."]):format(table.concat(opts, "; ")) end
+    end
+    return lines
+end
+
+function QM:SayEscort(q, variant)
     q = q or EscortQuest()
     if not q then return Say(L["Name an escort quest: /ag quest escort <quest name or id>."]) end
+    local SW = E.SafeWay
+    if not variant and SW and SW.IsHardcore and SW:IsHardcore() then variant = "hardcore" end
+    local look = QM.EscortLook(q)
+    local DE = E.DangerEvidence
+    look.record = function(id)
+        local agg = DE and DE.Stats and E:GetSetting("learnDanger") ~= false and DE:Stats()
+        return agg and agg.quests and agg.quests[DE.Key(id)] or nil
+    end
+    look.optional = function(id)
+        local step, _, guide = E:GetActiveStep()
+        for _, st in ipairs(guide and guide.steps or {}) do
+            if tonumber(st.questId) == id and st.action == "ACCEPT" then return st.optional == true end
+        end
+        return type(step) == "table" and tonumber(step.questId) == id and step.optional == true
+    end
     Say((L["Escort: %s"]):format(E:ColorText("accent", Title(q))))
-    for _, line in ipairs(QM.EscortLines(q, QM.EscortLook(q))) do AetherGuide.Out("  " .. line) end
+    for _, line in ipairs(QM.EscortBriefing(q, look, variant)) do AetherGuide.Out("  " .. line) end
 end
 
 ---------------------------------------------------------------------------

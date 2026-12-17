@@ -150,6 +150,20 @@ function W.Read(read, price)
         unknown = unknownBags + unknownBank, items = items, total = money + bags + bank }
 end
 
+-- 9.0 (9197): everything you hold, priced or not: { [id] = count } from your
+-- bags and your bank as last seen.
+function W:Holding()
+    local c = Me()
+    local all = {}
+    for _, part in ipairs({ LiveBags() or {}, c and c.bank or {} }) do
+        for id, n in pairs(part) do
+            id, n = tonumber(id), tonumber(n)
+            if id and n and n > 0 then all[id] = (all[id] or 0) + n end
+        end
+    end
+    return all
+end
+
 function W:Mine()
     local c = Me()
     return W.Read({ money = tonumber(E.Plain(GetMoney and GetMoney())) or 0, bags = LiveBags(),

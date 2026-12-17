@@ -997,6 +997,10 @@ function CK:JournalLines(arg)
     local out = {}
     if not CJ then return out end
     local word = Lower(Trim(arg))
+    if word == "on" and CJ.Available and not CJ:Available() then
+        E:Print(L["This game client doesn't give add-ons the combat log, so the combat journal can't run here."])
+        return nil
+    end
     if word == "on" or word == "off" then
         E:SetSetting("combatJournal", word == "on")
         E:Print(word == "on" and L["Combat journal on: each fight is summed up from now on."] or L["Combat journal off. What it kept stays until you clear it."])

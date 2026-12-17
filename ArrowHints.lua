@@ -215,6 +215,7 @@ local function ArrowColor(danger)
     end
 end
 
+AH.ArrowColor, AH.Ensure = ArrowColor, Ensure
 AH.danger = false
 local slow = 0
 -- force: a setting changed, so look at everything now.
@@ -231,10 +232,16 @@ function AH:Update(force)
     else
         ahead:Hide()
     end
+    -- 9.0 (9140): the sound when you turn to face the step (Accessibility.lua).
+    local Acc = Engine.Access
+    if Acc and Acc.NavSoundTick then Acc:NavSoundTick() end
     -- Danger and floors change slowly: about every half second.
     slow = slow + 1
     if not force and slow < 3 then return end
     slow = 0
+    -- A warning preview (Accessibility.lua, 9269) holds the line for a moment.
+    if self.previewUntil and (GetTime and GetTime() or 0) < self.previewUntil then return end
+    self.previewUntil = nil
     local danger = self:InDanger()
     if danger ~= self.danger or force then
         self.danger = danger
@@ -242,6 +249,8 @@ function AH:Update(force)
     end
     local Access = Engine.Access
     local word = AH.TopLine(self:FloorText(), danger, Access and Access.Marks and Access:Marks())
+    local cue = Access and Access.NavCueNow and Access:NavCueNow()
+    if cue then word = word and (word .. "\n" .. cue) or cue end
     if word then floorText:SetText(word); floorText:Show() else floorText:Hide() end
 end
 
