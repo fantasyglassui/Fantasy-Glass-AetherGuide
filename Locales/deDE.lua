@@ -14933,3 +14933,26 @@ AetherGuide:RegisterLocale("deDE", {
     ["Type /ag map and a trainer, vendor, flight master, innkeeper or name."] = "Gib /ag map und einen Lehrer, Händler, Flugmeister, Gastwirt oder Namen ein.",
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "Händler und Lehrer, die du nennst, auf der Karte (/ag map mining trainer, /ag map clear)",
 })
+
+-- 10.0 shopping and items (10-301 to 10-308)
+AetherGuide:RegisterLocale("deDE", {
+    ["%d more items fit."] = "%d weitere Gegenstände passen.",
+    ["Get %d from the bank"] = "%d aus der Bank holen",
+    ["Have %d (%d in the bank)"] = "%d vorhanden (%d in der Bank)",
+    ["Get %d %s from the bank"] = "%d %s aus der Bank holen",
+    ["Waypoint set: %s."] = "Wegpunkt gesetzt: %s.",
+    ["%s, on the way"] = "%s, auf dem Weg",
+    ["The shopping list comes back at the next town with a vendor."] = "Die Einkaufsliste erscheint wieder im nächsten Ort mit einem Händler.",
+    ["Set a waypoint to this vendor."] = "Einen Wegpunkt zu diesem Händler setzen.",
+    ["Next town"] = "Nächster Ort",
+    ["Remind me at the next town: the list comes back when you walk into a town with a vendor."] = "Im nächsten Ort erinnern: Die Liste erscheint wieder, wenn du einen Ort mit einem Händler betrittst.",
+    ["Click to set a waypoint to this vendor."] = "Klicken, um einen Wegpunkt zu diesem Händler zu setzen.",
+    ["Food and ammo top-ups"] = "Essen und Munition auffüllen",
+    ["At a shopping stop: buy the food, water, ammo and reagents for you, or only say in chat what to buy and what it costs."] = "An einem Einkaufsstopp: Essen, Wasser, Munition und Reagenzien für dich kaufen oder nur im Chat sagen, was zu kaufen ist und was es kostet.",
+    ["Buy for me"] = "Für mich kaufen",
+    ["Suggest only"] = "Nur vorschlagen",
+    ["Shopping stop: you could buy %s for %s. Nothing was bought."] = "Einkaufsstopp: Du könntest %s für %s kaufen. Es wurde nichts gekauft.",
+    [" (suggested in chat, not bought)."] = " (im Chat vorgeschlagen, nicht gekauft).",
+    ["Suggest only: what to buy is said in chat; nothing is bought (/ag shop buy to buy it)."] = "Nur vorschlagen: Was zu kaufen ist, steht im Chat; es wird nichts gekauft (/ag shop buy, um es zu kaufen).",
+    ["/ag shop suggest: only say what to buy; /ag shop buy: buy it for you"] = "/ag shop suggest: nur sagen, was zu kaufen ist; /ag shop buy: für dich kaufen",
+})

@@ -157,8 +157,11 @@ end
 -- 9.0: the zone's shopping list (ZoneShop.lua), a small card under the
 -- objective: "Shopping for <zone>", the vendor items (each vendor's place
 -- once) then the Auction House ones, how many each, a count of the items
--- that can't be bought, "and N more", Full list and Dismiss. Returns the y
--- under it. Never drawn in combat (the caller asks ZoneShop, which says no).
+-- that can't be bought, "and N more", Full list, Next town and Dismiss.
+-- 10.0: vendor rows come under their town ("on the way" first), the vendor
+-- is a button that sets a waypoint there, and "Have 3 (2 in the bank)" shows
+-- under an item the bank holds some of. Returns the y under it. Never drawn
+-- in combat (the caller asks ZoneShop, which says no).
 C.GLASS_SHOP_PAD = 10
 local function ShopText(value, x, y, w, size, tone, weight, justify)
     local text = G.Take(shopCard, "text")
@@ -183,6 +186,20 @@ local function ShopButton(label, run, x, y, w)
     G.FitLabel(button)
     return button
 end
+-- A vendor's name as a quiet button: a waypoint to that vendor.
+local function ShopVendor(label, spot, x, y, w)
+    local button = G.Take(shopCard, "button")
+    local BL = E.BuyList
+    local run = spot and BL and BL.GoTo and function() BL.GoTo(spot) end or nil
+    G.Style(button, label, run, "plain", run and L["Set a waypoint to this vendor."] or label)
+    G.SetFont(button.label, 11)
+    button.label:ClearAllPoints()
+    button.label:SetPoint("LEFT", 0, 0)
+    button.label:SetPoint("RIGHT", 0, 0)
+    G.Place(button, shopCard, x, y, w, 16)
+    G.FitLabel(button)
+    return y + 16, button
+end
 local function DrawShop(view, width, top, record)
     local ZS = E.ZoneShop
     local pad = C.GLASS_SHOP_PAD
@@ -197,12 +214,21 @@ local function DrawShop(view, width, top, record)
         y = ShopText(G.Caps(group.label), pad, y, inner, 10, "label", "bold") + 3
         for _, row in ipairs(group.rows) do
             if row.place and group.kind == "vendor" then
-                y = ShopText(row.place, pad, y, inner, 11, "muted") + 2
+                local vendorButton
+                if row.spot then
+                    y, vendorButton = ShopVendor(row.place, row.spot, pad, y, inner)
+                    y = y + 2
+                    shown.vendorButtons = shown.vendorButtons or {}
+                    shown.vendorButtons[#shown.vendorButtons + 1] = vendorButton
+                else
+                    y = ShopText(row.place, pad, y, inner, 11, "muted") + 2
+                end
                 shown.places[#shown.places + 1] = row.place
             end
             ShopText(row.quantity, pad + inner - countW, y, countW, 11, "accent", "bold", "RIGHT")
             y = ShopText(row.name, pad, y, inner - countW - 4, 12, "white") + 2
-            shown.rows[#shown.rows + 1] = { name = row.name, quantity = row.quantity, kind = group.kind }
+            if row.have then y = ShopText(row.have, pad, y, inner, 11, "muted") + 2 end
+            shown.rows[#shown.rows + 1] = { name = row.name, quantity = row.quantity, kind = group.kind, have = row.have }
             if row.place and group.kind ~= "vendor" then
                 y = ShopText(row.place, pad, y, inner, 11, "muted") + 2
                 shown.places[#shown.places + 1] = row.place
@@ -214,16 +240,19 @@ local function DrawShop(view, width, top, record)
         y = ShopText(note, pad, y, inner, 11, "quiet") + 4
         shown.notes[#shown.notes + 1] = note
     end
-    -- The footer: "and N more" on the left, Full list and Dismiss on the right.
-    local dismissW, fullW = 64, 66
+    -- The footer: "and N more" over it; Full list, Next town and Dismiss.
+    local dismissW, fullW, laterW = 64, 66, 72
     y = y + 2
     if view.more > 0 then
         shown.moreText = (L["and %d more"]):format(view.more)
-        ShopText(shown.moreText, pad, y + 4, inner - dismissW - fullW - 12, 11, "muted")
+        y = ShopText(shown.moreText, pad, y, inner, 11, "muted") + 4
     end
-    local full = ShopButton(L["Full list"], function() ZS:OpenFull() end, pad + inner - dismissW - fullW - 6, y, fullW)
+    local full = ShopButton(L["Full list"], function() ZS:OpenFull() end, pad + inner - dismissW - laterW - fullW - 12, y, fullW)
+    local later = ShopButton(L["Next town"], function() ZS:RemindLater() end, pad + inner - dismissW - laterW - 6, y, laterW)
+    later.tip = L["Remind me at the next town: the list comes back when you walk into a town with a vendor."]
     local dismiss = ShopButton(L["Dismiss"], function() ZS:Dismiss() end, pad + inner - dismissW, y, dismissW)
-    shown.buttons = { { label = L["Full list"], button = full }, { label = L["Dismiss"], button = dismiss } }
+    shown.buttons = { { label = L["Full list"], button = full }, { label = L["Next town"], button = later },
+        { label = L["Dismiss"], button = dismiss } }
     y = y + 22 + pad
     G.Place(shopCard, body, 0, top, width, y)
     shown.height = y

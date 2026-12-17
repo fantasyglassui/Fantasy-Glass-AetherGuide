@@ -22,7 +22,7 @@ GPL-3.0 and carry a THIRD_PARTY_NOTICES.txt. Older notes: docs/dev6/DATA-SOURCES
 
 ## Data files
 
-110 files. Modules/ files are built from the AetherGuide_* folders (tools/build_modules.py).
+112 files. Modules/ files are built from the AetherGuide_* folders (tools/build_modules.py).
 
 | File | Sources | Shipped under | Notice |
 | --- | --- | --- | --- |
@@ -106,6 +106,7 @@ GPL-3.0 and carry a THIRD_PARTY_NOTICES.txt. Older notes: docs/dev6/DATA-SOURCES
 | AetherGuide_Terrain08/Map2548.lua | MacQuest, forever-quests | GPL-3.0 (LICENSE-GPL-3.txt) | AetherGuide_Terrain08/THIRD_PARTY_NOTICES.txt |
 | AetherGuide_TerrainEvidence/Evidence.lua | AetherGuide (own work), MacQuest, Polestar / Leffe navigation maps (DEV14 Kalimdor pack) | GPL-3.0 (LICENSE-GPL-3.txt) | AetherGuide_TerrainEvidence/THIRD_PARTY_NOTICES.txt |
 | AetherGuide_Transport/Data.lua | OpenMap | GPL-3.0 (LICENSE-GPL-3.txt) | AetherGuide_Transport/THIRD_PARTY_NOTICES.txt |
+| AetherGuide_VendorItems/Data.lua | QuestieDB | GPL-3.0 (LICENSE-GPL-3.txt) | AetherGuide_VendorItems/THIRD_PARTY_NOTICES.txt |
 | CommunityLibrary.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
 | DungeonLoot.lua | Published item records for Forever's new dungeons | MIT (engine LICENSE) | - |
 | GuideGatheringMetrics.lua | AetherGuide (own work), MacQuest | MIT (engine LICENSE) | - |
@@ -133,6 +134,7 @@ GPL-3.0 and carry a THIRD_PARTY_NOTICES.txt. Older notes: docs/dev6/DATA-SOURCES
 | Modules/AetherGuide_Terrain08.lua | MacQuest, forever-quests | GPL-3.0 (LICENSE-GPL-3.txt) | Modules/AetherGuide_Terrain08/THIRD_PARTY_NOTICES.txt |
 | Modules/AetherGuide_TerrainEvidence.lua | AetherGuide (own work), MacQuest, Polestar / Leffe navigation maps (DEV14 Kalimdor pack) | GPL-3.0 (LICENSE-GPL-3.txt) | Modules/AetherGuide_TerrainEvidence/THIRD_PARTY_NOTICES.txt |
 | Modules/AetherGuide_Transport.lua | OpenMap | GPL-3.0 (LICENSE-GPL-3.txt) | Modules/AetherGuide_Transport/THIRD_PARTY_NOTICES.txt |
+| Modules/AetherGuide_VendorItems.lua | QuestieDB | GPL-3.0 (LICENSE-GPL-3.txt) | Modules/AetherGuide_VendorItems/THIRD_PARTY_NOTICES.txt |
 | ReferenceManifest.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
 | SavedShapes.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
 | TranslationCounts.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |

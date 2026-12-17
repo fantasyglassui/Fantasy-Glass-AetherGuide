@@ -104,6 +104,8 @@ HB.RULES = {
     { scope = "account", path = "reports", kind = "list", cap = 200, newest = "last", src = "StepReport.MAX" },
     -- 9.0 (9046): escort walks you recorded (Escorts.lua), one per escort quest.
     { scope = "account", path = "escortWalks", kind = "map", cap = 50, age = "at", src = "Escorts.MAX_WALKS" },
+    -- 10.0 (10-307): stack sizes the game told, so the bag warning needn't guess (item -> size).
+    { scope = "account", path = "itemStacks", kind = "map", cap = 300, src = "ZoneBags.STACK_KEEP" },
     { scope = "account", path = "legacy.chars", kind = "map", cap = 60, age = "last", src = "Legacy.KEEP_CHARS" },
     -- 8.0 route intelligence (RouteKnowledge.lua): learned leg times (200 legs) and your own routes
     -- (100), the newest RouteKnowledge.SAMPLES times each, for the account (the feature drops the
@@ -301,7 +303,7 @@ HB.CATEGORY_OF = {
     recentGuides = "guides", guideTrail = "guides", stepHistory = "guides", slowSteps = "guides", reports = "guides", guideDrafts = "guides",
     recentGuides = "guides", guideTrail = "guides", stepHistory = "guides", dungeonNudges = "guides", slowSteps = "guides", reports = "guides", guideDrafts = "guides",
     recentGuides = "guides", guideTrail = "guides", stepHistory = "guides", zoneShopSeen = "guides", slowSteps = "guides", reports = "guides", guideDrafts = "guides",
-    dataSightings = "data", dataCorrections = "data", dataHistory = "data", perfLive = "data",
+    dataSightings = "data", dataCorrections = "data", dataHistory = "data", perfLive = "data", itemStacks = "data",
     checkpoints = "yours", craftOrders = "yours", hcRetreats = "yours", hcZoneNotes = "yours", challengeRuns = "yours",
     challengeDefs = "yours", tradeDesk = "yours", extensionChoices = "yours", settingsPoints = "yours",
     hcGuideSafety = "guides", campaignCheckpoints = "guides", collectClaims = "data", collectConfirmed = "yours",

@@ -17,6 +17,12 @@
 -- Items the game hasn't loaded are asked for, and the list's owner is told
 -- once when they arrive (or after BL.WAIT seconds). Auction House rows carry
 -- the last price you saw, with its age. Nothing is ever bought.
+-- 10.0: what you left in the bank counts (the bank as it was when you last
+-- opened it: "Have 3 (2 in the bank)", and "Get 2 from the bank" when the
+-- bank has the rest); vendor rows name the nearest vendor that sells the
+-- item, with its spot (VendorItems.lua), so a row can set a waypoint there,
+-- be put under its town and be marked "on the way" when the route ahead
+-- passes it.
 local ADDON_NAME, NS = ...
 
 local E = AetherGuide
@@ -122,12 +128,18 @@ local function Classify(out, item, look, step, keep)
 end
 
 -- Have, missing, the cap and the order; sources and prices for the rows kept.
+-- have: in your bags; bank: in your bank (look.bank, optional); missing:
+-- what neither holds; fromBank: what to take out of the bank.
 local function Finish(out, rows, look, cap)
     local keep = {}
     for _, row in ipairs(rows) do
         row.have = tonumber(row.have) or tonumber(look.count(row.item)) or 0
-        if row.need > 0 then row.missing = math.max(0, row.need - row.have) end
-        if not row.unknown and row.missing == 0 then
+        row.bank = math.max(0, look.bank and tonumber(look.bank(row.item)) or 0)
+        if row.need > 0 then
+            row.missing = math.max(0, row.need - row.have - row.bank)
+            row.fromBank = math.max(0, math.min(row.bank, row.need - row.have))
+        end
+        if not row.unknown and row.missing == 0 and (row.fromBank or 0) == 0 then
             out.enough = out.enough + 1
         else
             keep[#keep + 1] = row
@@ -142,7 +154,8 @@ local function Finish(out, rows, look, cap)
         local row = keep[k]
         local list
         if row.kind == "vendor" or row.kind == "auction" then
-            row.source = look.source and look.source(row.item, row.kind) or nil
+            if row.kind == "vendor" and look.spot then row.spot = look.spot(row.item) end
+            row.source = row.spot and BL.SpotText(row.spot) or (look.source and look.source(row.item, row.kind)) or nil
             if row.kind == "auction" and look.price then row.price, row.days = look.price(row.item) end
             list = out[row.kind]
         else
@@ -160,7 +173,8 @@ end
 -- vendor(id) -> true (optional) }. Returns { vendor = rows, auction = rows,
 -- more, enough, bound, waiting = { ids }, quests }; a row is { item, name,
 -- kind, step, quests, need, unknown, have, missing, source, price, days,
--- vendors }. Pure on look.
+-- vendors, bank, fromBank, spot }; look.bank(id) and look.spot(id) -> {
+-- npc, name, map, x, y } are optional. Pure on look.
 function BL.FromQuests(quests, look, cap, notes)
     cap = cap or BL.CAP
     notes = notes or {}
@@ -265,14 +279,30 @@ local function Money(copper)
 end
 BL.Money = Money
 
--- "Need 8", "Missing 5", "Need 4 or more" or "Quantity unknown".
+-- "Need 8", "Missing 5", "Get 2 from the bank", "Need 4 or more" or
+-- "Quantity unknown".
 function BL.QuantityText(row)
     if row.need > 0 and not row.unknown then
-        return (row.have or 0) > 0 and (L["Missing %d"]):format(row.missing or row.need) or (L["Need %d"]):format(row.need)
+        if row.missing == 0 and (row.fromBank or 0) > 0 then return (L["Get %d from the bank"]):format(row.fromBank) end
+        return ((row.have or 0) + (row.bank or 0)) > 0 and (L["Missing %d"]):format(row.missing or row.need) or (L["Need %d"]):format(row.need)
     elseif row.need > 0 then
         return (L["Need %d or more"]):format(row.need)
     end
     return L["Quantity unknown"]
+end
+
+-- "Have 3 (2 in the bank)" when the bank holds some, else nil.
+function BL.HaveText(row)
+    local bank = tonumber(row and row.bank) or 0
+    if bank <= 0 then return nil end
+    return (L["Have %d (%d in the bank)"]):format((tonumber(row.have) or 0) + bank, bank)
+end
+
+-- "Sold by Corina Steele: Elwynn Forest (42, 66)" for a vendor's spot.
+function BL.SpotText(spot)
+    local VI = E.VendorItems
+    if VI and VI.SpotText then return VI.SpotText(spot) end
+    return spot and spot.name or nil
 end
 
 -- Where to buy it: the vendor, or the Auction House with the last price seen.
@@ -302,6 +332,9 @@ end
 
 -- "Buy 8 Goretusk Liver (Auction House)", for a short line.
 function BL.Short(row)
+    if row.missing == 0 and (row.fromBank or 0) > 0 and not row.unknown then
+        return (L["Get %d %s from the bank"]):format(row.fromBank, row.name)
+    end
     local where = row.kind == "auction" and L["Auction House"] or L["vendor"]
     local n = BL.ToBuy(row)
     if n and n > 0 then return (L["Buy %d %s (%s)"]):format(n, row.name, where) end
@@ -343,6 +376,17 @@ local function BagCount(item)
     return ok and tonumber(Plain(n)) or 0
 end
 BL.BagCount = BagCount
+
+-- What the bank held of an item when you last opened it (ProfessionAlts.lua
+-- notes each character's bank then), or 0.
+function BL.BankCount(item)
+    local db = AetherGuideDB
+    local P = E.Packs
+    local key = type(db) == "table" and type(db.profChars) == "table" and P and P.CharacterKey and P.CharacterKey()
+    local c = key and db.profChars[key]
+    local bank = type(c) == "table" and type(c.bank) == "table" and c.bank or nil
+    return bank and tonumber(bank[tonumber(item)]) or 0
+end
 
 local function GameName(id)
     local info = C_Item and C_Item.GetItemInfo or GetItemInfo
@@ -389,12 +433,147 @@ local function SeenAtMerchant(item)
     return ok and tonumber(p) and tonumber(p) > 0 and tonumber(p) or nil
 end
 
+local function VendorData()
+    local VI = E.VendorItems
+    return VI and VI.Data and VI:Data(false) and VI or nil
+end
+
 -- Whether any source says a vendor sells it (besides the quest data).
 function BL.VendorSells(item)
-    return PackVendors(item) ~= nil or SeenAtMerchant(item) ~= nil
+    local VI = VendorData()
+    return (VI and VI:Sells(item)) or PackVendors(item) ~= nil or SeenAtMerchant(item) ~= nil
+end
+
+-- The nearest vendor that sells it, with its spot: the vendor data when
+-- it's loaded, else the quest data's vendor that has a spot. Or nil.
+function BL.VendorSpot(item)
+    local VI = VendorData()
+    if VI then
+        local ok, spot = pcall(VI.NearestSpot, VI, item)
+        if ok and spot then return spot end
+    end
+    local QM = E.QuestMastery
+    if QM and QM.Sources and QM.Look and QM.Item and QM.Item(item) then
+        places = places or QM.Look()
+        places.item = QM.Item
+        local ok, list = pcall(QM.Sources, item, places)
+        for _, p in ipairs(ok and list or {}) do
+            if p.kind == "vendor" and p.map and p.x then return { npc = p.id, name = p.name, map = p.map, x = p.x, y = p.y } end
+        end
+    end
+end
+
+-- Set a waypoint at a vendor's spot (out of combat). True when it could.
+function BL.GoTo(spot)
+    if type(spot) ~= "table" or not (spot.map and spot.x and spot.y) then return false end
+    if InCombatLockdown and Plain(InCombatLockdown()) == true then
+        E.Out(L["Not in a fight. Try again after it."])
+        return false
+    end
+    E:SetWaypoint({ action = "TRAVEL", zoneMapId = spot.map, x = spot.x, y = spot.y, note = spot.name }, true)
+    E.Out((L["Waypoint set: %s."]):format(spot.name or ""))
+    return true
+end
+
+---------------------------------------------------------------------------
+-- 10.0 (10-305): vendor rows by town, and "on the way"
+---------------------------------------------------------------------------
+BL.ON_WAY_YARDS = 150  -- a vendor this close to the route ahead is on the way
+BL.ROUTE_STEPS = 40    -- steps ahead the route is followed for that
+
+-- Yards from point p to the segment a-b, on a map w by h yards (0-100). Pure.
+local function SegmentYards(p, a, b, w, h)
+    local px, py = p.x / 100 * w, p.y / 100 * h
+    local ax, ay = a.x / 100 * w, a.y / 100 * h
+    local bx, by = b.x / 100 * w, b.y / 100 * h
+    local dx, dy = bx - ax, by - ay
+    local len = dx * dx + dy * dy
+    local t = len > 0 and math.max(0, math.min(1, ((px - ax) * dx + (py - ay) * dy) / len)) or 0
+    local cx, cy = ax + t * dx - px, ay + t * dy - py
+    return math.sqrt(cx * cx + cy * cy)
+end
+BL.SegmentYards = SegmentYards
+
+-- Does the route (points { map, x, y } in order) pass within
+-- BL.ON_WAY_YARDS of the spot? Legs between two points on the spot's map
+-- count, and lone points there. yardsOf(map) -> w, h. Pure.
+function BL.OnTheWay(spot, points, yardsOf)
+    if type(spot) ~= "table" or not (spot.map and spot.x and spot.y) then return false end
+    local w, h = yardsOf(spot.map)
+    w, h = tonumber(w) or 1000, tonumber(h) or tonumber(w) or 1000
+    local prev
+    for _, p in ipairs(points or {}) do
+        if p.map == spot.map then
+            local a = (prev and prev.map == p.map) and prev or p
+            if SegmentYards(spot, a, p, w, h) <= BL.ON_WAY_YARDS then return true end
+        end
+        prev = p
+    end
+    return false
+end
+
+-- The route ahead: where you stand, then the spots of the next steps. Pure
+-- on steps and here ({ map, x, y } in 0-100, or nil).
+function BL.RoutePoints(steps, from, here, n)
+    local out = {}
+    if here and here.map then out[1] = here end
+    from = tonumber(from) or 1
+    for i = from, math.min(#(steps or {}), from + (n or BL.ROUTE_STEPS) - 1) do
+        local s = steps[i]
+        local m, x, y = type(s) == "table" and tonumber(s.zoneMapId), type(s) == "table" and tonumber(s.x), type(s) == "table" and tonumber(s.y)
+        if m and x and y then out[#out + 1] = { map = m, x = x, y = y } end
+    end
+    return out
+end
+
+-- The town a vendor stands in (Settlements.lua), or nil.
+function BL.TownOf(spot)
+    local ST = E.Settlements
+    if not (ST and ST.ForMap and type(spot) == "table" and spot.map) then return nil end
+    local ok, towns = pcall(ST.ForMap, ST, spot.map)
+    for _, t in ipairs(ok and towns or {}) do
+        for _, sv in ipairs(t.services or {}) do
+            if sv.id == spot.npc then return ST.Name(t) end
+        end
+    end
+end
+
+local function MapYards(map)
+    local W = E.World
+    if W and W.MapYards then return W.MapYards(map) end
+    return 1000, 1000
+end
+
+-- Put each vendor row of a list under its town and mark the ones the
+-- route ahead passes. guide, idx: the guide and the step you're on.
+function BL.MarkRoute(list, guide, idx)
+    if type(list) ~= "table" then return list end
+    local here
+    local W = E.World
+    if W and W.Here then
+        local ok, m, x, y = pcall(W.Here)
+        if ok and m and x then here = { map = m, x = x, y = y } end
+    end
+    local points = BL.RoutePoints(type(guide) == "table" and guide.steps or {}, idx, here)
+    for _, row in ipairs(list.vendor or {}) do
+        if row.spot then
+            row.town = row.town or BL.TownOf(row.spot)
+            row.onWay = BL.OnTheWay(row.spot, points, MapYards)
+        end
+    end
+    return list
+end
+
+-- Load the vendor data in the background for a list; ready() rebuilds it.
+function BL.WantVendorData(owner, ready)
+    local VI = E.VendorItems
+    if not (VI and VI.Want) then return true end
+    return VI:Want(owner, ready)
 end
 
 function BL.VendorText(item)
+    local spot = VendorData() and BL.VendorSpot(item)
+    if spot then return BL.SpotText(spot) end
     local text = QuestVendorText(item)
     if text then return text end
     local src = PackVendors(item)
@@ -418,7 +597,7 @@ function BL.QuestLook(data, applicable)
     return {
         facts = function(q) return data.questFacts[q] end,
         item = QM.Item, itemName = QM.ItemName, bind = BL.ItemBind, count = BagCount,
-        vendor = BL.VendorSells,
+        vendor = BL.VendorSells, bank = BL.BankCount, spot = BL.VendorSpot,
         gameName = GameName, request = Request,
         log = QM.LogObjectives, done = QM.Done,
         applicable = applicable or function() return true end,
@@ -442,6 +621,7 @@ function BL.ItemLook()
             return E:ItemName(id)
         end,
         vendor = BL.VendorSells, bind = BL.ItemBind, count = BagCount, request = Request,
+        bank = BL.BankCount, spot = BL.VendorSpot,
         source = function(item, kind) if kind == "vendor" then return BL.VendorText(item) end end,
         price = AuctionPrice,
     }
@@ -621,6 +801,10 @@ if QM then
         if not data then return nil end
         local list = BL.FromGuide(guide, start, BL.GuideLook(guide, data))
         self:WaitForItems(list.waiting, tostring(guide.id) .. ":" .. tostring(start))
+        pcall(BL.MarkRoute, list, guide, start)
+        BL.WantVendorData("guide", function()
+            if type(QM.OnBuyListReady) == "function" then pcall(QM.OnBuyListReady) end
+        end)
         return list
     end
 end

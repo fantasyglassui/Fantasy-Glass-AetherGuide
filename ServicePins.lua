@@ -129,6 +129,8 @@ function SP.Matches(q, s)
     if not q then return false end
     if q.kind and s[3] ~= q.kind then return false end
     if not q.kind and #q.words == 0 then return false end
+    -- 10.0: a vendor that sells an item the words name (VendorItems.lua).
+    if q.sellers and s[3] == "vendor" and q.sellers[s[1]] then return true end
     local hay = Lower(s[2]) .. " " .. Lower(s[7])
     for _, w in ipairs(q.words) do
         local found = false
@@ -400,6 +402,12 @@ function SP:FromSearch(query)
     if self.Mode() ~= "search" then return 0 end
     local q = self.Parse(query)
     if not q then return 0 end
+    -- The vendors that sell what the words name ("arrows", "Simple Wood").
+    local VI = E.VendorItems
+    if VI and #q.words > 0 and (not q.kind or q.kind == "vendor") then
+        local ok, sellers = pcall(VI.SellersFor, VI, q.words)
+        if ok and sellers then q.sellers = sellers end
+    end
     local mid = SearchMap()
     local R = E.ReferenceWorld
     local found = 0

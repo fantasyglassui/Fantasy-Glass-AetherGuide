@@ -15099,3 +15099,26 @@ AetherGuide:RegisterLocale("enUS", {
     ["Type /ag map and a trainer, vendor, flight master, innkeeper or name."] = true,
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = true,
 })
+
+-- 10.0 shopping and items (10-301 to 10-308)
+AetherGuide:RegisterLocale("enUS", {
+    ["%d more items fit."] = true,
+    ["Get %d from the bank"] = true,
+    ["Have %d (%d in the bank)"] = true,
+    ["Get %d %s from the bank"] = true,
+    ["Waypoint set: %s."] = true,
+    ["%s, on the way"] = true,
+    ["The shopping list comes back at the next town with a vendor."] = true,
+    ["Set a waypoint to this vendor."] = true,
+    ["Next town"] = true,
+    ["Remind me at the next town: the list comes back when you walk into a town with a vendor."] = true,
+    ["Click to set a waypoint to this vendor."] = true,
+    ["Food and ammo top-ups"] = true,
+    ["At a shopping stop: buy the food, water, ammo and reagents for you, or only say in chat what to buy and what it costs."] = true,
+    ["Buy for me"] = true,
+    ["Suggest only"] = true,
+    ["Shopping stop: you could buy %s for %s. Nothing was bought."] = true,
+    [" (suggested in chat, not bought)."] = true,
+    ["Suggest only: what to buy is said in chat; nothing is bought (/ag shop buy to buy it)."] = true,
+    ["/ag shop suggest: only say what to buy; /ag shop buy: buy it for you"] = true,
+})

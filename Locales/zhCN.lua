@@ -14933,3 +14933,26 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Type /ag map and a trainer, vendor, flight master, innkeeper or name."] = "输入 /ag map 加上训练师、商人、飞行管理员、旅店老板或名字。",
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "在地图上显示你指定的商人和训练师（/ag map mining trainer、/ag map clear）",
 })
+
+-- 10.0 shopping and items (10-301 to 10-308)
+AetherGuide:RegisterLocale("zhCN", {
+    ["%d more items fit."] = "另有 %d 件物品符合。",
+    ["Get %d from the bank"] = "从银行取出 %d 个",
+    ["Have %d (%d in the bank)"] = "已有 %d 个（银行中 %d 个）",
+    ["Get %d %s from the bank"] = "从银行取出 %d 个%s",
+    ["Waypoint set: %s."] = "已设置路径点：%s。",
+    ["%s, on the way"] = "%s，顺路",
+    ["The shopping list comes back at the next town with a vendor."] = "购物清单会在下一个有商人的城镇再次出现。",
+    ["Set a waypoint to this vendor."] = "为这个商人设置路径点。",
+    ["Next town"] = "下个城镇",
+    ["Remind me at the next town: the list comes back when you walk into a town with a vendor."] = "在下一个城镇提醒我：走进有商人的城镇时清单会再次出现。",
+    ["Click to set a waypoint to this vendor."] = "点击为这个商人设置路径点。",
+    ["Food and ammo top-ups"] = "补充食物和弹药",
+    ["At a shopping stop: buy the food, water, ammo and reagents for you, or only say in chat what to buy and what it costs."] = "在购物站：替你购买食物、水、弹药和施法材料，或只在聊天中说明该买什么以及价格。",
+    ["Buy for me"] = "替我购买",
+    ["Suggest only"] = "仅建议",
+    ["Shopping stop: you could buy %s for %s. Nothing was bought."] = "购物站：你可以购买 %s，花费 %s。未购买任何东西。",
+    [" (suggested in chat, not bought)."] = "（在聊天中建议，未购买）。",
+    ["Suggest only: what to buy is said in chat; nothing is bought (/ag shop buy to buy it)."] = "仅建议：在聊天中说明该买什么，不会购买任何东西（/ag shop buy 改为购买）。",
+    ["/ag shop suggest: only say what to buy; /ag shop buy: buy it for you"] = "/ag shop suggest：只说明该买什么；/ag shop buy：替你购买",
+})

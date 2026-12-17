@@ -14933,3 +14933,26 @@ AetherGuide:RegisterLocale("koKR", {
     ["Type /ag map and a trainer, vendor, flight master, innkeeper or name."] = "/ag map 뒤에 기술 전문가, 상인, 비행 조련사, 여관주인 또는 이름을 입력하세요.",
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "이름을 댄 상인과 기술 전문가를 지도에 표시 (/ag map mining trainer, /ag map clear)",
 })
+
+-- 10.0 shopping and items (10-301 to 10-308)
+AetherGuide:RegisterLocale("koKR", {
+    ["%d more items fit."] = "%d개의 아이템이 더 있습니다.",
+    ["Get %d from the bank"] = "은행에서 %d개 꺼내기",
+    ["Have %d (%d in the bank)"] = "%d개 보유 (은행에 %d개)",
+    ["Get %d %s from the bank"] = "은행에서 %d개 %s 꺼내기",
+    ["Waypoint set: %s."] = "경유지 설정: %s.",
+    ["%s, on the way"] = "%s, 가는 길",
+    ["The shopping list comes back at the next town with a vendor."] = "상인이 있는 다음 마을에서 구매 목록이 다시 나타납니다.",
+    ["Set a waypoint to this vendor."] = "이 상인에게 경유지를 설정합니다.",
+    ["Next town"] = "다음 마을",
+    ["Remind me at the next town: the list comes back when you walk into a town with a vendor."] = "다음 마을에서 알림: 상인이 있는 마을에 들어가면 목록이 다시 나타납니다.",
+    ["Click to set a waypoint to this vendor."] = "클릭하면 이 상인에게 경유지를 설정합니다.",
+    ["Food and ammo top-ups"] = "음식과 탄약 보충",
+    ["At a shopping stop: buy the food, water, ammo and reagents for you, or only say in chat what to buy and what it costs."] = "상점 정차 시: 음식, 물, 탄약, 재료를 대신 구매하거나, 무엇을 사야 하고 얼마인지 채팅으로만 알려줍니다.",
+    ["Buy for me"] = "대신 구매",
+    ["Suggest only"] = "제안만",
+    ["Shopping stop: you could buy %s for %s. Nothing was bought."] = "상점 정차: %s을(를) %s에 살 수 있습니다. 아무것도 구매하지 않았습니다.",
+    [" (suggested in chat, not bought)."] = " (채팅으로 제안, 구매하지 않음).",
+    ["Suggest only: what to buy is said in chat; nothing is bought (/ag shop buy to buy it)."] = "제안만: 살 것을 채팅으로 알려주며 아무것도 구매하지 않습니다(구매하려면 /ag shop buy).",
+    ["/ag shop suggest: only say what to buy; /ag shop buy: buy it for you"] = "/ag shop suggest: 살 것만 알려줌; /ag shop buy: 대신 구매",
+})
