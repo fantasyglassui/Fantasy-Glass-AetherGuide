@@ -397,6 +397,62 @@ test("at 150%: Today, Guides, Tools and the tracker draw with nothing cut or ove
     assert(#problems == 0, table.concat(problems, "\n"))
 end)
 
+---------------------------------------------------------------------------
+-- 10-504: the arrow's size and its legibility on light and dark ground
+---------------------------------------------------------------------------
+test("10-504: Small, Normal or Large for the docked arrow and its own window", function()
+    local AW = E.ArrowWindow
+    local def = E:GetSettingDef("arrowSize")
+    eq(def.default, "normal", "Normal by default")
+    eq(#def.choices, 3, "three sizes")
+    local drawn = 1
+    local setScale0 = AW.frame.SetScale
+    AW.frame.SetScale = function(self, v) drawn = v; if setScale0 then return setScale0(self, v) end end
+    AW.frame.GetScale = function() return drawn end
+    for _, dock in ipairs({ tracker, false }) do
+        AW:Dock(dock or nil)
+        E:SetSetting("arrowSize", "small")
+        local small = AW.frame:GetScale()
+        E:SetSetting("arrowSize", "large")
+        local large = AW.frame:GetScale()
+        E:SetSetting("arrowSize", "normal")
+        local normal = AW.frame:GetScale()
+        near(normal, AW:Scale(), dock and "docked: normal" or "own window: normal")
+        assert(small < normal and normal < large, ("sizes in order (%s): %.2f %.2f %.2f"):format(dock and "docked" or "window", small, normal, large))
+    end
+    -- On top of /ag arrow scale.
+    AW:SetScale(1.5)
+    E:SetSetting("arrowSize", "large")
+    near(AW.frame:GetScale(), 1.5 * AW.SIZES.large, "both")
+    AW:SetScale(1)
+    E:SetSetting("arrowSize", "normal")
+    if C:ArrowAboveTracker() then AW:Dock(tracker) end
+end)
+
+test("10-504: the arrow and the distance read on snow, sand and at night (a dark backing under them)", function()
+    local AW = E.ArrowWindow
+    E:SetSetting("conceptATracker", true)
+    AW:ApplyTheme()
+    if AW.conceptSkin then
+        eq(AW.backing.shown, true, "the backing disc behind the Modern Glass arrow")
+        eq(AW.distBack.shown, true, "the backing behind the distance")
+    end
+    local b = AW.BACKING
+    local function over(ground) -- the backing drawn over the ground
+        return { b[1] * b[4] + ground[1] * (1 - b[4]), b[2] * b[4] + ground[2] * (1 - b[4]), b[3] * b[4] + ground[3] * (1 - b[4]) }
+    end
+    local grounds = { snow = { .95, .96, .98 }, sand = { .87, .78, .58 }, grass = { .35, .5, .2 }, night = { .04, .05, .09 } }
+    local arrow, distance = { 1, 1, 1 }, { .94, .97, 1 }
+    print("       ground   arrow  distance  (without the backing)")
+    for name, g in pairs(grounds) do
+        local a, d = G.Ratio(arrow, over(g)), G.Ratio(distance, over(g))
+        print(("       %-8s %5.2f  %5.2f     (%5.2f)"):format(name, a, d, G.Ratio(arrow, g)))
+        assert(a >= 3, name .. ": the arrow " .. a)
+        assert(d >= 4.5, name .. ": the distance " .. d)
+    end
+    assert(G.Ratio(arrow, grounds.snow) < 3, "on snow the white arrow alone fails (the test would fail without the backing)")
+end)
+
 InCombatLockdown = baseCombat
 print(("%d passed, %d failed"):format(passed, failed))
 if failed > 0 then os.exit(1) end

@@ -208,7 +208,7 @@ HB.EXEMPT = {
     myCampaign = U,
     dashHidden = S, dashLength = S, dashMoney = S, dashPanels = S, dashSeenVersions = S, dashTags = S,
     -- Account state, look and first-run flags
-    arrowPoint = S, arrowScale = S, autoInteract = S, autoPickReward = S, autoSuggestZone = S, autoWaypoint = S,
+    arrowPoint = S, arrowScale = S, arrowSize = S, autoInteract = S, autoPickReward = S, autoSuggestZone = S, autoWaypoint = S,
     bagSlots = S, bagWarnFree = S, compact = S, developmentSaveSchema = S, favoriteGuides = U, firstRun = S, focusSaved = S,
     focusStep = S, focusUntil = S, gamepadOffered = S, gearAdvisor = S, glass = S, guidance = S, guideLikes = U,
     guideMenuAllFactions = S, hidden = S, keyPreset = S, lastTipDay = S, lastTrim = S, leftHandedApplied = S, liteOff = S,

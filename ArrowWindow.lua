@@ -44,6 +44,17 @@ face:SetPoint("CENTER", edge, "CENTER", 0, 0)
 face:SetTexture(CIRCLE)
 face:SetVertexColor(0.045, 0.055, 0.075, 0.98)
 
+-- 10.0: a dark disc behind the Modern Glass arrow (which has no ring), so
+-- the white pointer reads on snow and sand as well as at night; the
+-- distance gets a dark backing too. tests/glass_access_test.lua checks the
+-- contrast on light and dark ground.
+AW.BACKING = { 0.02, 0.025, 0.04, 0.62 }
+local backing = f:CreateTexture(nil, "BORDER", nil, 1)
+backing:SetTexture(CIRCLE)
+backing:SetVertexColor(AW.BACKING[1], AW.BACKING[2], AW.BACKING[3], AW.BACKING[4])
+backing:Hide()
+AW.backing = backing
+
 local shadow = f:CreateTexture(nil, "ARTWORK")
 shadow:SetSize(44, 44)
 shadow:SetPoint("CENTER", edge, "CENTER", 0, -2)
@@ -64,6 +75,12 @@ pill:SetPoint("TOP", edge, "BOTTOM", 0, -3)
 Engine.ApplyGlassStyle(pill, 0.9)
 Engine.RoundGlass(pill, "pill")
 AW.pill = pill
+
+local distBack = pill:CreateTexture(nil, "BACKGROUND", nil, 1)
+distBack:SetAllPoints(pill)
+distBack:SetColorTexture(AW.BACKING[1], AW.BACKING[2], AW.BACKING[3], AW.BACKING[4])
+distBack:Hide()
+AW.distBack = distBack
 
 local dist = pill:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 dist:SetPoint("CENTER", 0, 0)
@@ -238,6 +255,11 @@ function AW:ApplyTheme(cfg)
         shadow:SetTexture(path)
         arrow:SetSize(concept and glass or 42, concept and glass or 42)
         shadow:SetSize(concept and glass + 2 or 44, concept and glass + 2 or 44)
+        backing:ClearAllPoints()
+        backing:SetPoint("CENTER", edge, "CENTER", 0, 0)
+        backing:SetSize(glass + 12, glass + 12)
+        backing:SetShown(concept)
+        distBack:SetShown(concept)
         nextBtn:ClearAllPoints()
         if concept then
             nextBtn:SetPoint("TOPLEFT", f, "TOPRIGHT", 6, -9)
@@ -287,7 +309,7 @@ function AW:ApplyTheme(cfg)
         Engine.ApplyGlassStyle(pill, 0.9, bc[1], bc[2], bc[3], bc[4])
         Engine.StylePrimary(nextBtn, bc)
     end
-    f:SetScale(self:Scale())
+    f:SetScale(self:EffectiveScale())
     if changed then
         if Engine.ArrowRing then Engine.ArrowRing:Refresh() end
         if Engine.Wayfinding then Engine.Wayfinding:PathTick() end
@@ -373,8 +395,27 @@ function AW:Scale() return tonumber(AetherGuideDB and AetherGuideDB.arrowScale) 
 function AW:SetScale(scale)
     scale = math.max(0.5, math.min(2, tonumber(scale) or 1))
     if AetherGuideDB then AetherGuideDB.arrowScale = scale ~= 1 and scale or nil end
-    if f.SetScale then f:SetScale(scale) end
+    if f.SetScale then f:SetScale(self:EffectiveScale()) end
 end
+
+-- 10.0: Small, Normal or Large, for the docked arrow and its own window
+-- alike; on top of /ag arrow scale.
+AW.SIZES = { small = 0.8, normal = 1, large = 1.3 }
+function AW:SizeFactor()
+    return AW.SIZES[Engine:GetSetting("arrowSize") or "normal"] or 1
+end
+function AW:EffectiveScale() return self:Scale() * self:SizeFactor() end
+Engine:RegisterSetting({
+    key = "arrowSize", section = "map", default = "normal",
+    label = L["Arrow size"],
+    tooltip = L["Small, normal or large: the arrow and its distance, above the tracker or in their own window."],
+    choices = { { value = "small", label = L["Small"] }, { value = "normal", label = L["Normal"] }, { value = "large", label = L["Large"] } },
+    onChange = function()
+        if f.SetScale then f:SetScale(AW:EffectiveScale()) end
+        AW:Place()
+        if AW.item and AW.item.itemId then AW:SetItem(AW.item.itemId) end
+    end,
+})
 
 function AW:Restore()
     -- 3.6.3: Next moved to the tracker's top bar, so it leaves the arrow once
@@ -383,7 +424,7 @@ function AW:Restore()
         AetherGuideDB.look363 = true
         AetherGuideDB.arrowNext = false
     end
-    if f.SetScale then f:SetScale(self:Scale()) end
+    if f.SetScale then f:SetScale(self:EffectiveScale()) end
     self:Place()
     self:ApplyTheme()
     self:ApplyNext()

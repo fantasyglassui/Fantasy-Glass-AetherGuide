@@ -36,6 +36,7 @@ Engine.SavedShapes = {
         arrowProgressRing = { kinds = "boolean" },
         arrowPulse = { kinds = "boolean" },
         arrowShown = { kinds = "boolean" },
+        arrowSize = { kinds = "string" },
         arrowTime = { kinds = "boolean" },
         autoInteract = { kinds = "boolean" },
         autoPickReward = { kinds = "boolean" },
