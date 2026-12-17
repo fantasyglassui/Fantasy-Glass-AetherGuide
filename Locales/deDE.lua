@@ -14934,7 +14934,6 @@ AetherGuide:RegisterLocale("deDE", {
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "Händler und Lehrer, die du nennst, auf der Karte (/ag map mining trainer, /ag map clear)",
 })
 
-<<<<<<< HEAD
 -- 10.0 group play (GroupPlay.lua)
 AetherGuide:RegisterLocale("deDE", {
     ["Share my zone shopping list with my group"] = "Meine Zonen-Einkaufsliste mit meiner Gruppe teilen",
@@ -14986,7 +14985,8 @@ AetherGuide:RegisterLocale("deDE", {
     [" (suggested in chat, not bought)."] = " (im Chat vorgeschlagen, nicht gekauft).",
     ["Suggest only: what to buy is said in chat; nothing is bought (/ag shop buy to buy it)."] = "Nur vorschlagen: Was zu kaufen ist, steht im Chat; es wird nichts gekauft (/ag shop buy, um es zu kaufen).",
     ["/ag shop suggest: only say what to buy; /ag shop buy: buy it for you"] = "/ag shop suggest: nur sagen, was zu kaufen ist; /ag shop buy: für dich kaufen",
-=======
+})
+
 -- 10.0 new-player experience in Modern Glass (10-201 to 10-206)
 AetherGuide:RegisterLocale("deDE", {
     ["You're level %d; this step is for about level %d."] = "Du bist Stufe %d; dieser Schritt ist für etwa Stufe %d.",
@@ -15045,5 +15045,4 @@ AetherGuide:RegisterLocale("deDE", {
     ["Reset position puts it back where it started."] = "Position zurücksetzen bringt ihn an seinen Anfangsplatz.",
     ["Tracker size: - and + make it smaller or larger."] = "Trackergröße: - und + machen ihn kleiner oder größer.",
     ["All tracker settings opens them in the dashboard."] = "Alle Tracker-Einstellungen öffnet sie im Dashboard.",
->>>>>>> agent10/t2newplayer
 })

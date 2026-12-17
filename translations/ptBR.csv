@@ -14180,7 +14180,6 @@ eac2d54076,"Map marks for ""%s"": click to clear","Marcas para ""%s"": clique pa
 5f0bd8a20d,Set vendors and trainers on the map to Only when I search first (map settings).,Primeiro defina Comerciantes e instrutores no mapa como Só quando eu pesquisar (configurações do mapa).,machine,
 61aa624ea2,"Type /ag map and a trainer, vendor, flight master, innkeeper or name.","Digite /ag map e um instrutor, comerciante, mestre de voo, estalajadeiro ou nome.",machine,
 69b45ae168,"vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)","os comerciantes e instrutores que você nomear, no mapa (/ag map mining trainer, /ag map clear)",machine,
-<<<<<<< HEAD
 85d1c0a740,Share my zone shopping list with my group,Compartilhar minha lista de compras da zona com meu grupo,machine,
 8ea2824d1b,"With your guide step shared, sends the items your zone shopping list needs to group members who use AetherGuide, and shows one list of who needs what. Only to your group, never in combat.","Com seu passo do guia compartilhado, envia os itens que sua lista de compras da zona precisa aos membros do grupo que usam o AetherGuide e mostra uma lista de quem precisa do quê. Só para o seu grupo, nunca em combate.",machine,
 a270c463a8,"Kills: a party kill near you usually counts for each of you, but each of you needs your own count.","Abates: um abate do grupo perto de você costuma contar para cada um, mas cada um precisa da própria contagem.",machine,
@@ -14226,7 +14225,6 @@ e1c5fa1e45,Buy for me,Comprar para mim,machine,
 d3f0f51b69," (suggested in chat, not bought)."," (sugerido no chat, não comprado).",machine,
 e0d26360b3,Suggest only: what to buy is said in chat; nothing is bought (/ag shop buy to buy it).,Só sugerir: o que comprar é dito no chat; nada é comprado (/ag shop buy para comprar).,machine,
 461bba5acc,/ag shop suggest: only say what to buy; /ag shop buy: buy it for you,/ag shop suggest: só dizer o que comprar; /ag shop buy: comprar para você,machine,
-=======
 5307119c63,You're level %d; this step is for about level %d.,Você está no nível %d; este passo é para cerca do nível %d.,machine,
 33481135c6,Why: %s.,Por quê: %s.,machine,
 601748de86,Where do you want to start?,Por onde você quer começar?,machine,
@@ -14283,4 +14281,3 @@ d9e0bf5162,The tracker's Settings,As configurações do rastreador,machine,
 5ed1a9a194,Reset position puts it back where it started.,Redefinir posição o devolve ao lugar inicial.,machine,
 b2665fd99d,Tracker size: - and + make it smaller or larger.,Tamanho do rastreador: - e + o deixam menor ou maior.,machine,
 22d465ca49,All tracker settings opens them in the dashboard.,Todas as configurações do rastreador as abre no painel.,machine,
->>>>>>> agent10/t2newplayer

@@ -14180,7 +14180,6 @@ eac2d54076,"Map marks for ""%s"": click to clear",“%s”的地图标记：点�
 5f0bd8a20d,Set vendors and trainers on the map to Only when I search first (map settings).,请先将“地图上的商人和训练师”设为“仅在搜索时”（地图设置）。,machine,
 61aa624ea2,"Type /ag map and a trainer, vendor, flight master, innkeeper or name.",输入 /ag map 加上训练师、商人、飞行管理员、旅店老板或名字。,machine,
 69b45ae168,"vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)",在地图上显示你指定的商人和训练师（/ag map mining trainer、/ag map clear）,machine,
-<<<<<<< HEAD
 85d1c0a740,Share my zone shopping list with my group,与队伍共享我的区域购物清单,machine,
 8ea2824d1b,"With your guide step shared, sends the items your zone shopping list needs to group members who use AetherGuide, and shows one list of who needs what. Only to your group, never in combat.",在共享指南步骤时，将你的区域购物清单所需物品发送给使用 AetherGuide 的队友，并显示一份谁需要什么的清单。只发给你的队伍，战斗中从不发送。,machine,
 a270c463a8,"Kills: a party kill near you usually counts for each of you, but each of you needs your own count.",击杀：你附近的队伍击杀通常对每个人都算数，但每个人都需要自己的计数。,machine,
@@ -14226,7 +14225,6 @@ e1c5fa1e45,Buy for me,替我购买,machine,
 d3f0f51b69," (suggested in chat, not bought).",（在聊天中建议，未购买）。,machine,
 e0d26360b3,Suggest only: what to buy is said in chat; nothing is bought (/ag shop buy to buy it).,仅建议：在聊天中说明该买什么，不会购买任何东西（/ag shop buy 改为购买）。,machine,
 461bba5acc,/ag shop suggest: only say what to buy; /ag shop buy: buy it for you,/ag shop suggest：只说明该买什么；/ag shop buy：替你购买,machine,
-=======
 5307119c63,You're level %d; this step is for about level %d.,你现在%d级；这一步大约适合%d级。,machine,
 33481135c6,Why: %s.,原因：%s。,machine,
 601748de86,Where do you want to start?,你想从哪里开始？,machine,
@@ -14283,4 +14281,3 @@ d9e0bf5162,The tracker's Settings,追踪器的设置,machine,
 5ed1a9a194,Reset position puts it back where it started.,“重置位置”让它回到最初的位置。,machine,
 b2665fd99d,Tracker size: - and + make it smaller or larger.,追踪器大小：- 和 + 可缩小或放大。,machine,
 22d465ca49,All tracker settings opens them in the dashboard.,“所有追踪器设置”会在仪表盘中打开它们。,machine,
->>>>>>> agent10/t2newplayer

@@ -14934,7 +14934,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "이름을 댄 상인과 기술 전문가를 지도에 표시 (/ag map mining trainer, /ag map clear)",
 })
 
-<<<<<<< HEAD
 -- 10.0 group play (GroupPlay.lua)
 AetherGuide:RegisterLocale("koKR", {
     ["Share my zone shopping list with my group"] = "지역 쇼핑 목록을 파티와 공유",
@@ -14986,7 +14985,8 @@ AetherGuide:RegisterLocale("koKR", {
     [" (suggested in chat, not bought)."] = " (채팅으로 제안, 구매하지 않음).",
     ["Suggest only: what to buy is said in chat; nothing is bought (/ag shop buy to buy it)."] = "제안만: 살 것을 채팅으로 알려주며 아무것도 구매하지 않습니다(구매하려면 /ag shop buy).",
     ["/ag shop suggest: only say what to buy; /ag shop buy: buy it for you"] = "/ag shop suggest: 살 것만 알려줌; /ag shop buy: 대신 구매",
-=======
+})
+
 -- 10.0 new-player experience in Modern Glass (10-201 to 10-206)
 AetherGuide:RegisterLocale("koKR", {
     ["You're level %d; this step is for about level %d."] = "현재 %d레벨이며, 이 단계는 약 %d레벨용입니다.",
@@ -15045,5 +15045,4 @@ AetherGuide:RegisterLocale("koKR", {
     ["Reset position puts it back where it started."] = "위치 초기화는 처음 자리로 되돌립니다.",
     ["Tracker size: - and + make it smaller or larger."] = "추적기 크기: -와 +로 작게 또는 크게 만듭니다.",
     ["All tracker settings opens them in the dashboard."] = "모든 추적기 설정은 대시보드에서 엽니다.",
->>>>>>> agent10/t2newplayer
 })

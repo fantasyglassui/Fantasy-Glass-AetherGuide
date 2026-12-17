@@ -14934,7 +14934,6 @@ AetherGuide:RegisterLocale("zhCN", {
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "在地图上显示你指定的商人和训练师（/ag map mining trainer、/ag map clear）",
 })
 
-<<<<<<< HEAD
 -- 10.0 group play (GroupPlay.lua)
 AetherGuide:RegisterLocale("zhCN", {
     ["Share my zone shopping list with my group"] = "与队伍共享我的区域购物清单",
@@ -14986,7 +14985,8 @@ AetherGuide:RegisterLocale("zhCN", {
     [" (suggested in chat, not bought)."] = "（在聊天中建议，未购买）。",
     ["Suggest only: what to buy is said in chat; nothing is bought (/ag shop buy to buy it)."] = "仅建议：在聊天中说明该买什么，不会购买任何东西（/ag shop buy 改为购买）。",
     ["/ag shop suggest: only say what to buy; /ag shop buy: buy it for you"] = "/ag shop suggest：只说明该买什么；/ag shop buy：替你购买",
-=======
+})
+
 -- 10.0 new-player experience in Modern Glass (10-201 to 10-206)
 AetherGuide:RegisterLocale("zhCN", {
     ["You're level %d; this step is for about level %d."] = "你现在%d级；这一步大约适合%d级。",
@@ -15045,5 +15045,4 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Reset position puts it back where it started."] = "“重置位置”让它回到最初的位置。",
     ["Tracker size: - and + make it smaller or larger."] = "追踪器大小：- 和 + 可缩小或放大。",
     ["All tracker settings opens them in the dashboard."] = "“所有追踪器设置”会在仪表盘中打开它们。",
->>>>>>> agent10/t2newplayer
 })
