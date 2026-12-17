@@ -552,6 +552,7 @@ DuoSync.lua
 ZoneShop.lua
 GroupPlay.lua
 ServicePins.lua
+VendorItems.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua
@@ -581,4 +582,5 @@ Modules/AetherGuide_Terrain07.lua
 Modules/AetherGuide_Terrain08.lua
 Modules/AetherGuide_TerrainEvidence.lua
 Modules/AetherGuide_Transport.lua
+Modules/AetherGuide_VendorItems.lua
 # End of modules

@@ -14934,6 +14934,7 @@ AetherGuide:RegisterLocale("ruRU", {
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "названные вами торговцы и учителя на карте (/ag map mining trainer, /ag map clear)",
 })
 
+<<<<<<< HEAD
 -- 10.0 group play (GroupPlay.lua)
 AetherGuide:RegisterLocale("ruRU", {
     ["Share my zone shopping list with my group"] = "Делиться списком покупок для зоны с группой",
@@ -14962,4 +14963,27 @@ AetherGuide:RegisterLocale("ruRU", {
     ["No one in your group has shared a shopping list for your zone yet."] = "Никто в группе ещё не поделился списком покупок для вашей зоны.",
     ["No one in your group is two or more steps ahead of you on this guide."] = "Никто в группе не опережает вас в этом гайде на два шага или больше.",
     ["your group's steps; catchup sets a waypoint to the step ahead, shop shows who needs what, debug the last messages"] = "шаги вашей группы; catchup ставит метку на шаг впереди, shop показывает, кому что нужно, debug — последние сообщения",
+=======
+-- 10.0 shopping and items (10-301 to 10-308)
+AetherGuide:RegisterLocale("ruRU", {
+    ["%d more items fit."] = "Подходит ещё предметов: %d.",
+    ["Get %d from the bank"] = "Взять из банка: %d",
+    ["Have %d (%d in the bank)"] = "Есть %d (%d в банке)",
+    ["Get %d %s from the bank"] = "Взять из банка: %d %s",
+    ["Waypoint set: %s."] = "Путевая точка: %s.",
+    ["%s, on the way"] = "%s, по пути",
+    ["The shopping list comes back at the next town with a vendor."] = "Список покупок вернётся в следующем городе с торговцем.",
+    ["Set a waypoint to this vendor."] = "Поставить путевую точку к этому торговцу.",
+    ["Next town"] = "След. город",
+    ["Remind me at the next town: the list comes back when you walk into a town with a vendor."] = "Напомнить в следующем городе: список вернётся, когда вы войдёте в город с торговцем.",
+    ["Click to set a waypoint to this vendor."] = "Нажмите, чтобы поставить путевую точку к этому торговцу.",
+    ["Food and ammo top-ups"] = "Пополнение еды и боеприпасов",
+    ["At a shopping stop: buy the food, water, ammo and reagents for you, or only say in chat what to buy and what it costs."] = "На остановке для покупок: купить еду, воду, боеприпасы и реагенты за вас или только сказать в чате, что купить и сколько это стоит.",
+    ["Buy for me"] = "Покупать за меня",
+    ["Suggest only"] = "Только советовать",
+    ["Shopping stop: you could buy %s for %s. Nothing was bought."] = "Остановка для покупок: можно купить %s за %s. Ничего не куплено.",
+    [" (suggested in chat, not bought)."] = " (подсказано в чате, не куплено).",
+    ["Suggest only: what to buy is said in chat; nothing is bought (/ag shop buy to buy it)."] = "Только советовать: что купить, говорится в чате; ничего не покупается (/ag shop buy, чтобы покупать).",
+    ["/ag shop suggest: only say what to buy; /ag shop buy: buy it for you"] = "/ag shop suggest: только сказать, что купить; /ag shop buy: покупать за вас",
+>>>>>>> agent10/t3shop
 })

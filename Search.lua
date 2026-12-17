@@ -236,6 +236,8 @@ Engine:RegisterSlash("find", function(rest)
     end
     -- Vendors and trainers it names, on the map (ServicePins.lua).
     if Engine.ServicePins then pcall(Engine.ServicePins.FromSearch, Engine.ServicePins, rest) end
+    -- 10.0: the nearest vendors that sell what you named (VendorItems.lua).
+    if Engine.VendorItems then pcall(Engine.VendorItems.Say, Engine.VendorItems, rest) end
     local results = Search:Find(rest)
     if #results == 0 then
         AetherGuide.Out((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r nothing found for \"%s\"."])):format(rest))

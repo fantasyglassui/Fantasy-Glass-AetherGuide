@@ -365,6 +365,7 @@ Engine.SavedShapes = {
         servicePins = { kinds = "string" },
         sessionLine = { kinds = "boolean" },
         shoppingStops = { kinds = "boolean" },
+        shoppingTopUpMode = { kinds = "string" },
         shortSteps = { kinds = "boolean" },
         showMinimap = { kinds = "boolean" },
         showStepList = { kinds = "boolean" },

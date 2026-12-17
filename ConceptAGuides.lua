@@ -772,9 +772,20 @@ function C.BuyRow(item)
     end
     local tip = { (L["For %s"]):format(table.concat(titles, ", ")) }
     if item.need > 0 and not item.unknown then tip[#tip + 1] = (L["Have %d of %d"]):format(math.min(item.have, item.need), item.need) end
+    -- 10.0: the bank, the vendor's town, "on the way", and a waypoint there.
+    local bank = BL.HaveText and BL.HaveText(item)
+    if bank then tip[#tip + 1] = bank end
     tip[#tip + 1] = source
-    return { label = item.name, subtitle = QuestsText(item.quests) .. "  \194\183  " .. source,
-        value = quantity, icon = "bag", tip = table.concat(tip, "\n") }
+    local where = source
+    if item.town then where = item.town .. ": " .. where end
+    if item.onWay then where = (L["%s, on the way"]):format(where) end
+    local run
+    if item.spot and BL.GoTo then
+        run = function() BL.GoTo(item.spot) end
+        tip[#tip + 1] = L["Click to set a waypoint to this vendor."]
+    end
+    return { label = item.name, subtitle = QuestsText(item.quests) .. "  \194\183  " .. where,
+        value = quantity, icon = "bag", tip = table.concat(tip, "\n"), run = run }
 end
 
 C.CARD_PAGES["@guideshopping"] = function()
@@ -799,7 +810,23 @@ C.CARD_PAGES["@guideshopping"] = function()
         for _, line in ipairs(E.BuyList.CountLines(list)) do lines[#lines + 1] = line end
     end
     local out = { Card(guide and guide.title or L["Items to buy"], lines, { back }) }
-    for _, group in ipairs({ { list and list.vendor or {}, L["Buy from a vendor"] }, { list and list.auction or {}, L["Auction House"] } }) do
+    -- 10.0: vendor items by the town the vendor stands in, towns on the way first.
+    local groups, byTown, later = {}, {}, {}
+    for _, item in ipairs(list and list.vendor or {}) do
+        local town = item.town or L["Buy from a vendor"]
+        local g = byTown[town]
+        if not g then
+            g = { {}, town }
+            byTown[town] = g
+            later[#later + 1] = g
+        end
+        g[1][#g[1] + 1] = item
+        if item.onWay and not g.onWay then g.onWay = true; g[2] = (L["%s, on the way"]):format(town) end
+    end
+    for _, g in ipairs(later) do if g.onWay then groups[#groups + 1] = g end end
+    for _, g in ipairs(later) do if not g.onWay then groups[#groups + 1] = g end end
+    groups[#groups + 1] = { list and list.auction or {}, L["Auction House"] }
+    for _, group in ipairs(groups) do
         local items = group[1]
         for i = 1, #items, C.MAX_ROWS do
             local rows = {}

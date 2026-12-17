@@ -19,6 +19,14 @@
 -- The quest data (AetherGuide_QuestFacts, load on demand) is never loaded
 -- at login for this: only when a new stay starts while you play, in the
 -- background and out of combat (or at once for /ag shoplist zone).
+--
+-- 10.0: vendor rows are grouped by the town the vendor stands in, towns the
+-- route ahead passes first ("on the way"); a vendor row sets a waypoint to
+-- that vendor (10-304, 10-305). "Next town" hides the card until you next
+-- walk into a town with a vendor (10-303). The list also shows when you
+-- arrive in the zone of a stay ahead (ZONE_CHANGED_NEW_AREA), not only on
+-- the step change; still once per stay (10-306). What's in the bank counts
+-- (BuyList.lua).
 local ADDON_NAME, NS = ...
 local E = AetherGuide
 if not E then return end
@@ -90,33 +98,52 @@ function ZS.Key(guideId, run)
     return tostring(guideId) .. "@" .. tostring(run.zone) .. "@" .. tostring(run.first)
 end
 
--- What the card shows from a list (BuyList): groups "vendor" then
--- "auction", at most max rows in all, each row { name, quantity, place },
--- the vendor's place only when it changes from the row before; more: the
--- rows left out; notes: the count of items that can't be bought. Pure but
--- for the words.
+-- What the card shows from a list (BuyList): the vendor rows by town (the
+-- town the vendor stands in, else the vendor's zone; towns on the way
+-- first), then "auction"; at most max rows in all, each row { name,
+-- quantity, place, spot, have }, the vendor only when it changes from the
+-- row before; more: the rows left out; notes: the count of items that
+-- can't be bought. Pure but for the words.
 function ZS.View(list, max)
     local BL = E.BuyList
     max = max or ZS.ROWS
     local view = { groups = {}, rows = 0, more = 0, notes = {} }
     if type(list) ~= "table" then return view end
     local total = #list.vendor + #list.auction
-    for _, g in ipairs({ { "vendor", L["Vendor"] }, { "auction", L["Auction House"] } }) do
-        local rows, place = {}, nil
-        for _, r in ipairs(list[g[1]]) do
-            if view.rows >= max then break end
-            local where
-            if g[1] == "vendor" then
-                where = r.source or L["Vendor listed"]
-                if where == place then where = nil else place = where end
-            elseif r.price then
-                where = (L["Last seen at %s each"]):format(BL.Money(r.price))
-            end
-            rows[#rows + 1] = { name = r.name, quantity = BL.QuantityText(r), place = where, item = r.item, kind = r.kind }
-            view.rows = view.rows + 1
+    local towns, byLabel = {}, {}
+    for _, r in ipairs(list.vendor) do
+        if view.rows >= max then break end
+        local town = r.town or (r.spot and r.spot.map and ZS.ZoneName(r.spot.map)) or L["Vendor"]
+        local g = byLabel[town]
+        if not g then
+            g = { kind = "vendor", town = town, label = town, rows = {}, onWay = false }
+            byLabel[town] = g
+            towns[#towns + 1] = g
         end
-        if #rows > 0 then view.groups[#view.groups + 1] = { kind = g[1], label = g[2], rows = rows } end
+        g.onWay = g.onWay or r.onWay == true
+        local where = r.spot and (L["Sold by %s"]):format(r.spot.name) or r.source or L["Vendor listed"]
+        if where == g.place then where = nil else g.place = where end
+        g.rows[#g.rows + 1] = { name = r.name, quantity = BL.QuantityText(r), place = where, item = r.item, kind = r.kind,
+            spot = r.spot, have = BL.HaveText(r), onWay = r.onWay == true }
+        view.rows = view.rows + 1
     end
+    -- Towns on the way first; otherwise the order the rows are needed in.
+    local ordered = {}
+    for _, g in ipairs(towns) do if g.onWay then ordered[#ordered + 1] = g end end
+    for _, g in ipairs(towns) do if not g.onWay then ordered[#ordered + 1] = g end end
+    for _, g in ipairs(ordered) do
+        if g.onWay then g.label = (L["%s, on the way"]):format(g.town) end
+        g.place = nil
+        view.groups[#view.groups + 1] = g
+    end
+    local rows = {}
+    for _, r in ipairs(list.auction) do
+        if view.rows >= max then break end
+        local where = r.price and (L["Last seen at %s each"]):format(BL.Money(r.price)) or nil
+        rows[#rows + 1] = { name = r.name, quantity = BL.QuantityText(r), place = where, item = r.item, kind = r.kind, have = BL.HaveText(r) }
+        view.rows = view.rows + 1
+    end
+    if #rows > 0 then view.groups[#view.groups + 1] = { kind = "auction", label = L["Auction House"], rows = rows } end
     view.more = total - view.rows + (list.more or 0)
     if (list.bound or 0) > 0 then
         view.notes[1] = (L["%d items drop only or bind to you, so they can't be bought and aren't listed."]):format(list.bound)
@@ -201,6 +228,19 @@ function ZS:Build(guide, idx, run, key)
     if not (data and BL and type(guide) == "table") then return nil end
     local ok, list = pcall(BL.FromGuide, guide, idx, BL.GuideLook(guide, data), ZS.CAP, run.last)
     if not (ok and type(list) == "table") then return nil end
+    pcall(BL.MarkRoute, list, guide, idx)
+    -- The vendor data (which vendor sells what), in the background: then
+    -- the list again, with the nearest vendors.
+    if BL.WantVendorData then
+        BL.WantVendorData("zoneshop", function()
+            local card = ZS.card
+            if card and card.key == key and not card.dismissed and not Fighting() then
+                local _, now, g = E:GetActiveStep()
+                if g == guide and now then card.list = ZS:Build(guide, now, run, key) or card.list end
+                Changed()
+            end
+        end)
+    end
     BL:Wait("zoneshop", list.waiting, key, function()
         local card = ZS.card
         if card and card.key == key and not Fighting() then
@@ -225,7 +265,10 @@ local function LoadDataThenCheck()
         ZS.loading = nil
         if Fighting() then ZS.pending = true; return end
         local QM = E.QuestMastery
-        if QM and QM.Data and QM.Data() then ZS:Check(nil, nil) end
+        if QM and QM.Data and QM.Data() then
+            ZS:Check(nil, nil)
+            if ZS.arrivalWait then ZS:Arrived() end
+        end
     end
     if E.QueueModule and E:GetModule("AetherGuide_QuestFacts") then
         ZS.loading = E:QueueModule("AetherGuide_QuestFacts", Done) == true or nil
@@ -289,8 +332,96 @@ end
 function ZS:Dismiss()
     if self.card and not self.card.dismissed then
         self.card.dismissed = true
+        self.card.remind = nil
         Changed()
     end
+end
+
+---------------------------------------------------------------------------
+-- 10-303 "Next town": the card goes and comes back when you next walk into
+-- a town with a vendor (TownVisit.lua says what a town is: service NPCs
+-- close together). Pressed in a town, it waits until you've left it.
+---------------------------------------------------------------------------
+ZS.TOWN_CHECK = 3  -- seconds between looks while a reminder waits
+
+-- Whether you're in a town with a vendor now (false when it can't be told).
+function ZS.InTownWithVendor()
+    local TV = E.TownVisit
+    if not (TV and TV.InTown) then return false end
+    local ok, inTown, around = pcall(TV.InTown, TV)
+    if not (ok and inTown and type(around) == "table") then return false end
+    for _, n in ipairs(around.npcs or {}) do if n.kind == "vendor" then return true end end
+    return false
+end
+
+function ZS:RemindLater()
+    local card = self.card
+    if not card then return end
+    card.dismissed, card.remind = true, true
+    -- Pressed in a town: that town doesn't count.
+    card.remindArmed = not ZS.InTownWithVendor()
+    E.Out(L["The shopping list comes back at the next town with a vendor."])
+    Changed()
+end
+
+-- A look while a reminder waits (a navigation task; never in combat).
+function ZS:TownCheck()
+    local card = self.card
+    if not (card and card.remind) or Fighting() then return end
+    local inTown = ZS.InTownWithVendor()
+    if not inTown then card.remindArmed = true; return end
+    if not card.remindArmed then return end
+    card.remind, card.remindArmed, card.dismissed = nil, nil, false
+    local guide, idx = Active()
+    if guide == card.guide and idx then card.list = self:Build(guide, idx, card.run, card.key) or card.list end
+    Changed()
+end
+if E.RegisterNavigationTask then
+    E:RegisterNavigationTask("zoneShopTown", ZS.TOWN_CHECK, function()
+        return ZS.card ~= nil and ZS.card.remind == true
+    end, function() ZS:TownCheck() end)
+end
+
+---------------------------------------------------------------------------
+-- 10-306 Arriving in a zone: when the zone you walk into is the zone of a
+-- stay ahead in the guide (the next one in that zone), its list shows now,
+-- once per stay (the same memory as the step change).
+---------------------------------------------------------------------------
+-- The stay ahead in zone: the one you're in, or the next one there. Pure.
+function ZS.StayAhead(runs, idx, zone)
+    idx = tonumber(idx)
+    if not (idx and zone) then return nil end
+    for _, r in ipairs(runs or {}) do
+        if r.last >= idx and r.zone == zone then return r end
+    end
+end
+
+function ZS:Arrived()
+    if E:GetSetting("zoneShopList") == false then return end
+    if Fighting() then self.pendingArrival = true; return end
+    self.pendingArrival = nil
+    local guide, idx = Active()
+    if not guide then return end
+    local map = C_Map and C_Map.GetBestMapForUnit and tonumber(Plain(C_Map.GetBestMapForUnit("player")))
+    local zone = map and ZS.ZoneOfMap(map)
+    local run = ZS.StayAhead(RunsOf(guide), idx, zone)
+    if not run then return end
+    local key = ZS.Key(guide.id, run)
+    if (self.card and self.card.key == key) or ZS.WasShown(key) then return end
+    local QM = E.QuestMastery
+    if not (QM and QM.Data and QM.Data()) then
+        self.arrivalWait = true
+        if ZS.ready then LoadDataThenCheck() end
+        return
+    end
+    self.arrivalWait = nil
+    ZS.Remember(key)
+    local list = self:Build(guide, idx, run, key)
+    if list then
+        self.card = { key = key, guideId = guide.id, zone = run.zone, name = ZS.ZoneName(run.zone), run = run,
+            from = idx, list = list, guide = guide }
+    end
+    Changed()
 end
 
 -- Show this zone's list again (/ag shoplist zone): returns the card or nil.
@@ -371,18 +502,21 @@ function ZS:Print()
         for _, g in ipairs(view.groups) do
             E.Out("  " .. g.label)
             for _, r in ipairs(g.rows) do
-                E.Out("    " .. r.name .. ": " .. r.quantity .. (r.place and (", " .. r.place) or ""))
+                E.Out("    " .. r.name .. ": " .. r.quantity .. (r.have and (", " .. r.have) or "") .. (r.place and (", " .. r.place) or ""))
             end
         end
     end
     for _, line in ipairs(view.notes) do E.Out("  " .. line) end
 end
 
--- "zone" after /ag shoplist; true when it was ours. "zone hide" dismisses.
+-- "zone" after /ag shoplist; true when it was ours. "zone hide" dismisses;
+-- "zone later" waits for the next town.
 function ZS.Slash(rest)
     local word, more = tostring(rest or ""):lower():match("^%s*(%S*)%s*(%S*)")
     if word ~= "zone" then return false end
-    if more == "hide" then ZS:Dismiss() else ZS:Print() end
+    if more == "hide" then ZS:Dismiss()
+    elseif more == "later" then ZS:RemindLater()
+    else ZS:Print() end
     return true
 end
 
@@ -393,8 +527,12 @@ E:RegisterCallback("STEP_CHANGED", function(guide, _, idx) ZS:Check(guide, idx) 
 E:RegisterCallback("ENGINE_READY", function()
     if C_Timer and C_Timer.After then C_Timer.After(3, function() ZS:Check(nil, nil); ZS.ready = true end) end
 end)
+E:OnGameEvent("ZONE_CHANGED_NEW_AREA", "ZoneShop", function()
+    if ZS.ready then ZS:Arrived() end
+end)
 E:OnGameEvent("PLAYER_REGEN_ENABLED", "ZoneShop", function()
     if ZS.pending then ZS:Check(nil, nil) end
+    if ZS.pendingArrival then ZS:Arrived() end
     if ZS.card then Changed() end
 end)
 E:OnGameEvent("BAG_UPDATE_DELAYED", "ZoneShop", function()

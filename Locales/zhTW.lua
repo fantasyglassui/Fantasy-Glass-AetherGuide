@@ -14934,6 +14934,7 @@ AetherGuide:RegisterLocale("zhTW", {
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "在地圖上顯示你指定的商人和訓練師（/ag map mining trainer、/ag map clear）",
 })
 
+<<<<<<< HEAD
 -- 10.0 group play (GroupPlay.lua)
 AetherGuide:RegisterLocale("zhTW", {
     ["Share my zone shopping list with my group"] = "與隊伍分享我的區域購物清單",
@@ -14962,4 +14963,27 @@ AetherGuide:RegisterLocale("zhTW", {
     ["No one in your group has shared a shopping list for your zone yet."] = "隊伍中還沒有人分享你所在區域的購物清單。",
     ["No one in your group is two or more steps ahead of you on this guide."] = "在此指南中，隊伍裡沒有人領先你兩步或更多。",
     ["your group's steps; catchup sets a waypoint to the step ahead, shop shows who needs what, debug the last messages"] = "你隊伍的步驟；catchup 在領先的步驟設定路徑點，shop 顯示誰需要什麼，debug 顯示最近的訊息",
+=======
+-- 10.0 shopping and items (10-301 to 10-308)
+AetherGuide:RegisterLocale("zhTW", {
+    ["%d more items fit."] = "另有 %d 件物品符合。",
+    ["Get %d from the bank"] = "從銀行取出 %d 個",
+    ["Have %d (%d in the bank)"] = "已有 %d 個（銀行中 %d 個）",
+    ["Get %d %s from the bank"] = "從銀行取出 %d 個%s",
+    ["Waypoint set: %s."] = "已設定路徑點：%s。",
+    ["%s, on the way"] = "%s，順路",
+    ["The shopping list comes back at the next town with a vendor."] = "購物清單會在下一個有商人的城鎮再次出現。",
+    ["Set a waypoint to this vendor."] = "為這個商人設定路徑點。",
+    ["Next town"] = "下個城鎮",
+    ["Remind me at the next town: the list comes back when you walk into a town with a vendor."] = "在下一個城鎮提醒我：走進有商人的城鎮時清單會再次出現。",
+    ["Click to set a waypoint to this vendor."] = "點擊為這個商人設定路徑點。",
+    ["Food and ammo top-ups"] = "補充食物和彈藥",
+    ["At a shopping stop: buy the food, water, ammo and reagents for you, or only say in chat what to buy and what it costs."] = "在購物站：替你購買食物、水、彈藥和施法材料，或只在聊天中說明該買什麼以及價格。",
+    ["Buy for me"] = "替我購買",
+    ["Suggest only"] = "僅建議",
+    ["Shopping stop: you could buy %s for %s. Nothing was bought."] = "購物站：你可以購買 %s，花費 %s。未購買任何東西。",
+    [" (suggested in chat, not bought)."] = "（在聊天中建議，未購買）。",
+    ["Suggest only: what to buy is said in chat; nothing is bought (/ag shop buy to buy it)."] = "僅建議：在聊天中說明該買什麼，不會購買任何東西（/ag shop buy 改為購買）。",
+    ["/ag shop suggest: only say what to buy; /ag shop buy: buy it for you"] = "/ag shop suggest：只說明該買什麼；/ag shop buy：替你購買",
+>>>>>>> agent10/t3shop
 })

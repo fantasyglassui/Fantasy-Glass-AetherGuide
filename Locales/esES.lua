@@ -14934,6 +14934,7 @@ AetherGuide:RegisterLocale("esES", {
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "los comerciantes e instructores que nombres, en el mapa (/ag map mining trainer, /ag map clear)",
 })
 
+<<<<<<< HEAD
 -- 10.0 group play (GroupPlay.lua)
 AetherGuide:RegisterLocale("esES", {
     ["Share my zone shopping list with my group"] = "Compartir mi lista de compras de la zona con mi grupo",
@@ -14962,4 +14963,27 @@ AetherGuide:RegisterLocale("esES", {
     ["No one in your group has shared a shopping list for your zone yet."] = "Nadie de tu grupo ha compartido aún una lista de compras para tu zona.",
     ["No one in your group is two or more steps ahead of you on this guide."] = "Nadie de tu grupo va dos o más pasos por delante de ti en esta guía.",
     ["your group's steps; catchup sets a waypoint to the step ahead, shop shows who needs what, debug the last messages"] = "los pasos de tu grupo; catchup pone un punto de ruta en el paso adelantado, shop muestra quién necesita qué, debug los últimos mensajes",
+=======
+-- 10.0 shopping and items (10-301 to 10-308)
+AetherGuide:RegisterLocale("esES", {
+    ["%d more items fit."] = "Hay %d objetos más que encajan.",
+    ["Get %d from the bank"] = "Saca %d del banco",
+    ["Have %d (%d in the bank)"] = "Tienes %d (%d en el banco)",
+    ["Get %d %s from the bank"] = "Saca %d %s del banco",
+    ["Waypoint set: %s."] = "Punto de ruta fijado: %s.",
+    ["%s, on the way"] = "%s, de camino",
+    ["The shopping list comes back at the next town with a vendor."] = "La lista de compras volverá en el próximo pueblo con un vendedor.",
+    ["Set a waypoint to this vendor."] = "Fija un punto de ruta hacia este vendedor.",
+    ["Next town"] = "Próximo pueblo",
+    ["Remind me at the next town: the list comes back when you walk into a town with a vendor."] = "Recuérdamelo en el próximo pueblo: la lista vuelve cuando entres en un pueblo con un vendedor.",
+    ["Click to set a waypoint to this vendor."] = "Haz clic para fijar un punto de ruta hacia este vendedor.",
+    ["Food and ammo top-ups"] = "Reponer comida y munición",
+    ["At a shopping stop: buy the food, water, ammo and reagents for you, or only say in chat what to buy and what it costs."] = "En una parada de compras: comprar por ti la comida, el agua, la munición y los componentes, o solo decir en el chat qué comprar y cuánto cuesta.",
+    ["Buy for me"] = "Comprar por mí",
+    ["Suggest only"] = "Solo sugerir",
+    ["Shopping stop: you could buy %s for %s. Nothing was bought."] = "Parada de compras: podrías comprar %s por %s. No se compró nada.",
+    [" (suggested in chat, not bought)."] = " (sugerido en el chat, no comprado).",
+    ["Suggest only: what to buy is said in chat; nothing is bought (/ag shop buy to buy it)."] = "Solo sugerir: lo que hay que comprar se dice en el chat; no se compra nada (/ag shop buy para comprarlo).",
+    ["/ag shop suggest: only say what to buy; /ag shop buy: buy it for you"] = "/ag shop suggest: solo decir qué comprar; /ag shop buy: comprarlo por ti",
+>>>>>>> agent10/t3shop
 })

@@ -125,6 +125,7 @@ FOLDERS = {
     "AetherGuide_Risk": ["questiedb"],
     "AetherGuide_Services": ["questiedb"],
     "AetherGuide_Transport": ["openmap"],
+    "AetherGuide_VendorItems": ["questiedb"],
     **{"AetherGuide_Terrain%02d" % i: TERRAIN for i in range(1, 9)},
     "AetherGuide_TerrainEvidence": ["aetherguide", "macquest", "polestar"],
 }
