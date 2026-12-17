@@ -550,6 +550,7 @@ BugReport.lua
 DungeonNudge.lua
 DuoSync.lua
 ZoneShop.lua
+GroupPlay.lua
 ServicePins.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua

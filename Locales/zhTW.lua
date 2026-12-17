@@ -14933,3 +14933,33 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Type /ag map and a trainer, vendor, flight master, innkeeper or name."] = "輸入 /ag map 加上訓練師、商人、飛行管理員、旅店老闆或名字。",
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "在地圖上顯示你指定的商人和訓練師（/ag map mining trainer、/ag map clear）",
 })
+
+-- 10.0 group play (GroupPlay.lua)
+AetherGuide:RegisterLocale("zhTW", {
+    ["Share my zone shopping list with my group"] = "與隊伍分享我的區域購物清單",
+    ["With your guide step shared, sends the items your zone shopping list needs to group members who use AetherGuide, and shows one list of who needs what. Only to your group, never in combat."] = "在分享指南步驟時，將你的區域購物清單所需物品傳送給使用 AetherGuide 的隊友，並顯示一份誰需要什麼的清單。只傳給你的隊伍，戰鬥中從不傳送。",
+    ["Kills: a party kill near you usually counts for each of you, but each of you needs your own count."] = "擊殺：你附近的隊伍擊殺通常對每個人都算數，但每個人都需要自己的計數。",
+    ["Items: drops are per player, so each of you needs your own."] = "物品：掉落按玩家計算，所以每個人都需要自己的。",
+    ["Group: %d of %d (%s)"] = "隊伍：%d / %d（%s）",
+    ["Group: %d of %d"] = "隊伍：%d / %d",
+    ["Catch up with %s: %d steps, %d quick"] = "追上 %s：%d 步，%d 步很快",
+    ["Catch up with %s: %d steps"] = "追上 %s：%d 步",
+    ["Quick: %d pick-ups and hand-ins close together, %d travel steps. To do: %d."] = "很快：%d 個相鄰的接取和交付，%d 個移動步驟。待完成：%d。",
+    ["Click for a waypoint to their step. Your step doesn't move."] = "點擊為其步驟設定路徑點。你的步驟不會改變。",
+    ["Waypoint set to %s's step."] = "已在 %s 的步驟設定路徑點。",
+    ["%s (some)"] = "%s（若干）",
+    ["Who needs what: %s"] = "誰需要什麼：%s",
+    ["%s: %d items"] = "%s：%d 件物品",
+    ["Group sync: messages for %s"] = "隊伍同步：%s 的訊息",
+    ["new versions"] = "新版本",
+    ["older versions"] = "舊版本",
+    ["no answer yet"] = "尚無回應",
+    ["Sent: none"] = "已傳送：無",
+    ["Heard: none"] = "已收到：無",
+    ["Sent %s to %s, %ds ago: %s"] = "%s 已傳送到 %s，%d 秒前：%s",
+    ["Heard %s from %s, %ds ago: %s"] = "%s 收到自 %s，%d 秒前：%s",
+    ["Group shopping is off. Turn on \"Share my zone shopping list with my group\" in the settings."] = "隊伍購物已關閉。請在設定中開啟「與隊伍分享我的區域購物清單」。",
+    ["No one in your group has shared a shopping list for your zone yet."] = "隊伍中還沒有人分享你所在區域的購物清單。",
+    ["No one in your group is two or more steps ahead of you on this guide."] = "在此指南中，隊伍裡沒有人領先你兩步或更多。",
+    ["your group's steps; catchup sets a waypoint to the step ahead, shop shows who needs what, debug the last messages"] = "你隊伍的步驟；catchup 在領先的步驟設定路徑點，shop 顯示誰需要什麼，debug 顯示最近的訊息",
+})

@@ -14933,3 +14933,33 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Type /ag map and a trainer, vendor, flight master, innkeeper or name."] = "Введите /ag map и учителя, торговца, распорядителя полетов, хозяина таверны или имя.",
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "названные вами торговцы и учителя на карте (/ag map mining trainer, /ag map clear)",
 })
+
+-- 10.0 group play (GroupPlay.lua)
+AetherGuide:RegisterLocale("ruRU", {
+    ["Share my zone shopping list with my group"] = "Делиться списком покупок для зоны с группой",
+    ["With your guide step shared, sends the items your zone shopping list needs to group members who use AetherGuide, and shows one list of who needs what. Only to your group, never in combat."] = "Когда ваш шаг гайда виден группе, отправляет предметы из списка покупок для зоны участникам группы с AetherGuide и показывает общий список, кому что нужно. Только вашей группе, никогда в бою.",
+    ["Kills: a party kill near you usually counts for each of you, but each of you needs your own count."] = "Убийства: убийство группой рядом с вами обычно засчитывается каждому, но каждому нужен свой счёт.",
+    ["Items: drops are per player, so each of you needs your own."] = "Предметы: добыча у каждого своя, так что каждому нужны свои.",
+    ["Group: %d of %d (%s)"] = "Группа: %d из %d (%s)",
+    ["Group: %d of %d"] = "Группа: %d из %d",
+    ["Catch up with %s: %d steps, %d quick"] = "Догнать %s: шагов %d, быстрых %d",
+    ["Catch up with %s: %d steps"] = "Догнать %s: шагов %d",
+    ["Quick: %d pick-ups and hand-ins close together, %d travel steps. To do: %d."] = "Быстрые: взять и сдать рядом — %d, переходов — %d. Сделать: %d.",
+    ["Click for a waypoint to their step. Your step doesn't move."] = "Нажмите, чтобы поставить метку на их шаг. Ваш шаг не изменится.",
+    ["Waypoint set to %s's step."] = "Метка поставлена на шаг %s.",
+    ["%s (some)"] = "%s (несколько)",
+    ["Who needs what: %s"] = "Кому что нужно: %s",
+    ["%s: %d items"] = "%s: предметов %d",
+    ["Group sync: messages for %s"] = "Синхронизация группы: сообщения для %s",
+    ["new versions"] = "новых версий",
+    ["older versions"] = "старых версий",
+    ["no answer yet"] = "ответа пока нет",
+    ["Sent: none"] = "Отправлено: ничего",
+    ["Heard: none"] = "Получено: ничего",
+    ["Sent %s to %s, %ds ago: %s"] = "%s отправлено в %s, %dс назад: %s",
+    ["Heard %s from %s, %ds ago: %s"] = "%s получено от %s, %dс назад: %s",
+    ["Group shopping is off. Turn on \"Share my zone shopping list with my group\" in the settings."] = "Общие покупки выключены. Включите «Делиться списком покупок для зоны с группой» в настройках.",
+    ["No one in your group has shared a shopping list for your zone yet."] = "Никто в группе ещё не поделился списком покупок для вашей зоны.",
+    ["No one in your group is two or more steps ahead of you on this guide."] = "Никто в группе не опережает вас в этом гайде на два шага или больше.",
+    ["your group's steps; catchup sets a waypoint to the step ahead, shop shows who needs what, debug the last messages"] = "шаги вашей группы; catchup ставит метку на шаг впереди, shop показывает, кому что нужно, debug — последние сообщения",
+})

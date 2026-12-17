@@ -14933,3 +14933,33 @@ AetherGuide:RegisterLocale("koKR", {
     ["Type /ag map and a trainer, vendor, flight master, innkeeper or name."] = "/ag map 뒤에 기술 전문가, 상인, 비행 조련사, 여관주인 또는 이름을 입력하세요.",
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "이름을 댄 상인과 기술 전문가를 지도에 표시 (/ag map mining trainer, /ag map clear)",
 })
+
+-- 10.0 group play (GroupPlay.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Share my zone shopping list with my group"] = "지역 쇼핑 목록을 파티와 공유",
+    ["With your guide step shared, sends the items your zone shopping list needs to group members who use AetherGuide, and shows one list of who needs what. Only to your group, never in combat."] = "가이드 단계를 공유 중일 때, 지역 쇼핑 목록에 필요한 아이템을 AetherGuide를 쓰는 파티원에게 보내고 누가 무엇이 필요한지 하나의 목록으로 보여줍니다. 파티에만, 전투 중에는 보내지 않습니다.",
+    ["Kills: a party kill near you usually counts for each of you, but each of you needs your own count."] = "처치: 근처에서 파티가 처치하면 보통 모두에게 인정되지만, 각자 자신의 수를 채워야 합니다.",
+    ["Items: drops are per player, so each of you needs your own."] = "아이템: 전리품은 플레이어마다 따로이므로 각자 자신의 것이 필요합니다.",
+    ["Group: %d of %d (%s)"] = "파티: %d / %d (%s)",
+    ["Group: %d of %d"] = "파티: %d / %d",
+    ["Catch up with %s: %d steps, %d quick"] = "%s 따라잡기: %d단계, 빠른 단계 %d",
+    ["Catch up with %s: %d steps"] = "%s 따라잡기: %d단계",
+    ["Quick: %d pick-ups and hand-ins close together, %d travel steps. To do: %d."] = "빠름: 가까운 수락 및 완료 %d개, 이동 단계 %d개. 해야 할 일: %d개.",
+    ["Click for a waypoint to their step. Your step doesn't move."] = "클릭하면 그 단계에 경유지를 표시합니다. 내 단계는 바뀌지 않습니다.",
+    ["Waypoint set to %s's step."] = "%s의 단계에 경유지를 설정했습니다.",
+    ["%s (some)"] = "%s (일부)",
+    ["Who needs what: %s"] = "누가 무엇이 필요한가: %s",
+    ["%s: %d items"] = "%s: 아이템 %d개",
+    ["Group sync: messages for %s"] = "파티 동기화: %s용 메시지",
+    ["new versions"] = "새 버전",
+    ["older versions"] = "이전 버전",
+    ["no answer yet"] = "아직 응답 없음",
+    ["Sent: none"] = "보냄: 없음",
+    ["Heard: none"] = "받음: 없음",
+    ["Sent %s to %s, %ds ago: %s"] = "%s을(를) %s에 보냄, %d초 전: %s",
+    ["Heard %s from %s, %ds ago: %s"] = "%s을(를) %s에게서 받음, %d초 전: %s",
+    ["Group shopping is off. Turn on \"Share my zone shopping list with my group\" in the settings."] = "파티 쇼핑이 꺼져 있습니다. 설정에서 \"지역 쇼핑 목록을 파티와 공유\"를 켜세요.",
+    ["No one in your group has shared a shopping list for your zone yet."] = "아직 파티에서 내 지역의 쇼핑 목록을 공유한 사람이 없습니다.",
+    ["No one in your group is two or more steps ahead of you on this guide."] = "이 가이드에서 파티원 중 나보다 두 단계 이상 앞선 사람이 없습니다.",
+    ["your group's steps; catchup sets a waypoint to the step ahead, shop shows who needs what, debug the last messages"] = "파티의 단계; catchup은 앞선 단계에 경유지를 표시, shop은 누가 무엇이 필요한지, debug는 최근 메시지를 보여줍니다",
+})

@@ -14933,3 +14933,33 @@ AetherGuide:RegisterLocale("deDE", {
     ["Type /ag map and a trainer, vendor, flight master, innkeeper or name."] = "Gib /ag map und einen Lehrer, Händler, Flugmeister, Gastwirt oder Namen ein.",
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "Händler und Lehrer, die du nennst, auf der Karte (/ag map mining trainer, /ag map clear)",
 })
+
+-- 10.0 group play (GroupPlay.lua)
+AetherGuide:RegisterLocale("deDE", {
+    ["Share my zone shopping list with my group"] = "Meine Zonen-Einkaufsliste mit meiner Gruppe teilen",
+    ["With your guide step shared, sends the items your zone shopping list needs to group members who use AetherGuide, and shows one list of who needs what. Only to your group, never in combat."] = "Wenn dein Guide-Schritt geteilt wird, sendet die Gegenstände deiner Zonen-Einkaufsliste an Gruppenmitglieder mit AetherGuide und zeigt eine Liste, wer was braucht. Nur an deine Gruppe, nie im Kampf.",
+    ["Kills: a party kill near you usually counts for each of you, but each of you needs your own count."] = "Tötungen: Ein Gruppenkill in deiner Nähe zählt meist für jeden von euch, aber jeder braucht seine eigene Anzahl.",
+    ["Items: drops are per player, so each of you needs your own."] = "Gegenstände: Beute gilt pro Spieler, also braucht jeder seine eigenen.",
+    ["Group: %d of %d (%s)"] = "Gruppe: %d von %d (%s)",
+    ["Group: %d of %d"] = "Gruppe: %d von %d",
+    ["Catch up with %s: %d steps, %d quick"] = "Zu %s aufholen: %d Schritte, %d schnell",
+    ["Catch up with %s: %d steps"] = "Zu %s aufholen: %d Schritte",
+    ["Quick: %d pick-ups and hand-ins close together, %d travel steps. To do: %d."] = "Schnell: %d Annahmen und Abgaben dicht beieinander, %d Reiseschritte. Zu erledigen: %d.",
+    ["Click for a waypoint to their step. Your step doesn't move."] = "Klicken für einen Wegpunkt zu ihrem Schritt. Dein Schritt bleibt.",
+    ["Waypoint set to %s's step."] = "Wegpunkt zum Schritt von %s gesetzt.",
+    ["%s (some)"] = "%s (einige)",
+    ["Who needs what: %s"] = "Wer braucht was: %s",
+    ["%s: %d items"] = "%s: %d Gegenstände",
+    ["Group sync: messages for %s"] = "Gruppensync: Nachrichten für %s",
+    ["new versions"] = "neue Versionen",
+    ["older versions"] = "ältere Versionen",
+    ["no answer yet"] = "noch keine Antwort",
+    ["Sent: none"] = "Gesendet: keine",
+    ["Heard: none"] = "Empfangen: keine",
+    ["Sent %s to %s, %ds ago: %s"] = "%s an %s gesendet, vor %ds: %s",
+    ["Heard %s from %s, %ds ago: %s"] = "%s von %s empfangen, vor %ds: %s",
+    ["Group shopping is off. Turn on \"Share my zone shopping list with my group\" in the settings."] = "Gruppeneinkauf ist aus. Schalte in den Einstellungen „Meine Zonen-Einkaufsliste mit meiner Gruppe teilen“ ein.",
+    ["No one in your group has shared a shopping list for your zone yet."] = "Noch niemand in deiner Gruppe hat eine Einkaufsliste für deine Zone geteilt.",
+    ["No one in your group is two or more steps ahead of you on this guide."] = "Niemand in deiner Gruppe ist in diesem Guide zwei oder mehr Schritte vor dir.",
+    ["your group's steps; catchup sets a waypoint to the step ahead, shop shows who needs what, debug the last messages"] = "die Schritte deiner Gruppe; catchup setzt einen Wegpunkt zum Schritt vor dir, shop zeigt, wer was braucht, debug die letzten Nachrichten",
+})

@@ -15099,3 +15099,33 @@ AetherGuide:RegisterLocale("enUS", {
     ["Type /ag map and a trainer, vendor, flight master, innkeeper or name."] = true,
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = true,
 })
+
+-- 10.0 group play (GroupPlay.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Share my zone shopping list with my group"] = true,
+    ["With your guide step shared, sends the items your zone shopping list needs to group members who use AetherGuide, and shows one list of who needs what. Only to your group, never in combat."] = true,
+    ["Kills: a party kill near you usually counts for each of you, but each of you needs your own count."] = true,
+    ["Items: drops are per player, so each of you needs your own."] = true,
+    ["Group: %d of %d (%s)"] = true,
+    ["Group: %d of %d"] = true,
+    ["Catch up with %s: %d steps, %d quick"] = true,
+    ["Catch up with %s: %d steps"] = true,
+    ["Quick: %d pick-ups and hand-ins close together, %d travel steps. To do: %d."] = true,
+    ["Click for a waypoint to their step. Your step doesn't move."] = true,
+    ["Waypoint set to %s's step."] = true,
+    ["%s (some)"] = true,
+    ["Who needs what: %s"] = true,
+    ["%s: %d items"] = true,
+    ["Group sync: messages for %s"] = true,
+    ["new versions"] = true,
+    ["older versions"] = true,
+    ["no answer yet"] = true,
+    ["Sent: none"] = true,
+    ["Heard: none"] = true,
+    ["Sent %s to %s, %ds ago: %s"] = true,
+    ["Heard %s from %s, %ds ago: %s"] = true,
+    ["Group shopping is off. Turn on \"Share my zone shopping list with my group\" in the settings."] = true,
+    ["No one in your group has shared a shopping list for your zone yet."] = true,
+    ["No one in your group is two or more steps ahead of you on this guide."] = true,
+    ["your group's steps; catchup sets a waypoint to the step ahead, shop shows who needs what, debug the last messages"] = true,
+})
