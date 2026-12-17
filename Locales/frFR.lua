@@ -14933,3 +14933,12 @@ AetherGuide:RegisterLocale("frFR", {
     ["Type /ag map and a trainer, vendor, flight master, innkeeper or name."] = "Tapez /ag map suivi d'un maître, marchand, maître de vol, aubergiste ou d'un nom.",
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "les marchands et maîtres que vous nommez sur la carte (/ag map mining trainer, /ag map clear)",
 })
+
+-- 10.0 (10-107): duo sync across chapters
+AetherGuide:RegisterLocale("frFR", {
+    ["1 chapter ahead"] = "1 chapitre d'avance",
+    ["%d chapters ahead"] = "%d chapitres d'avance",
+    ["1 chapter behind"] = "1 chapitre de retard",
+    ["%d chapters behind"] = "%d chapitres de retard",
+    ["%s (%s, step %d)"] = "%s (%s, étape %d)",
+})

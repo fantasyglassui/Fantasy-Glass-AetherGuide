@@ -14180,3 +14180,8 @@ eac2d54076,"Map marks for ""%s"": click to clear",Marques pour « %s » : clique
 5f0bd8a20d,Set vendors and trainers on the map to Only when I search first (map settings).,Réglez d'abord Marchands et maîtres sur la carte sur Seulement quand je cherche (réglages de la carte).,machine,
 61aa624ea2,"Type /ag map and a trainer, vendor, flight master, innkeeper or name.","Tapez /ag map suivi d'un maître, marchand, maître de vol, aubergiste ou d'un nom.",machine,
 69b45ae168,"vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)","les marchands et maîtres que vous nommez sur la carte (/ag map mining trainer, /ag map clear)",machine,
+c435a8ac9b,1 chapter ahead,1 chapitre d'avance,machine,
+4fe68368ba,%d chapters ahead,%d chapitres d'avance,machine,
+ea2006e807,1 chapter behind,1 chapitre de retard,machine,
+f4f33eb021,%d chapters behind,%d chapitres de retard,machine,
+57accd3dcf,"%s (%s, step %d)","%s (%s, étape %d)",machine,

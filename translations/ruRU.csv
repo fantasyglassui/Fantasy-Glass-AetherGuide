@@ -14180,3 +14180,8 @@ eac2d54076,"Map marks for ""%s"": click to clear","Метки для «%s»: н�
 5f0bd8a20d,Set vendors and trainers on the map to Only when I search first (map settings).,Сначала установите «Торговцы и учителя на карте» на «Только при поиске» (настройки карты).,machine,
 61aa624ea2,"Type /ag map and a trainer, vendor, flight master, innkeeper or name.","Введите /ag map и учителя, торговца, распорядителя полетов, хозяина таверны или имя.",machine,
 69b45ae168,"vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)","названные вами торговцы и учителя на карте (/ag map mining trainer, /ag map clear)",machine,
+c435a8ac9b,1 chapter ahead,впереди на 1 главу,machine,
+4fe68368ba,%d chapters ahead,впереди на %d гл.,machine,
+ea2006e807,1 chapter behind,отстаёт на 1 главу,machine,
+f4f33eb021,%d chapters behind,отстаёт на %d гл.,machine,
+57accd3dcf,"%s (%s, step %d)","%s (%s, шаг %d)",machine,

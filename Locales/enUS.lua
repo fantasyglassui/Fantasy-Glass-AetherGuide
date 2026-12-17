@@ -15099,3 +15099,12 @@ AetherGuide:RegisterLocale("enUS", {
     ["Type /ag map and a trainer, vendor, flight master, innkeeper or name."] = true,
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = true,
 })
+
+-- 10.0 (10-107): duo sync across chapters
+AetherGuide:RegisterLocale("enUS", {
+    ["1 chapter ahead"] = true,
+    ["%d chapters ahead"] = true,
+    ["1 chapter behind"] = true,
+    ["%d chapters behind"] = true,
+    ["%s (%s, step %d)"] = true,
+})

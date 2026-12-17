@@ -14180,3 +14180,8 @@ eac2d54076,"Map marks for ""%s"": click to clear",“%s”的地图标记：点�
 5f0bd8a20d,Set vendors and trainers on the map to Only when I search first (map settings).,请先将“地图上的商人和训练师”设为“仅在搜索时”（地图设置）。,machine,
 61aa624ea2,"Type /ag map and a trainer, vendor, flight master, innkeeper or name.",输入 /ag map 加上训练师、商人、飞行管理员、旅店老板或名字。,machine,
 69b45ae168,"vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)",在地图上显示你指定的商人和训练师（/ag map mining trainer、/ag map clear）,machine,
+c435a8ac9b,1 chapter ahead,领先1章,machine,
+4fe68368ba,%d chapters ahead,领先%d章,machine,
+ea2006e807,1 chapter behind,落后1章,machine,
+f4f33eb021,%d chapters behind,落后%d章,machine,
+57accd3dcf,"%s (%s, step %d)",%s（%s，第%d步）,machine,

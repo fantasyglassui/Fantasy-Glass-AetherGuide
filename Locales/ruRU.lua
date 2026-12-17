@@ -14933,3 +14933,12 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Type /ag map and a trainer, vendor, flight master, innkeeper or name."] = "Введите /ag map и учителя, торговца, распорядителя полетов, хозяина таверны или имя.",
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "названные вами торговцы и учителя на карте (/ag map mining trainer, /ag map clear)",
 })
+
+-- 10.0 (10-107): duo sync across chapters
+AetherGuide:RegisterLocale("ruRU", {
+    ["1 chapter ahead"] = "впереди на 1 главу",
+    ["%d chapters ahead"] = "впереди на %d гл.",
+    ["1 chapter behind"] = "отстаёт на 1 главу",
+    ["%d chapters behind"] = "отстаёт на %d гл.",
+    ["%s (%s, step %d)"] = "%s (%s, шаг %d)",
+})

@@ -14933,3 +14933,12 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Type /ag map and a trainer, vendor, flight master, innkeeper or name."] = "輸入 /ag map 加上訓練師、商人、飛行管理員、旅店老闆或名字。",
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "在地圖上顯示你指定的商人和訓練師（/ag map mining trainer、/ag map clear）",
 })
+
+-- 10.0 (10-107): duo sync across chapters
+AetherGuide:RegisterLocale("zhTW", {
+    ["1 chapter ahead"] = "領先1章",
+    ["%d chapters ahead"] = "領先%d章",
+    ["1 chapter behind"] = "落後1章",
+    ["%d chapters behind"] = "落後%d章",
+    ["%s (%s, step %d)"] = "%s（%s，第%d步）",
+})

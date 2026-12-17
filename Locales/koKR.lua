@@ -14933,3 +14933,12 @@ AetherGuide:RegisterLocale("koKR", {
     ["Type /ag map and a trainer, vendor, flight master, innkeeper or name."] = "/ag map 뒤에 기술 전문가, 상인, 비행 조련사, 여관주인 또는 이름을 입력하세요.",
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "이름을 댄 상인과 기술 전문가를 지도에 표시 (/ag map mining trainer, /ag map clear)",
 })
+
+-- 10.0 (10-107): duo sync across chapters
+AetherGuide:RegisterLocale("koKR", {
+    ["1 chapter ahead"] = "1장 앞섬",
+    ["%d chapters ahead"] = "%d장 앞섬",
+    ["1 chapter behind"] = "1장 뒤처짐",
+    ["%d chapters behind"] = "%d장 뒤처짐",
+    ["%s (%s, step %d)"] = "%s (%s, %d단계)",
+})

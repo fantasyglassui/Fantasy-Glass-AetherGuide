@@ -14180,3 +14180,8 @@ eac2d54076,"Map marks for ""%s"": click to clear","""%s"" 지도 표시: 클릭�
 5f0bd8a20d,Set vendors and trainers on the map to Only when I search first (map settings).,먼저 지도 설정에서 '지도에 상인과 기술자'를 검색할 때만으로 설정하세요.,machine,
 61aa624ea2,"Type /ag map and a trainer, vendor, flight master, innkeeper or name.","/ag map 뒤에 기술 전문가, 상인, 비행 조련사, 여관주인 또는 이름을 입력하세요.",machine,
 69b45ae168,"vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)","이름을 댄 상인과 기술 전문가를 지도에 표시 (/ag map mining trainer, /ag map clear)",machine,
+c435a8ac9b,1 chapter ahead,1장 앞섬,machine,
+4fe68368ba,%d chapters ahead,%d장 앞섬,machine,
+ea2006e807,1 chapter behind,1장 뒤처짐,machine,
+f4f33eb021,%d chapters behind,%d장 뒤처짐,machine,
+57accd3dcf,"%s (%s, step %d)","%s (%s, %d단계)",machine,
