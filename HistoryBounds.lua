@@ -217,6 +217,7 @@ HB.EXEMPT = {
     locked = S, look363 = S, lookVersion = S, minimapAngle = S, noteLocale = S, panels = S, point = S, rareWatch = S,
     rewardRuleList = U, seenNews = S, sessionOpen = S, showMinimap = S, showStepList = S, size = S, smartOrder = S,
     smartTipShown = S, smartTravel = S, soundChoices = S, soundEnabled = S, stepPreviewCount = S, tourSeen = S, xpToLevel = S,
+    glassTourSeen = S, -- 10.0 (10-201): the Modern Glass tour was shown on this account (one flag)
     communityTipsMuted = U, guildOfficerRanks = U,
     noticeRuleList = U, trackerProfileSets = U, trackerProfileBase = S, onboarding = S,
     -- Your own work: never pruned

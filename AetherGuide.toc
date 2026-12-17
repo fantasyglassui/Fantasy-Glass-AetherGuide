@@ -553,6 +553,9 @@ ZoneShop.lua
 GroupPlay.lua
 ServicePins.lua
 VendorItems.lua
+GlassWelcome.lua
+GlassHelp.lua
+GlassSettings.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua

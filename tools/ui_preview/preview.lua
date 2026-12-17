@@ -788,6 +788,60 @@ if packs and packs ~= "" and E:GetGuide(REDRIDGE) then
         Write("zoneshop-" .. tag, screen, Dump(roots), { focus = r and { r.l, r.t, r.r - r.l, r.b - r.t } or nil })
     end
 end
+-- AG_PREVIEW_NEWPLAYER=1: the 10.0 new-player cards (GlassWelcome.lua,
+-- GlassHelp.lua, GlassSettings.lua): start here, pick up where you are,
+-- What's new, the tour's three stops, a help page and the settings.
+if os.getenv("AG_PREVIEW_NEWPLAYER") == "1" and E.GlassWelcome then
+    local GW, GH, GS = E.GlassWelcome, E.GlassHelp, E.GlassSettings
+    E:SelectGuide(GUIDE, stepIndex)
+    if DE then DE.StepRecord = function() return { deaths = 5, close = 0, attempts = 5 } end end
+    local function Box(frames)
+        local l, t, r, b
+        for _, f in ipairs(frames) do
+            local rr = f and f.shown and Rect(f)
+            if rr then
+                l, t = math.min(l or rr.l, rr.l), math.min(t or rr.t, rr.t)
+                r, b = math.max(r or rr.r, rr.r), math.max(b or rr.b, rr.b)
+            end
+        end
+        return l and { l, t, r - l, b - t } or nil
+    end
+    for _, size in ipairs(SIZES) do
+        UIParent.w, UIParent.h = size[1], size[2]
+        local tag = ("%dx%d"):format(size[1], size[2])
+        local screen = { size[1] * (UIParent.scale or 1), size[2] * (UIParent.scale or 1) }
+        local function Card(name)
+            UI.runTimers(1)
+            Write(name .. "-" .. tag, screen, Dump({ GW.frame }), { focus = Box({ GW.frame }) })
+        end
+        C:Hide()
+        GW:Draw(GW:StartHereView()); Card("starthere")
+        GW.view = nil; GW:ShowPickup(); Card("pickup")
+        GW.view = nil; GW:Draw(GW:NewsView()); Card("whatsnew")
+        GW.view = nil; GW:Hide()
+        for i = 1, #GW.TOUR do
+            GW:ShowStop(i)
+            UI.runTimers(1)
+            C:Render()
+            if C.ReflowTracker then C:ReflowTracker() end
+            UI.runTimers(1)
+            GW:ShowStop(i)
+            local roots = { C.frame, trackerFrame, GW.callout, GW.callout.ring }
+            Write(("tour%d-%s"):format(i, tag), screen, Dump(roots), { focus = i == 2 and Box({ trackerFrame, GW.callout }) or nil })
+        end
+        GW:EndTour()
+        GH:Open("today"); UI.runTimers(1)
+        Write("help-today-" .. tag, screen, Dump({ C.frame }), { layout = { content = C.glassLayout.contentHeight, view = C.glassLayout.viewHeight, cards = Cards() } })
+        GH:Open("tracker"); UI.runTimers(1)
+        Write("help-tracker-" .. tag, screen, Dump({ C.frame }), {})
+        GS:OpenHome(); UI.runTimers(1)
+        Write("settings-" .. tag, screen, Dump({ C.frame }), { layout = { content = C.glassLayout.contentHeight, view = C.glassLayout.viewHeight, cards = Cards() } })
+        C.INPUT_PAGES[GS.HOME].submit("arrow"); UI.runTimers(1)
+        Write("settings-search-" .. tag, screen, Dump({ C.frame }), {})
+        GS.query = nil
+        C:Hide()
+    end
+end
 if #UI.errors > 0 then
     print("errors while drawing:")
     for _, e in ipairs(UI.errors) do print("  " .. e) end
