@@ -102,6 +102,8 @@ HB.RULES = {
     -- Account wide
     { scope = "account", path = "deathReports", kind = "list", cap = 10, newest = "first", src = "DeathReport.KEEP" },
     { scope = "account", path = "reports", kind = "list", cap = 200, newest = "last", src = "StepReport.MAX" },
+    -- 10.0 (10-108): the pace log's last steps timed one by one (three small fields each).
+    { scope = "account", path = "paceSteps", kind = "list", cap = 2000, newest = "last", src = "PaceLog.STEPS_MAX" },
     -- 9.0 (9046): escort walks you recorded (Escorts.lua), one per escort quest.
     { scope = "account", path = "escortWalks", kind = "map", cap = 50, age = "at", src = "Escorts.MAX_WALKS" },
     { scope = "account", path = "legacy.chars", kind = "map", cap = 60, age = "last", src = "Legacy.KEEP_CHARS" },

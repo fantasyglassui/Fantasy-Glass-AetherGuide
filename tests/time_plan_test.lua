@@ -144,6 +144,74 @@ test("the pace log counts steps by kind", function()
     eq(z.cat.travel, 60, "its seconds")
 end)
 
+test("10-108: each step's seconds and kind are kept, the newest 2000", function()
+    local PL = E.PaceLog
+    AetherGuideDB.paceLog, AetherGuideDB.paceSteps = nil, nil
+    local clock = 100
+    PL.clock = function() return clock end
+    PL.current = nil
+    PL:Begin(guide, steps[3], 3)
+    clock = 160
+    PL:Begin(guide, steps[4], 4)
+    clock = 200 + PL.AFK_SECONDS + 1
+    PL:Begin(guide, steps[5], 5) -- step 4 was left alone too long: away, not kept
+    clock = clock + 45
+    PL:Close()
+    local list = AetherGuideDB.paceSteps
+    eq(#list, 2, "two timed steps")
+    eq(list[1].t, 60); eq(list[1].k, "travel"); eq(list[1].a, "TRAVEL")
+    eq(list[2].t, 45); eq(list[2].k, "objective"); eq(list[2].a, "ACCEPT")
+    for i = 1, PL.STEPS_MAX + 5 do PL.AddStep(i, "objective", "ACCEPT") end
+    eq(#AetherGuideDB.paceSteps, PL.STEPS_MAX, "capped")
+    eq(AetherGuideDB.paceSteps[1].t, 6, "the oldest went first")
+    local rule
+    for _, r in ipairs(E.HistoryBounds.RULES) do if r.path == "paceSteps" then rule = r end end
+    assert(rule and rule.cap == PL.STEPS_MAX and rule.scope == "account", "a HistoryBounds rule")
+    AetherGuideDB.paceSteps = nil
+end)
+
+test("10-108: the medians of similar steps come from the real step times", function()
+    local list = {}
+    -- 12 ACCEPT steps of 30 s, 8 TRAVEL of 200 s, 4 COMPLETE of 600 s (objective).
+    for _ = 1, 12 do list[#list + 1] = { t = 30, k = "objective", a = "ACCEPT" } end
+    for _ = 1, 8 do list[#list + 1] = { t = 200, k = "travel", a = "TRAVEL" } end
+    for _ = 1, 4 do list[#list + 1] = { t = 600, k = "objective", a = "COMPLETE" } end
+    list[#list + 1] = { t = 5000, k = "away" }
+    local p = TP.PaceFromSteps(list)
+    assert(p and p.real, "24 timed steps are enough")
+    eq(p.actions.ACCEPT, 30, "accepts"); eq(p.actions.TRAVEL, 200, "travel")
+    eq(p.actions.COMPLETE, nil, "4 completes are too few for their own median")
+    eq(p.kinds.objective, 30, "objective: 12 of 30 and 4 of 600")
+    eq(TP.StepSeconds(p, { action = "COMPLETE" }), 30, "a COMPLETE: its kind's median")
+    eq(TP.StepSeconds(p, { action = "TRAVEL" }), 200)
+    eq(TP.PaceFromSteps({ { t = 30, k = "objective" } }), nil, "too few")
+    -- In the game the real step times come first, the older totals after.
+    Recorded()
+    AetherGuideDB.paceSteps = list
+    E.PaceLog.stepsChecked = nil
+    E:SelectGuide(guide.id, 5)
+    local e = TP:For(guide)
+    eq(e.source, "yours"); eq(e.seconds, 4 * 30 + 2 * 200, "steps 5-10: four accepts, two trips")
+    AetherGuideDB.paceSteps = nil; TP:Forget()
+    eq(TP:For(guide).seconds, 4 * 120 + 2 * 65, "no step times yet: the totals as before")
+end)
+
+test("10-108: old or damaged step lists are put right quietly", function()
+    local PL = E.PaceLog
+    AetherGuideDB.paceSteps = { { t = 12.4, k = "travel", a = "TRAVEL" }, "junk", { t = "x", k = "travel" },
+        { t = 3, k = 7 }, { t = 9, k = "prep", a = string.rep("A", 80) } }
+    PL.stepsChecked = nil
+    local list = PL.Steps()
+    eq(#list, 2, "two good entries kept")
+    eq(list[1].t, 12); eq(#list[2].a, PL.ACTION_MAX, "a long action cut")
+    AetherGuideDB.paceSteps = "broken"
+    PL.stepsChecked = nil
+    eq(#PL.Steps(), 0, "not a list: a new one")
+    eq(type(AetherGuideDB.paceSteps), "table")
+    AetherGuideDB.paceSteps = nil
+    TP:Forget()
+end)
+
 test("Today's banner and the Guides card say it", function()
     Recorded()
     E:SelectGuide(guide.id, 5)

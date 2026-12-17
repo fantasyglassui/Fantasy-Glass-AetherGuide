@@ -6,6 +6,9 @@
 --     { seconds, steps, levelFrom, levelTo, runs, afk, first, cat, kinds }
 -- A step current for more than 15 minutes counts as time away and is left
 -- out (afk counts them). No per-frame work: only step changes and logout.
+-- 10.0 (10-108): each timed step is also kept on its own, the newest
+-- PL.STEPS_MAX of them, for TimePlan's medians of similar steps:
+--   AetherGuideDB.paceSteps = { { t = seconds, k = kind, a = action }, ... } (oldest first)
 -- /ag report pace shows it as text to copy (StepReport.lua).
 local ADDON_NAME, NS = ...
 
@@ -43,6 +46,42 @@ end
 
 -- This session's seconds by category (Pace.lua saves them with the session).
 PL.session = {}
+
+-- 10-108: the last steps one by one (seconds, kind, the step's action).
+PL.STEPS_MAX = 2000
+PL.ACTION_MAX = 24
+
+-- The list, made when missing; an older or damaged one is put right
+-- quietly (entries that aren't a step's time go, the oldest past the cap go).
+function PL.Steps()
+    if not AetherGuideDB then return {} end
+    local list = AetherGuideDB.paceSteps
+    if type(list) ~= "table" then
+        list = {}
+        AetherGuideDB.paceSteps = list
+    elseif not PL.stepsChecked then
+        local clean = {}
+        for _, e in ipairs(list) do
+            if type(e) == "table" and tonumber(e.t) and e.t >= 0 and type(e.k) == "string" then
+                clean[#clean + 1] = { t = math.floor(e.t + 0.5), k = e.k, a = type(e.a) == "string" and e.a:sub(1, PL.ACTION_MAX) or nil }
+            end
+        end
+        local extra = #clean - PL.STEPS_MAX
+        if extra > 0 then for _ = 1, extra do table.remove(clean, 1) end end
+        list = clean
+        AetherGuideDB.paceSteps = list
+    end
+    PL.stepsChecked = true
+    return list
+end
+
+function PL.AddStep(seconds, kind, action)
+    if not AetherGuideDB then return end
+    local list = PL.Steps()
+    list[#list + 1] = { t = math.floor((tonumber(seconds) or 0) + 0.5), k = tostring(kind or "other"),
+        a = type(action) == "string" and action ~= "" and action:sub(1, PL.ACTION_MAX) or nil }
+    while #list > PL.STEPS_MAX do table.remove(list, 1) end
+end
 
 function PL.ZoneKey(step)
     local id = step and tonumber(step.zoneMapId)
@@ -86,6 +125,7 @@ function PL:Close()
         -- 9.0: steps of each kind, so TimePlan.lua can time a step by its kind.
         if type(e.kinds) ~= "table" then e.kinds = {} end
         e.kinds[cat] = (tonumber(e.kinds[cat]) or 0) + 1
+        PL.AddStep(secs, cat, cur.action)
     end
     if type(e.cat) ~= "table" then e.cat = {} end
     e.cat[cat] = (tonumber(e.cat[cat]) or 0) + secs
@@ -117,13 +157,14 @@ function PL:Begin(guide, step, idx)
     end
     self.last = where
     if cdb then cdb.paceLogLast = where end
-    self.current = { guide = guide.id, key = key, idx = idx, started = self.clock(), level = Level(), cat = self.Category(step) }
+    self.current = { guide = guide.id, key = key, idx = idx, started = self.clock(), level = Level(), cat = self.Category(step),
+        action = type(step.action) == "string" and step.action or nil }
 end
 
 function PL:Clear()
     self.current = nil
     self.last = nil
-    if AetherGuideDB then AetherGuideDB.paceLog = nil; AetherGuideDB.paceLogOrder = nil end
+    if AetherGuideDB then AetherGuideDB.paceLog = nil; AetherGuideDB.paceLogOrder = nil; AetherGuideDB.paceSteps = nil end
     if AetherGuideCharDB then AetherGuideCharDB.paceLogLast = nil end
 end
 

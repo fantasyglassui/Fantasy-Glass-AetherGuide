@@ -4,8 +4,9 @@
 -- Time (Guides detail card, Today's banner): how long the rest of a guide
 -- takes you, in this order:
 --   1. your pace: the steps left times your median time a step of the same
---      kind (travel, preparation, objective), from the pace log
---      (PaceLog.lua) once it has timed TP.MIN_STEPS steps;
+--      action (else kind: travel, preparation, objective), from the steps
+--      the pace log (PaceLog.lua) timed one by one, else its totals, once
+--      it has timed TP.MIN_STEPS steps;
 --   2. your experience an hour (Pace.lua) against the experience the rest of
 --      the chapter's hand-ins forecast (QuestXP.lua), when every hand-in has
 --      a forecast;
@@ -107,12 +108,41 @@ function TP.PaceFrom(log)
     return out
 end
 
--- Seconds one step takes at a pace from TP.PaceFrom. Pure.
+-- 10-108: your pace from the steps timed one by one (PaceLog's paceSteps,
+-- { { t = seconds, k = kind, a = action } }): the median of every step, of
+-- each kind and of each action (the "similar steps"), once TP.MIN_STEPS
+-- were timed; a kind or action needs TP.MIN_KIND of its own. nil when too
+-- few. Pure.
+function TP.PaceFromSteps(steps)
+    local all, kinds, actions = {}, {}, {}
+    for _, e in ipairs(type(steps) == "table" and steps or {}) do
+        local t = type(e) == "table" and Num(e.t) or nil
+        if t and t >= 0 and e.k ~= "away" then
+            all[#all + 1] = t
+            local k = type(e.k) == "string" and e.k or "other"
+            kinds[k] = kinds[k] or {}
+            table.insert(kinds[k], t)
+            if type(e.a) == "string" then
+                actions[e.a] = actions[e.a] or {}
+                table.insert(actions[e.a], t)
+            end
+        end
+    end
+    if #all < TP.MIN_STEPS then return nil end
+    local out = { step = Median(all), kinds = {}, actions = {}, steps = #all, real = true }
+    for k, list in pairs(kinds) do if #list >= TP.MIN_KIND then out.kinds[k] = Median(list) end end
+    for a, list in pairs(actions) do if #list >= TP.MIN_KIND then out.actions[a] = Median(list) end end
+    return out
+end
+
+-- Seconds one step takes at a pace from TP.PaceFrom: the median of the
+-- same action, else of the same kind, else of every step. Pure.
 function TP.StepSeconds(pace, step)
     if not pace then return nil end
     local PL = E.PaceLog
     local kind = PL and PL.Category and PL.Category(step) or "other"
-    return pace.kinds[kind] or pace.step
+    local action = type(step) == "table" and step.action or nil
+    return (pace.actions and action and pace.actions[action]) or pace.kinds[kind] or pace.step
 end
 
 ---------------------------------------------------------------------------
@@ -172,6 +202,9 @@ end
 ---------------------------------------------------------------------------
 function TP:Pace()
     local PL = E.PaceLog
+    -- The steps timed one by one first; the older totals until there are enough.
+    local real = PL and PL.Steps and TP.PaceFromSteps(PL.Steps())
+    if real then return real end
     local log = PL and PL.Log and PL.Log()
     return TP.PaceFrom(log)
 end

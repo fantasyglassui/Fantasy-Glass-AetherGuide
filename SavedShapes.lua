@@ -259,6 +259,7 @@ Engine.SavedShapes = {
         paceLogOrder = { kinds = "number" },
         paceNote = { kinds = "boolean" },
         pacePanel = { kinds = "boolean" },
+        paceSteps = { kinds = "table" },
         partyLootLine = { kinds = "boolean" },
         partyLootShare = { kinds = "boolean" },
         partyQuestShare = { kinds = "boolean" },
