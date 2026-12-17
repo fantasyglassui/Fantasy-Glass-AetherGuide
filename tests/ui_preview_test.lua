@@ -39,7 +39,7 @@ end)
 test("Today: the header, the banner, sections, the objective, the route, up next", function()
     local doc = Read("today-1280x720")
     for _, words in ipairs({ "AetherGuide", "Today", "Guides", "Tools", "Search guides, zones, or quests", "Elwynn Forest (1-12)",
-        "Guide sections", "Current objective", "Turn in: Goldtooth", "\\\"Auntie\\\" Bernice Stonefield", "Continue guide",
+        "Guide sections", "CURRENT OBJECTIVE", "Turn in Goldtooth", "Auntie Bernice Stonefield", "Continue guide",
         "Route preview", "Travel itinerary", "Up next" }) do
         assert(doc:find(words, 1, true), "today: " .. words)
     end
@@ -59,7 +59,7 @@ end)
 
 test("tracker: zone, Settings, the objective, one danger box, up next, the four buttons", function()
     local doc = Read("tracker-1280x720")
-    for _, words in ipairs({ "Elwynn Forest", "Settings", "Turn in: Goldtooth", "High danger • 5 deaths in 5 tries", "Up next",
+    for _, words in ipairs({ "Elwynn Forest", "Settings", "Turn in Goldtooth", "High danger • 5 deaths in 5 tries", "UP NEXT",
         "Back", "Skip", "Undo Skip", "Next" }) do
         assert(doc:find(words, 1, true), "tracker: " .. words)
     end
@@ -74,6 +74,49 @@ test("the pages fit the window: Today, Guides and Tools without scrolling", func
         local view = tonumber(doc:match('"view":([%d%.]+)'))
         assert(content and view and content <= view + 0.5, ("%s: %s of %s"):format(page, tostring(content), tostring(view)))
     end
+end)
+
+-- The texts drawn on a page: { text, rect } for each line of each text.
+local function Texts(doc)
+    local out = {}
+    for item in doc:gmatch('{"alpha"[^{}]-"kind":"FontString".-}') do
+        local lines = item:match('"lines":%[(.-)%]')
+        local x, y, w, h = item:match('"rect":%[([%-%d%.]+),([%-%d%.]+),([%-%d%.]+),([%-%d%.]+)%]')
+        for line in (lines or ""):gmatch('"(.-)"') do out[#out + 1] = { text = line, x = tonumber(x), y = tonumber(y), w = tonumber(w), h = tonumber(h) } end
+    end
+    return out
+end
+
+test("the owner's list: words, capitals, nothing cut, quotes off", function()
+    local today = Read("today-1280x720")
+    assert(not today:find("Turn in: ", 1, true) and not today:find("Accept: ", 1, true), "Glass wording on Today")
+    assert(not today:find('\\"Auntie\\"', 1, true), "no quotes in the NPC's name")
+    for _, place in ipairs({ "Goldshire", "The Stonefield Farm" }) do assert(Has(today, place), "section: " .. place) end
+    local guides = Read("guides-1280x720")
+    assert(#Texts(guides) >= 15, "the page's texts read")
+    for _, t in ipairs(Texts(guides)) do assert(not t.text:find("...", 1, true), "cut: " .. t.text) end
+    assert(Has(guides, "Elwynn Forest") and not Has(guides, "Elwynn Forest (1-12)  ·  1-12"), "the whole name, no range suffix")
+    assert(not Has(guides, "Add to favorites") and not Has(guides, "Filters"), "the star and the funnel instead of words")
+    assert(guides:find("GlassIcons", 1, true), "the glyphs drawn")
+    assert(guides:find("GlassMaskTL", 1, true) and guides:find("GlassMaskBR", 1, true), "rounded corners on the pictures")
+    local tools = Read("tools-1280x720")
+    assert(Has(tools, "More") and not Has(tools, "More tools") and not Has(tools, "Pinned commands"), "Tools: the columns, More for the rest")
+end)
+
+test("the tracker: the arrow and the distance just above it, the footer's widths", function()
+    local doc = Read("tracker-1280x720")
+    local fx, fy, fw = doc:match('"focus":%[([%-%d%.]+),([%-%d%.]+),([%-%d%.]+)')
+    fx, fy, fw = tonumber(fx), tonumber(fy), tonumber(fw)
+    local yds
+    for _, t in ipairs(Texts(doc)) do if t.text:find("yds", 1, true) then yds = t end end
+    assert(yds, "the distance")
+    assert(yds.y + yds.h <= fy + 1 and yds.y + yds.h >= fy - 60, "just above the tracker: " .. yds.y .. " vs " .. fy)
+    assert(math.abs((yds.x + yds.w / 2) - (fx + fw / 2)) < 20, "over its middle")
+    local w = {}
+    for _, label in ipairs({ "Back", "Skip", "Undo Skip", "Next" }) do
+        for _, t in ipairs(Texts(doc)) do if t.text == label then w[#w + 1] = t.w end end
+    end
+    assert(#w == 4 and w[1] == w[2] and w[2] < w[3] and w[3] < w[4], "Back = Skip < Undo Skip < Next: " .. table.concat(w, ", "))
 end)
 
 os.execute("rm -rf '" .. dir .. "'")

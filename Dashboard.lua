@@ -180,7 +180,7 @@ function D.Collect(who)
         seen[g.id] = true
         out[#out + 1] = { id = g.id, title = g.title, category = g.category, kind = kind,
             minLevel = tonumber(g.minLevel), maxLevel = tonumber(g.maxLevel),
-            blurb = g.description or g.summary or g.blurb, unloaded = not loaded or nil,
+            blurb = g.description or g.summary or g.blurb, description = g.description, unloaded = not loaded or nil,
             guide = loaded and g or nil, owned = owned, addon = g.addon, nextGuideId = g.nextGuideId }
     end
     for _, g in pairs(Engine:GetAllGuides()) do add(g, true, true) end
@@ -1286,7 +1286,7 @@ function D.PackContents(addon, who)
                 local mine = not (faction and f ~= "Both" and f ~= faction) and not (gc and class and gc ~= class)
                 out[#out + 1] = { id = g.id, title = g.title, category = g.category, kind = kind,
                     minLevel = tonumber(g.minLevel), maxLevel = tonumber(g.maxLevel), faction = f, class = gc or nil,
-                    blurb = g.description or g.summary or g.blurb, unloaded = true, owned = false, addon = addon,
+                    blurb = g.description or g.summary or g.blurb, description = g.description, unloaded = true, owned = false, addon = addon,
                     forYou = mine }
             end
         end

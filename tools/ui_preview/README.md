@@ -27,7 +27,9 @@ AG_PACKS=../packs-9.0 bash tools/ui_preview/run.sh /tmp/glass_preview/now --bg s
   (read only), as a player with the campaign has them.
 - `render.py` draws the JSON to PNG with Pillow: fills, the add-on's own
   TGAs (texcoords, vertex colour), status bars and text, cut at its rect
-  and at its scroll frame as the game cuts it. Textures from the game
+  and at its scroll frame as the game cuts it, and by its mask textures
+  (the rounded corners of the banner pictures: CLAMP carries a mask's edge
+  on, as the game does). Textures from the game
   itself (icons, world map tiles) are not here and show as a crossed grey
   box, or as the map's plain fill. Each page comes as the whole screen and
   as `-crop` around the window. `render.py compare A.png B.png OUT.png`

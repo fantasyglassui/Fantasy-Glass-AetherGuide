@@ -14779,3 +14779,14 @@ AetherGuide:RegisterLocale("ptBR", {
     ["bindNearStep only counts on a HEARTH step with hearth = \"SET\"."] = "bindNearStep só vale em um passo HEARTH com hearth = \"SET\".",
     ["manualEntrance is true or false."] = "manualEntrance é true ou false.",
 })
+
+-- Modern Glass: closer to the mocks (arrow above the tracker, More, guide sections)
+AetherGuide:RegisterLocale("ptBR", {
+    ["Arrow above the tracker"] = "Seta acima do rastreador",
+    ["With the Modern Glass tracker, the arrow and the distance sit just above it and move with it. Off: the arrow has its own window you can drag anywhere."] = "Com o rastreador Modern Glass, a seta e a distância ficam logo acima dele e se movem com ele. Desligado: a seta tem a própria janela, que você pode arrastar para qualquer lugar.",
+    ["It sits above the tracker and moves with it. Turn off Arrow above the tracker to move it on its own."] = "Ela fica acima do rastreador e se move com ele. Desligue Seta acima do rastreador para movê-la sozinha.",
+    ["the arrow sits above the tracker: drag the tracker to move both, or turn off Arrow above the tracker."] = "a seta fica acima do rastreador: arraste o rastreador para mover os dois, ou desligue Seta acima do rastreador.",
+    ["More tools and your pinned commands"] = "Mais ferramentas e seus comandos fixados",
+    ["description is a short text of at most %d letters."] = "description é um texto curto de no máximo %d caracteres.",
+    ["section is the name of a place, at most %d letters."] = "section é o nome de um lugar, com no máximo %d caracteres.",
+})

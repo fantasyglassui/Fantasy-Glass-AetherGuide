@@ -36,6 +36,30 @@ local function Describe(s)
 end
 C.Describe = Describe
 
+-- Modern Glass words for a step: the verb and what, with a space ("Turn in
+-- Goldtooth", "Accept Find the Lost Guards") as the design has them. The
+-- engine's own wording (DescribeStep, "Turn in: Goldtooth") stays for the
+-- classic tracker, the dashboard and other add-ons. Pure but for the step's
+-- words.
+function C.GlassWording(text, action)
+    if type(text) ~= "string" then return text end
+    local verb = E.ACTION_WORDS and E.ACTION_WORDS[action]
+    if type(verb) == "string" and verb ~= "" and text:sub(1, #verb + 2) == verb .. ": " then
+        return verb .. " " .. text:sub(#verb + 3)
+    end
+    return text
+end
+function C.GlassDescribe(s)
+    return C.GlassWording(Describe(s), type(s) == "table" and s.action or nil)
+end
+
+-- An NPC's name as it reads on screen: the NPC data keeps a nickname in
+-- quotes ('"Auntie" Bernice Stonefield'); Modern Glass shows it without them.
+function C.PlainNpcName(name)
+    if type(name) ~= "string" then return name end
+    return (name:gsub('"', ""):gsub("%s%s+", " "):gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
 function C:Active()
     local s, i, g = Safe(E.GetActiveStep, E)
     return s, i or 1, g
@@ -1470,7 +1494,7 @@ function C.StepNpc(step, load)
     local ids = type(rv) == "table" and type(rv[list]) == "table" and rv[list][step.questId]
     if type(ids) ~= "table" or #ids ~= 1 then return nil end -- several NPCs: no single name to give
     local n = npcs[ids[1]]
-    local name = type(n) == "table" and Str(n.name) or ""
+    local name = C.PlainNpcName(type(n) == "table" and Str(n.name) or "")
     return name ~= "" and name or nil
 end
 
@@ -1488,6 +1512,34 @@ function C.StepPlace(step)
     if zone ~= "" and coords then return (L["%s • %s"]):format(zone, coords) end
     if zone ~= "" then return zone end
     return coords
+end
+
+-- A guide's sections: { first, last, name } for each, and true when the
+-- guide names them itself. A step with section = "<place>" starts one that
+-- runs until the next such step (the steps before the first named one make
+-- a section of their own, with no name). Without any, equal runs of at most
+-- C.MAX_ROWS sections (at least 12 steps each). Pure.
+C.GLASS_SECTIONS = 5
+function C.GuideSections(g)
+    local steps = type(g) == "table" and type(g.steps) == "table" and g.steps or {}
+    local count = #steps
+    local out = {}
+    for j = 1, count do
+        local name = type(steps[j]) == "table" and steps[j].section
+        if type(name) == "string" and name:match("%S") then
+            if #out == 0 and j > 1 then out[1] = { first = 1 } end
+            out[#out + 1] = { first = j, name = name }
+        end
+    end
+    if #out > 0 then
+        for n, b in ipairs(out) do b.last = out[n + 1] and out[n + 1].first - 1 or count end
+        return out, true
+    end
+    local span = math.max(12, math.ceil(math.max(1, count) / C.MAX_ROWS))
+    for first = 1, math.max(1, count), span do
+        out[#out + 1] = { first = first, last = math.min(math.max(1, count), first + span - 1) }
+    end
+    return out, false
 end
 
 -- Today (Modern Glass): the guide banner, its sections, the current
@@ -1536,39 +1588,44 @@ function C:GlassToday(g, i, step)
         cards[2] = finished
         return cards
     end
-    -- Sections: equal runs of steps, named after the place most of their steps are in.
-    local span = math.max(12, math.ceil(count / self.MAX_ROWS))
-    local current = math.floor((i - 1) / span) + 1
+    -- Sections: the guide's own (a step with section = "<place>" starts one,
+    -- and it runs until the next), else equal runs of steps named after the
+    -- place most of their steps are in.
+    local bounds, named = C.GuideSections(g)
+    local current = 1
+    for n, b in ipairs(bounds) do if i >= b.first then current = n end end
     if self.sectionGuide ~= g or self.sectionAnchor ~= i then
         self.sectionGuide, self.sectionAnchor, self.sectionPreview = g, i, nil
     end
     local section = self.sectionPreview or current
-    local from = (section - 1) * span + 1
-    local to = math.min(count, from + span - 1)
+    if not bounds[section] then section = current end
+    local from, to = bounds[section].first, bounds[section].last
     local sections, mapNames = {}, {}
     local states = { [0] = L["Upcoming"], [1] = L["Current"], [2] = L["Completed"] }
-    for n = 1, math.ceil(count / span) do
+    for n, b in ipairs(bounds) do
         local target = n
-        local first = (n - 1) * span + 1
-        local endpoint = math.min(count, first + span - 1)
+        local first, endpoint = b.first, b.last
         local range = L["Steps %d–%d"]:format(first, endpoint)
-        local names, best, bestCount = {}, "", 0
-        for j = first, endpoint do
-            local entry = g.steps[j]
-            local map = entry and entry.zoneMapId
-            if map and mapNames[map] == nil then
-                local location = C_Map and Safe(C_Map.GetMapInfo, map)
-                mapNames[map] = location and Str(Plain(location.name)) or ""
-            end
-            local label = entry and entry.skillName or map and mapNames[map]
-            if type(label) == "string" and label ~= "" then
-                names[label] = (names[label] or 0) + 1
-                if names[label] > bestCount then best, bestCount = label, names[label] end
+        local best = b.name or ""
+        if not named then
+            local names, bestCount = {}, 0
+            for j = first, endpoint do
+                local entry = g.steps[j]
+                local map = entry and entry.zoneMapId
+                if map and mapNames[map] == nil then
+                    local location = C_Map and Safe(C_Map.GetMapInfo, map)
+                    mapNames[map] = location and Str(Plain(location.name)) or ""
+                end
+                local label = entry and entry.skillName or map and mapNames[map]
+                if type(label) == "string" and label ~= "" then
+                    names[label] = (names[label] or 0) + 1
+                    if names[label] > bestCount then best, bestCount = label, names[label] end
+                end
             end
         end
         local state = n == current and 1 or n < current and 2 or 0
         sections[#sections + 1] = { label = best ~= "" and best or range, place = best, range = range,
-            subtitle = best ~= "" and (states[state] .. "  ·  " .. range) or states[state],
+            subtitle = (best ~= "" and not named) and (states[state] .. "  ·  " .. range) or states[state],
             selected = self.sectionPreview ~= nil and n == section, sectionState = state, tip = range .. "  ·  " .. states[state],
             run = function() C.sectionPreview = target; C:Render() end }
     end
@@ -1576,10 +1633,18 @@ function C:GlassToday(g, i, step)
     -- tell them apart, the state goes under them.
     local places = {}
     for _, row in ipairs(sections) do places[row.place] = true end
-    if next(places) and not next(places, next(places)) then
+    if not named and next(places) and not next(places, next(places)) then
         for _, row in ipairs(sections) do
             row.label, row.subtitle = row.range, states[row.sectionState]
         end
+    end
+    -- At most C.GLASS_SECTIONS a card: a window centred on the current
+    -- section (Completed before it, Upcoming after it).
+    if #sections > C.GLASS_SECTIONS then
+        local first = math.max(1, math.min(current - math.floor(C.GLASS_SECTIONS / 2), #sections - C.GLASS_SECTIONS + 1))
+        local shown = {}
+        for n = first, first + C.GLASS_SECTIONS - 1 do shown[#shown + 1] = sections[n] end
+        sections = shown
     end
     local list = Card(L["Guide sections"], sections, {}, nil, nil, "sections", "guide")
     list.presentation = "directory"
@@ -1598,7 +1663,7 @@ function C:GlassToday(g, i, step)
             rows[#rows + 1] = { label = objective.label, progress = objective.progress,
                 value = objective.have and objective.need and ("%d / %d"):format(objective.have, objective.need) or nil }
         end
-        focus = Card(Describe(step), rows, { { label = L["Continue guide"], primary = true, run = function() C:Hide() end } },
+        focus = Card(C.GlassDescribe(step), rows, { { label = L["Continue guide"], primary = true, run = function() C:Hide() end } },
             nil, nil, "objective", "quest")
         focus.kicker = L["Current objective"]
         local itemID = step.itemId or step.itemID
@@ -1607,7 +1672,7 @@ function C:GlassToday(g, i, step)
         local rows = {}
         for _, item in ipairs(self:Steps(g, from, 5)) do
             if item.index > to then break end
-            rows[#rows + 1] = { label = Describe(item.step), number = item.index }
+            rows[#rows + 1] = { label = C.GlassDescribe(item.step), number = item.index }
         end
         if #rows == 0 then rows[1] = L["No steps ahead."] end
         focus = Card(L["Section preview"], rows, { { label = L["Back to current step"], primary = true,
@@ -1626,7 +1691,7 @@ function C:GlassToday(g, i, step)
     -- The next two steps.
     local upcoming = {}
     for _, item in ipairs(self:Steps(g, i + 1, C.TODAY_NEXT)) do
-        upcoming[#upcoming + 1] = { label = Describe(item.step), number = item.index }
+        upcoming[#upcoming + 1] = { label = C.GlassDescribe(item.step), number = item.index }
     end
     if #upcoming == 0 then upcoming[1] = L["No steps ahead."] end
     local nextCard = Card(L["Up next"], upcoming, {}, nil, nil, "next", "quest")
@@ -1659,6 +1724,8 @@ function C:GlassTools()
         Page(L["Travel itinerary"], "@travelitinerary"),
         { label = L["Recipe planner"], run = function() C:SetTab("professions"); C:SetProfTab("planner") end },
         { label = L["Quest lookup"], run = function() C:SetTab("quests") end },
+        { label = L["More"], glassMore = true, tip = L["More tools and your pinned commands"],
+            run = function() C:OpenEmbedded("@moretools", L["More"]) end },
     }, nil, nil, "toolbar")
     pinned.glassHero, pinned.banner = true, C.ART_PROFESSION
     local cards = { pinned }
@@ -1672,12 +1739,19 @@ function C:GlassTools()
         card.presentation = "directory"
         cards[#cards + 1] = card
     end
-    cards[#cards + 1] = Card(L["More tools"], {}, {
+    return cards
+end
+
+-- More (Modern Glass Tools): what doesn't fit Play, Plan and Review, and
+-- your own pinned commands, a page inside the window behind the pinned
+-- row's More button, so the Tools page keeps only its three columns.
+function C.GlassMoreCards()
+    local cards = { Card(L["More tools"], {}, {
         { label = L["Adventure Director"], run = function() C:SetTab("director") end },
         { label = L["Knowledge Center"], run = function() C:OpenEmbedded("knowledge") end },
         { label = L["Workspaces"], run = function() C:OpenEmbedded("workspaces") end },
         { label = L["Extensions"], run = function() C:OpenEmbedded("extensions") end },
-    }, nil, nil, "more")
+    }, nil, nil, "more") }
     local pins = PinnedCard()
     if E.DashboardSettings and E.DashboardSettings.Palette and pins then cards[#cards + 1] = pins end
     return cards
@@ -2223,6 +2297,7 @@ end
 -- Pages made of their own cards (the guide browser, the gold goal):
 -- C.CARD_PAGES[key]() -> cards.
 C.CARD_PAGES = C.CARD_PAGES or {}
+C.CARD_PAGES["@moretools"] = function() return C.GlassMoreCards() end
 
 function C:EmbeddedCards()
     local key = self.embedded

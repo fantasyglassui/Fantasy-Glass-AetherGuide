@@ -233,7 +233,8 @@ test("Tools: the pinned row and three groups of three: Play, Plan, Review", func
     local banner = Cards("tools-banner")[1]
     local pinned = {}
     for _, a in ipairs(banner.actions) do pinned[#pinned + 1] = a.label end
-    eq(table.concat(pinned, "|"), "Travel itinerary|Recipe planner|Quest lookup", "pinned")
+    eq(table.concat(pinned, "|"), "Travel itinerary|Recipe planner|Quest lookup|More", "pinned, then More")
+    eq(banner.more, "More", "More sits at the end of the pinned row")
     local groups = Cards("group")
     eq(#groups, 3, "three groups")
     local cards = C:Cards()
@@ -287,7 +288,7 @@ for _, size in ipairs({ { 1280, 720 }, { 1920, 1080 } }) do
         UIParent.w, UIParent.h = size[1], size[2]
         C:Show(); C:Fit(); C:SetTab("home")
         local f = C.frame
-        local scale = C.ScaleFor(size[1], size[2], E:GetSetting("conceptAScale"))
+        local scale = C.GlassScale(size[1], size[2], E:GetSetting("conceptAScale"))
         assert(f:GetWidth() * scale <= size[1] and f:GetHeight() * scale <= size[2], "window inside the screen")
         local L = Layout()
         assert(L.contentHeight <= L.viewHeight, ("Today fits: %d of %d"):format(L.contentHeight, L.viewHeight))
@@ -416,18 +417,303 @@ test("Guides: on a starting zone, the other starting zones are other routes", fu
     eq(ids("campaign", nil), "starter_alliance_dunmorogh_1_12|starter_alliance_elwynn_1_12|campaign_alliance_westfall_12_20", "no guide yet: all of them")
 end)
 
-test("Guides: the list turns its pages with two arrows beside its title", function()
+test("Guides: the list turns its pages with two arrows at its foot; Filters is a small icon by its title", function()
     C:Show(); C:SetTab("guides")
     local list = C:Cards()[2]
-    if list.titleActions then
-        eq(#list.titleActions, 2, "two arrows")
-        assert(list.titleActions[1].tip:find("Previous page", 1, true) and list.titleActions[2].tip:find("Next page", 1, true), "their tips")
+    eq(#list.titleActions, 1, "one small button by the title")
+    eq(list.titleActions[1].icon, "filter", "the funnel"); eq(list.titleActions[1].tip, "Filters", "its tip names it")
+    if list.pageActions then
+        eq(#list.pageActions, 2, "two arrows")
+        assert(list.pageActions[1].tip:find("Previous page", 1, true) and list.pageActions[2].tip:find("Next page", 1, true), "their tips")
+        assert(list.pageText:find("Page %d+ of %d+"), "the page under the list")
+    else
+        eq(list.pageText, nil, "one page: no arrows, no page number")
     end
-    for _, a in ipairs(list.actions or {}) do assert(a.label ~= "Previous page" and a.label ~= "Next page", "no page buttons under the list") end
+    for _, a in ipairs(list.actions or {}) do
+        assert(a.label ~= "Previous page" and a.label ~= "Next page" and a.label ~= "Filters", "no buttons under the list: " .. a.label)
+    end
     C:Hide()
 end)
 
+---------------------------------------------------------------------------
+-- The owner's list (closer to the mocks, 1-12)
+---------------------------------------------------------------------------
+test("1: Glass words for a step: verb and what with a space; the engine's own wording stays", function()
+    eq(C.GlassWording("Turn in: Goldtooth", "TURNIN"), "Turn in Goldtooth", "turn in")
+    eq(C.GlassWording("Accept: Find the Lost Guards", "ACCEPT"), "Accept Find the Lost Guards", "accept")
+    eq(C.GlassWording("Turn in: Goldtooth", "ACCEPT"), "Turn in: Goldtooth", "another verb: as it was")
+    eq(C.GlassWording(nil, "ACCEPT"), nil, "nothing")
+    local step = { action = "TURNIN", questId = 87, note = "x" }
+    local title = E.QuestTitle
+    E.QuestTitle = function() return "Goldtooth" end
+    eq(E:DescribeStep(step), "Turn in: Goldtooth", "the engine (classic tracker, other add-ons) keeps its colon")
+    eq(C.Describe(step), "Turn in: Goldtooth", "Concept A's own reader too")
+    eq(C.GlassDescribe(step), "Turn in Goldtooth", "Modern Glass")
+    E.QuestTitle = title
+    E:SelectGuide(guide.id, 27)
+    local cards = C:GlassToday(guide, 27, guide.steps[27])
+    assert(not cards[3].title:find(":", 1, true), "Today's objective: " .. cards[3].title)
+    for _, row in ipairs(cards[5].lines) do assert(not row.label:find("^%a[%a ]*: "), "up next: " .. row.label) end
+    C:ReflowTracker(); UI.runTimers(1)
+    local T = C.glassTrackerLayout
+    assert(T.title:find("^Turn in ") and not T.title:find(":", 1, true), "tracker: " .. T.title)
+    for _, text in ipairs(T.next) do assert(not text:find("^%a[%a ]*: "), "tracker up next: " .. text) end
+end)
+
+test("1: NPC names without the quotes the NPC data keeps", function()
+    eq(C.PlainNpcName('"Auntie" Bernice Stonefield'), "Auntie Bernice Stonefield", "quotes off")
+    eq(C.PlainNpcName("Marshal Dughan"), "Marshal Dughan", "a plain name stays")
+    E.ReferenceWorld.npcs[7001].name = '"Auntie" Bernice Stonefield'
+    if E.DataSources then E.DataSources.reverse = nil end
+    eq(C.StepNpc(guide.steps[27], true), "Auntie Bernice Stonefield", "the step's NPC, shown without quotes")
+    E.ReferenceWorld.npcs[7001].name = "Auntie Bernice Stonefield"
+    local title = E.QuestTitle
+    E.QuestTitle = function() return "Goldtooth" end
+    eq(C.TrackerNote('Turn in Goldtooth to "Auntie" Bernice Stonefield.\nShe is by the house.', { action = "TURNIN", questId = 87 },
+        "Auntie Bernice Stonefield"), "She is by the house.", "the note that only repeats the quest and NPC still goes")
+    E.QuestTitle = title
+end)
+
+test("2: small headings in capitals where the language has them", function()
+    eq(G.Caps("Current objective", "enUS"), "CURRENT OBJECTIVE", "English")
+    eq(G.Caps("Chapitre de campagne suivant é", "frFR"), "CHAPITRE DE CAMPAGNE SUIVANT É", "French, accents too")
+    eq(G.Caps("Nächstes Kampagnenkapitel", "deDE"), "NÄCHSTES KAMPAGNENKAPITEL", "German umlaut")
+    eq(G.Caps("Straße ÷", "deDE"), "STRAßE ÷", "ß and the division sign stay")
+    for _, code in ipairs({ "ruRU", "koKR", "zhCN", "zhTW" }) do
+        eq(G.Caps("Текущая цель", code), "Текущая цель", code .. " keeps its words")
+    end
+    C:ReflowTracker(); UI.runTimers(1)
+    eq(C.glassTrackerLayout.upNext, "UP NEXT", "the tracker's heading")
+end)
+
+test("3: the selected library tab is filled blue, taller pills", function()
+    eq(G.KINDS.tabSelected[1], G.STATE.primary, "filled in the blue")
+    eq(G.KINDS.tab[1], G.STATE.button, "the others quiet")
+    C:Show(); C:SetTab("guides")
+    local selected = 0
+    for _, a in ipairs(C:Cards()[1].actions) do if a.selected then selected = selected + 1 end end
+    eq(selected, 1, "one tab shown as selected")
+    assert(C.GLASS_TAB_H >= 42 and C.GLASS_TAB_MIN >= 140, "taller and wider pills")
+    C:Hide()
+end)
+
+test("4: the guide list: three roomy rows, whole names, the levels on the status line", function()
+    eq(C.GLASS_GUIDE_PAGE_SIZE, 3, "three a page")
+    eq(C.GuideShortTitle("Westfall, Redridge & Darkshore (12-20)"), "Westfall, Redridge & Darkshore", "the range off the name")
+    eq(C.GuideShortTitle("Shen'dralas (37)"), "Shen'dralas", "one level")
+    eq(C.GuideShortTitle("Speed: The Barrens"), "Speed: The Barrens", "no range: as it is")
+    C:Show(); C:SetTab("guides")
+    local list = C:Cards()[2]
+    local n = 0
+    for _, row in ipairs(list.lines) do
+        if type(row) == "table" then
+            n = n + 1
+            eq(row.wrap, true, "the name wraps, never cut")
+            assert(not row.label:find(" · ", 1, true) and not row.label:find("%(%d"), "no level range in the name: " .. row.label)
+        end
+    end
+    assert(n >= 1 and n <= 4, "three or four rows: " .. n)
+    assert(G.ROOMY_ROW.picture[1] >= 56, "bigger pictures")
+    C:Hide()
+end)
+
+test("5 and 12: the preview: a star on the picture, no favorites button, one status line, the description when there is one", function()
+    C:Show(); C:SetTab("guides")
+    local detail = C:Cards()[3]
+    for _, a in ipairs(detail.actions) do
+        assert(a.label ~= "Add to favorites" and a.label ~= "Remove from favorites", "no favorites button")
+    end
+    assert(detail.favorite and detail.favorite.run, "a star instead")
+    eq(Cards("guide-detail")[1].favorite, false, "not a favorite yet")
+    local d = E.Dashboard
+    local toggle, isStarred = d.ToggleStar, d.IsStarred
+    local starred
+    d.ToggleStar = function(_, id) starred = id end
+    detail.favorite.run()
+    eq(starred, C.guidePreview, "the same favorites store")
+    d.ToggleStar = toggle
+    d.IsStarred = function() return true end
+    C:Render()
+    eq(Cards("guide-detail")[1].favorite, true, "the star filled")
+    d.IsStarred = isStarred
+    local status = detail.lines[1]
+    assert(type(status) == "string" and status:find(" • ", 1, true), "one status line: " .. tostring(status))
+    for i = 2, #detail.lines do
+        local v = detail.lines[i]
+        assert(not (type(v) == "string" and (v == "Not started" or v == "Installed, not loaded")), "folded into the status line")
+    end
+    eq(C.GuideDescription({ guide = { description = "  Continue the Alliance leveling campaign. " } }),
+        "Continue the Alliance leveling campaign.", "from the guide")
+    eq(C.GuideDescription({ description = "From the catalog." }), "From the catalog.", "from an entry not loaded yet")
+    eq(C.GuideDescription({ guide = {} }), nil, "none: nothing")
+    eq(C.GuideDescription({ guide = { description = "  " } }), nil, "blank: nothing")
+    C.guidePreview = guide.id
+    local function Body()
+        local lines = C.CARD_PAGES["@guidepreview"]()[1].lines
+        for _, v in ipairs(lines) do if type(v) == "table" and v.tone == "body" then return v.label end end
+    end
+    eq(Body(), nil, "no description: no line, no stand-in")
+    guide.description = "Northshire, Goldshire and the farms of Elwynn."
+    C.guideCatalog = nil
+    eq(Body(), guide.description, "the description under the status line")
+    guide.description = nil
+    C.guideCatalog = nil
+    C:Hide()
+end)
+
+test("6: Tools: only the three columns and the pinned row; More opens the rest", function()
+    C:Show(); C:SetTab("tools")
+    local cards = C:Cards()
+    eq(#cards, 4, "the pinned row and three columns")
+    eq(#Cards("strip"), 0, "no strips on the page")
+    local more
+    for _, a in ipairs(cards[1].actions) do if a.glassMore then more = a end end
+    assert(more and more.run, "a More button")
+    more.run()
+    eq(C.embedded, "@moretools", "More opens a page inside the window")
+    local inside = C:EmbeddedCards()
+    eq(inside[1].title, "More tools", "more tools")
+    local labels = {}
+    for _, a in ipairs(inside[1].actions) do labels[#labels + 1] = a.label end
+    eq(table.concat(labels, "|"), "Adventure Director|Knowledge Center|Workspaces|Extensions", "nothing unreachable")
+    if E.DashboardSettings and E.DashboardSettings.Palette then eq(inside[2] and inside[2].title, "Pinned commands", "pinned commands") end
+    C:CloseEmbedded()
+    C:Hide()
+end)
+
+test("7: the route preview's You and Destination are larger pills", function()
+    C:Show(); C:SetTab("home")
+    local route = Cards("route")[1]
+    for _, p in ipairs(route.pills or {}) do eq(p.size, C.GLASS_PILL.size, "pill text " .. tostring(p.text)) end
+    assert(C.GLASS_PILL.size >= 14 and C.GLASS_PILL.padX >= 12, "larger than before")
+    C:Hide()
+end)
+
+test("8: the arrow sits above the tracker (an option); the footer's widths follow the design", function()
+    local AW = E.ArrowWindow
+    eq(E:GetSetting("glassArrowAbove"), true, "on by default")
+    C:ReflowTracker(); UI.runTimers(1)
+    eq(AW:Docked(), true, "docked above the tracker")
+    eq(C.glassTrackerLayout.arrowAbove, true, "the tracker says so")
+    local moved = false
+    local start = AW.frame.StartMoving
+    AW.frame.StartMoving = function() moved = true end
+    AW.frame.scripts.OnDragStart(AW.frame)
+    eq(moved, false, "the docked arrow isn't dragged on its own")
+    E:SetSetting("glassArrowAbove", false)
+    C:ReflowTracker(); UI.runTimers(1)
+    eq(AW:Docked(), false, "off: its own window")
+    AW.frame.scripts.OnDragStart(AW.frame)
+    eq(moved, not AW:Locked(), "it drags again (unless locked)")
+    AW.frame.StartMoving = start
+    AW.dragging = nil
+    E:SetSetting("glassArrowAbove", true)
+    C:ReflowTracker(); UI.runTimers(1)
+    eq(AW:Docked(), true, "on again")
+    local w = {}
+    for i, b in ipairs(C.glassTrackerButtons) do w[i] = b.button:GetWidth() end
+    eq(w[1], w[2], "Back and Skip the same")
+    assert(w[1] < w[3] and w[3] < w[4], "Undo Skip medium, Next widest: " .. table.concat(w, ", "))
+end)
+
+test("9: rounded corners on the banner pictures: four corner masks, nothing moved", function()
+    C:Show(); C:SetTab("guides")
+    local rounded = 0
+    for _, rec in ipairs(Layout().cards) do
+        for _, child in ipairs(rec.frame and rec.frame.children or {}) do
+            if child.glassMasks then
+                rounded = rounded + 1
+                eq(#child.glassMasks, 4, "four corners")
+                local files = {}
+                for _, m in ipairs(child.glassMasks) do files[#files + 1] = m.glassFile end
+                eq(table.concat(files, "|"), "GlassMaskTL|GlassMaskTR|GlassMaskBL|GlassMaskBR", "one mask a corner")
+            end
+        end
+    end
+    assert(rounded >= 2, "the banner and the preview's picture: " .. rounded)
+    local owner = UI.newRegion("Frame")
+    local bare = UI.newRegion("Texture", owner)
+    bare.GetParent = function(self) return self.parent end
+    eq(G.RoundCorners(bare, 10), false, "no mask textures: square corners, nothing breaks")
+    for _, name in ipairs({ "TL", "TR", "BL", "BR" }) do
+        local fh = assert(io.open("Art/GlassMask" .. name .. ".tga", "rb"))
+        local head = fh:read(18); fh:close()
+        eq(head:byte(13), 32, name .. " is 32 wide")
+    end
+    C:Hide()
+end)
+
+test("10: the window grows by a tenth where the screen has room, and stays inside smaller ones", function()
+    local function close(a, b) return math.abs(a - b) < 0.001 end
+    assert(close(C.GlassScale(1920, 1080, 1), 1.1), "1920x1080: " .. C.GlassScale(1920, 1080, 1))
+    local s = C.GlassScale(1280, 720, 1)
+    assert(s >= 1 and s <= 1.1 and 670 * s <= 720 - 35 + 0.01, "1280x720: " .. s)
+    s = C.GlassScale(1024, 600, 1)
+    local w, h = C.GlassSize(1024, 600, s)
+    assert(w * s <= 1024 and h * s <= 600, "a small screen: the window gets smaller, " .. w .. " x " .. h)
+end)
+
+test("11: Guide sections from the guide's own section fields, else step ranges", function()
+    local g = { steps = {} }
+    for n = 1, 30 do g.steps[n] = { action = "TRAVEL" } end
+    g.steps[1].section, g.steps[11].section, g.steps[21].section = "Northshire Valley", "Goldshire", "Stormwind City"
+    local b, named = C.GuideSections(g)
+    eq(named, true, "named by the guide")
+    eq(#b, 3, "three sections")
+    eq(b[1].last, 10, "a section runs until the next"); eq(b[3].last, 30, "the last to the end")
+    g.steps[1].section = nil
+    b = C.GuideSections(g)
+    eq(b[1].first, 1, "the steps before the first named one"); eq(b[1].name, nil, "have no name"); eq(b[1].last, 10, "to the first")
+    g.steps[11].section, g.steps[21].section = nil, nil
+    b, named = C.GuideSections(g)
+    eq(named, false, "no section fields: the fallback")
+    eq(b[1].first, 1); eq(b[#b].last, 30)
+    -- On Today: the names, the states from where you are.
+    guide.steps[1].section, guide.steps[13].section, guide.steps[25].section, guide.steps[37].section =
+        "Northshire Valley", "Goldshire", "The Stonefield Farm", "Eastvale Logging Camp"
+    local cards = C:GlassToday(guide, 27, guide.steps[27])
+    local names, states = {}, {}
+    for _, row in ipairs(cards[2].lines) do names[#names + 1] = row.label; states[#states + 1] = row.subtitle end
+    eq(table.concat(names, "|"), "Northshire Valley|Goldshire|The Stonefield Farm|Eastvale Logging Camp", "the guide's names")
+    eq(table.concat(states, "|"), "Completed|Completed|Current|Upcoming", "from the step you're on")
+    -- Eight sections: a window of five centred on the current one.
+    for n = 1, 8 do guide.steps[(n - 1) * 6 + 1].section = "Place " .. n end
+    cards = C:GlassToday(guide, 27, guide.steps[27]) -- step 27 is in the fifth
+    names = {}
+    for _, row in ipairs(cards[2].lines) do names[#names + 1] = row.label end
+    eq(table.concat(names, "|"), "Place 3|Place 4|Place 5|Place 6|Place 7", "centred on the current section")
+    eq(cards[2].lines[3].subtitle, "Current", "in the middle")
+    for _, s in ipairs(guide.steps) do s.section = nil end
+    cards = C:GlassToday(guide, 27, guide.steps[27])
+    assert(cards[2].lines[1].label:find("^Steps %d+"), "the fallback again: " .. cards[2].lines[1].label)
+    -- The starter guides name theirs: real places, on steps everyone sees.
+    local seen = {}
+    for _, file in ipairs({ "AetherGuide_Starter/Alliance_Elwynn.lua", "AetherGuide_Starter/Horde_Durotar.lua" }) do
+        local fh = assert(io.open(file, "r")); local text = fh:read("*a"); fh:close()
+        for line in text:gmatch("[^\n]+") do
+            local name = line:match('section = "([^"]+)"')
+            if name then
+                seen[name] = true
+                assert(not line:find("class = ", 1, true) and not line:find("race = ", 1, true), "a step everyone sees: " .. name)
+            end
+        end
+    end
+    for _, place in ipairs({ "Northshire Valley", "Goldshire", "Eastvale Logging Camp", "Stormwind City", "Valley of Trials",
+        "Razor Hill", "Sen'jin Village", "Orgrimmar" }) do
+        assert(seen[place], "starter sections: " .. place)
+    end
+    -- A section name never moves anyone's saved place: the step is the same step.
+    local plain = { action = "ACCEPT", questId = 783, zoneMapId = 1429, x = 48.2, y = 42.9, note = "Accept A Threat Within." }
+    local named = { action = "ACCEPT", questId = 783, zoneMapId = 1429, x = 48.2, y = 42.9, note = "Accept A Threat Within.",
+        section = "Northshire Valley" }
+    eq(E:StableStepIdentity(named), E:StableStepIdentity(plain), "same identity with or without a section")
+    eq(named.section, "Northshire Valley", "the step itself untouched")
+    plain.note = "Changed."
+    assert(E:StableStepIdentity(named) ~= E:StableStepIdentity(plain), "other changes still count")
+end)
+
 test("no Lua errors", function() assert(#UI.errors == 0, table.concat(UI.errors, "\n")) end)
+
 
 print(("%d passed, %d failed"):format(passed, failed))
 if failed > 0 then os.exit(1) end

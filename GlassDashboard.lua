@@ -29,11 +29,27 @@ local banners = { guides = "GlassLibrary", tools = "GlassTools" }
 C.GLASS_GAP = 14
 C.GLASS_MAX_W, C.GLASS_MAX_H = 1000, 670
 C.GLASS_HEADER = 62
+-- The window is drawn at 1000 x 670 units and shown up to 10% larger where
+-- the screen has the room (type and padding grow with it), smaller where
+-- it hasn't (C.GlassScale).
+C.GLASS_GROW = 1.1
 
 -- The design's measures (the window is at most 1000 x 670).
 C.GLASS_PAD = 18
-C.GLASS_BANNER = { hero = 124, ["guide-banner"] = 104, ["tools-banner"] = 116 }
+C.GLASS_BANNER = { hero = 124, ["guide-banner"] = 112, ["tools-banner"] = 136 }
 C.GLASS_BUTTON_H = 38
+-- The library's tabs and the pinned tools: taller, wider pills.
+C.GLASS_TAB_H, C.GLASS_TAB_MIN = 42, 140
+-- Rounded corners on the banner pictures (units).
+C.GLASS_ART_RADIUS = 10
+-- Inside a card, as the design's.
+C.GLASS_CARD_PAD = 21
+-- Tools: the Play, Plan and Review columns are roomier than other cards.
+C.GLASS_GROUP_PAD = 22
+-- The next chapter's picture in the Guides preview.
+C.GLASS_DETAIL_ART = 132
+-- The route preview's "You" and "Destination" tags: pills, as the design's.
+C.GLASS_PILL = { size = 14, padX = 12, padY = 7, lift = 14 }
 -- The banner pictures' width to height (the others are 4:1).
 local ART_ASPECT = { GlassForest = 2 }
 
@@ -53,7 +69,7 @@ local function Build()
     panel:SetScript("OnHide", function() if panel.search then panel.search:ClearFocus() end; if panel.input then panel.input:ClearFocus() end end)
 
     -- The header: the name, Today / Guides / Tools, the search box and ×.
-    local brand = G.Text(panel, 19, "white", "bold")
+    local brand = G.Text(panel, 21, "white", "bold")
     brand:SetPoint("LEFT", panel, "TOPLEFT", C.GLASS_PAD + 2, -31)
     brand:SetText(L["AetherGuide"])
     panel.brand = brand
@@ -101,7 +117,7 @@ local function Build()
         button.label:SetPoint("LEFT", 6, 0)
         button.label:SetPoint("RIGHT", -6, 0)
         button.label:SetJustifyH("CENTER")
-        G.SetFont(button.label, 15)
+        G.SetFont(button.label, 16)
         panel.tabs[tab[1]] = button
     end
     panel.back = G.Button(panel)
@@ -150,13 +166,13 @@ end
 
 -- One action button: the primary one in the strong blue, the rest quiet
 -- (outlined); a tab is a pill, outlined in blue when it is the one shown.
-local function Act(body, rec, action, x, y, width, height, kind)
+local function Act(body, rec, action, x, y, width, height, kind, size)
     local button = G.Take(body, "button")
     local run = action.disabled ~= true and action.run or nil
     kind = action.primary and "primary" or kind or (action.selected and "tabSelected" or "button")
     if kind == "tab" and action.selected then kind = "tabSelected" end
     G.Style(button, action.label, run, kind, action.tip)
-    G.SetFont(button.label, 15, "bold")
+    G.SetFont(button.label, size or 15, "bold")
     button.label:ClearAllPoints()
     button.label:SetPoint("LEFT", 14, 0)
     button.label:SetPoint("RIGHT", -10, 0)
@@ -167,15 +183,32 @@ local function Act(body, rec, action, x, y, width, height, kind)
     return y + (height or C.GLASS_BUTTON_H) + 10
 end
 
+-- A small square button: a page arrow, or a glyph (Filters: the funnel)
+-- whose tip names it.
+local function SmallButton(body, rec, action, x, y)
+    local button = G.Take(body, "button")
+    local run = action.disabled ~= true and action.run or nil
+    G.Style(button, action.label, run, "button", action.tip)
+    G.SetFont(button.label, 15, "bold")
+    button.label:ClearAllPoints()
+    button.label:SetPoint("CENTER", 0, 0)
+    button.label:SetJustifyH("CENTER")
+    if action.icon then G.Glyph(button, action.icon, 16, .85, .9, .95, run and 1 or .5) end
+    G.Place(button, body, x, y, 34, 30)
+    RecordButton(rec, button, action.label ~= "" and action.label or action.tip, false)
+    if action.icon then rec.icons = rec.icons or {}; rec.icons[#rec.icons + 1] = action.icon end
+    return button
+end
+
 -- How wide a pill must be for its words.
-local function PillWidth(body, label, min)
+local function PillWidth(body, label, min, size)
     local probe = G.Take(body, "text")
-    G.SetFont(probe, 15, "bold")
+    G.SetFont(probe, size or 15, "bold")
     probe:SetWordWrap(false)
     probe:SetText(label)
     local w = tonumber(probe.GetStringWidth and probe:GetStringWidth()) or (#label * 7)
     probe:Hide()
-    return math.max(min or 96, math.floor(w + 44))
+    return math.max(min or 96, math.floor(w + 56))
 end
 
 -- A picture across the top of a card (or the whole of a banner), cut to
@@ -193,6 +226,8 @@ local function Picture(item, frame, art, x, y, w, h)
         item.scrim:SetTexture(artPath .. "GlassBannerScrim")
     end
     G.Place(item.scrim, frame, x, y, math.floor(w * .66), h)
+    G.RoundCorners(item.art, C.GLASS_ART_RADIUS, frame)
+    G.RoundCorners(item.scrim, C.GLASS_ART_RADIUS, frame)
 end
 
 local function CardAt(slot, data, x, y, width, style)
@@ -214,8 +249,8 @@ local function CardAt(slot, data, x, y, width, style)
     if item.scrim then item.scrim:Hide() end
     if item.objectiveIcon then item.objectiveIcon:Hide() end
     local rec = Record(item, data, style, x, y, width)
-    local pad = C.GLASS_PAD
-    local inner, at = width - pad * 2, pad
+    local pad = style == "group" and C.GLASS_GROUP_PAD or C.GLASS_CARD_PAD
+    local inner, at = width - pad * 2, style == "group" and pad + 6 or pad
     local bannerStyle = style == "hero" or style == "guide-banner" or style == "tools-banner"
     local art = C:ArtOn()
     -- Banners: the picture is the card, the title (and the hero's progress
@@ -233,29 +268,41 @@ local function CardAt(slot, data, x, y, width, style)
         for _, line in ipairs(data.lines or {}) do
             if type(line) == "string" and line ~= "" then lines[#lines + 1] = line end
         end
-        local top = #lines > 0 and math.floor(bh / 2 - 30) or math.floor(bh / 2 - 19)
-        at = G.Line(body, data.title, pad + 6, top, textW, 34, "white", "bold", nil, 4)
-        for _, line in ipairs(lines) do at = G.Line(body, line, pad + 6, at, textW, 15, "white") end
+        local top = #lines > 0 and math.floor(bh / 2 - 36) or math.floor(bh / 2 - 23)
+        at = G.Line(body, data.title, C.GLASS_PAD + 6, top, textW, 38, "white", "bold", nil, 4)
+        for _, line in ipairs(lines) do at = G.Line(body, line, C.GLASS_PAD + 6, at, textW, 17, "white") end
         at = bh
         if not art then
             -- Decorations off: a plain card with the same words.
             frame:SetHeight(bh)
         end
         if #(data.actions or {}) > 0 then
-            at = at + 12
+            local H = C.GLASS_TAB_H
+            at = at + 14
             local x0 = 0
-            if style == "tools-banner" then
-                G.Line(body, L["Pinned"], 4, at + 10, 70, 16, "white", "bold")
-                x0 = 78
-            end
-            local pinnedW = math.min(230, math.floor((width - x0 - 20) / 3))
+            -- More (Tools): a quiet button at the end of the pinned row.
+            local row, more = {}, nil
             for _, action in ipairs(data.actions) do
-                local bw = style == "tools-banner" and pinnedW or PillWidth(body, action.label, 104)
-                if x0 + bw > width then x0 = 0; at = at + C.GLASS_BUTTON_H + 8 end
-                Act(body, rec, action, x0, at, bw, C.GLASS_BUTTON_H, "tab")
-                x0 = x0 + bw + 10
+                if action.glassMore and not more then more = action else row[#row + 1] = action end
             end
-            at = at + C.GLASS_BUTTON_H
+            local moreW = more and PillWidth(body, more.label, 96, 16) or 0
+            if style == "tools-banner" then
+                G.Line(body, L["Pinned"], 4, at + math.floor((H - 18) / 2) - 1, 92, 18, "white", "bold")
+                x0 = 100
+            end
+            local room = width - x0 - (more and (moreW + 16) or 0)
+            local pinnedW = math.min(250, math.floor((room - 12 * math.max(0, #row - 1)) / math.max(1, #row)))
+            for _, action in ipairs(row) do
+                local bw = style == "tools-banner" and pinnedW or PillWidth(body, action.label, C.GLASS_TAB_MIN, 16)
+                if x0 + bw > width - (more and moreW + 16 or 0) and x0 > 0 then x0 = 0; at = at + H + 8 end
+                Act(body, rec, action, x0, at, bw, H, "tab", 16)
+                x0 = x0 + bw + 12
+            end
+            if more then
+                Act(body, rec, more, width - moreW, at, moreW, H, "button", 16)
+                rec.more = more.label
+            end
+            at = at + H
         end
         frame:SetHeight(at)
         rec.height = at
@@ -291,31 +338,32 @@ local function CardAt(slot, data, x, y, width, style)
     -- The next chapter's preview: its picture inside the card, the title over it.
     local pictured = style == "guide-detail" and data.glassArtwork and art
     if pictured then
-        local ph = 112
+        local ph = C.GLASS_DETAIL_ART
         Picture(item, frame, data.glassArtwork, 8, 8, width - 16, ph)
-        local textW = math.floor((width - 16) * .88)
-        local top = data.kicker and 30 or 44
-        if data.kicker then top = G.Line(body, data.kicker, pad + 8, top, textW, 13, "accent", "bold", nil, 4) end
-        G.Line(body, data.title, pad + 8, top, textW, 26, "white", "bold")
-        at = 8 + ph + 18
+        local textW = math.floor((width - 16) * .84)
+        local top = data.kicker and 38 or 50
+        if data.kicker then top = G.Line(body, G.Caps(data.kicker), pad + 8, top, textW, 14, "accent", "bold", nil, 6) end
+        G.Line(body, data.title, pad + 8, top, textW, 30, "white", "bold")
+        -- Favorite: a star on the picture (Modern Glass has no button for it).
+        local fav = data.favorite
+        if fav then
+            local star = G.Take(body, "button")
+            G.Style(star, "", fav.run, "field", fav.tip)
+            G.Glyph(star, fav.on and "starFilled" or "star", 18, fav.on and 1 or .93, fav.on and .82 or .96, fav.on and .32 or .98, 1)
+            G.Place(star, body, width - 8 - 12 - 34, 8 + 12, 34, 34)
+            rec.favorite = fav.on == true
+        end
+        at = 8 + ph + 22
     else
-        if data.kicker then at = G.Line(body, data.kicker, pad, at, inner, 13, "accent", "bold", nil, 8) end
-        local titleSize = (style == "focus" or style == "guide-detail") and 28 or style == "group" and 26 or 17
+        if data.kicker then at = G.Line(body, G.Caps(data.kicker), pad, at, inner, 14, "accent", "bold", nil, 8) end
+        local titleSize = style == "focus" and 30 or (style == "guide-detail" or style == "group") and 28 or 18
         -- Small buttons beside the title (a list's page arrows).
         local small = data.titleActions or {}
         local titleW = inner - #small * 38
         for i, action in ipairs(small) do
-            local button = G.Take(body, "button")
-            local run = action.disabled ~= true and action.run or nil
-            G.Style(button, action.label, run, "button", action.tip)
-            G.SetFont(button.label, 15, "bold")
-            button.label:ClearAllPoints()
-            button.label:SetPoint("CENTER", 0, 0)
-            button.label:SetJustifyH("CENTER")
-            G.Place(button, body, pad + inner - (#small - i + 1) * 38 + 4, at - 6, 34, 30)
-            RecordButton(rec, button, action.label, false)
+            SmallButton(body, rec, action, pad + inner - (#small - i + 1) * 38 + 4, at - 4)
         end
-        at = G.Line(body, data.title, pad, at, titleW, titleSize, "white", "bold", nil, style == "focus" and 10 or 12)
+        at = G.Line(body, data.title, pad, at, titleW, titleSize, "white", "bold", nil, style == "focus" and 10 or style == "group" and 24 or 12)
     end
     if data.destination and data.destination ~= "" then
         at = G.Line(body, data.destination, pad, at, inner, 13, "accent")
@@ -328,7 +376,7 @@ local function CardAt(slot, data, x, y, width, style)
             local label = type(value) == "table" and (value.label or value.text) or value
             if type(label) == "string" and label ~= "" then words[#words + 1] = label end
         end
-        at = G.Line(body, table.concat(words, "   •   "), pad, at + 4, inner, 16, "white")
+        at = G.Line(body, table.concat(words, "   •   "), pad, at + 4, inner, 18, "white")
         lines = {}
     end
     local directory = data.presentation == "directory"
@@ -337,7 +385,7 @@ local function CardAt(slot, data, x, y, width, style)
     local tall
     local toolGap = 12
     if style == "group" and data.minHeight and #lines > 0 then
-        toolGap = math.max(12, math.min(28, (data.minHeight - at - pad - #lines * 40) / #lines))
+        toolGap = math.max(12, math.min(40, (data.minHeight - at - pad - #lines * 44) / #lines))
     end
     if style == "sections" and data.minHeight and #lines > 0 then
         tall = math.min(58, (data.minHeight - at - pad) / #lines)
@@ -346,7 +394,7 @@ local function CardAt(slot, data, x, y, width, style)
         if type(value) == "table" then
             if value.run and directory and style == "group" then
                 -- A tool group: each tool an outlined button.
-                at = Act(body, rec, { label = value.label, run = value.run, tip = value.tip }, pad, at + 2, inner, 38) - 10 + toolGap
+                at = Act(body, rec, { label = value.label, run = value.run, tip = value.tip }, pad, at + 2, inner, 42, nil, 16) - 10 + toolGap
             elseif value.run and directory then
                 at = G.DirectoryRow(body, value, pad, at, inner, style == "sections", index > 1, index < #lines, tall)
             else
@@ -360,6 +408,9 @@ local function CardAt(slot, data, x, y, width, style)
                         run = value.run, tip = value.tip, selected = value.selected }, pad, at + 2, inner, 32)
                 elseif value.tone == "danger" then
                     at = G.Warning(body, label, pad, at + 2, inner, 14) + 6
+                elseif value.tone == "body" then
+                    -- A guide's description, under its status line.
+                    at = G.Line(body, label, pad, at + 4, inner, 17, "white", nil, nil, 10)
                 else
                     if value.value then label = label .. "   ·   " .. tostring(value.value) end
                     local tone = value.tone == "muted" and "muted" or nil
@@ -377,7 +428,7 @@ local function CardAt(slot, data, x, y, width, style)
                 G.Place(item.objectiveIcon, body, pad, at, 40, 40)
                 at = math.max(at + 47, G.Line(body, value, pad + 50, at + 3, inner - 50, 14, "muted"))
             else
-                at = G.Line(body, value, pad, at, inner, style == "guide-detail" and 15 or 14,
+                at = G.Line(body, value, pad, at, inner, style == "guide-detail" and 17 or 14,
                     style == "guide-detail" and index > 1 and "white" or "muted", nil, nil, style == "guide-detail" and 10 or 6)
             end
         end
@@ -419,13 +470,15 @@ local function CardAt(slot, data, x, y, width, style)
             local tag = map[key]
             if tag and tag:IsShown() then
                 local anchor = key == "destTag" and map.pins and map.pins[1] or map.playerMark
-                G.SetFont(tag, 12, "bold")
+                G.SetFont(tag, C.GLASS_PILL.size, "bold")
                 tag:SetTextColor(.93, .96, .98, 1)
                 if anchor then
                     tag:ClearAllPoints()
-                    tag:SetPoint("BOTTOM", anchor, "TOP", 0, 10)
+                    tag:SetPoint("BOTTOM", anchor, "TOP", 0, C.GLASS_PILL.lift)
                 end
-                G.PillBehind(map.area, tag, 9, 5, G.STATE.window)
+                G.PillBehind(map.area, tag, C.GLASS_PILL.padX, C.GLASS_PILL.padY, G.STATE.tab, 8)
+                rec.pills = rec.pills or {}
+                rec.pills[#rec.pills + 1] = { text = tag:GetText(), size = C.GLASS_PILL.size }
             elseif tag then
                 G.HidePill(tag)
             end
@@ -451,6 +504,15 @@ local function CardAt(slot, data, x, y, width, style)
     end
     if primary then at = Act(body, rec, primary, pad, at, inner) end
     if buttonRows > 0 then at = at - 10 + pad else at = at - 6 + pad - 6 end
+    -- A list's pages (the guide list): "Page 1 of 3" and two arrows at its foot.
+    local pager = data.pageActions or {}
+    if #pager > 0 then
+        local fy = math.max(at - pad + 6, (data.minHeight or 0) - pad - 30)
+        for i, action in ipairs(pager) do SmallButton(body, rec, action, pad + inner - (#pager - i + 1) * 38 + 4, fy) end
+        if data.pageText then G.Line(body, data.pageText, pad, fy + 8, inner - #pager * 38 - 8, 13, "muted") end
+        at = fy + 30 + pad
+        rec.pager = data.pageText or true
+    end
     at = math.max(at, data.minHeight or 0)
     frame:SetHeight(at)
     rec.height = at
@@ -473,17 +535,18 @@ local function Draw(self)
     panel.searchHint:SetText(tab == "guides" and not self.embedded and L["Search guides by name or zone"]
         or L["Search guides, zones, or quests"])
     local current = (tab == "home" or tab == "guides") and tab or "tools"
-    local tabX = C.GLASS_PAD + 2 + math.max(110, math.floor(tonumber((panel.brand:GetStringWidth())) or 110)) + 22
+    -- The pills sit close to the name.
+    local tabX = C.GLASS_PAD + 2 + math.floor(tonumber((panel.brand:GetStringWidth())) or 120) + 16
     for _, info in ipairs(pages) do
         local key, label = info[1], info[2]
         local button = panel.tabs[key]
         local selected = current == key and not self.embedded
         G.Style(button, label, function() C:SetTab(key) end, selected and "plainSelected" or "plain")
         button.label:SetTextColor(.93, .96, .98, 1)
-        local w = math.max(66, math.floor((tonumber((button.label:GetStringWidth())) or 40) + 30))
-        G.Place(button, panel, tabX, 14, w, 34)
+        local w = math.max(70, math.floor((tonumber((button.label:GetStringWidth())) or 40) + 34))
+        G.Place(button, panel, tabX, 13, w, 36)
         G.FitLabel(button)
-        tabX = tabX + w + 6
+        tabX = tabX + w + 8
     end
     layout.header = { search = panel.search:IsShown() and true or false, close = panel.close:IsShown() and true or false,
         tabs = { L["Today"], L["Guides"], L["Tools"] } }
@@ -562,8 +625,8 @@ local function Draw(self)
         y = CardAt(1, cards[1], 0, y, width, "hero") + gap
         -- Sections, the objective (the widest) and the route preview in one
         -- row that takes the room the next steps leave.
-        local left = math.floor(width * .215)
-        local right = math.floor(width * .285)
+        local left = math.floor(width * .245)
+        local right = math.floor(width * .27)
         local middle = width - left - right - gap * 2
         local rowY = y
         local function DrawRow(minH)
@@ -581,7 +644,7 @@ local function Draw(self)
         for i = 5, #cards do tail[#tail + 1] = i end
         local after = y
         for _, i in ipairs(tail) do after = after + CardAt(i, cards[i], 0, after, width, cards[i].key == "next" and "next" or "attention") + gap end
-        local slack = view - (after - gap)
+        local slack = math.floor(view - (after - gap))
         if slack > 0 then
             -- Fill the window: the row grows, the cards under it move down.
             for j = #layout.cards, 2, -1 do layout.cards[j] = nil end
@@ -595,7 +658,7 @@ local function Draw(self)
         y = CardAt(1, cards[1], 0, y, width, "guide-banner") + gap
         local left = math.floor(width * .355)
         -- The list and the preview take the rest of the window.
-        local fill = #cards == 3 and math.max(0, view - y) or 0
+        local fill = #cards == 3 and math.max(0, math.floor(view - y)) or 0
         cards[2].minHeight, cards[3].minHeight = fill, fill
         CardAt(2, cards[2], 0, y, left, "guide-list")
         CardAt(3, cards[3], left + gap, y, width - left - gap, "guide-detail")
@@ -620,7 +683,7 @@ local function Draw(self)
         end
         local rowH = Groups(0)
         y = Strips(rowY + rowH + gap)
-        local slack = view - (y - gap)
+        local slack = math.floor(view - (y - gap))
         if slack > 0 then
             for j = #layout.cards, 2, -1 do layout.cards[j] = nil end
             rowH = Groups(rowH + slack)
@@ -655,10 +718,20 @@ function C.GlassSize(screenW, screenH, scale)
     return math.min(C.GLASS_MAX_W, screenW / scale - 30), math.min(C.GLASS_MAX_H, screenH / scale - 35)
 end
 
+-- Its scale: the Window size setting, then up to C.GLASS_GROW larger as far
+-- as the screen has room for the whole window (type and padding grow with
+-- it). A screen without the room keeps the setting's scale and the window
+-- gets smaller instead (C.GlassSize). Pure.
+function C.GlassScale(screenW, screenH, wanted)
+    local scale = C.ScaleFor(screenW, screenH, wanted)
+    local room = math.min((screenW - 30) / C.GLASS_MAX_W, (screenH - 35) / C.GLASS_MAX_H)
+    return math.max(scale, math.min(scale * C.GLASS_GROW, room))
+end
+
 function C:Fit()
     if not panel then return end
     local sw, sh = UIParent:GetWidth(), UIParent:GetHeight()
-    local scale = C.ScaleFor(sw, sh, U.Setting("conceptAScale"))
+    local scale = C.GlassScale(sw, sh, U.Setting("conceptAScale"))
     panel:SetScale(scale)
     panel:SetSize(C.GlassSize(sw, sh, scale))
 end

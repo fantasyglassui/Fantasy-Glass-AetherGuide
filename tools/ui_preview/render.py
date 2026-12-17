@@ -168,9 +168,38 @@ def disc(w, h, rgba):
     return img
 
 
+def apply_masks(layer, x, y, masks):
+    """Cut a texture by its mask textures, as the game does: each mask's
+    alpha over the mask's rect, its edge pixels carried on outside it
+    (CLAMP) or nothing outside it (CLAMPTOBLACKADDITIVE); masks multiply."""
+    import numpy as np
+    w, h = layer.size
+    alpha = np.asarray(layer.split()[3], dtype=np.float32) / 255.0
+    for m in masks:
+        img = texture(m.get("texture", ""))
+        if img is None:
+            continue
+        mx, my, mw, mh = m["rect"]
+        mw, mh = max(1, int(round(mw))), max(1, int(round(mh)))
+        a = np.asarray(img.split()[3].resize((mw, mh), Image.BILINEAR), dtype=np.float32) / 255.0
+        xs = np.arange(w) + int(round(x)) - int(round(mx))
+        ys = np.arange(h) + int(round(y)) - int(round(my))
+        if str(m.get("wrap", "CLAMP")).upper() == "CLAMP":
+            cut = a[np.clip(ys, 0, mh - 1)[:, None], np.clip(xs, 0, mw - 1)[None, :]]
+        else:
+            inside = ((ys >= 0) & (ys < mh))[:, None] & ((xs >= 0) & (xs < mw))[None, :]
+            cut = np.where(inside, a[np.clip(ys, 0, mh - 1)[:, None], np.clip(xs, 0, mw - 1)[None, :]], 0.0)
+        alpha = alpha * cut
+    r, g, b, _ = layer.split()
+    return Image.merge("RGBA", (r, g, b, Image.fromarray((alpha * 255).astype("uint8"), "L")))
+
+
 def draw_item(canvas, item, fontpath=None):
     x, y, w, h = item["rect"]
-    iw, ih = max(1, int(round(w))), max(1, int(round(h)))
+    # Edges rounded where they are, so pieces that meet (a nine-slice at a
+    # scale that isn't whole) leave no seam between them.
+    iw = max(1, int(x + w + 0.5) - int(x + 0.5))
+    ih = max(1, int(y + h + 0.5) - int(y + 0.5))
     alpha = float(item.get("alpha", 1))
     clip = item.get("clip")
     # A region is also cut to its own rect (text spilling out of a button shows as cut).
@@ -204,6 +233,8 @@ def draw_item(canvas, item, fontpath=None):
                 layer = Image.new("RGBA", (iw, ih), tuple(int(max(0, min(1, k)) * 255) for k in v[:3]) + (int(255 * (v[3] if len(v) > 3 else 1) * alpha),))
             else:
                 layer = fade(placeholder(iw, ih, os.path.basename(path.replace("\\", "/"))), alpha)
+        if item.get("masks"):
+            layer = apply_masks(layer, x, y, item["masks"])
         paste(canvas, layer, x, y, clip or own)
         return
     # Text

@@ -72,6 +72,24 @@ end
 
 local function Tone(tone) return tones[tone or "white"] or tones.white end
 
+-- A small heading in capitals ("CURRENT OBJECTIVE"), as the design targets
+-- have them. Only where capitals are a thing and string.upper is safe:
+-- ASCII letters and the accented Latin ones (U+00E0-U+00FE but the
+-- division sign, and oe), so French, German, Spanish and Portuguese come
+-- out whole. Russian, Korean and Chinese keep their words as they are.
+G.KEEP_CASE = { ruRU = true, koKR = true, zhCN = true, zhTW = true }
+function G.Caps(text, locale)
+    if type(text) ~= "string" then return text end
+    locale = locale or (E.TextLocale and E:TextLocale()) or (GetLocale and GetLocale()) or "enUS"
+    if G.KEEP_CASE[locale] then return text end
+    text = text:gsub("[a-z]+", string.upper)
+    text = text:gsub("\195([\160-\190])", function(b)
+        if b == "\183" then return nil end
+        return "\195" .. string.char(b:byte() - 32)
+    end)
+    return (text:gsub("\197\147", "\197\146"))
+end
+
 function G.Text(parent, size, tone, weight)
     local text = parent:CreateFontString(nil, "OVERLAY")
     G.SetFont(text, size or 13, weight)
@@ -220,6 +238,62 @@ function G.HidePill(text)
     for _, t in ipairs(text and text.glassPill or {}) do t:Hide() end
 end
 
+-- A glyph in the middle of a button (a star, the filter funnel) instead of
+-- words; the button's tip says what it does. G.Style hides it again, so a
+-- pooled button taken for words never shows an old glyph.
+function G.Glyph(button, name, size, r, g, b, a)
+    if not button.glyph then
+        button.glyph = button:CreateTexture(nil, "ARTWORK", nil, 2)
+        button.glyph:SetPoint("CENTER", 0, 0)
+    end
+    button.glyph:SetSize(size or 16, size or 16)
+    G.SetIcon(button.glyph, name, r, g, b, a)
+    button.glyph:Show()
+    return button.glyph
+end
+
+-- The add-on's own glyphs (Art/GlassIcons, 128 x 32, white, tinted here).
+G.ICONS = { star = 0, starFilled = 1, filter = 2, more = 3 }
+function G.SetIcon(texture, name, r, g, b, a)
+    local cell = G.ICONS[name] or 0
+    texture:SetTexture("Interface\\AddOns\\AetherGuide\\Art\\GlassIcons")
+    texture:SetTexCoord(cell / 4, (cell + 1) / 4, 0, 1)
+    texture:SetVertexColor(r or 1, g or 1, b or 1, a or 1)
+end
+
+-- Rounded corners on a picture: four corner masks (Art/GlassMask*), each
+-- opaque but for its corner and clamped at its edges, so it cuts only that
+-- corner of the picture whatever its size. Made once per picture and kept;
+-- a client without mask textures keeps the square corners. owner: the
+-- frame the texture is on (its parent by default). Changes no
+-- size or place. Returns true when the corners are rounded.
+G.MASK_CUT = 24 / 32 -- the share of a mask's side its corner cut takes
+function G.RoundCorners(texture, radius, owner)
+    if not texture then return false end
+    owner = owner or (texture.GetParent and texture:GetParent())
+    if not texture.glassMasks then
+        if not (owner and owner.CreateMaskTexture and texture.AddMaskTexture) then return false end
+        local masks = {}
+        for _, corner in ipairs({ "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }) do
+            local ok, mask = pcall(owner.CreateMaskTexture, owner)
+            if not ok or not mask then return false end
+            local file = (corner:find("TOP") and "T" or "B") .. (corner:find("LEFT") and "L" or "R")
+            mask:SetTexture("Interface\\AddOns\\AetherGuide\\Art\\GlassMask" .. file, "CLAMP", "CLAMP")
+            mask.glassFile = "GlassMask" .. file
+            mask:SetPoint(corner, texture, corner, 0, 0)
+            masks[#masks + 1] = mask
+        end
+        for _, mask in ipairs(masks) do texture:AddMaskTexture(mask) end
+        texture.glassMasks = masks
+    end
+    local side = math.floor((radius or 10) / G.MASK_CUT + 0.5)
+    if texture.glassRadius ~= side then
+        for _, mask in ipairs(texture.glassMasks) do mask:SetSize(side, side) end
+        texture.glassRadius = side
+    end
+    return true
+end
+
 -- The rounded slices on a frame made elsewhere (an edit box).
 function G.Skin(frame, state, opacity, corner)
     frame.glass = frame.glass or Slice(frame, "BACKGROUND", corner or 8)
@@ -260,7 +334,8 @@ local KINDS = {
     primary = { G.STATE.primary, 1 },
     button = { G.STATE.button, .92 },
     tab = { G.STATE.button, .80 },
-    tabSelected = { G.STATE.tab, 1 },
+    -- The tab you're on is filled in the blue, as the design's Leveling pill.
+    tabSelected = { G.STATE.primary, 1 },
     plain = { nil, 0 },
     plainSelected = { G.STATE.tab, 1 },
     row = { G.STATE.row, .90 },
@@ -274,6 +349,7 @@ G.KINDS = KINDS
 -- The words, the job and the look of a button. kind: see above.
 function G.Style(button, label, run, kind, tip)
     kind = KINDS[kind] and kind or "button"
+    if button.glyph then button.glyph:Hide() end
     button.label:SetText(label)
     button.tip, button.run, button.kind = tip or label, run, kind
     local look = KINDS[kind]
@@ -412,9 +488,13 @@ end
 
 -- Directory entries keep their secondary text inside the click target.
 -- timeline: a section on the guide's timeline (a dot on a line, no box).
+-- row.wrap with a picture (the Modern Glass guide list): a roomy row, a
+-- larger picture, the whole name on up to two lines and the status under it.
+G.ROOMY_ROW = { min = 72, picture = { 58, 52 }, title = 16, status = 14 }
 function G.DirectoryRow(parent, row, x, y, width, timeline, before, after, tall)
     local button = G.Take(parent, "directory")
     local thumbnail = not timeline and row.artwork and E.ConceptA:ArtOn()
+    local roomy = row.wrap and thumbnail and true or false
     local height = timeline and (row.subtitle and 46 or 30) or thumbnail and 54 or row.subtitle and 44 or 34
     if tall and tall > height then height = math.floor(tall) end
     if not button.subtitle then
@@ -430,29 +510,89 @@ function G.DirectoryRow(parent, row, x, y, width, timeline, before, after, tall)
     G.Style(button, row.label, row.run, kind, tip)
     button.subtitle:SetText(row.subtitle or "")
     button.subtitle:SetShown(row.subtitle ~= nil)
-    local inset = timeline and 26 or thumbnail and 62 or 38
+    local inset = timeline and 26 or roomy and (G.ROOMY_ROW.picture[1] + 22) or thumbnail and 62 or 38
     local titleY = row.subtitle and 10 or 0
     if timeline then titleY = height / 2 - 14 end
     button.label:ClearAllPoints()
-    button.label:SetPoint("LEFT", inset, titleY)
-    button.label:SetPoint("RIGHT", -9, titleY)
-    G.SetFont(button.label, 14, "bold")
-    button.subtitle:ClearAllPoints()
-    local subY = timeline and (height / 2 - 33) or -10
-    button.subtitle:SetPoint("LEFT", inset, subY)
-    button.subtitle:SetPoint("RIGHT", -9, subY)
+    if timeline then
+        -- A section: its name (on two lines when it needs them, never cut
+        -- mid-word), its state under it, the dot by the name's first line.
+        local textW = width - inset - 6
+        G.SetFont(button.label, 15, "bold")
+        G.SetFont(button.subtitle, 14)
+        button.label:SetWordWrap(true)
+        if button.label.SetMaxLines then button.label:SetMaxLines(2) end
+        button.label:SetJustifyV("TOP")
+        button.label:SetWidth(textW)
+        local lineH = 18
+        local measured = G.TextHeight(button.label, row.label, textW, 15)
+        local lines = measured > 15 * 1.7 and 2 or 1
+        button.label:SetPoint("TOPLEFT", inset, -2)
+        button.label:SetHeight(lines * lineH)
+        button.subtitle:ClearAllPoints()
+        button.subtitle:SetPoint("TOPLEFT", inset, -(2 + lines * lineH + 3))
+        button.subtitle:SetPoint("RIGHT", -6, 0)
+        button.subtitle:SetHeight(row.subtitle and 17 or 1)
+        height = math.max(height, 2 + lines * lineH + (row.subtitle and 20 or 0) + 9)
+        button.glassRoomy = true
+    elseif roomy then
+        -- The name wraps (never cut mid-word with "..."), at most two lines.
+        local R = G.ROOMY_ROW
+        local textW = width - inset - 12
+        G.SetFont(button.label, R.title, "bold")
+        G.SetFont(button.subtitle, R.status)
+        button.label:SetWordWrap(true)
+        if button.label.SetMaxLines then button.label:SetMaxLines(2) end
+        button.label:SetJustifyV("TOP")
+        button.label:SetWidth(textW)
+        local lineH = math.floor(R.title * 1.2 + 0.5)
+        local measured = G.TextHeight(button.label, row.label, textW, R.title)
+        local lines = measured > R.title * 1.7 and 2 or 1
+        local statusH = row.subtitle and (R.status + 6) or 0
+        local content = lines * lineH + statusH
+        height = math.max(R.min, content + 26)
+        local top = math.floor((height - content) / 2)
+        button.label:SetPoint("TOPLEFT", inset, -top)
+        button.label:SetHeight(lines * lineH)
+        button.subtitle:ClearAllPoints()
+        button.subtitle:SetPoint("TOPLEFT", inset, -(top + lines * lineH + 6))
+        button.subtitle:SetPoint("RIGHT", -12, 0)
+        button.subtitle:SetHeight(R.status + 2)
+        button.glassRoomy = true
+    else
+        if button.glassRoomy then
+            button.label:SetWordWrap(false)
+            if button.label.SetMaxLines then button.label:SetMaxLines(1) end
+            button.label:SetJustifyV("MIDDLE")
+            button.label:SetHeight(0)
+            button.subtitle:SetHeight(0)
+            G.SetFont(button.subtitle, 13)
+            button.glassRoomy = nil
+        end
+        button.label:SetPoint("LEFT", inset, titleY)
+        button.label:SetPoint("RIGHT", -9, titleY)
+        G.SetFont(button.label, timeline and 16 or 14, "bold")
+        G.SetFont(button.subtitle, timeline and 14 or 13)
+        button.subtitle:ClearAllPoints()
+        local subY = timeline and (height / 2 - 36) or -10
+        button.subtitle:SetPoint("LEFT", inset, subY)
+        button.subtitle:SetPoint("RIGHT", -9, subY)
+    end
     button.icon:ClearAllPoints()
     if timeline then
         local state = row.sectionState or 0
         button.icon:SetSize(14, 14)
-        button.icon:SetPoint("TOPLEFT", 3, -(row.subtitle and 6 or 8))
+        button.icon:SetPoint("TOPLEFT", 3, -5)
         button.icon:SetTexture("Interface\\AddOns\\AetherGuide\\Art\\GlassTimeline")
         button.icon:SetTexCoord(state / 4, (state + 1) / 4, 0, 1)
     elseif thumbnail then
-        button.icon:SetSize(46, 42)
-        button.icon:SetPoint("LEFT", 7, 0)
+        local pw, ph = 46, 42
+        if roomy then pw, ph = G.ROOMY_ROW.picture[1], G.ROOMY_ROW.picture[2] end
+        button.icon:SetSize(pw, ph)
+        button.icon:SetPoint("LEFT", roomy and 10 or 7, 0)
         button.icon:SetTexture("Interface\\AddOns\\AetherGuide\\Art\\" .. row.artwork)
-        button.icon:SetTexCoord(.62, .86, .1, .9)
+        button.icon:SetTexCoord(.60, .88, .08, .92)
+        if roomy then G.RoundCorners(button.icon, 5, button) end
     else
         button.icon:SetSize(18, 18)
         button.icon:SetPoint("LEFT", 10, 0)
@@ -476,7 +616,7 @@ function G.DirectoryRow(parent, row, x, y, width, timeline, before, after, tall)
         button.railBelow:SetShown(timeline and after == true)
     end
     G.Place(button, parent, x, y, width, height)
-    return y + height + (timeline and 0 or 6)
+    return y + height + (timeline and 0 or (roomy and 10 or 6))
 end
 
 function G.Progress(parent, value, x, y, width)

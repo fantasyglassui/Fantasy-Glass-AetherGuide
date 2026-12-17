@@ -57,7 +57,19 @@ for _, k in ipairs({
     -- flight or Hearthstone step lands on, a bind that must be near the step's inn,
     -- and an entrance the arrow can't route to.
     "arrivalMapId", "bindNearStep", "manualEntrance",
+    -- The name of the part of the guide this step starts (a place: "Goldshire");
+    -- it runs until the next step with a section (Modern Glass's Guide sections).
+    "section",
 }) do GF.STEP_FIELDS[k] = true end
+GF.SECTION_MAX, GF.DESCRIPTION_MAX = 40, 200
+
+-- A short text: a string with something in it, at most max letters (UTF-8
+-- letters, not bytes, so a translated name counts as it reads). Pure.
+function GF.ShortText(v, max)
+    if type(v) ~= "string" or not v:match("%S") then return false end
+    local letters = select(2, v:gsub("[^\128-\191]", ""))
+    return letters <= max
+end
 
 GF.GUIDE_FIELDS = {}
 for _, k in ipairs({
@@ -156,6 +168,9 @@ local function SoftChecks(guide, report)
     if guide.campaignLevelGoal ~= nil and not WholeNumber(guide.campaignLevelGoal, 2, 60) then
         Add(report, 2, nil, "campaignLevelGoal", L["campaignLevelGoal is a level from 2 to 60."])
     end
+    if guide.description ~= nil and not GF.ShortText(guide.description, GF.DESCRIPTION_MAX) then
+        Add(report, 2, nil, "description", (L["description is a short text of at most %d letters."]):format(GF.DESCRIPTION_MAX))
+    end
     if guide.nextGuideId ~= nil and guide.nextGuideId == guide.id then
         Add(report, 2, nil, "nextGuideId", L["The guide names itself as the next guide."])
     end
@@ -183,6 +198,9 @@ local function SoftChecks(guide, report)
             end
             if s.manualEntrance ~= nil and type(s.manualEntrance) ~= "boolean" then
                 Add(report, 2, i, "manualEntrance", L["manualEntrance is true or false."])
+            end
+            if s.section ~= nil and not GF.ShortText(s.section, GF.SECTION_MAX) then
+                Add(report, 2, i, "section", (L["section is the name of a place, at most %d letters."]):format(GF.SECTION_MAX))
             end
             if s.class ~= nil then
                 for _, c in ipairs(List(s.class)) do

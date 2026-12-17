@@ -14779,3 +14779,14 @@ AetherGuide:RegisterLocale("koKR", {
     ["bindNearStep only counts on a HEARTH step with hearth = \"SET\"."] = "bindNearStep은 hearth = \"SET\"인 HEARTH 단계에서만 쓰입니다.",
     ["manualEntrance is true or false."] = "manualEntrance는 true 또는 false입니다.",
 })
+
+-- Modern Glass: closer to the mocks (arrow above the tracker, More, guide sections)
+AetherGuide:RegisterLocale("koKR", {
+    ["Arrow above the tracker"] = "추적기 위에 화살표",
+    ["With the Modern Glass tracker, the arrow and the distance sit just above it and move with it. Off: the arrow has its own window you can drag anywhere."] = "Modern Glass 추적기를 쓰면 화살표와 거리가 추적기 바로 위에 붙어 함께 움직입니다. 끄면 화살표가 따로 창을 가지며 원하는 곳으로 끌어 옮길 수 있습니다.",
+    ["It sits above the tracker and moves with it. Turn off Arrow above the tracker to move it on its own."] = "추적기 위에 붙어 함께 움직입니다. 따로 옮기려면 '추적기 위에 화살표'를 끄세요.",
+    ["the arrow sits above the tracker: drag the tracker to move both, or turn off Arrow above the tracker."] = "화살표가 추적기 위에 붙어 있습니다. 추적기를 끌어 둘 다 옮기거나 '추적기 위에 화살표'를 끄세요.",
+    ["More tools and your pinned commands"] = "다른 도구와 고정한 명령",
+    ["description is a short text of at most %d letters."] = "description은 최대 %d자의 짧은 글입니다.",
+    ["section is the name of a place, at most %d letters."] = "section은 장소 이름이며 최대 %d자입니다.",
+})

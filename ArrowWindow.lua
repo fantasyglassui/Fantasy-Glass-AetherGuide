@@ -330,6 +330,20 @@ Engine:RegisterSetting({
     onChange = function() AW:ApplyTheme() end,
 })
 
+-- Arrow above the tracker (Modern Glass): the arrow and the distance sit
+-- just above the Glass tracker, as the design has them, and move with it.
+-- Off: the arrow's own window, dragged anywhere (its lock and saved place
+-- count again). GlassTracker.lua says when it docks (AW:Dock).
+Engine:RegisterSetting({
+    key = "glassArrowAbove", section = "map", default = true,
+    label = L["Arrow above the tracker"],
+    tooltip = L["With the Modern Glass tracker, the arrow and the distance sit just above it and move with it. Off: the arrow has its own window you can drag anywhere."],
+    onChange = function()
+        local C = Engine.ConceptA
+        if C and C.DockArrow then C:DockArrow() else AW:Dock(nil) end
+    end,
+})
+
 function Engine:SetArrowLocked(locked)
     self:SetSetting("arrowLocked", locked and true or false)
 end
@@ -359,13 +373,51 @@ function AW:Restore()
         AetherGuideDB.arrowNext = false
     end
     if f.SetScale then f:SetScale(self:Scale()) end
+    self:Place()
+    self:ApplyTheme()
+    self:ApplyNext()
+end
+
+-- Its place: above the docked tracker, else where you left it. The docked
+-- place is worked out and set against the screen (never anchored to the
+-- tracker, so the quest item button beside the arrow stays free of the
+-- tracker's frames), and only out of combat: the tracker can't move in a
+-- fight, so the arrow is already where it belongs.
+AW.DOCK_GAP = 6
+function AW:Place()
+    if InCombatLockdown and Engine.Plain(InCombatLockdown()) == true then
+        Engine:OutOfCombat("arrowPlace", function() AW:Place() end)
+        return
+    end
+    local dock = self.dock
+    local left, top, width = dock and dock:GetLeft(), dock and dock:GetTop(), dock and dock:GetWidth()
+    if dock and left and top and width then
+        local ds = dock:GetEffectiveScale() or 1
+        local fs = f:GetEffectiveScale() or 1
+        local x = (left + width / 2) * ds / fs
+        local y = top * ds / fs + self.DOCK_GAP
+        f:ClearAllPoints()
+        f:SetPoint("BOTTOM", UIParent, "BOTTOMLEFT", x, y)
+        self.dockedAt = { x, y }
+        return
+    end
+    self.dockedAt = nil
     local p = AetherGuideDB and AetherGuideDB.arrowPoint
     if type(p) ~= "table" or #p ~= 5 then p = DEFAULT_POINT end
     f:ClearAllPoints()
     f:SetPoint(p[1], UIParent, p[3], p[4], p[5])
-    self:ApplyTheme()
-    self:ApplyNext()
 end
+
+-- Dock the arrow above target (a frame), or nil for its own window.
+function AW:Dock(target)
+    if self.dock == target and (target == nil) == (self.dockedAt == nil) then
+        if target then self:Place() end
+        return
+    end
+    self.dock = target
+    self:Place()
+end
+function AW:Docked() return self.dock ~= nil end
 
 function Engine:ResetArrowPosition()
     if AetherGuideDB then AetherGuideDB.arrowPoint = nil end
@@ -382,15 +434,19 @@ local function Tip(self)
         local confidence = Engine.Wayfinding:ConfidenceShort()
         if confidence then GameTooltip:AddLine(confidence, .76, .8, .9, true) end
     end
-    GameTooltip:AddLine(AW:Locked() and L["Locked. Right-click to unlock it so you can move it."]
-        or L["Drag to move it. Right-click to lock it in place."], 1, 1, 1, true)
+    if AW:Docked() then
+        GameTooltip:AddLine(L["It sits above the tracker and moves with it. Turn off Arrow above the tracker to move it on its own."], 1, 1, 1, true)
+    else
+        GameTooltip:AddLine(AW:Locked() and L["Locked. Right-click to unlock it so you can move it."]
+            or L["Drag to move it. Right-click to lock it in place."], 1, 1, 1, true)
+    end
     GameTooltip:Show()
 end
 
 local function Say(text) AetherGuide.Out(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 f:SetScript("OnDragStart", function(self)
-    if AW:Locked() or (InCombatLockdown and InCombatLockdown()) then return end
+    if AW:Docked() or AW:Locked() or (InCombatLockdown and InCombatLockdown()) then return end
     self:StartMoving()
     AW.dragging = true
 end)
@@ -404,6 +460,10 @@ f:SetScript("OnEnter", Tip)
 f:SetScript("OnLeave", function() GameTooltip:Hide() end)
 f:SetScript("OnMouseUp", function(self, button)
     if button ~= "RightButton" then return end
+    if AW:Docked() then
+        Say(L["the arrow sits above the tracker: drag the tracker to move both, or turn off Arrow above the tracker."])
+        return
+    end
     Engine:SetArrowLocked(not AW:Locked())
     Say(AW:Locked() and L["arrow locked."] or L["arrow unlocked: drag it where you want it."])
     if GameTooltip:IsOwned(self) then Tip(self) end

@@ -14779,3 +14779,14 @@ AetherGuide:RegisterLocale("zhTW", {
     ["bindNearStep only counts on a HEARTH step with hearth = \"SET\"."] = "bindNearStep 只對 hearth = \"SET\" 的 HEARTH 步驟有效。",
     ["manualEntrance is true or false."] = "manualEntrance 為 true 或 false。",
 })
+
+-- Modern Glass: closer to the mocks (arrow above the tracker, More, guide sections)
+AetherGuide:RegisterLocale("zhTW", {
+    ["Arrow above the tracker"] = "箭頭位於追蹤器上方",
+    ["With the Modern Glass tracker, the arrow and the distance sit just above it and move with it. Off: the arrow has its own window you can drag anywhere."] = "使用Modern Glass追蹤器時，箭頭和距離位於追蹤器正上方並隨之移動。關閉：箭頭有自己的視窗，可以拖到任何地方。",
+    ["It sits above the tracker and moves with it. Turn off Arrow above the tracker to move it on its own."] = "它位於追蹤器上方並隨之移動。關閉「箭頭位於追蹤器上方」即可單獨移動它。",
+    ["the arrow sits above the tracker: drag the tracker to move both, or turn off Arrow above the tracker."] = "箭頭位於追蹤器上方：拖動追蹤器可同時移動兩者，或關閉「箭頭位於追蹤器上方」。",
+    ["More tools and your pinned commands"] = "更多工具和你釘選的指令",
+    ["description is a short text of at most %d letters."] = "description 是最多 %d 個字的簡短文字。",
+    ["section is the name of a place, at most %d letters."] = "section 是地點名稱，最多 %d 個字。",
+})

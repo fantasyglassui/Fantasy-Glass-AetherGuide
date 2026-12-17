@@ -14779,3 +14779,14 @@ AetherGuide:RegisterLocale("ruRU", {
     ["bindNearStep only counts on a HEARTH step with hearth = \"SET\"."] = "bindNearStep действует только на шаге HEARTH с hearth = \"SET\".",
     ["manualEntrance is true or false."] = "manualEntrance — это true или false.",
 })
+
+-- Modern Glass: closer to the mocks (arrow above the tracker, More, guide sections)
+AetherGuide:RegisterLocale("ruRU", {
+    ["Arrow above the tracker"] = "Стрелка над трекером",
+    ["With the Modern Glass tracker, the arrow and the distance sit just above it and move with it. Off: the arrow has its own window you can drag anywhere."] = "С трекером Modern Glass стрелка и расстояние находятся прямо над ним и перемещаются вместе с ним. Выкл.: у стрелки своё окно, которое можно перетащить куда угодно.",
+    ["It sits above the tracker and moves with it. Turn off Arrow above the tracker to move it on its own."] = "Она находится над трекером и перемещается вместе с ним. Отключите «Стрелка над трекером», чтобы двигать её отдельно.",
+    ["the arrow sits above the tracker: drag the tracker to move both, or turn off Arrow above the tracker."] = "стрелка находится над трекером: перетащите трекер, чтобы сдвинуть оба, или отключите «Стрелка над трекером».",
+    ["More tools and your pinned commands"] = "Другие инструменты и ваши закреплённые команды",
+    ["description is a short text of at most %d letters."] = "description — короткий текст не длиннее %d символов.",
+    ["section is the name of a place, at most %d letters."] = "section — название места, не длиннее %d символов.",
+})

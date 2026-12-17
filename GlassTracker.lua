@@ -86,7 +86,10 @@ function C.TrackerNote(text, step, npc)
     quest = type(quest) == "string" and quest ~= "" and quest or nil
     for line in (text .. "\n"):gmatch("(.-)\n") do
         local plain = line:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("^%s+", ""):gsub("%s+$", "")
-        local repeats = npc and quest and plain:find(npc, 1, true) and plain:find(quest, 1, true)
+        -- The NPC's name as shown (no quotes) against the note's, quotes or not.
+        local bare = C.PlainNpcName and C.PlainNpcName(plain) or plain
+        local who = npc and C.PlainNpcName and C.PlainNpcName(npc) or npc
+        local repeats = who and quest and bare:find(who, 1, true) and bare:find(quest, 1, true)
         if plain ~= "" and not repeats then return plain end
     end
     return nil
@@ -108,14 +111,28 @@ local function TrackerOpacity()
     return .96
 end
 
-C.GLASS_TRACKER_W = 410
-C.GLASS_TRACKER_TOP, C.GLASS_TRACKER_FOOT = 54, 74
+C.GLASS_TRACKER_W = 450
+-- The footer's widths: Back, Skip, Undo Skip (Next takes the rest).
+C.GLASS_TRACKER_FOOTER = { 70, 70, 112 }
+C.GLASS_TRACKER_TOP, C.GLASS_TRACKER_FOOT = 58, 94
+
+-- The arrow just above the tracker (the "Arrow above the tracker" setting,
+-- on by default): while the Glass tracker shows, else the arrow's own window.
+function C:ArrowAboveTracker()
+    return active == true and tracker ~= nil and tracker:IsShown() and E:GetSetting("glassArrowAbove") ~= false
+        and not (E.ArrowWindow and E.ArrowWindow:ArrowOnly())
+end
+function C:DockArrow()
+    local AW = E.ArrowWindow
+    if not (AW and AW.Dock) then return end
+    AW:Dock(self:ArrowAboveTracker() and tracker or nil)
+end
 
 local function Draw()
     if not tracker then return end
     local visible = active and host:IsShown() and (not E.ArrowWindow or not E.ArrowWindow:ArrowOnly())
     tracker:SetShown(visible)
-    if not visible then return end
+    if not visible then C:DockArrow(); return end
     local step, index, guide = C:Active()
     if lastStep ~= step then
         scroll:SetVerticalScroll(0)
@@ -138,15 +155,15 @@ local function Draw()
         if location == "" then location = nil end
     end
     local header = location or (guide and guide.title) or L["Select a Guide..."]
-    G.SetFont(headerText, 14, "bold", true)
+    G.SetFont(headerText, 15, "bold", true)
     headerText:SetText(header)
     record.header = header
     -- The objective in the strongest type, then who it's with, then one note.
-    local title = step and C.Describe(step) or guide and L["Route complete"] or L["No active guide selected."]
-    y = G.Line(body, title, 0, y, width, 23, "white", "bold", true, 10)
+    local title = step and C.GlassDescribe(step) or guide and L["Route complete"] or L["No active guide selected."]
+    y = G.Line(body, title, 0, y, width, 25, "white", "bold", true, 12)
     record.title = title
     local npc = step and C.StepNpc and C.StepNpc(step, false)
-    if npc then y = G.Line(body, npc, 0, y, width, 16, "white", nil, true, 6) end
+    if npc then y = G.Line(body, npc, 0, y, width, 18, "white", nil, true, 7) end
     record.npc = npc
     local instructions = snap and snap.primary
     if not instructions or instructions == "" then
@@ -154,14 +171,14 @@ local function Draw()
     end
     local note = C.TrackerNote(instructions, step, npc)
     if note and note ~= title then
-        y = G.Line(body, note, 0, y, width, 14, "muted", nil, true, 6)
+        y = G.Line(body, note, 0, y, width, 15, "muted", nil, true, 6)
         record.note = note
     end
     -- Warnings: one box for each risk.
     if snap then
         local lines = C.TrackerWarnings(step, snap.critical, snap.criticalProviders)
         for _, warning in ipairs(lines) do
-            y = G.Warning(body, warning, 0, y + 8, width, 14, true) + 2
+            y = G.Warning(body, warning, 0, y + 10, width, 15, true) + 2
             record.warnings[#record.warnings + 1] = warning
         end
     end
@@ -187,10 +204,11 @@ local function Draw()
     -- Up next: one step.
     local steps = step and C:Steps(guide, index + 1, C.TRACKER_NEXT) or {}
     if #steps > 0 then
-        y = G.Line(body, L["Up next"], 0, y + 12, width, 12, "label", "bold", true, 6)
+        y = G.Line(body, G.Caps(L["Up next"]), 0, y + 14, width, 13, "label", "bold", true, 7)
+        record.upNext = G.Caps(L["Up next"])
         for i = 1, #steps do
-            local text = C.Describe(steps[i].step)
-            y = G.Line(body, text, 0, y, width, 14, "white", nil, true, 4)
+            local text = C.GlassDescribe(steps[i].step)
+            y = G.Line(body, text, 0, y, width, 15, "white", nil, true, 4)
             record.next[#record.next + 1] = text
         end
     end
@@ -199,6 +217,8 @@ local function Draw()
     local screenRoom = math.max(170, math.min(600, ((tracker:GetTop() or UIParent:GetHeight()) - 12)))
     tracker:SetHeight(math.min(y + chrome, screenRoom))
     record.height = y + chrome
+    C:DockArrow()
+    record.arrowAbove = C:ArrowAboveTracker()
     scroll:SetVerticalScroll(math.min(scroll:GetVerticalScroll() or 0, scroll:GetVerticalScrollRange() or 0))
 end
 C.TRACKER_NEXT = 1
@@ -284,15 +304,15 @@ E:RegisterCallback("ENGINE_READY", function()
     end)
     -- Settings, as a word: the tracker's own section of the settings.
     local settings = G.Button(tracker)
-    settings:SetSize(92, 30)
-    settings:SetPoint("TOPRIGHT", -14, -12)
+    settings:SetSize(100, 32)
+    settings:SetPoint("TOPRIGHT", -16, -13)
     G.Style(settings, L["Settings"], function() E:ShowSettingsSection("display") end, "button")
-    G.SetFont(settings.label, 13, "bold")
+    G.SetFont(settings.label, 14, "bold")
     G.FitLabel(settings)
     tracker.settings = settings
     headerText = G.Text(tracker, 14, "muted", "bold")
-    headerText:SetPoint("LEFT", tracker, "TOPLEFT", 18, -27)
-    headerText:SetPoint("RIGHT", tracker, "TOPRIGHT", -116, -27)
+    headerText:SetPoint("LEFT", tracker, "TOPLEFT", 18, -29)
+    headerText:SetPoint("RIGHT", tracker, "TOPRIGHT", -126, -29)
     headerText:SetJustifyV("MIDDLE")
     headerText:SetWordWrap(false)
 
@@ -305,19 +325,21 @@ E:RegisterCallback("ENGINE_READY", function()
         { L["Undo Skip"], "undoSkipButton" },
         { L["Next"], "nextButton" },
     }
-    -- Back, Skip, Undo Skip and Next: their full words, Next the one blue button.
+    -- Back, Skip, Undo Skip and Next: their full words, Next the one blue
+    -- button and the widest, Back and Skip the narrowest (the design's).
     local gap = 8
-    local widths = { 74, 64, 108, 0 }
+    local widths = {}
+    for i, w in ipairs(C.GLASS_TRACKER_FOOTER) do widths[i] = w end
     widths[4] = C.GLASS_TRACKER_W - 36 - gap * 3 - widths[1] - widths[2] - widths[3]
     local x = 18
     C.glassTrackerButtons = {}
     for i, action in ipairs(actions) do
         local button = G.Button(tracker)
-        button:SetSize(widths[i], 32)
-        button:SetPoint("BOTTOMLEFT", x, 16)
+        button:SetSize(widths[i], 34)
+        button:SetPoint("BOTTOMLEFT", x, 18)
         x = x + widths[i] + gap
         G.Style(button, action[1], function() Click(action[2]) end, i == #actions and "primary" or "button")
-        G.SetFont(button.label, 14, "bold")
+        G.SetFont(button.label, 15, "bold")
         G.FitLabel(button)
         C.glassTrackerButtons[i] = { label = action[1], primary = i == #actions, button = button }
     end

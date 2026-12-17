@@ -294,6 +294,18 @@ function Augment(r)
         return t
     end
     r.CreateLine = function(self, _, layer) local t = NewChild(self, "Line", layer); return t end
+    -- Mask textures: placed like any region, never drawn themselves; a
+    -- texture keeps the masks it was given (render.py cuts it by them).
+    r.CreateMaskTexture = function(self)
+        local m = UI.newRegion("MaskTexture", self)
+        Augment(m)
+        m.SetTexture = function(mask, path, wrapH, wrapV) mask.tex = path; mask.wrap = { wrapH, wrapV } end
+        return m
+    end
+    r.AddMaskTexture = function(self, m) self.masks = self.masks or {}; self.masks[#self.masks + 1] = m end
+    r.RemoveMaskTexture = function(self, m)
+        for i, x in ipairs(self.masks or {}) do if x == m then table.remove(self.masks, i); break end end
+    end
     r.SetStartPoint = function(self, p, rel, x, y) self.lineStart = { p, rel, x, y } end
     r.SetEndPoint = function(self, p, rel, x, y) self.lineEnd = { p, rel, x, y } end
     r.SetThickness = function(self, t) self.thickness = t end
@@ -474,6 +486,14 @@ local function Dump(roots)
                         elseif c.tex then item.texture = tostring(c.tex) end
                         item.coords = c.coords
                         item.vertex = c.vertex
+                        for _, m in ipairs(c.masks or {}) do
+                            local mr = Rect(m)
+                            if mr and m.tex then
+                                item.masks = item.masks or {}
+                                item.masks[#item.masks + 1] = { rect = { mr.l, mr.t, mr.r - mr.l, mr.b - mr.t },
+                                    texture = tostring(m.tex), wrap = m.wrap and m.wrap[1] or "CLAMP" }
+                            end
+                        end
                         if item.color or item.texture then Add(item) end
                     else
                         local text, code = Plain(c.text or "")
