@@ -1567,10 +1567,19 @@ function C:GlassToday(g, i, step)
             end
         end
         local state = n == current and 1 or n < current and 2 or 0
-        sections[#sections + 1] = { label = best ~= "" and best or range,
+        sections[#sections + 1] = { label = best ~= "" and best or range, place = best, range = range,
             subtitle = best ~= "" and (states[state] .. "  ·  " .. range) or states[state],
-            selected = n == section, sectionState = state, tip = range .. "  ·  " .. states[state],
+            selected = self.sectionPreview ~= nil and n == section, sectionState = state, tip = range .. "  ·  " .. states[state],
             run = function() C.sectionPreview = target; C:Render() end }
+    end
+    -- One place for every section (a guide in one zone): the step ranges
+    -- tell them apart, the state goes under them.
+    local places = {}
+    for _, row in ipairs(sections) do places[row.place] = true end
+    if next(places) and not next(places, next(places)) then
+        for _, row in ipairs(sections) do
+            row.label, row.subtitle = row.range, states[row.sectionState]
+        end
     end
     local list = Card(L["Guide sections"], sections, {}, nil, nil, "sections", "guide")
     list.presentation = "directory"

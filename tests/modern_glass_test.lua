@@ -217,7 +217,7 @@ test("Guides: library banner, five tabs, the main campaign by level, a preview w
     assert(detail, "the preview")
     assert(cards[3].lines[1]:find(" • ", 1, true), "status under the title: " .. tostring(cards[3].lines[1]))
     eq(Primary(L), 1, "one prominent action")
-    eq(detail.actions[1].primary, true, "it comes first")
+    eq(detail.actions[#detail.actions].primary, true, "it sits at the bottom of the preview")
 end)
 
 test("Guides: Other routes lists the other leveling routes", function()
@@ -326,6 +326,104 @@ test("redrawing reuses its frames", function()
     for _, tab in ipairs({ "guides", "tools", "home" }) do C:SetTab(tab) end
     CreateFrame = create
     eq(made, 0, "no new frames once each page was drawn")
+    C:Hide()
+end)
+
+---------------------------------------------------------------------------
+-- The design targets' look (the owner's Modern Glass reference)
+---------------------------------------------------------------------------
+local G = E.GlassFrame
+
+test("Today: a guide in one zone names its sections by their steps, the state under them", function()
+    local cards = C:GlassToday(guide, 27, guide.steps[27])
+    for _, row in ipairs(cards[2].lines) do
+        assert(row.label:find("^Steps %d+"), "label: " .. tostring(row.label))
+        assert(row.subtitle == "Completed" or row.subtitle == "Current" or row.subtitle == "Upcoming", "state: " .. tostring(row.subtitle))
+    end
+    eq(cards[2].lines[3].selected, false, "the current section is not boxed: the dot says it")
+end)
+
+test("lettering: Inter where the client reads its letters, the game's font otherwise or when the file won't load", function()
+    eq(G.FontPath(), "Interface\\AddOns\\AetherGuide\\Art\\Fonts\\Inter-Regular.otf", "regular")
+    eq(G.FontPath("bold"), "Interface\\AddOns\\AetherGuide\\Art\\Fonts\\Inter-SemiBold.otf", "bold")
+    for _, name in ipairs({ "Art/Fonts/Inter-Regular.otf", "Art/Fonts/Inter-SemiBold.otf", "Art/Fonts/Inter-OFL.txt" }) do
+        local f = io.open(name, "rb"); assert(f, name); f:close()
+    end
+    local fh = assert(io.open("Art/Fonts/Inter-OFL.txt", "r"))
+    local text = fh:read("*a"); fh:close()
+    assert(text:find("The Inter Project Authors", 1, true) and text:find("SIL OPEN FONT LICENSE Version 1.1", 1, true), "licence")
+    local reads = E.Fonts.ClientReadsLatin
+    E.Fonts.ClientReadsLatin = function() return false end
+    eq(G.FontPath(), "Fonts\\FRIZQT__.TTF", "a Korean or Chinese client keeps the game's font")
+    E.Fonts.ClientReadsLatin = reads
+    local fs = UI.newRegion("FontString")
+    local set = {}
+    fs.SetFont = function(_, path) set[#set + 1] = path; return path:find("Inter", 1, true) == nil end
+    G.SetFont(fs, 13)
+    eq(set[#set], "Fonts\\FRIZQT__.TTF", "a file that won't load: the game's font")
+    eq(G.FontPath(), "Fonts\\FRIZQT__.TTF", "and from then on")
+    G.fontFailed = false
+end)
+
+test("the art atlas: sixteen 64 px cells in a 128 x 512 texture", function()
+    local fh = assert(io.open("Art/GlassSurfaces.tga", "rb"))
+    local head = fh:read(18); fh:close()
+    eq(head:byte(13) + head:byte(14) * 256, 128, "width"); eq(head:byte(15) + head:byte(16) * 256, 512, "height")
+    local l, r, t, b = G.SliceCoords(9, 1)
+    eq(l, 64 / 128, "state 9: second column"); eq(t, 64 / 512, "second row")
+    l, r, t, b = G.SliceCoords(3, 9)
+    eq(r, 48 / 128, "the corner piece"); eq(b, (3 * 64 + 48) / 512, "of the blue state")
+end)
+
+test("tracker: its note leaves out a line that only names the quest and its NPC again", function()
+    local step = { action = "TURNIN", questId = 87 }
+    local title = E.QuestTitle
+    E.QuestTitle = function() return "Goldtooth" end
+    eq(C.TrackerNote("|cffffd966Follow the arrow around cliffs and water.|r\nTurn in Goldtooth to \"Auntie\" Bernice Stonefield.", step,
+        "\"Auntie\" Bernice Stonefield"), "Follow the arrow around cliffs and water.", "the route hint")
+    eq(C.TrackerNote("Turn in Goldtooth to \"Auntie\" Bernice Stonefield.\nShe is in the farmhouse.", step, "\"Auntie\" Bernice Stonefield"),
+        "She is in the farmhouse.", "the next line that says something")
+    eq(C.TrackerNote("Turn in Goldtooth to Bernice.", step, nil), "Turn in Goldtooth to Bernice.", "no NPC line: the note stays")
+    E.QuestTitle = title
+end)
+
+test("tracker: the Tracker scale setting sizes it, and the opacity setting its glass", function()
+    E:SetSetting("conceptATrackerScale", 1.2)
+    C:ReflowTracker(); UI.runTimers(1)
+    eq(C.glassTrackerLayout.scale, 1.2, "tracker scale")
+    E:SetSetting("conceptATrackerScale", 0)
+    C:ReflowTracker(); UI.runTimers(1)
+    eq(C.glassTrackerLayout.scale, C.GlassTrackerScale(), "the look's own scale")
+    assert(C.glassTrackerLayout.scale >= .65 and C.glassTrackerLayout.scale <= 1.35, "in range")
+end)
+
+test("Guides: on a starting zone, the other starting zones are other routes", function()
+    local entries = {
+        { id = "starter_alliance_elwynn_1_12", title = "Elwynn Forest (1-12)", kind = "leveling", minLevel = 1, maxLevel = 12 },
+        { id = "starter_alliance_dunmorogh_1_12", title = "Dun Morogh (1-12)", kind = "leveling", minLevel = 1, maxLevel = 12 },
+        { id = "campaign_alliance_westfall_12_20", title = "Westfall", kind = "leveling", minLevel = 12, maxLevel = 20,
+            category = "Complete Campaign (12-60)" },
+    }
+    local function ids(group, active)
+        local out = {}
+        for _, m in ipairs(C.GuideResults(entries, { mode = "all", kind = "leveling" }, { active = active, routeGroup = group, byLevel = true })) do
+            out[#out + 1] = m.entry.id
+        end
+        return table.concat(out, "|")
+    end
+    eq(ids("campaign", "starter_alliance_elwynn_1_12"), "starter_alliance_elwynn_1_12|campaign_alliance_westfall_12_20", "your zone, then the campaign")
+    eq(ids("other", "starter_alliance_elwynn_1_12"), "starter_alliance_dunmorogh_1_12", "the other starting zone")
+    eq(ids("campaign", nil), "starter_alliance_dunmorogh_1_12|starter_alliance_elwynn_1_12|campaign_alliance_westfall_12_20", "no guide yet: all of them")
+end)
+
+test("Guides: the list turns its pages with two arrows beside its title", function()
+    C:Show(); C:SetTab("guides")
+    local list = C:Cards()[2]
+    if list.titleActions then
+        eq(#list.titleActions, 2, "two arrows")
+        assert(list.titleActions[1].tip:find("Previous page", 1, true) and list.titleActions[2].tip:find("Next page", 1, true), "their tips")
+    end
+    for _, a in ipairs(list.actions or {}) do assert(a.label ~= "Previous page" and a.label ~= "Next page", "no page buttons under the list") end
     C:Hide()
 end)
 

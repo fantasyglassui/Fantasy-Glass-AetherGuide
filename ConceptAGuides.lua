@@ -28,6 +28,9 @@ local Card = C.Card
 
 C.GUIDE_PAGES = { ["@guides"] = true, ["@guidefilters"] = true, ["@guidepreview"] = true }
 C.GUIDE_PAGE_SIZE = 6
+-- Modern Glass shows five a page, beside the preview, without scrolling.
+C.GLASS_GUIDE_PAGE_SIZE = 5
+local function PageSize() return C.modernGlass and C.GLASS_GUIDE_PAGE_SIZE or C.GUIDE_PAGE_SIZE end
 C.GUIDE_QUERY_MAX = 80
 C.GUIDE_MODES = {
     recommended = "Recommended for you",
@@ -122,6 +125,7 @@ function C.GuideResults(entries, f, opts)
     local state = opts.state or function() return nil, nil, false end
     local words = {}
     for w in Str(f.query):lower():gmatch("%S+") do words[#words + 1] = w end
+    local activeStarter = type(opts.active) == "string" and opts.active:match("^starter_") ~= nil
     local out = {}
     for _, e in ipairs(entries or {}) do
         local _, pct, finished = state(e)
@@ -140,7 +144,11 @@ function C.GuideResults(entries, f, opts)
             and (not f.level or near)
             and ((f.pack or "all") == "all" or PackOf(e) == f.pack)
         if ok and opts.routeGroup then
-            ok = IsMainLevelingRoute(e) == (opts.routeGroup == "campaign")
+            local main = IsMainLevelingRoute(e)
+            -- On a starting zone, the other starting zones are other routes,
+            -- not the next chapters of yours.
+            if main and activeStarter and e.id ~= opts.active and e.id:match("^starter_") then main = false end
+            ok = main == (opts.routeGroup == "campaign")
         end
         if ok and #words > 0 then
             local hay = (e.title .. " " .. Str(e.category) .. " " .. Str(e.blurb) .. " " .. Str(e.kind)):lower()
@@ -767,10 +775,11 @@ end
 function C:GuideLibraryCards()
     local f, matches = self:GuideFilters(), self:CurrentGuideResults()
     local levelingGroup = LevelingGroup(self, f)
-    local pages = math.max(1, math.ceil(#matches / C.GUIDE_PAGE_SIZE))
+    local pageSize = PageSize()
+    local pages = math.max(1, math.ceil(#matches / pageSize))
     self.guidePage = math.floor(Clamp(Finite(self.guidePage) or 1, 1, pages))
-    local first = (self.guidePage - 1) * C.GUIDE_PAGE_SIZE + 1
-    local last = math.min(#matches, first + C.GUIDE_PAGE_SIZE - 1)
+    local first = (self.guidePage - 1) * pageSize + 1
+    local last = math.min(#matches, first + pageSize - 1)
     local featured, featuredLabel, requiredLevel
     local nextLeveling, linked, entryTarget
     if self.modernGlass and (f.kind == "leveling" or f.kind == "all") then
@@ -835,21 +844,31 @@ function C:GuideLibraryCards()
     if #rows == 0 then rows[1] = L["No guides match"] end
     local header = Header(f, #matches)
     header.presentation = "detail"
-    local listActions = {}
-    if not self.modernGlass or pages > 1 then
-        listActions[#listActions + 1] = { label = L["Previous page"], disabled = self.modernGlass and self.guidePage == 1, run = function() C:GuidePage(-1) end }
-        listActions[#listActions + 1] = { label = L["Next page"], disabled = self.modernGlass and self.guidePage == pages, run = function() C:GuidePage(1) end }
+    local listActions, pageActions = {}, nil
+    if self.modernGlass and pages > 1 then
+        -- Modern Glass: the pages turn with two small arrows beside the list's title.
+        pageActions = {
+            { label = "<", tip = L["Previous page"] .. "\n" .. (L["Page %d of %d"]):format(self.guidePage, pages),
+                disabled = self.guidePage == 1, run = function() C:GuidePage(-1) end },
+            { label = ">", tip = L["Next page"] .. "\n" .. (L["Page %d of %d"]):format(self.guidePage, pages),
+                disabled = self.guidePage == pages, run = function() C:GuidePage(1) end },
+        }
+    elseif not self.modernGlass then
+        listActions[#listActions + 1] = { label = L["Previous page"], run = function() C:GuidePage(-1) end }
+        listActions[#listActions + 1] = { label = L["Next page"], run = function() C:GuidePage(1) end }
     end
     if self.modernGlass then
         listActions[#listActions + 1] = { label = L["Filters"], run = function() self:OpenEmbedded("@guidefilters") end }
     end
-    local listTitle = L["Results"] .. "  ·  " .. (L["Page %d of %d"]):format(self.guidePage, pages)
+    local listTitle = pageActions and L["Results"] or (L["Results"] .. "  ·  " .. (L["Page %d of %d"]):format(self.guidePage, pages))
     if self.modernGlass and levelingGroup then
         listTitle = levelingGroup == "other" and L["Other leveling routes"] or L["Main leveling campaign"]
-        if pages > 1 then listTitle = listTitle .. "  ·  " .. (L["Page %d of %d"]):format(self.guidePage, pages) end
+        -- The page number goes with the arrows (their tips say it).
+        if pages > 1 and not pageActions then listTitle = listTitle .. "  ·  " .. (L["Page %d of %d"]):format(self.guidePage, pages) end
     end
     local list = Card(listTitle, rows, listActions, nil, nil, nil, "guide")
     list.presentation = "directory"
+    list.titleActions = pageActions
     local out = { header }
     if self.modernGlass then
         -- The library banner and its five tabs: Leveling (the main campaign),
