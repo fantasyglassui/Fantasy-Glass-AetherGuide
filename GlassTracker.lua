@@ -331,12 +331,6 @@ local function Draw()
             y = math.max(y, G.Action(body, L["Travel details"], Travel, width - 98, actionY, 98))
         end
     end
-<<<<<<< HEAD
-    -- What other files add (DuoSync.lua: your group's steps).
-    for _, extra in ipairs(C.GLASS_TRACKER_EXTRAS or {}) do
-        local ok, below = pcall(extra, G, body, y, width, record)
-        if ok and type(below) == "number" then y = below end
-=======
     -- The zone's shopping list, when there is one (ZoneShop.lua).
     local ZS = E.ZoneShop
     local shop = ZS and not (C.U.Fighting and C.U.Fighting()) and C.U.Safe(ZS.Card, ZS) or nil
@@ -344,7 +338,11 @@ local function Draw()
         y = DrawShop(shop, width, y + 8, record) + 2
     else
         shopCard:Hide()
->>>>>>> agent9/zoneshop
+    end
+    -- What other files add (DuoSync.lua: your group's steps).
+    for _, extra in ipairs(C.GLASS_TRACKER_EXTRAS or {}) do
+        local ok, below = pcall(extra, G, body, y, width, record)
+        if ok and type(below) == "number" then y = below end
     end
     -- Up next: one step.
     local steps = step and C:Steps(guide, index + 1, C.TRACKER_NEXT) or {}
@@ -710,14 +708,9 @@ E:RegisterCallback("ENGINE_READY", function()
     tracker.moveHint = hint
 
     scroll, body = G.Scroll(tracker)
-<<<<<<< HEAD
-=======
     shopCard = G.Canvas(body)
     G.Skin(shopCard, G.STATE.row, .9, 8)
     shopCard:Hide()
-    scroll:SetPoint("TOPLEFT", C.GLASS_TRACKER_PAD, -C.GLASS_TRACKER_TOP)
-    scroll:SetPoint("BOTTOMRIGHT", -C.GLASS_TRACKER_PAD, C.GLASS_TRACKER_FOOT)
->>>>>>> agent9/zoneshop
     local actions = {
         { L["Back"], "prevButton" },
         { L["Skip"], "skipButton" },
@@ -742,21 +735,15 @@ E:OnGameEvent("PLAYER_REGEN_ENABLED", "GlassTracker", function()
     if pendingSwitch then C:GlassTrackerSwitch() end
     Queue()
 end)
-<<<<<<< HEAD
--- A fight starts: a drag in hand ends where it is, and the menu closes.
+-- A fight starts: a drag in hand ends where it is, the menu closes, and
+-- the shopping card goes.
 E:OnGameEvent("PLAYER_REGEN_DISABLED", "GlassTracker", function()
     if tracker and tracker.glassMoving then C:GlassTrackerDragStop() end
     if C.glassMenu then C.glassMenu:Hide() end
+    Queue()
 end)
 
 for _, event in ipairs({ "STEP_CHANGED", "GUIDE_COMPLETED", "TRACKER_NOTES",
-    "TRACKER_LAYOUT_CHANGED", "NAVIGATION_CONTEXT_CHANGED", "SETTING_CHANGED", "GROUP_STEPS_CHANGED" }) do
-=======
--- The shopping card goes when a fight starts.
-E:OnGameEvent("PLAYER_REGEN_DISABLED", "GlassTracker", function() Queue() end)
-
-for _, event in ipairs({ "STEP_CHANGED", "GUIDE_COMPLETED", "TRACKER_NOTES",
-    "TRACKER_LAYOUT_CHANGED", "NAVIGATION_CONTEXT_CHANGED", "SETTING_CHANGED", "ZONE_SHOP_CHANGED" }) do
->>>>>>> agent9/zoneshop
+    "TRACKER_LAYOUT_CHANGED", "NAVIGATION_CONTEXT_CHANGED", "SETTING_CHANGED", "GROUP_STEPS_CHANGED", "ZONE_SHOP_CHANGED" }) do
     E:RegisterCallback(event, Queue)
 end

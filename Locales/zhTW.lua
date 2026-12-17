@@ -14816,7 +14816,6 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "在任務步驟下方，說明任務所需物品中哪些可以購買、還差多少，來自商人還是拍賣場。僅作建議：不會替你購買任何東西。",
 })
 
-<<<<<<< HEAD
 -- 9.0 time plan (TimePlan.lua)
 AetherGuide:RegisterLocale("zhTW", {
     ["Hearthstone and flight advice on Today"] = "「今日」頁的爐石與飛行建議",
@@ -14900,7 +14899,8 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Tracker size"] = "追蹤器大小",
     ["All tracker settings"] = "所有追蹤器設定",
     ["Smaller"] = "更小",
-=======
+})
+
 -- 9.0 Shopping list when entering a zone; guide shortTitle
 AetherGuide:RegisterLocale("zhTW", {
     ["Shopping list when entering a zone"] = "進入新區域時顯示購物清單",
@@ -14911,5 +14911,4 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Dismiss"] = "關閉",
     ["Nothing to buy for the quests ahead in %s."] = "%s 接下來的任務無需購買任何物品。",
     ["shortTitle is a short name of at most %d letters."] = "shortTitle 是最多 %d 個字元的簡短名稱。",
->>>>>>> agent9/zoneshop
 })

@@ -14816,7 +14816,6 @@ AetherGuide:RegisterLocale("ptBR", {
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Sob as etapas de uma missão, diz quais itens pedidos você pode comprar e quantos ainda faltam, de um vendedor ou na casa de leilões. Só aconselha: nada é comprado por você.",
 })
 
-<<<<<<< HEAD
 -- 9.0 time plan (TimePlan.lua)
 AetherGuide:RegisterLocale("ptBR", {
     ["Hearthstone and flight advice on Today"] = "Dicas de pedra de regresso e voos em Hoje",
@@ -14900,7 +14899,8 @@ AetherGuide:RegisterLocale("ptBR", {
     ["Tracker size"] = "Tamanho do rastreador",
     ["All tracker settings"] = "Todas as configurações do rastreador",
     ["Smaller"] = "Menor",
-=======
+})
+
 -- 9.0 Shopping list when entering a zone; guide shortTitle
 AetherGuide:RegisterLocale("ptBR", {
     ["Shopping list when entering a zone"] = "Lista de compras ao entrar em uma zona",
@@ -14911,5 +14911,4 @@ AetherGuide:RegisterLocale("ptBR", {
     ["Dismiss"] = "Dispensar",
     ["Nothing to buy for the quests ahead in %s."] = "Nada a comprar para as próximas missões em %s.",
     ["shortTitle is a short name of at most %d letters."] = "shortTitle é um nome curto de no máximo %d letras.",
->>>>>>> agent9/zoneshop
 })

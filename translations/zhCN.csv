@@ -14090,7 +14090,6 @@ bfb6324d22,Seen at a merchant for %s each,曾在商人处看到，每个%s,machi
 bdc7909762,"For your quests, at the Auction House: %s.",任务所需，在拍卖行购买：%s。,machine,
 6ef5528635,What to buy for this quest,本任务需要购买的物品,machine,
 9f62d401ef,"Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you.",在任务步骤下方，说明任务所需物品中哪些可以购买、还差多少，来自商人还是拍卖行。仅作建议：不会替你购买任何东西。,machine,
-<<<<<<< HEAD
 adbcff70c4,Hearthstone and flight advice on Today,“今日”页的炉石与飞行建议,machine,
 322c679f9a,"On Today, suggest setting your hearthstone where the route comes back, and flight paths that save time on the next long trip. Advice only: it never binds, flies or changes steps for you.",在“今日”页建议把炉石绑定在路线稍后会返回的地方，并提示能为下一段长途节省时间的飞行路线。仅为建议：从不替你绑定、飞行或更改步骤。,machine,
 f18976fbfe,Time to finish: not enough data yet,完成所需时间：数据还不够,machine,
@@ -14156,7 +14155,6 @@ e6779536fd,Snap to screen edges,吸附到屏幕边缘,machine,
 b69ecce797,Tracker size,追踪器大小,machine,
 9a7e3e9c47,All tracker settings,所有追踪器设置,machine,
 3021902286,Smaller,更小,machine,
-=======
 8f76b58a71,Shopping list when entering a zone,进入新区域时显示购物清单,machine,
 c82b76a355,"When the guide takes you into a new zone, the tracker lists what the quests there ask for that you can buy from a vendor or the Auction House, and how many. Once per zone; /ag shoplist zone shows it again. Nothing is bought for you.",当指南带你进入新区域时，追踪器会列出该区域任务所需、可从商人或拍卖行购买的物品及数量。每个区域一次；/ag shoplist zone 可再次显示。不会替你购买任何东西。,machine,
 4ab284c9c3,Shopping for %s,%s 购物清单,machine,
@@ -14165,4 +14163,3 @@ ce33afbb3c,Full list,完整清单,machine,
 70afe9eff3,Dismiss,关闭,machine,
 2e503c916f,Nothing to buy for the quests ahead in %s.,%s 接下来的任务无需购买任何物品。,machine,
 5f90ad71db,shortTitle is a short name of at most %d letters.,shortTitle 是最多 %d 个字符的简短名称。,machine,
->>>>>>> agent9/zoneshop
