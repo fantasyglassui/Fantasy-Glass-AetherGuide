@@ -14816,7 +14816,6 @@ AetherGuide:RegisterLocale("esMX", {
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Bajo los pasos de una misión, indica qué objetos pedidos puedes comprar y cuántos te faltan, a un vendedor o en la casa de subastas. Solo aconseja: no se compra nada por ti.",
 })
 
-<<<<<<< HEAD
 -- 9.0 time plan (TimePlan.lua)
 AetherGuide:RegisterLocale("esMX", {
     ["Hearthstone and flight advice on Today"] = "Consejos de piedra de hogar y vuelos en Hoy",
@@ -14884,7 +14883,8 @@ AetherGuide:RegisterLocale("esMX", {
     ["Wait for your group"] = "Espera a tu grupo",
     ["Go to their step"] = "Ir a su paso",
     ["Go to %s's step"] = "Ir al paso de %s",
-=======
+})
+
 -- Modern Glass: moving the tracker (Feature 7)
 AetherGuide:RegisterLocale("esMX", {
     ["Move, lock or resize the tracker"] = "Mover, bloquear o cambiar el tamaño del rastreador",
@@ -14899,5 +14899,4 @@ AetherGuide:RegisterLocale("esMX", {
     ["Tracker size"] = "Tamaño del rastreador",
     ["All tracker settings"] = "Todas las opciones del rastreador",
     ["Smaller"] = "Más pequeño",
->>>>>>> agent9/trackerux
 })

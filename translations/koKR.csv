@@ -14090,7 +14090,6 @@ bfb6324d22,Seen at a merchant for %s each,상인에게서 개당 %s에 봄,machi
 bdc7909762,"For your quests, at the Auction House: %s.","퀘스트용, 경매장에서: %s.",machine,
 6ef5528635,What to buy for this quest,이 퀘스트를 위해 살 것,machine,
 9f62d401ef,"Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you.",퀘스트 단계 아래에 요구 아이템 중 살 수 있는 것과 아직 필요한 수를 상인 또는 경매장 기준으로 알려줍니다. 조언만 합니다: 대신 사지 않습니다.,machine,
-<<<<<<< HEAD
 adbcff70c4,Hearthstone and flight advice on Today,오늘 화면의 귀환석 및 비행 조언,machine,
 322c679f9a,"On Today, suggest setting your hearthstone where the route comes back, and flight paths that save time on the next long trip. Advice only: it never binds, flies or changes steps for you.","오늘 화면에서 경로가 다시 돌아오는 곳에 귀환석을 귀속하고, 다음 긴 이동 시간을 줄여 주는 비행 경로를 제안합니다. 조언만 합니다. 대신 귀속하거나 비행하거나 단계를 바꾸지 않습니다.",machine,
 f18976fbfe,Time to finish: not enough data yet,완료까지 시간: 아직 데이터가 부족합니다,machine,
@@ -14144,7 +14143,6 @@ aa8fffabe6,Wait for %s,%s 기다리기,machine,
 41287797e6,Wait for your group,파티 기다리기,machine,
 e1802f80a4,Go to their step,그 단계로,machine,
 d1e2d71efa,Go to %s's step,%s의 단계로,machine,
-=======
 71b41c3a32,"Move, lock or resize the tracker","추적기 이동, 잠금 또는 크기 조절",machine,
 37bc254820,Drag to move · Lock,끌어서 이동 · 잠금,machine,
 4383470b57,Drag the tracker where you want it. Click here to lock it in place.,추적기를 원하는 곳으로 끌어 놓으세요. 여기를 클릭하면 그 자리에 잠깁니다.,machine,
@@ -14157,4 +14155,3 @@ e6779536fd,Snap to screen edges,화면 가장자리에 맞추기,machine,
 b69ecce797,Tracker size,추적기 크기,machine,
 9a7e3e9c47,All tracker settings,모든 추적기 설정,machine,
 3021902286,Smaller,작게,machine,
->>>>>>> agent9/trackerux

@@ -445,16 +445,11 @@ if scene and scene ~= "" then
     dofile(scene)
 end
 -- AG_PREVIEW_SETUP=<lua file>: a scene of your own (another guide or step,
--- quest log, bags), run with the add-on (E) and the stand-in (UI) before
--- the pages are drawn.
-local setup = os.getenv("AG_PREVIEW_SETUP")
-if setup and setup ~= "" then assert(loadfile(setup))(E, UI) end
-UI.runTimers(3)
-<<<<<<< HEAD
--- A scene of your own on top (AG_PREVIEW_SETUP=<file.lua>, called with the
--- engine and Concept A): a quest log, a level, saved answers.
+-- quest log, bags, a level, saved answers), run before the pages are drawn
+-- with the engine (E), Concept A (C) and the stand-in (UI).
 local setup = os.getenv("AG_PREVIEW_SETUP")
 if setup and setup ~= "" then assert(loadfile(setup))(E, C, UI) end
+UI.runTimers(3)
 
 -- AG_PREVIEW_DUO=1: the group sync scene (DuoSync.lua). Two partners as
 -- their messages would arrive: Tengenn on your step with 5 of 8 wolf meat
@@ -487,14 +482,12 @@ if os.getenv("AG_PREVIEW_DUO") and E.DuoSync then
     Hear("Anna", wolves - 2, {})
     UI.runTimers(3)
 end
-=======
 -- AG_TEXT_SCALE=1.5: the text size setting (90% to 150%); AG_CONTRAST=1:
 -- high contrast. Both as a player sets them.
 local textScale = tonumber(os.getenv("AG_TEXT_SCALE") or "")
 if textScale then E:SetSetting("accessTextScale", textScale) end
 if os.getenv("AG_CONTRAST") == "1" then E:SetSetting("accessHighContrast", true) end
 UI.runTimers(2)
->>>>>>> agent9/trackerux
 
 ---------------------------------------------------------------------------
 -- The dump

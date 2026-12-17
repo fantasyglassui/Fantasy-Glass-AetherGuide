@@ -14090,7 +14090,6 @@ bfb6324d22,Seen at a merchant for %s each,Visto en un mercader a %s cada uno,mac
 bdc7909762,"For your quests, at the Auction House: %s.","Para tus misiones, en la casa de subastas: %s.",machine,
 6ef5528635,What to buy for this quest,Qué comprar para esta misión,machine,
 9f62d401ef,"Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you.","Bajo los pasos de una misión, indica qué objetos pedidos puedes comprar y cuántos te faltan, a un vendedor o en la casa de subastas. Solo aconseja: no se compra nada por ti.",machine,
-<<<<<<< HEAD
 adbcff70c4,Hearthstone and flight advice on Today,Consejos de piedra de hogar y vuelos en Hoy,machine,
 322c679f9a,"On Today, suggest setting your hearthstone where the route comes back, and flight paths that save time on the next long trip. Advice only: it never binds, flies or changes steps for you.","En Hoy, sugiere vincular tu piedra de hogar donde la ruta regresa y las rutas de vuelo que ahorran tiempo en el próximo viaje largo. Solo consejos: nunca vincula, vuela ni cambia pasos por ti.",machine,
 f18976fbfe,Time to finish: not enough data yet,Tiempo para terminar: aún no hay datos suficientes,machine,
@@ -14144,7 +14143,6 @@ aa8fffabe6,Wait for %s,Espera a %s,machine,
 41287797e6,Wait for your group,Espera a tu grupo,machine,
 e1802f80a4,Go to their step,Ir a su paso,machine,
 d1e2d71efa,Go to %s's step,Ir al paso de %s,machine,
-=======
 71b41c3a32,"Move, lock or resize the tracker","Mover, bloquear o cambiar el tamaño del rastreador",machine,
 37bc254820,Drag to move · Lock,Arrastra para mover · Bloquear,machine,
 4383470b57,Drag the tracker where you want it. Click here to lock it in place.,Arrastra el rastreador donde quieras. Haz clic aquí para bloquearlo en su sitio.,machine,
@@ -14157,4 +14155,3 @@ e6779536fd,Snap to screen edges,Ajustar a los bordes de la pantalla,machine,
 b69ecce797,Tracker size,Tamaño del rastreador,machine,
 9a7e3e9c47,All tracker settings,Todos los ajustes del rastreador,machine,
 3021902286,Smaller,Más pequeño,machine,
->>>>>>> agent9/trackerux

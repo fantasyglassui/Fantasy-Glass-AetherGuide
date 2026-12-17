@@ -14090,7 +14090,6 @@ bfb6324d22,Seen at a merchant for %s each,Видели у торговца по 
 bdc7909762,"For your quests, at the Auction House: %s.","Для ваших заданий, на аукционе: %s.",machine,
 6ef5528635,What to buy for this quest,Что купить для этого задания,machine,
 9f62d401ef,"Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you.","Под шагами задания показывать, какие нужные предметы можно купить и сколько ещё не хватает, у торговца или на аукционе. Только совет: ничего не покупается за вас.",machine,
-<<<<<<< HEAD
 adbcff70c4,Hearthstone and flight advice on Today,Советы о камне возвращения и полётах на странице «Сегодня»,machine,
 322c679f9a,"On Today, suggest setting your hearthstone where the route comes back, and flight paths that save time on the next long trip. Advice only: it never binds, flies or changes steps for you.","На странице «Сегодня» советует привязать камень возвращения там, куда маршрут вернётся, и полёты, которые сэкономят время в следующей долгой поездке. Только советы: ничего не привязывает, никуда не летит и не меняет шаги за вас.",machine,
 f18976fbfe,Time to finish: not enough data yet,Время до конца: пока мало данных,machine,
@@ -14144,7 +14143,6 @@ aa8fffabe6,Wait for %s,Подождите: %s,machine,
 41287797e6,Wait for your group,Подождите группу,machine,
 e1802f80a4,Go to their step,К их шагу,machine,
 d1e2d71efa,Go to %s's step,К шагу: %s,machine,
-=======
 71b41c3a32,"Move, lock or resize the tracker","Переместить, закрепить или изменить размер трекера",machine,
 37bc254820,Drag to move · Lock,"Перетащите, чтобы переместить · Закрепить",machine,
 4383470b57,Drag the tracker where you want it. Click here to lock it in place.,"Перетащите трекер, куда нужно. Нажмите здесь, чтобы закрепить его на месте.",machine,
@@ -14157,4 +14155,3 @@ e6779536fd,Snap to screen edges,Прилипать к краям экрана,ma
 b69ecce797,Tracker size,Размер трекера,machine,
 9a7e3e9c47,All tracker settings,Все настройки трекера,machine,
 3021902286,Smaller,Меньше,machine,
->>>>>>> agent9/trackerux
