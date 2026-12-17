@@ -14090,7 +14090,6 @@ bfb6324d22,Seen at a merchant for %s each,Видели у торговца по 
 bdc7909762,"For your quests, at the Auction House: %s.","Для ваших заданий, на аукционе: %s.",machine,
 6ef5528635,What to buy for this quest,Что купить для этого задания,machine,
 9f62d401ef,"Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you.","Под шагами задания показывать, какие нужные предметы можно купить и сколько ещё не хватает, у торговца или на аукционе. Только совет: ничего не покупается за вас.",machine,
-<<<<<<< HEAD
 adbcff70c4,Hearthstone and flight advice on Today,Советы о камне возвращения и полётах на странице «Сегодня»,machine,
 322c679f9a,"On Today, suggest setting your hearthstone where the route comes back, and flight paths that save time on the next long trip. Advice only: it never binds, flies or changes steps for you.","На странице «Сегодня» советует привязать камень возвращения там, куда маршрут вернётся, и полёты, которые сэкономят время в следующей долгой поездке. Только советы: ничего не привязывает, никуда не летит и не меняет шаги за вас.",machine,
 f18976fbfe,Time to finish: not enough data yet,Время до конца: пока мало данных,machine,
@@ -14129,7 +14128,6 @@ e24270e290,%d turn-ins at %s,"Сдать заданий: %d, %s",machine,
 a53913ee0b,You have %d quests for it (level %d-%d).,Заданий для него: %d (уровень %d-%d).,machine,
 1d58a333bb,Open the dungeon guide,Открыть руководство подземелья,machine,
 c0ec9f484a,%d quests in your log are for %s.,В журнале %d заданий для «%s».,machine,
-=======
 b877e5addc,Share my guide step with my group,Сообщать группе мой шаг руководства,machine,
 3d0093a0da,"Sends your guide, step and quest progress to group members who use AetherGuide. Only to your group, never in combat. Nothing moves your step.","Отправляет ваше руководство, шаг и прогресс задания участникам группы, у которых есть AetherGuide. Только вашей группе и никогда в бою. Ваш шаг ничто не меняет.",machine,
 009e588e99,On duo and group routes,На маршрутах для двоих и групп,machine,
@@ -14145,4 +14143,3 @@ aa8fffabe6,Wait for %s,Подождите: %s,machine,
 41287797e6,Wait for your group,Подождите группу,machine,
 e1802f80a4,Go to their step,К их шагу,machine,
 d1e2d71efa,Go to %s's step,К шагу: %s,machine,
->>>>>>> agent9/duosync

@@ -14816,7 +14816,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "퀘스트 단계 아래에 요구 아이템 중 살 수 있는 것과 아직 필요한 수를 상인 또는 경매장 기준으로 알려줍니다. 조언만 합니다: 대신 사지 않습니다.",
 })
 
-<<<<<<< HEAD
 -- 9.0 time plan (TimePlan.lua)
 AetherGuide:RegisterLocale("koKR", {
     ["Hearthstone and flight advice on Today"] = "오늘 화면의 귀환석 및 비행 조언",
@@ -14865,7 +14864,8 @@ AetherGuide:RegisterLocale("koKR", {
     ["You have %d quests for it (level %d-%d)."] = "이 던전 퀘스트가 %d개 있습니다 (레벨 %d-%d).",
     ["Open the dungeon guide"] = "던전 가이드 열기",
     ["%d quests in your log are for %s."] = "퀘스트 목록의 %d개가 %s 퀘스트입니다.",
-=======
+})
+
 -- 9.0 group sync for duo and group routes (DuoSync.lua)
 AetherGuide:RegisterLocale("koKR", {
     ["Share my guide step with my group"] = "내 가이드 단계를 파티와 공유",
@@ -14883,5 +14883,4 @@ AetherGuide:RegisterLocale("koKR", {
     ["Wait for your group"] = "파티 기다리기",
     ["Go to their step"] = "그 단계로",
     ["Go to %s's step"] = "%s의 단계로",
->>>>>>> agent9/duosync
 })

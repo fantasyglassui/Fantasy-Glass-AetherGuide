@@ -14816,7 +14816,6 @@ AetherGuide:RegisterLocale("esMX", {
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Bajo los pasos de una misión, indica qué objetos pedidos puedes comprar y cuántos te faltan, a un vendedor o en la casa de subastas. Solo aconseja: no se compra nada por ti.",
 })
 
-<<<<<<< HEAD
 -- 9.0 time plan (TimePlan.lua)
 AetherGuide:RegisterLocale("esMX", {
     ["Hearthstone and flight advice on Today"] = "Consejos de piedra de hogar y vuelos en Hoy",
@@ -14865,7 +14864,8 @@ AetherGuide:RegisterLocale("esMX", {
     ["You have %d quests for it (level %d-%d)."] = "Tienes %d misiones para él (nivel %d-%d).",
     ["Open the dungeon guide"] = "Abrir la guía del calabozo",
     ["%d quests in your log are for %s."] = "%d misiones de tu registro son para %s.",
-=======
+})
+
 -- 9.0 group sync for duo and group routes (DuoSync.lua)
 AetherGuide:RegisterLocale("esMX", {
     ["Share my guide step with my group"] = "Compartir mi paso de la guía con mi grupo",
@@ -14883,5 +14883,4 @@ AetherGuide:RegisterLocale("esMX", {
     ["Wait for your group"] = "Espera a tu grupo",
     ["Go to their step"] = "Ir a su paso",
     ["Go to %s's step"] = "Ir al paso de %s",
->>>>>>> agent9/duosync
 })

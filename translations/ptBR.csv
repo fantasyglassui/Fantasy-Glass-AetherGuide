@@ -14090,7 +14090,6 @@ bfb6324d22,Seen at a merchant for %s each,Visto num mercador por %s cada,machine
 bdc7909762,"For your quests, at the Auction House: %s.","Para suas missões, na casa de leilões: %s.",machine,
 6ef5528635,What to buy for this quest,O que comprar para esta missão,machine,
 9f62d401ef,"Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you.","Sob as etapas de uma missão, diz quais itens pedidos você pode comprar e quantos ainda faltam, de um vendedor ou na casa de leilões. Só aconselha: nada é comprado por você.",machine,
-<<<<<<< HEAD
 adbcff70c4,Hearthstone and flight advice on Today,Dicas de pedra de regresso e voos em Hoje,machine,
 322c679f9a,"On Today, suggest setting your hearthstone where the route comes back, and flight paths that save time on the next long trip. Advice only: it never binds, flies or changes steps for you.","Em Hoje, sugere vincular sua pedra de regresso onde a rota volta e rotas de voo que economizam tempo na próxima viagem longa. Apenas dicas: nunca vincula, voa nem muda etapas por você.",machine,
 f18976fbfe,Time to finish: not enough data yet,Tempo para terminar: ainda não há dados suficientes,machine,
@@ -14129,7 +14128,6 @@ e24270e290,%d turn-ins at %s,%d entregas em %s,machine,
 a53913ee0b,You have %d quests for it (level %d-%d).,Você tem %d missões para ela (nível %d-%d).,machine,
 1d58a333bb,Open the dungeon guide,Abrir o guia da masmorra,machine,
 c0ec9f484a,%d quests in your log are for %s.,%d missões do seu registro são para %s.,machine,
-=======
 b877e5addc,Share my guide step with my group,Compartilhar minha etapa do guia com meu grupo,machine,
 3d0093a0da,"Sends your guide, step and quest progress to group members who use AetherGuide. Only to your group, never in combat. Nothing moves your step.","Envia seu guia, sua etapa e o progresso da missão aos membros do grupo que usam o AetherGuide. Só para o seu grupo, nunca em combate. Nada muda a sua etapa.",machine,
 009e588e99,On duo and group routes,Em rotas em dupla e em grupo,machine,
@@ -14145,4 +14143,3 @@ aa8fffabe6,Wait for %s,Espere %s,machine,
 41287797e6,Wait for your group,Espere seu grupo,machine,
 e1802f80a4,Go to their step,Ir para a etapa,machine,
 d1e2d71efa,Go to %s's step,Ir para a etapa de %s,machine,
->>>>>>> agent9/duosync

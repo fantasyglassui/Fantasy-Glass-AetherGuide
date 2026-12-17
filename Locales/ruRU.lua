@@ -14816,7 +14816,6 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Под шагами задания показывать, какие нужные предметы можно купить и сколько ещё не хватает, у торговца или на аукционе. Только совет: ничего не покупается за вас.",
 })
 
-<<<<<<< HEAD
 -- 9.0 time plan (TimePlan.lua)
 AetherGuide:RegisterLocale("ruRU", {
     ["Hearthstone and flight advice on Today"] = "Советы о камне возвращения и полётах на странице «Сегодня»",
@@ -14865,7 +14864,8 @@ AetherGuide:RegisterLocale("ruRU", {
     ["You have %d quests for it (level %d-%d)."] = "Заданий для него: %d (уровень %d-%d).",
     ["Open the dungeon guide"] = "Открыть руководство подземелья",
     ["%d quests in your log are for %s."] = "В журнале %d заданий для «%s».",
-=======
+})
+
 -- 9.0 group sync for duo and group routes (DuoSync.lua)
 AetherGuide:RegisterLocale("ruRU", {
     ["Share my guide step with my group"] = "Сообщать группе мой шаг руководства",
@@ -14883,5 +14883,4 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Wait for your group"] = "Подождите группу",
     ["Go to their step"] = "К их шагу",
     ["Go to %s's step"] = "К шагу: %s",
->>>>>>> agent9/duosync
 })

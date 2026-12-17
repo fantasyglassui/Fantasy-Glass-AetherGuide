@@ -14816,7 +14816,6 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "在任务步骤下方，说明任务所需物品中哪些可以购买、还差多少，来自商人还是拍卖行。仅作建议：不会替你购买任何东西。",
 })
 
-<<<<<<< HEAD
 -- 9.0 time plan (TimePlan.lua)
 AetherGuide:RegisterLocale("zhCN", {
     ["Hearthstone and flight advice on Today"] = "“今日”页的炉石与飞行建议",
@@ -14865,7 +14864,8 @@ AetherGuide:RegisterLocale("zhCN", {
     ["You have %d quests for it (level %d-%d)."] = "你有%d个它的任务（等级%d-%d）。",
     ["Open the dungeon guide"] = "打开地下城指南",
     ["%d quests in your log are for %s."] = "你的任务日志中有%d个任务属于%s。",
-=======
+})
+
 -- 9.0 group sync for duo and group routes (DuoSync.lua)
 AetherGuide:RegisterLocale("zhCN", {
     ["Share my guide step with my group"] = "与队伍共享我的指南步骤",
@@ -14883,5 +14883,4 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Wait for your group"] = "等等你的队伍",
     ["Go to their step"] = "去对方步骤",
     ["Go to %s's step"] = "去%s的步骤",
->>>>>>> agent9/duosync
 })
