@@ -581,7 +581,7 @@ function C:GlassTrackerMenuDraw()
     menu:SetWidth(w)
     G.Reset(menu.body)
     local y = pad
-    local record = {}
+    local record, focus = {}, {}
     for _, row in ipairs(MenuRows()) do
         if row.text then
             y = G.Line(menu.body, row.text, 12, y + 2, w - 24, 11, "muted", "bold", true, 6)
@@ -600,6 +600,8 @@ function C:GlassTrackerMenuDraw()
                 b.label:ClearAllPoints(); b.label:SetPoint("CENTER", 0, 0); b.label:SetJustifyH("CENTER")
                 G.SetFont(b.label, 14, "bold", true)
             end
+            focus[#focus + 1] = { key = "smaller", region = smaller, label = L["Smaller"] }
+            focus[#focus + 1] = { key = "larger", region = larger, label = L["Larger"] }
             y = math.max(label, y + rowH) + 4
         else
             local button = G.Take(menu.body, "button")
@@ -609,12 +611,131 @@ function C:GlassTrackerMenuDraw()
             button.label:SetPoint("LEFT", 10, 0); button.label:SetPoint("RIGHT", -8, 0); button.label:SetJustifyH("LEFT")
             G.Place(button, menu.body, pad, y, w - pad * 2, rowH)
             G.FitLabel(button)
+            focus[#focus + 1] = { key = row.key, region = button, label = row.label }
             y = y + rowH + 4
         end
         record[#record + 1] = row.text or row.label
     end
     menu:SetHeight(y + pad - 4)
     C.glassTrackerMenuRows = record
+    menu.focusItems = focus
+    -- Drawn again (a size step, the snap toggle): the ring stays on the
+    -- same row, or the nearest one that can still be used.
+    if menu.focusKey then C:GlassTrackerMenuFocus(menu.focusKey) end
+end
+
+---------------------------------------------------------------------------
+-- The menu without the mouse (10-104): Tab and Shift-Tab, or the arrows,
+-- walk its rows; Enter or Space uses the one in focus; Escape closes it.
+-- The ring is the dashboard's (2 px, the accent; yellow with high
+-- contrast). In a fight, or while another text box has the keys, every
+-- key goes on to the game.
+---------------------------------------------------------------------------
+local function Usable(r)
+    return r ~= nil and r.run ~= nil and r:IsShown() == true and (not r.IsEnabled or r:IsEnabled() ~= false)
+end
+
+function C:GlassTrackerMenuFocusList()
+    local out, menu = {}, self.glassMenu
+    if not (menu and menu:IsShown()) then return out end
+    for _, item in ipairs(menu.focusItems or {}) do
+        if Usable(item.region) then out[#out + 1] = item end
+    end
+    return out
+end
+
+local function MenuRing(menu)
+    local ring = menu.focusRing
+    if ring then return ring end
+    ring = CreateFrame("Frame", nil, menu)
+    ring:SetFrameStrata("TOOLTIP")
+    ring:EnableMouse(false)
+    ring.lines = {}
+    for _, side in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
+        local t = ring:CreateTexture(nil, "OVERLAY")
+        if side == "TOP" or side == "BOTTOM" then
+            t:SetPoint(side .. "LEFT", 0, 0); t:SetPoint(side .. "RIGHT", 0, 0); t:SetHeight(2)
+        else
+            t:SetPoint("TOP" .. side, 0, 0); t:SetPoint("BOTTOM" .. side, 0, 0); t:SetWidth(2)
+        end
+        ring.lines[#ring.lines + 1] = t
+    end
+    menu.focusRing = ring
+    return ring
+end
+
+-- Puts the ring on the row with this key (or, if it can't be used now, the
+-- row after it, else the one before); nil takes it away.
+function C:GlassTrackerMenuFocus(key)
+    local menu = self.glassMenu
+    if not menu then return nil end
+    local item
+    if key then
+        local all, at = menu.focusItems or {}, nil
+        for i, it in ipairs(all) do if it.key == key then at = i end end
+        if at then
+            for i = at, #all do if Usable(all[i].region) then item = all[i]; break end end
+            if not item then for i = at - 1, 1, -1 do if Usable(all[i].region) then item = all[i]; break end end end
+        end
+    end
+    if not item then
+        if menu.focusRing then menu.focusRing:Hide() end
+        menu.focusKey, self.glassMenuFocus = nil, nil
+        return nil
+    end
+    local ring = MenuRing(menu)
+    local c = self:Contrast() and G.CONTRAST_TONES.accent or G.TONES.accent
+    for _, t in ipairs(ring.lines) do t:SetColorTexture(c[1], c[2], c[3], 1) end
+    ring:ClearAllPoints()
+    ring:SetPoint("TOPLEFT", item.region, "TOPLEFT", -3, 3)
+    ring:SetPoint("BOTTOMRIGHT", item.region, "BOTTOMRIGHT", 3, -3)
+    ring:Show()
+    menu.focusKey, self.glassMenuFocus = item.key, item
+    local enter = item.region.GetScript and item.region:GetScript("OnEnter")
+    if enter then pcall(enter, item.region) end
+    return item
+end
+
+function C:GlassTrackerMenuMove(delta)
+    local list = self:GlassTrackerMenuFocusList()
+    if #list == 0 then self:GlassTrackerMenuFocus(nil); return nil end
+    local at = 0
+    local key = self.glassMenu and self.glassMenu.focusKey
+    for i, item in ipairs(list) do if item.key == key then at = i end end
+    local i
+    if at == 0 then i = (delta or 1) >= 0 and 1 or #list
+    else i = (at - 1 + (delta or 1)) % #list + 1 end
+    return self:GlassTrackerMenuFocus(list[i].key)
+end
+
+local function TypingElsewhere()
+    return GetCurrentKeyBoardFocus ~= nil and GetCurrentKeyBoardFocus() ~= nil
+end
+
+-- true when the key was the menu's; false sends it on to the game.
+function C:GlassTrackerMenuKey(key)
+    key = tostring(key or "")
+    local menu = self.glassMenu
+    if not (menu and menu:IsShown()) or Fighting() or TypingElsewhere() then return false end
+    if key == "ESCAPE" then menu:Hide(); return true end
+    if key == "TAB" then
+        self:GlassTrackerMenuMove((IsShiftKeyDown and IsShiftKeyDown()) and -1 or 1)
+        return true
+    end
+    if not menu.focusKey then return false end
+    if key == "DOWN" or key == "RIGHT" then self:GlassTrackerMenuMove(1); return true end
+    if key == "UP" or key == "LEFT" then self:GlassTrackerMenuMove(-1); return true end
+    if key == "ENTER" or key == "SPACE" then
+        local item = self.glassMenuFocus
+        if not (item and Usable(item.region)) then return false end
+        local run = item.region.run
+        if run then
+            local ok, err = pcall(run)
+            if not ok and C.U and C.U.Report then C.U.Report("key", err) end
+        end
+        return true
+    end
+    return false
 end
 
 function C:GlassTrackerMenu(show)
@@ -628,6 +749,16 @@ function C:GlassTrackerMenu(show)
         menu.body = G.Canvas(menu)
         menu.body:SetAllPoints()
         if UISpecialFrames then table.insert(UISpecialFrames, "AetherGuideGlassTrackerMenu") end
+        if menu.EnableKeyboard then menu:EnableKeyboard(true) end
+        menu:SetScript("OnKeyDown", function(f, key)
+            local used = C:GlassTrackerMenuKey(key)
+            if f.SetPropagateKeyboardInput and not Fighting() then f:SetPropagateKeyboardInput(not used) end
+        end)
+        menu:HookScript("OnHide", function()
+            local had = menu.focusKey ~= nil
+            C:GlassTrackerMenuFocus(nil)
+            if had and GameTooltip and GameTooltip.Hide then GameTooltip:Hide() end
+        end)
         menu:Hide()
         self.glassMenu = menu
     end
@@ -750,7 +881,10 @@ end)
 -- the shopping card goes.
 E:OnGameEvent("PLAYER_REGEN_DISABLED", "GlassTracker", function()
     if tracker and tracker.glassMoving then C:GlassTrackerDragStop() end
-    if C.glassMenu then C.glassMenu:Hide() end
+    if C.glassMenu then
+        if C.glassMenu.SetPropagateKeyboardInput then C.glassMenu:SetPropagateKeyboardInput(true) end
+        C.glassMenu:Hide()
+    end
     Queue()
 end)
 
