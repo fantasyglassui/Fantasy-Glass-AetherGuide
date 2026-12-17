@@ -78,7 +78,11 @@ function DN.Dungeons()
         local have = byIid[iid]
         if have and (have.guide or not loaded) and tostring(have.guideId) <= tostring(g.id) then return end
         local d = { iid = iid, name = DisplayName(g), minLevel = lo, maxLevel = hi, guideId = g.id,
-            guide = loaded and g or nil, entranceMap = loaded and type(g.entrance) == "table" and tonumber(g.entrance.zoneMapId) or nil }
+            guide = loaded and g or nil,
+            -- The entrance's map: the loaded walkthrough's, else the catalog's
+            -- copy of it (entranceMap), so the tracker line shows at the
+            -- entrance before the pack is loaded.
+            entranceMap = (type(g.entrance) == "table" and tonumber(g.entrance.zoneMapId)) or tonumber(g.entranceMap) or nil }
         d.key = DN.Key(d.name)
         byIid[iid] = d
     end
