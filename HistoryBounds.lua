@@ -171,6 +171,8 @@ HB.RULES = {
     { scope = "char", path = "campaignCheckpoints", kind = "each", child = "list", cap = 12, maxChildren = 40, src = "CampaignContinuity.CHECKPOINTS" },
     -- 9.0 (9280): settings rollback points, the newest SettingsShare.MAX_POINTS.
     { scope = "account", path = "settingsPoints", kind = "list", cap = 5, newest = "last", src = "SettingsShare.MAX_POINTS" },
+    -- 9.0 travel tips on Today (TimePlan.lua): the tips shown or hidden, one time each.
+    { scope = "char", path = "timePlanSeen", kind = "map", cap = 60, src = "TimePlan.SEEN_MAX" },
 }
 
 -- Saved keys that are not histories, with why they stay small. A setting
@@ -291,6 +293,7 @@ HB.CATEGORY_OF = {
     abandonLog = "activity", notices = "activity", adventureLog = "activity", recFeedback = "activity", adventureLearned = "activity",
     productUsage = "activity", powerLog = "activity", portfolio = "activity", gearJournalLog = "activity", repHistory = "activity",
     classAcademy = "activity", encounterStudied = "activity", legacy = "activity", challengeRecords = "activity",
+    timePlanSeen = "activity",
     recentGuides = "guides", guideTrail = "guides", stepHistory = "guides", slowSteps = "guides", reports = "guides", guideDrafts = "guides",
     dataSightings = "data", dataCorrections = "data", dataHistory = "data", perfLive = "data",
     checkpoints = "yours", craftOrders = "yours", hcRetreats = "yours", hcZoneNotes = "yours", challengeRuns = "yours",

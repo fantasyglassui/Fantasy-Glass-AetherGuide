@@ -14815,3 +14815,19 @@ AetherGuide:RegisterLocale("ptBR", {
     ["What to buy for this quest"] = "O que comprar para esta missão",
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Sob as etapas de uma missão, diz quais itens pedidos você pode comprar e quantos ainda faltam, de um vendedor ou na casa de leilões. Só aconselha: nada é comprado por você.",
 })
+
+-- 9.0 time plan (TimePlan.lua)
+AetherGuide:RegisterLocale("ptBR", {
+    ["Hearthstone and flight advice on Today"] = "Dicas de pedra de regresso e voos em Hoje",
+    ["On Today, suggest setting your hearthstone where the route comes back, and flight paths that save time on the next long trip. Advice only: it never binds, flies or changes steps for you."] = "Em Hoje, sugere vincular sua pedra de regresso onde a rota volta e rotas de voo que economizam tempo na próxima viagem longa. Apenas dicas: nunca vincula, voa nem muda etapas por você.",
+    ["Time to finish: not enough data yet"] = "Tempo para terminar: ainda não há dados suficientes",
+    ["About %s at a typical pace"] = "Cerca de %s em ritmo típico",
+    ["About %s at your pace"] = "Cerca de %s no seu ritmo",
+    ["about %s left (typical)"] = "faltam cerca de %s (típico)",
+    ["about %s left"] = "faltam cerca de %s",
+    ["Set your hearthstone at %s now; the route comes back here in about %s."] = "Vincule agora sua pedra de regresso em %s; a rota volta aqui em cerca de %s.",
+    ["Your hearthstone will still be cooling down then (about %s more)."] = "Sua pedra de regresso ainda estará em recarga então (cerca de %s a mais).",
+    ["Set your hearthstone at %s now; the route comes back here later."] = "Vincule agora sua pedra de regresso em %s; a rota volta aqui mais tarde.",
+    ["After step %d, fly from %s to %s: it saves about %s over going by land (estimate)."] = "Após a etapa %d, voe de %s para %s: economiza cerca de %s em relação a ir por terra (estimativa).",
+    ["Hide these travel tips"] = "Ocultar estas dicas de viagem",
+})

@@ -14815,3 +14815,19 @@ AetherGuide:RegisterLocale("zhCN", {
     ["What to buy for this quest"] = "本任务需要购买的物品",
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "在任务步骤下方，说明任务所需物品中哪些可以购买、还差多少，来自商人还是拍卖行。仅作建议：不会替你购买任何东西。",
 })
+
+-- 9.0 time plan (TimePlan.lua)
+AetherGuide:RegisterLocale("zhCN", {
+    ["Hearthstone and flight advice on Today"] = "“今日”页的炉石与飞行建议",
+    ["On Today, suggest setting your hearthstone where the route comes back, and flight paths that save time on the next long trip. Advice only: it never binds, flies or changes steps for you."] = "在“今日”页建议把炉石绑定在路线稍后会返回的地方，并提示能为下一段长途节省时间的飞行路线。仅为建议：从不替你绑定、飞行或更改步骤。",
+    ["Time to finish: not enough data yet"] = "完成所需时间：数据还不够",
+    ["About %s at a typical pace"] = "按一般速度约 %s",
+    ["About %s at your pace"] = "按你的速度约 %s",
+    ["about %s left (typical)"] = "约剩 %s（一般）",
+    ["about %s left"] = "约剩 %s",
+    ["Set your hearthstone at %s now; the route comes back here in about %s."] = "现在把炉石绑定在%s；路线约 %s 后会回到这里。",
+    ["Your hearthstone will still be cooling down then (about %s more)."] = "到那时炉石仍在冷却（还需约 %s）。",
+    ["Set your hearthstone at %s now; the route comes back here later."] = "现在把炉石绑定在%s；路线稍后会回到这里。",
+    ["After step %d, fly from %s to %s: it saves about %s over going by land (estimate)."] = "第 %d 步之后，从%s飞往%s：比走陆路约省 %s（估计）。",
+    ["Hide these travel tips"] = "隐藏这些旅行建议",
+})

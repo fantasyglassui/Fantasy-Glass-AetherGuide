@@ -14815,3 +14815,19 @@ AetherGuide:RegisterLocale("esMX", {
     ["What to buy for this quest"] = "Qué comprar para esta misión",
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Bajo los pasos de una misión, indica qué objetos pedidos puedes comprar y cuántos te faltan, a un vendedor o en la casa de subastas. Solo aconseja: no se compra nada por ti.",
 })
+
+-- 9.0 time plan (TimePlan.lua)
+AetherGuide:RegisterLocale("esMX", {
+    ["Hearthstone and flight advice on Today"] = "Consejos de piedra de hogar y vuelos en Hoy",
+    ["On Today, suggest setting your hearthstone where the route comes back, and flight paths that save time on the next long trip. Advice only: it never binds, flies or changes steps for you."] = "En Hoy, sugiere vincular tu piedra de hogar donde la ruta regresa y las rutas de vuelo que ahorran tiempo en el próximo viaje largo. Solo consejos: nunca vincula, vuela ni cambia pasos por ti.",
+    ["Time to finish: not enough data yet"] = "Tiempo para terminar: aún no hay datos suficientes",
+    ["About %s at a typical pace"] = "Unos %s a un ritmo típico",
+    ["About %s at your pace"] = "Unos %s a tu ritmo",
+    ["about %s left (typical)"] = "quedan unos %s (típico)",
+    ["about %s left"] = "quedan unos %s",
+    ["Set your hearthstone at %s now; the route comes back here in about %s."] = "Vincula ahora tu piedra de hogar en %s; la ruta vuelve aquí en unos %s.",
+    ["Your hearthstone will still be cooling down then (about %s more)."] = "Tu piedra de hogar aún estará en reutilización entonces (unos %s más).",
+    ["Set your hearthstone at %s now; the route comes back here later."] = "Vincula ahora tu piedra de hogar en %s; la ruta vuelve aquí más tarde.",
+    ["After step %d, fly from %s to %s: it saves about %s over going by land (estimate)."] = "Después del paso %d, vuela de %s a %s: ahorra unos %s frente a ir por tierra (estimación).",
+    ["Hide these travel tips"] = "Ocultar estos consejos de viaje",
+})

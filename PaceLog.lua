@@ -3,7 +3,7 @@
 -- is active, the time each step is current is added to its guide and zone
 -- (the step's zoneMapId, the way the route estimates group steps):
 --   AetherGuideDB.paceLog[guideId][zoneKey] =
---     { seconds, steps, levelFrom, levelTo, runs, afk, first }
+--     { seconds, steps, levelFrom, levelTo, runs, afk, first, cat, kinds }
 -- A step current for more than 15 minutes counts as time away and is left
 -- out (afk counts them). No per-frame work: only step changes and logout.
 -- /ag report pace shows it as text to copy (StepReport.lua).
@@ -83,6 +83,9 @@ function PL:Close()
     else
         e.seconds = (e.seconds or 0) + secs
         e.steps = (e.steps or 0) + 1
+        -- 9.0: steps of each kind, so TimePlan.lua can time a step by its kind.
+        if type(e.kinds) ~= "table" then e.kinds = {} end
+        e.kinds[cat] = (tonumber(e.kinds[cat]) or 0) + 1
     end
     if type(e.cat) ~= "table" then e.cat = {} end
     e.cat[cat] = (tonumber(e.cat[cat]) or 0) + secs

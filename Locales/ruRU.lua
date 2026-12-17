@@ -14815,3 +14815,19 @@ AetherGuide:RegisterLocale("ruRU", {
     ["What to buy for this quest"] = "Что купить для этого задания",
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Под шагами задания показывать, какие нужные предметы можно купить и сколько ещё не хватает, у торговца или на аукционе. Только совет: ничего не покупается за вас.",
 })
+
+-- 9.0 time plan (TimePlan.lua)
+AetherGuide:RegisterLocale("ruRU", {
+    ["Hearthstone and flight advice on Today"] = "Советы о камне возвращения и полётах на странице «Сегодня»",
+    ["On Today, suggest setting your hearthstone where the route comes back, and flight paths that save time on the next long trip. Advice only: it never binds, flies or changes steps for you."] = "На странице «Сегодня» советует привязать камень возвращения там, куда маршрут вернётся, и полёты, которые сэкономят время в следующей долгой поездке. Только советы: ничего не привязывает, никуда не летит и не меняет шаги за вас.",
+    ["Time to finish: not enough data yet"] = "Время до конца: пока мало данных",
+    ["About %s at a typical pace"] = "Около %s в обычном темпе",
+    ["About %s at your pace"] = "Около %s в вашем темпе",
+    ["about %s left (typical)"] = "осталось около %s (обычно)",
+    ["about %s left"] = "осталось около %s",
+    ["Set your hearthstone at %s now; the route comes back here in about %s."] = "Привяжите камень возвращения в %s сейчас: маршрут вернётся сюда примерно через %s.",
+    ["Your hearthstone will still be cooling down then (about %s more)."] = "Камень возвращения тогда ещё будет перезаряжаться (примерно %s).",
+    ["Set your hearthstone at %s now; the route comes back here later."] = "Привяжите камень возвращения в %s сейчас: маршрут позже вернётся сюда.",
+    ["After step %d, fly from %s to %s: it saves about %s over going by land (estimate)."] = "После шага %d летите из %s в %s: это примерно на %s быстрее, чем по земле (оценка).",
+    ["Hide these travel tips"] = "Скрыть эти советы о пути",
+})

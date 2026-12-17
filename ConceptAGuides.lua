@@ -662,8 +662,12 @@ C.CARD_PAGES["@guidepreview"] = function()
         local status = (L["%s • %s"]):format(levels, C.GuideStatus(e))
         if Str(stateText) ~= "" then status = (L["%s • %s"]):format(status, Str(stateText)) end
         lines = { status }
+        -- 9.0: how long the rest takes you (TimePlan.lua), or that it can't say yet.
+        local TP = E.TimePlan
+        local timeLine = TP and e.owned ~= false and TP.CardLine(Safe(TP.For, TP, e))
+        if timeLine then lines[#lines + 1] = timeLine end
         local description = C.GuideDescription(e)
-        if description then lines[2] = { label = description, tone = "body" } end
+        if description then lines[#lines + 1] = { label = description, tone = "body" } end
     else
         if Str(stateText) ~= "" then lines[#lines + 1] = Str(stateText) end
         local blurb = D() and D().BlurbOf and Str(Safe(D().BlurbOf, e)) or Str(e.blurb)

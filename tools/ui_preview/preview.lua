@@ -437,6 +437,13 @@ C.TrackerSnapshot = function(self, ...)
     snap.criticalProviders = { "stepDanger", "dangerEvidence" }
     return snap
 end
+-- AG_SCENE=<file>: a scene that stands in for a player's own saved play
+-- (tools/ui_preview/timeplan_scene.lua); it gets AG_PREVIEW = { E, C, guide, step }.
+local scene = os.getenv("AG_SCENE")
+if scene and scene ~= "" then
+    AG_PREVIEW = { E = E, C = C, guide = guide, step = stepIndex }
+    dofile(scene)
+end
 UI.runTimers(3)
 
 ---------------------------------------------------------------------------

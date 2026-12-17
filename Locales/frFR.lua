@@ -14815,3 +14815,19 @@ AetherGuide:RegisterLocale("frFR", {
     ["What to buy for this quest"] = "Quoi acheter pour cette quête",
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Sous les étapes d'une quête, indiquer quels objets demandés vous pouvez acheter et combien il vous en manque, chez un vendeur ou à l'hôtel des ventes. Simple conseil : rien n'est acheté à votre place.",
 })
+
+-- 9.0 time plan (TimePlan.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["Hearthstone and flight advice on Today"] = "Conseils de pierre de foyer et de vol dans Aujourd'hui",
+    ["On Today, suggest setting your hearthstone where the route comes back, and flight paths that save time on the next long trip. Advice only: it never binds, flies or changes steps for you."] = "Dans Aujourd'hui, suggère de lier votre pierre de foyer là où l'itinéraire revient, et les trajets aériens qui font gagner du temps sur le prochain long trajet. Simples conseils : rien n'est lié, aucun vol n'est pris et aucune étape n'est changée à votre place.",
+    ["Time to finish: not enough data yet"] = "Temps restant : pas encore assez de données",
+    ["About %s at a typical pace"] = "Environ %s à un rythme habituel",
+    ["About %s at your pace"] = "Environ %s à votre rythme",
+    ["about %s left (typical)"] = "encore environ %s (habituel)",
+    ["about %s left"] = "encore environ %s",
+    ["Set your hearthstone at %s now; the route comes back here in about %s."] = "Liez votre pierre de foyer à %s maintenant ; l'itinéraire revient ici dans environ %s.",
+    ["Your hearthstone will still be cooling down then (about %s more)."] = "Votre pierre de foyer sera alors encore en recharge (environ %s de plus).",
+    ["Set your hearthstone at %s now; the route comes back here later."] = "Liez votre pierre de foyer à %s maintenant ; l'itinéraire revient ici plus tard.",
+    ["After step %d, fly from %s to %s: it saves about %s over going by land (estimate)."] = "Après l'étape %d, volez de %s à %s : environ %s de gagné par rapport à la route terrestre (estimation).",
+    ["Hide these travel tips"] = "Masquer ces conseils de voyage",
+})

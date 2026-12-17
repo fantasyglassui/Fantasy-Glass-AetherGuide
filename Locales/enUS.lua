@@ -14996,3 +14996,19 @@ AetherGuide:RegisterLocale("enUS", {
     ["What to buy for this quest"] = true,
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = true,
 })
+
+-- 9.0 time plan (TimePlan.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Hearthstone and flight advice on Today"] = true,
+    ["On Today, suggest setting your hearthstone where the route comes back, and flight paths that save time on the next long trip. Advice only: it never binds, flies or changes steps for you."] = true,
+    ["Time to finish: not enough data yet"] = true,
+    ["About %s at a typical pace"] = true,
+    ["About %s at your pace"] = true,
+    ["about %s left (typical)"] = true,
+    ["about %s left"] = true,
+    ["Set your hearthstone at %s now; the route comes back here in about %s."] = true,
+    ["Your hearthstone will still be cooling down then (about %s more)."] = true,
+    ["Set your hearthstone at %s now; the route comes back here later."] = true,
+    ["After step %d, fly from %s to %s: it saves about %s over going by land (estimate)."] = true,
+    ["Hide these travel tips"] = true,
+})

@@ -14815,3 +14815,19 @@ AetherGuide:RegisterLocale("deDE", {
     ["What to buy for this quest"] = "Was du für diese Quest kaufen kannst",
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Unter den Schritten einer Quest anzeigen, welche verlangten Gegenstände du kaufen kannst und wie viele dir noch fehlen, beim Händler oder im Auktionshaus. Nur ein Hinweis: Es wird nichts für dich gekauft.",
 })
+
+-- 9.0 time plan (TimePlan.lua)
+AetherGuide:RegisterLocale("deDE", {
+    ["Hearthstone and flight advice on Today"] = "Ruhestein- und Flugtipps unter Heute",
+    ["On Today, suggest setting your hearthstone where the route comes back, and flight paths that save time on the next long trip. Advice only: it never binds, flies or changes steps for you."] = "Schlägt unter Heute vor, den Ruhestein dort zu binden, wohin die Route zurückkehrt, und Flugrouten, die auf der nächsten langen Reise Zeit sparen. Nur Tipps: Es bindet, fliegt oder ändert nie Schritte für dich.",
+    ["Time to finish: not enough data yet"] = "Zeit bis zum Abschluss: noch nicht genug Daten",
+    ["About %s at a typical pace"] = "Etwa %s bei typischem Tempo",
+    ["About %s at your pace"] = "Etwa %s in deinem Tempo",
+    ["about %s left (typical)"] = "noch etwa %s (typisch)",
+    ["about %s left"] = "noch etwa %s",
+    ["Set your hearthstone at %s now; the route comes back here in about %s."] = "Binde deinen Ruhestein jetzt in %s; die Route kehrt in etwa %s hierher zurück.",
+    ["Your hearthstone will still be cooling down then (about %s more)."] = "Dein Ruhestein hat dann noch Abklingzeit (etwa %s mehr).",
+    ["Set your hearthstone at %s now; the route comes back here later."] = "Binde deinen Ruhestein jetzt in %s; die Route kehrt später hierher zurück.",
+    ["After step %d, fly from %s to %s: it saves about %s over going by land (estimate)."] = "Fliege nach Schritt %d von %s nach %s: Das spart etwa %s gegenüber dem Landweg (Schätzung).",
+    ["Hide these travel tips"] = "Diese Reisetipps ausblenden",
+})

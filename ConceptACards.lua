@@ -1563,6 +1563,10 @@ function C:GlassToday(g, i, step)
     local heroLine
     if done and total and total > 0 then
         heroLine = (L["%d%% • %d of %d steps"]):format(math.floor(done / total * 100 + 0.5), done, total)
+        -- 9.0: the time the rest takes (TimePlan.lua), when something real says.
+        local TP = E.TimePlan
+        local left = TP and done < total and TP.BannerPart(Safe(TP.For, TP, g))
+        if left then heroLine = heroLine .. " • " .. left end
     end
     local hero = Card(g.title, { heroLine or L["Current guide"] }, {}, nil, nil, "guide")
     hero.glassHero, hero.progress = true, share
@@ -1686,8 +1690,12 @@ function C:GlassToday(g, i, step)
     local arrival, direction = self:TravelContext(step)
     if direction then routeLines[#routeLines + 1] = direction end
     if arrival then routeLines[#routeLines + 1] = arrival end
+    -- 9.0: hearthstone and flight advice (TimePlan.lua) under it, when there is any.
+    local tips = section == current and C.TravelTips(g, i, step)
+    for _, row in ipairs(tips and tips.rows or {}) do routeLines[#routeLines + 1] = row end
     local context = Card(L["Route preview"], routeLines, { Page(L["Travel itinerary"], "@travelitinerary") },
         nil, #route.points > 0 and route or nil, "route")
+    if tips then context.titleActions = { tips.hide } end
     -- The next two steps.
     local upcoming = {}
     for _, item in ipairs(self:Steps(g, i + 1, C.TODAY_NEXT)) do
@@ -1705,6 +1713,21 @@ function C:GlassToday(g, i, step)
             { Page(L["Recover this step"], "@steprecovery") }, nil, nil, "attention")
     end
     return cards
+end
+
+-- Travel tips (Today, under the route preview): TimePlan.lua's advice, one
+-- line each; the small button beside the title hides them. Advice only:
+-- nothing here acts for you. Returns { rows, hide } or nil.
+function C.TravelTips(g, i, step)
+    local TP = E.TimePlan
+    if not (TP and TP.Advice) or U.Fighting() then return nil end
+    local advice = Safe(TP.Advice, TP, g, i, step)
+    if type(advice) ~= "table" or #advice == 0 then return nil end
+    local rows = {}
+    for _, a in ipairs(advice) do rows[#rows + 1] = { label = a.text, travelTip = true } end
+    return { rows = rows, hide = { label = "×", tip = L["Hide these travel tips"], run = function()
+        if U.NotInFight() then TP:Dismiss(advice); C:Render() end
+    end } }
 end
 
 -- Tools (Modern Glass): a pinned row, then three groups by what you are
