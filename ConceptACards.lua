@@ -119,8 +119,37 @@ function C:RoutePoints(g, i, objective)
             if x and y and x >= 0 and x <= 1 and y >= 0 and y <= 1 then player = { x = x, y = y } end
         end
     end
+    -- 10.0: the way from you to the destination, as the travel planner
+    -- has it on this map (the terrain route's next points, TerrainNavigation
+    -- via GetTravelHint), for the step you're on only. None: a straight line.
+    local path = player and C.RoutePath(objective, map, player) or nil
     return { mapID = map, points = points, name = name, nextMapID = nextMap, nextStep = nextStep,
-        missing = missing, guideID = g and g.id, focused = objective ~= nil, player = player }
+        missing = missing, guideID = g and g.id, focused = objective ~= nil, player = player, path = path }
+end
+
+-- The route's next points from you to the step's place on map (0-1),
+-- thinned to at most C.ROUTE_PATH_POINTS, or nil. Only the active step's
+-- travel hint is read (the arrow already asks for it, so it is cached).
+C.ROUTE_PATH_POINTS = 13
+function C.RoutePath(step, map, player)
+    if not (step and map and E.GetTravelHint) then return nil end
+    local active = Safe(E.GetActiveStep, E)
+    if active ~= step then return nil end
+    local hint = Safe(E.GetTravelHint, E, step)
+    if type(hint) ~= "table" or hint.referenceMap ~= map or type(hint.referencePoints) ~= "table" then return nil end
+    local all = {}
+    for _, p in ipairs(hint.referencePoints) do
+        local x, y = type(p) == "table" and Finite(p.x), type(p) == "table" and Finite(p.y)
+        if not (x and y and x >= 0 and x <= 1 and y >= 0 and y <= 1) then return nil end
+        all[#all + 1] = { x = x, y = y }
+    end
+    if #all < 2 then return nil end
+    local keep, out = C.ROUTE_PATH_POINTS, {}
+    if #all <= keep then return all end
+    for k = 0, keep - 1 do
+        out[#out + 1] = all[math.floor(k * (#all - 1) / (keep - 1) + 0.5) + 1]
+    end
+    return out
 end
 
 ---------------------------------------------------------------------------
@@ -1692,7 +1721,11 @@ function C:GlassToday(g, i, step)
     -- The route preview: the destination and you (when you are on its map).
     local route = self:RoutePoints(g, i, step)
     local routeLines = {}
-    if #route.points == 0 then routeLines[1] = L["This step has no map location."] end
+    if #route.points == 0 then routeLines[1] = L["This step has no map location."]
+    elseif not self:Contrast() and not C.MapArt(route.mapID, C.MAX_TILES) then
+        -- 10.0: no zone art from the game for this map: say so, the marks still show.
+        routeLines[1] = L["No map picture for this zone: the marks show where, not the ground."]
+    end
     local arrival, direction = self:TravelContext(step)
     if direction then routeLines[#routeLines + 1] = direction end
     if arrival then routeLines[#routeLines + 1] = arrival end
