@@ -14815,3 +14815,17 @@ AetherGuide:RegisterLocale("koKR", {
     ["What to buy for this quest"] = "이 퀘스트를 위해 살 것",
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "퀘스트 단계 아래에 요구 아이템 중 살 수 있는 것과 아직 필요한 수를 상인 또는 경매장 기준으로 알려줍니다. 조언만 합니다: 대신 사지 않습니다.",
 })
+
+-- 9.0 bug summary and dungeon nudges
+AetherGuide:RegisterLocale("koKR", {
+    ["Copy short"] = "요약 복사",
+    ["Copy full"] = "전체 복사",
+    ["A short summary and the full report, ready to copy and paste in a post."] = "짧은 요약과 전체 보고서를 게시글에 복사해 붙여 넣을 수 있습니다.",
+    ["Ready for a dungeon"] = "던전 준비 완료",
+    ["When your level fits a dungeon and you have two or more quests for it, Today offers its guide once. It never changes the guide you're on."] = "레벨이 던전에 맞고 그 던전 퀘스트가 두 개 이상 있으면 오늘 화면에서 가이드를 한 번 권합니다. 진행 중인 가이드는 바뀌지 않습니다.",
+    ["After the fight: the dungeon guide opens out of combat."] = "전투 후에: 던전 가이드는 전투 중이 아닐 때 열립니다.",
+    ["Ready for %s"] = "%s 준비 완료",
+    ["You have %d quests for it (level %d-%d)."] = "이 던전 퀘스트가 %d개 있습니다 (레벨 %d-%d).",
+    ["Open the dungeon guide"] = "던전 가이드 열기",
+    ["%d quests in your log are for %s."] = "퀘스트 목록의 %d개가 %s 퀘스트입니다.",
+})

@@ -14815,3 +14815,17 @@ AetherGuide:RegisterLocale("zhTW", {
     ["What to buy for this quest"] = "本任務需要購買的物品",
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "在任務步驟下方，說明任務所需物品中哪些可以購買、還差多少，來自商人還是拍賣場。僅作建議：不會替你購買任何東西。",
 })
+
+-- 9.0 bug summary and dungeon nudges
+AetherGuide:RegisterLocale("zhTW", {
+    ["Copy short"] = "複製摘要",
+    ["Copy full"] = "複製全部",
+    ["A short summary and the full report, ready to copy and paste in a post."] = "簡短摘要和完整報告，可直接複製貼上到貼文中。",
+    ["Ready for a dungeon"] = "可以去地城了",
+    ["When your level fits a dungeon and you have two or more quests for it, Today offers its guide once. It never changes the guide you're on."] = "當你的等級適合某個地城且你有兩個或以上該地城的任務時，「今天」會提供一次它的指南。絕不會更換你正在使用的指南。",
+    ["After the fight: the dungeon guide opens out of combat."] = "戰鬥結束後：地城指南只在脫戰時開啟。",
+    ["Ready for %s"] = "可以去%s了",
+    ["You have %d quests for it (level %d-%d)."] = "你有%d個它的任務（等級%d-%d）。",
+    ["Open the dungeon guide"] = "開啟地城指南",
+    ["%d quests in your log are for %s."] = "你的任務日誌中有%d個任務屬於%s。",
+})

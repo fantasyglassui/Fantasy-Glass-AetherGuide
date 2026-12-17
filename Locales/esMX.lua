@@ -14815,3 +14815,17 @@ AetherGuide:RegisterLocale("esMX", {
     ["What to buy for this quest"] = "Qué comprar para esta misión",
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Bajo los pasos de una misión, indica qué objetos pedidos puedes comprar y cuántos te faltan, a un vendedor o en la casa de subastas. Solo aconseja: no se compra nada por ti.",
 })
+
+-- 9.0 bug summary and dungeon nudges
+AetherGuide:RegisterLocale("esMX", {
+    ["Copy short"] = "Copiar resumen",
+    ["Copy full"] = "Copiar todo",
+    ["A short summary and the full report, ready to copy and paste in a post."] = "Un breve resumen y el informe completo, listos para copiar y pegar en una publicación.",
+    ["Ready for a dungeon"] = "Listo para un calabozo",
+    ["When your level fits a dungeon and you have two or more quests for it, Today offers its guide once. It never changes the guide you're on."] = "Cuando tu nivel encaja con un calabozo y tienes dos o más misiones para él, Hoy te ofrece su guía una vez. Nunca cambia la guía que sigues.",
+    ["After the fight: the dungeon guide opens out of combat."] = "Después del combate: la guía del calabozo se abre fuera de combate.",
+    ["Ready for %s"] = "Listo para %s",
+    ["You have %d quests for it (level %d-%d)."] = "Tienes %d misiones para él (nivel %d-%d).",
+    ["Open the dungeon guide"] = "Abrir la guía del calabozo",
+    ["%d quests in your log are for %s."] = "%d misiones de tu registro son para %s.",
+})

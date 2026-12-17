@@ -14815,3 +14815,17 @@ AetherGuide:RegisterLocale("ptBR", {
     ["What to buy for this quest"] = "O que comprar para esta missão",
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Sob as etapas de uma missão, diz quais itens pedidos você pode comprar e quantos ainda faltam, de um vendedor ou na casa de leilões. Só aconselha: nada é comprado por você.",
 })
+
+-- 9.0 bug summary and dungeon nudges
+AetherGuide:RegisterLocale("ptBR", {
+    ["Copy short"] = "Copiar resumo",
+    ["Copy full"] = "Copiar tudo",
+    ["A short summary and the full report, ready to copy and paste in a post."] = "Um resumo curto e o relatório completo, prontos para copiar e colar em uma postagem.",
+    ["Ready for a dungeon"] = "Pronto para uma masmorra",
+    ["When your level fits a dungeon and you have two or more quests for it, Today offers its guide once. It never changes the guide you're on."] = "Quando seu nível combina com uma masmorra e você tem duas ou mais missões para ela, Hoje oferece o guia dela uma vez. O guia que você segue nunca muda.",
+    ["After the fight: the dungeon guide opens out of combat."] = "Depois da luta: o guia da masmorra abre fora de combate.",
+    ["Ready for %s"] = "Pronto para %s",
+    ["You have %d quests for it (level %d-%d)."] = "Você tem %d missões para ela (nível %d-%d).",
+    ["Open the dungeon guide"] = "Abrir o guia da masmorra",
+    ["%d quests in your log are for %s."] = "%d missões do seu registro são para %s.",
+})

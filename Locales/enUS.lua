@@ -14996,3 +14996,17 @@ AetherGuide:RegisterLocale("enUS", {
     ["What to buy for this quest"] = true,
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = true,
 })
+
+-- 9.0 bug summary and dungeon nudges
+AetherGuide:RegisterLocale("enUS", {
+    ["Copy short"] = true,
+    ["Copy full"] = true,
+    ["A short summary and the full report, ready to copy and paste in a post."] = true,
+    ["Ready for a dungeon"] = true,
+    ["When your level fits a dungeon and you have two or more quests for it, Today offers its guide once. It never changes the guide you're on."] = true,
+    ["After the fight: the dungeon guide opens out of combat."] = true,
+    ["Ready for %s"] = true,
+    ["You have %d quests for it (level %d-%d)."] = true,
+    ["Open the dungeon guide"] = true,
+    ["%d quests in your log are for %s."] = true,
+})

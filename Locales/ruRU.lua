@@ -14815,3 +14815,17 @@ AetherGuide:RegisterLocale("ruRU", {
     ["What to buy for this quest"] = "Что купить для этого задания",
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Под шагами задания показывать, какие нужные предметы можно купить и сколько ещё не хватает, у торговца или на аукционе. Только совет: ничего не покупается за вас.",
 })
+
+-- 9.0 bug summary and dungeon nudges
+AetherGuide:RegisterLocale("ruRU", {
+    ["Copy short"] = "Копировать кратко",
+    ["Copy full"] = "Копировать всё",
+    ["A short summary and the full report, ready to copy and paste in a post."] = "Краткая сводка и полный отчёт, готовые к копированию и вставке в сообщение.",
+    ["Ready for a dungeon"] = "Готовы к подземелью",
+    ["When your level fits a dungeon and you have two or more quests for it, Today offers its guide once. It never changes the guide you're on."] = "Когда ваш уровень подходит для подземелья и у вас есть два или больше заданий для него, «Сегодня» один раз предложит его руководство. Текущее руководство никогда не меняется.",
+    ["After the fight: the dungeon guide opens out of combat."] = "После боя: руководство подземелья открывается вне боя.",
+    ["Ready for %s"] = "Готовы к: %s",
+    ["You have %d quests for it (level %d-%d)."] = "Заданий для него: %d (уровень %d-%d).",
+    ["Open the dungeon guide"] = "Открыть руководство подземелья",
+    ["%d quests in your log are for %s."] = "В журнале %d заданий для «%s».",
+})

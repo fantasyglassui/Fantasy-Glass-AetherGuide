@@ -575,7 +575,7 @@ test("6: Tools: only the three columns and the pinned row; More opens the rest",
     eq(inside[1].title, "More tools", "more tools")
     local labels = {}
     for _, a in ipairs(inside[1].actions) do labels[#labels + 1] = a.label end
-    eq(table.concat(labels, "|"), "Adventure Director|Knowledge Center|Workspaces|Extensions", "nothing unreachable")
+    eq(table.concat(labels, "|"), "Adventure Director|Knowledge Center|Workspaces|Extensions|Report a problem", "nothing unreachable")
     if E.DashboardSettings and E.DashboardSettings.Palette then eq(inside[2] and inside[2].title, "Pinned commands", "pinned commands") end
     C:CloseEmbedded()
     C:Hide()

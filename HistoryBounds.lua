@@ -53,6 +53,8 @@ HB.RULES = {
     { scope = "char", path = "screenshotLog", kind = "list", cap = 300, newest = "last", age = "t", src = "ScreenshotJournal.MAX" },
     { scope = "char", path = "pvpWeeks", kind = "list", cap = 26, newest = "last", src = "PvPRank.KEEP" },
     { scope = "char", path = "dungeonRuns", kind = "list", cap = 50, newest = "first", src = "RunHistory.KEEP" },
+    -- 9.0 (feature 9): your answer to each dungeon nudge, one small entry a dungeon.
+    { scope = "char", path = "dungeonNudges", kind = "map", cap = 40, age = "at", src = "DungeonNudge.KEEP" },
     { scope = "char", path = "farmSessions", kind = "list", cap = 10, newest = "first", age = "at", src = "Economy.KEEP_SESSIONS" },
     { scope = "char", path = "fishSessions", kind = "list", cap = 20, newest = "first", age = "at", src = "FishingIntel.KEEP" },
     { scope = "char", path = "recentGuides", kind = "list", cap = 5, newest = "first", src = "GuideLists.RECENT" },
@@ -291,7 +293,7 @@ HB.CATEGORY_OF = {
     abandonLog = "activity", notices = "activity", adventureLog = "activity", recFeedback = "activity", adventureLearned = "activity",
     productUsage = "activity", powerLog = "activity", portfolio = "activity", gearJournalLog = "activity", repHistory = "activity",
     classAcademy = "activity", encounterStudied = "activity", legacy = "activity", challengeRecords = "activity",
-    recentGuides = "guides", guideTrail = "guides", stepHistory = "guides", slowSteps = "guides", reports = "guides", guideDrafts = "guides",
+    recentGuides = "guides", guideTrail = "guides", stepHistory = "guides", dungeonNudges = "guides", slowSteps = "guides", reports = "guides", guideDrafts = "guides",
     dataSightings = "data", dataCorrections = "data", dataHistory = "data", perfLive = "data",
     checkpoints = "yours", craftOrders = "yours", hcRetreats = "yours", hcZoneNotes = "yours", challengeRuns = "yours",
     challengeDefs = "yours", tradeDesk = "yours", extensionChoices = "yours", settingsPoints = "yours",

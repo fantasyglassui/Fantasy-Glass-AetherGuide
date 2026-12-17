@@ -175,6 +175,16 @@ local function Draw()
         y = G.Line(body, note, 0, y, width, 12, "muted", nil, true, 4)
         record.note = note
     end
+    -- One quiet line from a feature that asks for it (E.TrackerQuietLines,
+    -- such as a dungeon you have quests for, DungeonNudge.lua): the first.
+    for _, fn in ipairs(E.TrackerQuietLines or {}) do
+        local quiet = C.U.Safe(fn)
+        if type(quiet) == "string" and quiet ~= "" then
+            y = G.Line(body, quiet, 0, y, width, 11, "muted", nil, true, 4)
+            record.quiet = quiet
+            break
+        end
+    end
     -- Warnings: one box for each risk.
     if snap then
         local lines = C.TrackerWarnings(step, snap.critical, snap.criticalProviders)

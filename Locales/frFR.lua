@@ -14815,3 +14815,17 @@ AetherGuide:RegisterLocale("frFR", {
     ["What to buy for this quest"] = "Quoi acheter pour cette quête",
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Sous les étapes d'une quête, indiquer quels objets demandés vous pouvez acheter et combien il vous en manque, chez un vendeur ou à l'hôtel des ventes. Simple conseil : rien n'est acheté à votre place.",
 })
+
+-- 9.0 bug summary and dungeon nudges
+AetherGuide:RegisterLocale("frFR", {
+    ["Copy short"] = "Copier le résumé",
+    ["Copy full"] = "Tout copier",
+    ["A short summary and the full report, ready to copy and paste in a post."] = "Un court résumé et le rapport complet, prêts à copier et coller dans un message.",
+    ["Ready for a dungeon"] = "Prêt pour un donjon",
+    ["When your level fits a dungeon and you have two or more quests for it, Today offers its guide once. It never changes the guide you're on."] = "Quand votre niveau convient à un donjon et que vous avez au moins deux quêtes pour lui, Aujourd'hui propose une fois son guide. Le guide que vous suivez ne change jamais.",
+    ["After the fight: the dungeon guide opens out of combat."] = "Après le combat : le guide du donjon s'ouvre hors combat.",
+    ["Ready for %s"] = "Prêt pour %s",
+    ["You have %d quests for it (level %d-%d)."] = "Vous avez %d quêtes pour lui (niveau %d-%d).",
+    ["Open the dungeon guide"] = "Ouvrir le guide du donjon",
+    ["%d quests in your log are for %s."] = "%d quêtes de votre journal sont pour %s.",
+})
