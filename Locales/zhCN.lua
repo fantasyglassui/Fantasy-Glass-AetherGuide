@@ -14816,6 +14816,7 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "在任务步骤下方，说明任务所需物品中哪些可以购买、还差多少，来自商人还是拍卖行。仅作建议：不会替你购买任何东西。",
 })
 
+<<<<<<< HEAD
 -- 9.0 time plan (TimePlan.lua)
 AetherGuide:RegisterLocale("zhCN", {
     ["Hearthstone and flight advice on Today"] = "“今日”页的炉石与飞行建议",
@@ -14883,4 +14884,20 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Wait for your group"] = "等等你的队伍",
     ["Go to their step"] = "去对方步骤",
     ["Go to %s's step"] = "去%s的步骤",
+=======
+-- Modern Glass: moving the tracker (Feature 7)
+AetherGuide:RegisterLocale("zhCN", {
+    ["Move, lock or resize the tracker"] = "移动、锁定或调整追踪器大小",
+    ["Drag to move · Lock"] = "拖动以移动 · 锁定",
+    ["Drag the tracker where you want it. Click here to lock it in place."] = "把追踪器拖到你想要的位置。点击这里将其锁定。",
+    ["Tracker position: locked"] = "追踪器位置：已锁定",
+    ["Tracker position: can be moved"] = "追踪器位置：可移动",
+    ["Lock"] = "锁定",
+    ["Unlock to move"] = "解锁以移动",
+    ["Snap to screen edges"] = "吸附到屏幕边缘",
+    ["Reset position"] = "重置位置",
+    ["Tracker size"] = "追踪器大小",
+    ["All tracker settings"] = "所有追踪器设置",
+    ["Smaller"] = "更小",
+>>>>>>> agent9/trackerux
 })

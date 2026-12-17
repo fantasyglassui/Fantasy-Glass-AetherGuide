@@ -14816,6 +14816,7 @@ AetherGuide:RegisterLocale("koKR", {
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "퀘스트 단계 아래에 요구 아이템 중 살 수 있는 것과 아직 필요한 수를 상인 또는 경매장 기준으로 알려줍니다. 조언만 합니다: 대신 사지 않습니다.",
 })
 
+<<<<<<< HEAD
 -- 9.0 time plan (TimePlan.lua)
 AetherGuide:RegisterLocale("koKR", {
     ["Hearthstone and flight advice on Today"] = "오늘 화면의 귀환석 및 비행 조언",
@@ -14883,4 +14884,20 @@ AetherGuide:RegisterLocale("koKR", {
     ["Wait for your group"] = "파티 기다리기",
     ["Go to their step"] = "그 단계로",
     ["Go to %s's step"] = "%s의 단계로",
+=======
+-- Modern Glass: moving the tracker (Feature 7)
+AetherGuide:RegisterLocale("koKR", {
+    ["Move, lock or resize the tracker"] = "추적기 이동, 잠금 또는 크기 조절",
+    ["Drag to move · Lock"] = "끌어서 이동 · 잠금",
+    ["Drag the tracker where you want it. Click here to lock it in place."] = "추적기를 원하는 곳으로 끌어 놓으세요. 여기를 클릭하면 그 자리에 잠깁니다.",
+    ["Tracker position: locked"] = "추적기 위치: 잠김",
+    ["Tracker position: can be moved"] = "추적기 위치: 이동 가능",
+    ["Lock"] = "잠금",
+    ["Unlock to move"] = "이동하려면 잠금 해제",
+    ["Snap to screen edges"] = "화면 가장자리에 맞추기",
+    ["Reset position"] = "위치 초기화",
+    ["Tracker size"] = "추적기 크기",
+    ["All tracker settings"] = "모든 추적기 설정",
+    ["Smaller"] = "작게",
+>>>>>>> agent9/trackerux
 })

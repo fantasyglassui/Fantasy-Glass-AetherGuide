@@ -14816,6 +14816,7 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Под шагами задания показывать, какие нужные предметы можно купить и сколько ещё не хватает, у торговца или на аукционе. Только совет: ничего не покупается за вас.",
 })
 
+<<<<<<< HEAD
 -- 9.0 time plan (TimePlan.lua)
 AetherGuide:RegisterLocale("ruRU", {
     ["Hearthstone and flight advice on Today"] = "Советы о камне возвращения и полётах на странице «Сегодня»",
@@ -14883,4 +14884,20 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Wait for your group"] = "Подождите группу",
     ["Go to their step"] = "К их шагу",
     ["Go to %s's step"] = "К шагу: %s",
+=======
+-- Modern Glass: moving the tracker (Feature 7)
+AetherGuide:RegisterLocale("ruRU", {
+    ["Move, lock or resize the tracker"] = "Переместить, закрепить или изменить размер трекера",
+    ["Drag to move · Lock"] = "Перетащите, чтобы переместить · Закрепить",
+    ["Drag the tracker where you want it. Click here to lock it in place."] = "Перетащите трекер, куда нужно. Нажмите здесь, чтобы закрепить его на месте.",
+    ["Tracker position: locked"] = "Положение трекера: закреплено",
+    ["Tracker position: can be moved"] = "Положение трекера: можно перемещать",
+    ["Lock"] = "Закрепить",
+    ["Unlock to move"] = "Открепить для перемещения",
+    ["Snap to screen edges"] = "Прилипать к краям экрана",
+    ["Reset position"] = "Сбросить положение",
+    ["Tracker size"] = "Размер трекера",
+    ["All tracker settings"] = "Все настройки трекера",
+    ["Smaller"] = "Меньше",
+>>>>>>> agent9/trackerux
 })

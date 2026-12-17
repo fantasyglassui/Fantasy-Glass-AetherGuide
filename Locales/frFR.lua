@@ -14816,6 +14816,7 @@ AetherGuide:RegisterLocale("frFR", {
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Sous les étapes d'une quête, indiquer quels objets demandés vous pouvez acheter et combien il vous en manque, chez un vendeur ou à l'hôtel des ventes. Simple conseil : rien n'est acheté à votre place.",
 })
 
+<<<<<<< HEAD
 -- 9.0 time plan (TimePlan.lua)
 AetherGuide:RegisterLocale("frFR", {
     ["Hearthstone and flight advice on Today"] = "Conseils de pierre de foyer et de vol dans Aujourd'hui",
@@ -14883,4 +14884,20 @@ AetherGuide:RegisterLocale("frFR", {
     ["Wait for your group"] = "Attendez votre groupe",
     ["Go to their step"] = "Aller à son étape",
     ["Go to %s's step"] = "Aller à l'étape de %s",
+=======
+-- Modern Glass: moving the tracker (Feature 7)
+AetherGuide:RegisterLocale("frFR", {
+    ["Move, lock or resize the tracker"] = "Déplacer, verrouiller ou redimensionner le suivi",
+    ["Drag to move · Lock"] = "Glisser pour déplacer · Verrouiller",
+    ["Drag the tracker where you want it. Click here to lock it in place."] = "Faites glisser le suivi où vous voulez. Cliquez ici pour le verrouiller en place.",
+    ["Tracker position: locked"] = "Position du suivi : verrouillée",
+    ["Tracker position: can be moved"] = "Position du suivi : déplaçable",
+    ["Lock"] = "Verrouiller",
+    ["Unlock to move"] = "Déverrouiller pour déplacer",
+    ["Snap to screen edges"] = "Aimanter aux bords de l'écran",
+    ["Reset position"] = "Réinitialiser la position",
+    ["Tracker size"] = "Taille du suivi",
+    ["All tracker settings"] = "Tous les réglages du suivi",
+    ["Smaller"] = "Plus petit",
+>>>>>>> agent9/trackerux
 })

@@ -450,6 +450,7 @@ end
 local setup = os.getenv("AG_PREVIEW_SETUP")
 if setup and setup ~= "" then assert(loadfile(setup))(E, UI) end
 UI.runTimers(3)
+<<<<<<< HEAD
 -- A scene of your own on top (AG_PREVIEW_SETUP=<file.lua>, called with the
 -- engine and Concept A): a quest log, a level, saved answers.
 local setup = os.getenv("AG_PREVIEW_SETUP")
@@ -486,6 +487,14 @@ if os.getenv("AG_PREVIEW_DUO") and E.DuoSync then
     Hear("Anna", wolves - 2, {})
     UI.runTimers(3)
 end
+=======
+-- AG_TEXT_SCALE=1.5: the text size setting (90% to 150%); AG_CONTRAST=1:
+-- high contrast. Both as a player sets them.
+local textScale = tonumber(os.getenv("AG_TEXT_SCALE") or "")
+if textScale then E:SetSetting("accessTextScale", textScale) end
+if os.getenv("AG_CONTRAST") == "1" then E:SetSetting("accessHighContrast", true) end
+UI.runTimers(2)
+>>>>>>> agent9/trackerux
 
 ---------------------------------------------------------------------------
 -- The dump
@@ -554,8 +563,9 @@ local function Dump(roots)
                             local widthUnits = (rr.r - rr.l) / es
                             local lines
                             if c.wordWrap == false then
-                                local cut = Ellipsis((text:gsub("\n.*", "")), widthUnits, size, FontKey(c.fontPath))
+                                local cut, was = Ellipsis((text:gsub("\n.*", "")), widthUnits, size, FontKey(c.fontPath))
                                 lines = { cut }
+                                if was then item.cut = true end
                             else
                                 lines = Lines(c, widthUnits)
                             end
@@ -571,6 +581,9 @@ local function Dump(roots)
                             end
                             item.textColor = tc
                             item.font = c.fontPath
+                            -- A button's words: the button's box, to check they fit in it.
+                            if f.frameKind == "Button" and rect then item.box = { rect.l, rect.t, rect.r - rect.l, rect.b - rect.t } end
+                            if c.wordWrap == false then item.single = true end
                             Add(item)
                         end
                     end
@@ -653,6 +666,16 @@ local function Json(v, out)
     else out[#out + 1] = "null" end
 end
 
+-- The cards the last draw placed (x, y, width, height in the window), for
+-- the checks that nothing overlaps.
+local function Cards()
+    local out = {}
+    for _, c in ipairs(C.glassLayout and C.glassLayout.cards or {}) do
+        out[#out + 1] = { x = c.x or 0, y = c.y or 0, w = c.width or 0, h = c.height or 0 }
+    end
+    return out
+end
+
 local function Write(name, screen, items, extra)
     local doc = { screen = screen, items = items, scene = name }
     for k, v in pairs(extra or {}) do doc[k] = v end
@@ -677,12 +700,12 @@ for _, size in ipairs(SIZES) do
         C:SetTab(page[2])
         UI.runTimers(1)
         C:Render()
-        Write(page[1] .. "-" .. tag, screen, Dump({ C.frame }), { layout = { content = C.glassLayout and C.glassLayout.contentHeight, view = C.glassLayout and C.glassLayout.viewHeight } })
+        Write(page[1] .. "-" .. tag, screen, Dump({ C.frame }), { layout = { content = C.glassLayout and C.glassLayout.contentHeight, view = C.glassLayout and C.glassLayout.viewHeight, cards = Cards() } })
     end
     -- A page inside the window (with Back): the travel itinerary.
     C:OpenEmbedded("@travelitinerary")
     UI.runTimers(1)
-    Write("travel-" .. tag, screen, Dump({ C.frame }), { layout = { content = C.glassLayout and C.glassLayout.contentHeight, view = C.glassLayout and C.glassLayout.viewHeight } })
+    Write("travel-" .. tag, screen, Dump({ C.frame }), { layout = { content = C.glassLayout and C.glassLayout.contentHeight, view = C.glassLayout and C.glassLayout.viewHeight, cards = Cards() } })
     C:CloseEmbedded()
     C:Hide()
     -- The tracker where a player keeps it (the classic frame's saved place), the arrow above it.
@@ -692,6 +715,28 @@ for _, size in ipairs(SIZES) do
     if arrow and arrow.shown then roots[#roots + 1] = arrow end
     Write("tracker-" .. tag, screen, Dump(roots), { focus = trackerFrame and Rect(trackerFrame) and
         { Rect(trackerFrame).l, Rect(trackerFrame).t, Rect(trackerFrame).r - Rect(trackerFrame).l, Rect(trackerFrame).b - Rect(trackerFrame).t } or nil })
+    -- Its Settings menu, unlocked to move (the outline and the hint).
+    if C.GlassTrackerMenu and C.SetTrackerLocked then
+        C:SetTrackerLocked(false)
+        C:ReflowTracker()
+        UI.runTimers(2)
+        C:GlassTrackerMenu(true)
+        local menuRoots = { trackerFrame, C.glassMenu }
+        if arrow and arrow.shown then menuRoots[#menuRoots + 1] = arrow end
+        local r = Rect(trackerFrame)
+        local mr = C.glassMenu and Rect(C.glassMenu)
+        local focus = r and { r.l, r.t, r.r - r.l, r.b - r.t } or nil
+        if focus and mr then
+            local l, t = math.min(r.l, mr.l), math.min(r.t, mr.t)
+            focus = { l, t, math.max(r.r, mr.r) - l, math.max(r.b, mr.b) - t }
+        end
+        Write("menu-" .. tag, screen, Dump(menuRoots), { focus = focus })
+        C:GlassTrackerMenu(false)
+        C:SetTrackerLocked(true)
+        if AetherGuideDB then AetherGuideDB.locked = nil end
+        C:ReflowTracker()
+        UI.runTimers(2)
+    end
 end
 if #UI.errors > 0 then
     print("errors while drawing:")

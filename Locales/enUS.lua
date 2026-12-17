@@ -15055,4 +15055,17 @@ AetherGuide:RegisterLocale("enUS", {
     ["Wait for your group"] = true,
     ["Go to their step"] = true,
     ["Go to %s's step"] = true,
+-- Modern Glass: moving the tracker (Feature 7)
+    ["Move, lock or resize the tracker"] = true,
+    ["Drag to move · Lock"] = true,
+    ["Drag the tracker where you want it. Click here to lock it in place."] = true,
+    ["Tracker position: locked"] = true,
+    ["Tracker position: can be moved"] = true,
+    ["Lock"] = true,
+    ["Unlock to move"] = true,
+    ["Snap to screen edges"] = true,
+    ["Reset position"] = true,
+    ["Tracker size"] = true,
+    ["All tracker settings"] = true,
+    ["Smaller"] = true,
 })

@@ -14816,6 +14816,7 @@ AetherGuide:RegisterLocale("deDE", {
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Unter den Schritten einer Quest anzeigen, welche verlangten Gegenstände du kaufen kannst und wie viele dir noch fehlen, beim Händler oder im Auktionshaus. Nur ein Hinweis: Es wird nichts für dich gekauft.",
 })
 
+<<<<<<< HEAD
 -- 9.0 time plan (TimePlan.lua)
 AetherGuide:RegisterLocale("deDE", {
     ["Hearthstone and flight advice on Today"] = "Ruhestein- und Flugtipps unter Heute",
@@ -14883,4 +14884,20 @@ AetherGuide:RegisterLocale("deDE", {
     ["Wait for your group"] = "Warte auf deine Gruppe",
     ["Go to their step"] = "Zu ihrem Schritt",
     ["Go to %s's step"] = "Zum Schritt von %s",
+=======
+-- Modern Glass: moving the tracker (Feature 7)
+AetherGuide:RegisterLocale("deDE", {
+    ["Move, lock or resize the tracker"] = "Tracker verschieben, sperren oder skalieren",
+    ["Drag to move · Lock"] = "Zum Verschieben ziehen · Sperren",
+    ["Drag the tracker where you want it. Click here to lock it in place."] = "Zieh den Tracker an die gewünschte Stelle. Klick hier, um ihn dort zu sperren.",
+    ["Tracker position: locked"] = "Trackerposition: gesperrt",
+    ["Tracker position: can be moved"] = "Trackerposition: verschiebbar",
+    ["Lock"] = "Sperren",
+    ["Unlock to move"] = "Zum Verschieben entsperren",
+    ["Snap to screen edges"] = "An Bildschirmränder anlegen",
+    ["Reset position"] = "Position zurücksetzen",
+    ["Tracker size"] = "Trackergröße",
+    ["All tracker settings"] = "Alle Tracker-Einstellungen",
+    ["Smaller"] = "Kleiner",
+>>>>>>> agent9/trackerux
 })
