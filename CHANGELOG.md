@@ -1,6 +1,12 @@
 # Changelog
 
 ## v9.0.0
+* **Modern Glass:** the new default look for the dashboard (Today, Guides, Tools) and the tracker; `/ag glass on|off` switches between it and the classic look. Guide sections with place names, short chapter names and descriptions, rounded pictures, one blue action per page.
+* **Tracker:** smaller; one danger line per risk; the arrow and distance above it ("Arrow above the tracker"); a menu to unlock, snap, reset and resize it; a shopping list when the guide enters a new zone (`/ag shoplist zone`).
+* **Buying:** every buy list (Items to buy, town visits, `/ag quest items`, `/ag inventory`, recipe and crafting lists) shows Need / Have / Missing and a vendor or the Auction House with the last price seen; quest item counts now come with the quest data.
+* **Hints (advice only, each a setting):** bag space before a zone, turn-ins in one place, time left at your pace, hearthstone and flight tips, a ready-for-a-dungeon card, and your group's steps on duo and group routes.
+* **Accessibility:** text up to 1.5x on every Glass page, keyboard navigation, contrast checked for every colour pair, high contrast for the Glass look; a short paste-ready summary on top of `/ag bug`.
+* **Campaign content:** the owner's route work (directions, objective counts, corrected positions and order), confirmed in game.
 * **9.0:** 260 items on the roadmap page (9001-9300): 60 corrections to the 8.0 Legacy features (9001-9060) and 200 new ones (9101-9300). Anything that records your play or shares it is off until you turn it on, stays on your computer and is capped in size.
 * **Corrections:** confidence worked out by the kind of record, empty and broken records refused, caches cleared when a guide or the data changes, providers that can't replace each other by accident, shopping plans for unknown recipes marked as incomplete, and guide drafts checked before they can be approved or published.
 * **Guide reliability:** what backs each step and where it came from (`/ag report evidence`), step reports you can export without your name, issues grouped across reports, and a fix tried on a copy first (`/ag report fix`); contradictions, objective numbers, coordinate units and the hand-off between guides are checked (`/ag studio quality`).

@@ -4,6 +4,11 @@
 
 Highlights:
 
+* **Modern Glass:** a new, calmer look for the dashboard and tracker: Today (your current objective, guide sections, route preview, up next), Guides (the leveling campaign in order, previews, short chapter names and descriptions) and Tools (Play, Plan, Review). `/ag glass off` brings back the classic look.
+* **The tracker:** smaller and clearer, one danger line per risk, the arrow just above it, a menu to move, lock, snap and resize it, and a shopping list when the guide takes you into a new zone.
+* **What to buy:** every list of things to buy says how many you need and where: a vendor, or the Auction House with the last price you saw.
+* **Helpful hints:** bag space before a zone, several turn-ins in one place, time left at your pace, hearthstone and flight tips, a dungeon when you have its quests, and your duo partner's step. All of it only advises, and each can be turned off.
+* **Easier to use:** larger text up to 1.5x, keyboard use, colours checked for contrast, and a short bug report to paste (`/ag bug`).
 * **Guides you can check:** what backs each step and where it came from (`/ag report evidence`), step reports without your name, and a fix tried on a copy first (`/ag report fix`).
 * **Steadier and quicker:** big data loads a piece at a time, a feature that keeps failing turns itself off, and `/ag perf live` measures your logins, memory and frame times.
 * **Leveling:** the experience of the hand-ins ahead (`/ag pace range`), checkpoints that keep your place when the route changes (`/ag campaign checkpoints`) and careful Hardcore plans (`/ag risk lock`).
