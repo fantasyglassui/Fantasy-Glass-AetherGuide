@@ -14815,3 +14815,23 @@ AetherGuide:RegisterLocale("esES", {
     ["What to buy for this quest"] = "Qué comprar para esta misión",
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Bajo los pasos de una misión, indica qué objetos pedidos puedes comprar y cuántos te faltan, a un vendedor o en la casa de subastas. Solo aconseja: no se compra nada por ti.",
 })
+
+-- 9.0 bag space before a zone, turn-ins in one hub
+AetherGuide:RegisterLocale("esES", {
+    ["Bag space before a zone"] = "Espacio en bolsas antes de una zona",
+    ["Before the guide takes you into a new zone, count the bag slots the quest items there need and warn when your free slots fall short."] = "Antes de que la guía te lleve a una zona nueva, cuenta los huecos de bolsa que necesitan los objetos de misión de allí y avisa si tus huecos libres no bastan.",
+    ["%s: quest items need about %d bag slots, %d free."] = "%s: los objetos de misión necesitan unos %d huecos de bolsa, %d libres.",
+    ["%s: quest items need %d bag slots, %d free."] = "%s: los objetos de misión necesitan %d huecos de bolsa, %d libres.",
+    ["Sell %d grey items at the next vendor, or bank some."] = "Vende %d objetos grises en el próximo vendedor o guarda algo en el banco.",
+    ["Make room at the next vendor or the bank."] = "Haz sitio en el próximo vendedor o en el banco.",
+    ["%s: %d to collect"] = "%s: %d por conseguir",
+    ["Some stack sizes aren't known yet: one slot each is counted."] = "Aún no se conocen algunos tamaños de pila: se cuenta un hueco por cada uno.",
+    ["Bag space for %s"] = "Espacio en bolsas para %s",
+    ["Turn-ins in one place"] = "Entregas en un mismo lugar",
+    ["When the next hand-ins are in one town or camp, say how many, and point out completed quests the guide hands in there later. It only advises: the guide's order stays as it is."] = "Cuando las próximas entregas están en un mismo pueblo o campamento, dice cuántas y señala misiones completadas que la guía entrega allí más tarde. Solo aconseja: el orden de la guía no cambia.",
+    ["%d turn-ins at %s"] = "%d entregas en %s",
+    ["%d turn-ins here"] = "%d entregas aquí",
+    ["%s (step %d in the guide)"] = "%s (paso %d de la guía)",
+    ["Also hand in %s here (completed)."] = "Entrega también %s aquí (completada).",
+    ["Hand in here"] = "Entregar aquí",
+})

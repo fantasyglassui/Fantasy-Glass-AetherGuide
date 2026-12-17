@@ -25,6 +25,9 @@ AG_PACKS=../packs-9.0 bash tools/ui_preview/run.sh /tmp/glass_preview/now --bg s
   in the harness; nothing else is made up.
   `AG_PACKS=<campaign worktree>` lists the campaign's guides as installed
   (read only), as a player with the campaign has them.
+  `AG_PREVIEW_SETUP=<lua file>` runs a scene of your own (another guide
+  or step, a quest log, bags) with the add-on and the stand-in API before
+  the pages are drawn: `loadfile(file)(E, UI)`.
 - `render.py` draws the JSON to PNG with Pillow: fills, the add-on's own
   TGAs (texcoords, vertex colour), status bars and text, cut at its rect
   and at its scroll frame as the game cuts it, and by its mask textures

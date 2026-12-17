@@ -14815,3 +14815,23 @@ AetherGuide:RegisterLocale("zhCN", {
     ["What to buy for this quest"] = "本任务需要购买的物品",
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "在任务步骤下方，说明任务所需物品中哪些可以购买、还差多少，来自商人还是拍卖行。仅作建议：不会替你购买任何东西。",
 })
+
+-- 9.0 bag space before a zone, turn-ins in one hub
+AetherGuide:RegisterLocale("zhCN", {
+    ["Bag space before a zone"] = "进入区域前的背包空间",
+    ["Before the guide takes you into a new zone, count the bag slots the quest items there need and warn when your free slots fall short."] = "在指南带你进入新区域之前，计算那里的任务物品需要多少背包格子，空格不够时提醒你。",
+    ["%s: quest items need about %d bag slots, %d free."] = "%s：任务物品约需 %d 个背包格子，空余 %d 个。",
+    ["%s: quest items need %d bag slots, %d free."] = "%s：任务物品需要 %d 个背包格子，空余 %d 个。",
+    ["Sell %d grey items at the next vendor, or bank some."] = "在下一个商人处卖掉 %d 件灰色物品，或存一些到银行。",
+    ["Make room at the next vendor or the bank."] = "在下一个商人或银行腾出空间。",
+    ["%s: %d to collect"] = "%s：需收集 %d",
+    ["Some stack sizes aren't known yet: one slot each is counted."] = "部分堆叠数量尚不清楚：每种按一格计算。",
+    ["Bag space for %s"] = "%s 的背包空间",
+    ["Turn-ins in one place"] = "同一地点交任务",
+    ["When the next hand-ins are in one town or camp, say how many, and point out completed quests the guide hands in there later. It only advises: the guide's order stays as it is."] = "当接下来的交任务都在同一个城镇或营地时，显示有几个，并指出指南稍后在那里交的已完成任务。仅作建议：指南的顺序保持不变。",
+    ["%d turn-ins at %s"] = "%d 个任务可在%s交",
+    ["%d turn-ins here"] = "此处可交 %d 个任务",
+    ["%s (step %d in the guide)"] = "%s（指南第 %d 步）",
+    ["Also hand in %s here (completed)."] = "也在这里交 %s（已完成）。",
+    ["Hand in here"] = "在此交任务",
+})

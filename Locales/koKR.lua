@@ -14815,3 +14815,23 @@ AetherGuide:RegisterLocale("koKR", {
     ["What to buy for this quest"] = "이 퀘스트를 위해 살 것",
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "퀘스트 단계 아래에 요구 아이템 중 살 수 있는 것과 아직 필요한 수를 상인 또는 경매장 기준으로 알려줍니다. 조언만 합니다: 대신 사지 않습니다.",
 })
+
+-- 9.0 bag space before a zone, turn-ins in one hub
+AetherGuide:RegisterLocale("koKR", {
+    ["Bag space before a zone"] = "지역 진입 전 가방 공간",
+    ["Before the guide takes you into a new zone, count the bag slots the quest items there need and warn when your free slots fall short."] = "가이드가 새 지역으로 데려가기 전에 그곳 퀘스트 아이템에 필요한 가방 칸을 세고, 빈 칸이 모자라면 알려 줍니다.",
+    ["%s: quest items need about %d bag slots, %d free."] = "%s: 퀘스트 아이템에 가방 칸 약 %d개 필요, 빈 칸 %d개.",
+    ["%s: quest items need %d bag slots, %d free."] = "%s: 퀘스트 아이템에 가방 칸 %d개 필요, 빈 칸 %d개.",
+    ["Sell %d grey items at the next vendor, or bank some."] = "다음 상인에게 회색 아이템 %d개를 팔거나 일부를 은행에 맡기세요.",
+    ["Make room at the next vendor or the bank."] = "다음 상인이나 은행에서 공간을 만드세요.",
+    ["%s: %d to collect"] = "%s: %d개 모을 것",
+    ["Some stack sizes aren't known yet: one slot each is counted."] = "아직 모르는 묶음 크기가 있어 각각 한 칸으로 셉니다.",
+    ["Bag space for %s"] = "%s 가방 공간",
+    ["Turn-ins in one place"] = "한 곳에서 퀘스트 완료",
+    ["When the next hand-ins are in one town or camp, say how many, and point out completed quests the guide hands in there later. It only advises: the guide's order stays as it is."] = "다음 퀘스트 완료가 한 마을이나 야영지에 모여 있으면 몇 개인지 알려 주고, 가이드가 나중에 그곳에서 완료하는 이미 끝낸 퀘스트도 알려 줍니다. 조언만 할 뿐 가이드 순서는 그대로입니다.",
+    ["%d turn-ins at %s"] = "%d개 완료: %s",
+    ["%d turn-ins here"] = "여기서 %d개 완료",
+    ["%s (step %d in the guide)"] = "%s (가이드 %d단계)",
+    ["Also hand in %s here (completed)."] = "여기서 %s도 완료하세요(완료됨).",
+    ["Hand in here"] = "여기서 완료",
+})

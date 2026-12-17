@@ -76,6 +76,29 @@ function C.TrackerWarnings(step, critical, providers)
     return out, from
 end
 
+-- Advice under the objective (E.TrackerAdvice: turn-ins in one hub, bag
+-- space before a zone, ...): { { text, tone, tipTitle, tip } } in the
+-- providers' order. A provider returns one line or a list of them.
+function C.AdviceLines(step, guide, index, where)
+    local out = {}
+    local list = {}
+    for _, p in ipairs(E.TrackerAdvice or {}) do list[#list + 1] = p end
+    table.sort(list, function(a, b) return (a.order or 50) < (b.order or 50) end)
+    for _, p in ipairs(list) do
+        local ok, r = pcall(p.fn, step, guide, index, where)
+        if ok and type(r) == "table" then
+            if r.text then r = { r } end
+            for _, line in ipairs(r) do
+                if type(line) == "table" and type(line.text) == "string" and line.text ~= "" then
+                    line.provider = p.id
+                    out[#out + 1] = line
+                end
+            end
+        end
+    end
+    return out
+end
+
 -- The tracker's one note line: the first line of the step's notes that
 -- says something the objective and the NPC line don't (a turn-in note that
 -- only names the quest and its NPC again is left out). Colour codes off.
@@ -191,6 +214,14 @@ local function Draw()
         if count then G.Line(body, count, width - countWidth, y, countWidth, 12, "accent", "bold", true) end
         y = G.Line(body, row.label, 0, y, width - countWidth, 12, "white", nil, true)
         if row.progress then y = G.Progress(body, row.progress, 0, y, width) end
+    end
+    -- Advice: one quiet line each (turn-ins here, bag space ahead).
+    record.advice = {}
+    if step then
+        for _, a in ipairs(C.AdviceLines(step, guide, index, "tracker")) do
+            y = G.Hint(body, a.text, 0, y + 2, width, 12, a.tone or "muted", a.tipTitle, a.tip, true)
+            record.advice[#record.advice + 1] = a.text
+        end
     end
     if step then
         local arrival, direction = C:TravelContext(step)

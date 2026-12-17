@@ -437,6 +437,11 @@ C.TrackerSnapshot = function(self, ...)
     snap.criticalProviders = { "stepDanger", "dangerEvidence" }
     return snap
 end
+-- AG_PREVIEW_SETUP=<lua file>: a scene of your own (another guide or step,
+-- quest log, bags), run with the add-on (E) and the stand-in (UI) before
+-- the pages are drawn.
+local setup = os.getenv("AG_PREVIEW_SETUP")
+if setup and setup ~= "" then assert(loadfile(setup))(E, UI) end
 UI.runTimers(3)
 
 ---------------------------------------------------------------------------
