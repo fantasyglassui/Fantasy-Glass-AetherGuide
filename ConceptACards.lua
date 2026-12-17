@@ -1704,6 +1704,11 @@ function C:GlassToday(g, i, step)
     if #upcoming == 0 then upcoming[1] = L["No steps ahead."] end
     local nextCard = Card(L["Up next"], upcoming, {}, nil, nil, "next", "quest")
     nextCard.presentation = "inline"
+    -- Advice under the next steps (turn-ins here, bag space ahead).
+    if section == current and self.AdviceLines then
+        local advice = self.AdviceLines(step, g, i, "today")
+        if #advice > 0 then nextCard.advice = advice end
+    end
     local cards = { hero, list, focus, context, nextCard }
     -- Only what you must act on: a blocker on this step.
     local cc = E.CampaignContinuity

@@ -14816,6 +14816,7 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "在任務步驟下方，說明任務所需物品中哪些可以購買、還差多少，來自商人還是拍賣場。僅作建議：不會替你購買任何東西。",
 })
 
+<<<<<<< HEAD
 -- 9.0 time plan (TimePlan.lua)
 AetherGuide:RegisterLocale("zhTW", {
     ["Hearthstone and flight advice on Today"] = "「今日」頁的爐石與飛行建議",
@@ -14830,4 +14831,24 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Set your hearthstone at %s now; the route comes back here later."] = "現在把爐石綁定在%s；路線稍後會回到這裡。",
     ["After step %d, fly from %s to %s: it saves about %s over going by land (estimate)."] = "第 %d 步之後，從%s飛往%s：比走陸路約省 %s（估計）。",
     ["Hide these travel tips"] = "隱藏這些旅行建議",
+=======
+-- 9.0 bag space before a zone, turn-ins in one hub
+AetherGuide:RegisterLocale("zhTW", {
+    ["Bag space before a zone"] = "進入區域前的背包空間",
+    ["Before the guide takes you into a new zone, count the bag slots the quest items there need and warn when your free slots fall short."] = "在指南帶你進入新區域之前，計算那裡的任務物品需要多少背包格子，空格不夠時提醒你。",
+    ["%s: quest items need about %d bag slots, %d free."] = "%s：任務物品約需 %d 個背包格子，空餘 %d 個。",
+    ["%s: quest items need %d bag slots, %d free."] = "%s：任務物品需要 %d 個背包格子，空餘 %d 個。",
+    ["Sell %d grey items at the next vendor, or bank some."] = "在下一個商人處賣掉 %d 件灰色物品，或存一些到銀行。",
+    ["Make room at the next vendor or the bank."] = "在下一個商人或銀行騰出空間。",
+    ["%s: %d to collect"] = "%s：需收集 %d",
+    ["Some stack sizes aren't known yet: one slot each is counted."] = "部分堆疊數量尚不清楚：每種按一格計算。",
+    ["Bag space for %s"] = "%s 的背包空間",
+    ["Turn-ins in one place"] = "同一地點交任務",
+    ["When the next hand-ins are in one town or camp, say how many, and point out completed quests the guide hands in there later. It only advises: the guide's order stays as it is."] = "當接下來的交任務都在同一個城鎮或營地時，顯示有幾個，並指出指南稍後在那裡交的已完成任務。僅作建議：指南的順序保持不變。",
+    ["%d turn-ins at %s"] = "%d 個任務可在%s交",
+    ["%d turn-ins here"] = "此處可交 %d 個任務",
+    ["%s (step %d in the guide)"] = "%s（指南第 %d 步）",
+    ["Also hand in %s here (completed)."] = "也在這裡交 %s（已完成）。",
+    ["Hand in here"] = "在此交任務",
+>>>>>>> agent9/bagturnin
 })

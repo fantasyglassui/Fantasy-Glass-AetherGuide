@@ -14816,6 +14816,7 @@ AetherGuide:RegisterLocale("ptBR", {
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Sob as etapas de uma missão, diz quais itens pedidos você pode comprar e quantos ainda faltam, de um vendedor ou na casa de leilões. Só aconselha: nada é comprado por você.",
 })
 
+<<<<<<< HEAD
 -- 9.0 time plan (TimePlan.lua)
 AetherGuide:RegisterLocale("ptBR", {
     ["Hearthstone and flight advice on Today"] = "Dicas de pedra de regresso e voos em Hoje",
@@ -14830,4 +14831,24 @@ AetherGuide:RegisterLocale("ptBR", {
     ["Set your hearthstone at %s now; the route comes back here later."] = "Vincule agora sua pedra de regresso em %s; a rota volta aqui mais tarde.",
     ["After step %d, fly from %s to %s: it saves about %s over going by land (estimate)."] = "Após a etapa %d, voe de %s para %s: economiza cerca de %s em relação a ir por terra (estimativa).",
     ["Hide these travel tips"] = "Ocultar estas dicas de viagem",
+=======
+-- 9.0 bag space before a zone, turn-ins in one hub
+AetherGuide:RegisterLocale("ptBR", {
+    ["Bag space before a zone"] = "Espaço nas bolsas antes de uma zona",
+    ["Before the guide takes you into a new zone, count the bag slots the quest items there need and warn when your free slots fall short."] = "Antes de o guia levar você a uma nova zona, conta os espaços de bolsa que os itens de missão de lá precisam e avisa quando seus espaços livres não bastam.",
+    ["%s: quest items need about %d bag slots, %d free."] = "%s: os itens de missão precisam de cerca de %d espaços de bolsa, %d livres.",
+    ["%s: quest items need %d bag slots, %d free."] = "%s: os itens de missão precisam de %d espaços de bolsa, %d livres.",
+    ["Sell %d grey items at the next vendor, or bank some."] = "Venda %d itens cinza no próximo vendedor ou guarde alguns no banco.",
+    ["Make room at the next vendor or the bank."] = "Abra espaço no próximo vendedor ou no banco.",
+    ["%s: %d to collect"] = "%s: %d a coletar",
+    ["Some stack sizes aren't known yet: one slot each is counted."] = "Alguns tamanhos de pilha ainda não são conhecidos: conta-se um espaço para cada.",
+    ["Bag space for %s"] = "Espaço nas bolsas para %s",
+    ["Turn-ins in one place"] = "Entregas em um só lugar",
+    ["When the next hand-ins are in one town or camp, say how many, and point out completed quests the guide hands in there later. It only advises: the guide's order stays as it is."] = "Quando as próximas entregas estão em uma mesma cidade ou acampamento, diz quantas e aponta missões concluídas que o guia entrega ali mais tarde. Só aconselha: a ordem do guia continua a mesma.",
+    ["%d turn-ins at %s"] = "%d entregas em %s",
+    ["%d turn-ins here"] = "%d entregas aqui",
+    ["%s (step %d in the guide)"] = "%s (passo %d do guia)",
+    ["Also hand in %s here (completed)."] = "Entregue também %s aqui (concluída).",
+    ["Hand in here"] = "Entregar aqui",
+>>>>>>> agent9/bagturnin
 })

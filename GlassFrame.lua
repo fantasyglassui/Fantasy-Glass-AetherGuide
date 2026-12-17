@@ -457,6 +457,26 @@ local factories = {
     bar = G.Bar,
     rule = function(parent) return G.Fill(parent, "ARTWORK", { .78, .89, .95, .12 }) end,
     warnbox = Box,
+    hover = function(parent)
+        -- A see-through spot over a line that shows its tooltip; clicks
+        -- and drags go through to the frame under it.
+        local f = CreateFrame("Frame", nil, parent)
+        if f.SetMouseClickEnabled and f.SetMouseMotionEnabled then
+            f:SetMouseClickEnabled(false)
+            f:SetMouseMotionEnabled(true)
+        else
+            f:EnableMouse(true)
+        end
+        f:SetScript("OnEnter", function(self)
+            if not (GameTooltip and self.tipTitle) then return end
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText(self.tipTitle, 1, 1, 1)
+            for _, line in ipairs(self.tipLines or {}) do GameTooltip:AddLine(line, .8, .86, .9, true) end
+            GameTooltip:Show()
+        end)
+        f:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+        return f
+    end,
 }
 function G.Take(parent, kind)
     parent.cursor = parent.cursor + 1
@@ -642,6 +662,18 @@ end
 function G.Rule(parent, x, y, width)
     G.Place(G.Take(parent, "rule"), parent, x, y, width, 1)
     return y + 10
+end
+
+-- A quiet line (advice, a mild warning: no box) with a tooltip when tip
+-- lines are given; returns the y under it.
+function G.Hint(parent, value, x, y, width, size, tone, tipTitle, tipLines, tracker)
+    local bottom = G.Line(parent, value, x, y, width, size, tone, nil, tracker, 4)
+    if tipTitle then
+        local hover = G.Take(parent, "hover")
+        hover.tipTitle, hover.tipLines = tipTitle, tipLines
+        G.Place(hover, parent, x, y, width, math.max(1, bottom - y - 4))
+    end
+    return bottom
 end
 
 -- A warning in its tinted box; returns the y under the box.

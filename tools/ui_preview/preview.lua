@@ -437,6 +437,7 @@ C.TrackerSnapshot = function(self, ...)
     snap.criticalProviders = { "stepDanger", "dangerEvidence" }
     return snap
 end
+<<<<<<< HEAD
 -- AG_SCENE=<file>: a scene that stands in for a player's own saved play
 -- (tools/ui_preview/timeplan_scene.lua); it gets AG_PREVIEW = { E, C, guide, step }.
 local scene = os.getenv("AG_SCENE")
@@ -444,6 +445,13 @@ if scene and scene ~= "" then
     AG_PREVIEW = { E = E, C = C, guide = guide, step = stepIndex }
     dofile(scene)
 end
+=======
+-- AG_PREVIEW_SETUP=<lua file>: a scene of your own (another guide or step,
+-- quest log, bags), run with the add-on (E) and the stand-in (UI) before
+-- the pages are drawn.
+local setup = os.getenv("AG_PREVIEW_SETUP")
+if setup and setup ~= "" then assert(loadfile(setup))(E, UI) end
+>>>>>>> agent9/bagturnin
 UI.runTimers(3)
 
 ---------------------------------------------------------------------------

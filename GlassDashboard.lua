@@ -378,6 +378,11 @@ local function CardAt(slot, data, x, y, width, style)
         end
         at = G.Line(body, table.concat(words, "   •   "), pad, at + 4, inner, 18, "white")
         lines = {}
+        for _, a in ipairs(data.advice or {}) do
+            at = G.Hint(body, a.text, pad, at, inner, 14, a.tone or "muted", a.tipTitle, a.tip)
+            rec.advice = rec.advice or {}
+            rec.advice[#rec.advice + 1] = a.text
+        end
     end
     local directory = data.presentation == "directory"
     -- The guide's timeline spreads over the height its row gives it, and a

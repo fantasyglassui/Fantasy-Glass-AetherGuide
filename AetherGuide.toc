@@ -545,6 +545,7 @@ GlassDashboard.lua
 GlassTracker.lua
 BuyList.lua
 TimePlan.lua
+ZoneBags.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua

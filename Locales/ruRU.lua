@@ -14816,6 +14816,7 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Под шагами задания показывать, какие нужные предметы можно купить и сколько ещё не хватает, у торговца или на аукционе. Только совет: ничего не покупается за вас.",
 })
 
+<<<<<<< HEAD
 -- 9.0 time plan (TimePlan.lua)
 AetherGuide:RegisterLocale("ruRU", {
     ["Hearthstone and flight advice on Today"] = "Советы о камне возвращения и полётах на странице «Сегодня»",
@@ -14830,4 +14831,24 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Set your hearthstone at %s now; the route comes back here later."] = "Привяжите камень возвращения в %s сейчас: маршрут позже вернётся сюда.",
     ["After step %d, fly from %s to %s: it saves about %s over going by land (estimate)."] = "После шага %d летите из %s в %s: это примерно на %s быстрее, чем по земле (оценка).",
     ["Hide these travel tips"] = "Скрыть эти советы о пути",
+=======
+-- 9.0 bag space before a zone, turn-ins in one hub
+AetherGuide:RegisterLocale("ruRU", {
+    ["Bag space before a zone"] = "Место в сумках перед зоной",
+    ["Before the guide takes you into a new zone, count the bag slots the quest items there need and warn when your free slots fall short."] = "Перед тем как маршрут поведёт вас в новую зону, считает ячейки сумок для предметов заданий там и предупреждает, если свободных ячеек не хватает.",
+    ["%s: quest items need about %d bag slots, %d free."] = "%s: предметам заданий нужно около %d ячеек сумок, свободно %d.",
+    ["%s: quest items need %d bag slots, %d free."] = "%s: предметам заданий нужно %d ячеек сумок, свободно %d.",
+    ["Sell %d grey items at the next vendor, or bank some."] = "Продайте %d серых предметов у ближайшего торговца или сдайте часть в банк.",
+    ["Make room at the next vendor or the bank."] = "Освободите место у ближайшего торговца или в банке.",
+    ["%s: %d to collect"] = "%s: собрать %d",
+    ["Some stack sizes aren't known yet: one slot each is counted."] = "Размер некоторых стопок ещё неизвестен: считается по одной ячейке.",
+    ["Bag space for %s"] = "Место в сумках: %s",
+    ["Turn-ins in one place"] = "Сдача заданий в одном месте",
+    ["When the next hand-ins are in one town or camp, say how many, and point out completed quests the guide hands in there later. It only advises: the guide's order stays as it is."] = "Когда следующие сдачи заданий в одном городе или лагере, показывает, сколько их, и указывает на выполненные задания, которые маршрут сдаёт там позже. Это только совет: порядок маршрута не меняется.",
+    ["%d turn-ins at %s"] = "Сдать заданий: %d, %s",
+    ["%d turn-ins here"] = "Сдать здесь: %d",
+    ["%s (step %d in the guide)"] = "%s (шаг %d маршрута)",
+    ["Also hand in %s here (completed)."] = "Сдайте здесь и %s (выполнено).",
+    ["Hand in here"] = "Сдать здесь",
+>>>>>>> agent9/bagturnin
 })
