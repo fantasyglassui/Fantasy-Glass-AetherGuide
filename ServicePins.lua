@@ -37,7 +37,7 @@ SP.COLORS = {
 SP.OUTLINE = { 0.06, 0.05, 0.04, 0.95 }
 SP.ART = "Interface\\AddOns\\AetherGuide\\Art\\RoundFill"
 
-local function P(v) return E.Plain and E.Plain(v) or v end
+local function P(v) return E.Plain(v) end
 
 ---------------------------------------------------------------------------
 -- Settings
