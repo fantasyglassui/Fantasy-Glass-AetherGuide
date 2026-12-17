@@ -808,6 +808,8 @@ function C:Show()
     if U.Fighting() then return self:Notify(L["Not in a fight. Try again after it."]) end
     self:Build()
     self:Fit()
+    -- Opened again: the Leveling list starts on the chapter you're on (10-106).
+    if not panel:IsShown() then self.guidePageOpen = true end
     panel:Show()
     self:Render()
     return true
