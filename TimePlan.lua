@@ -7,9 +7,9 @@
 --      action (else kind: travel, preparation, objective), from the steps
 --      the pace log (PaceLog.lua) timed one by one, else its totals, once
 --      it has timed TP.MIN_STEPS steps;
---   2. your experience an hour (Pace.lua) against the experience the rest of
---      the chapter's hand-ins forecast (QuestXP.lua), when every hand-in has
---      a forecast;
+--   2. your quest experience an hour (Pace.lua, hand-ins only) against the
+--      experience the rest of the chapter's hand-ins forecast (QuestXP.lua),
+--      when every hand-in has a forecast;
 --   3. the route's own estimate (RouteData.lua's paceEstimates), labelled
 --      "typical";
 --   4. else "not enough data yet".
@@ -231,14 +231,18 @@ function TP.Remaining(g, idx)
     return out
 end
 
--- Your experience an hour, when enough play backs it.
+-- Your quest experience an hour (10-109: hand-ins only, not monsters, as
+-- the chapter's forecast counts only hand-ins), when enough play backs it;
+-- nil sends the estimate on to the route's typical time, as before.
 local function XPRate()
     local P = E.Pace
-    if not (P and P.EstimateRate and P.SessionSeconds) then return nil end
+    if not (P and P.EstimateQuestRate and P.SessionSeconds) then return nil end
     local seconds = P:SessionSeconds() or 0
-    for _, e in ipairs(P.Log and P.Log() or {}) do seconds = seconds + (Num(e.seconds) or 0) end
+    for _, e in ipairs(P.Log and P.Log() or {}) do
+        if type(e) == "table" and Num(e.qxp) then seconds = seconds + (Num(e.seconds) or 0) end
+    end
     if seconds < TP.MIN_XP_SECONDS then return nil end
-    local ok, rate = pcall(P.EstimateRate, P)
+    local ok, rate = pcall(P.EstimateQuestRate, P)
     return ok and Num(rate) or nil
 end
 

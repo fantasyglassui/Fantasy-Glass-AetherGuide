@@ -99,7 +99,7 @@ function Pace:Start()
     local level, xp, maxXP = PlayerXP()
     Learn(level, maxXP)
     session = {
-        id = Now(), started = self.clock(), xp = 0,
+        id = Now(), started = self.clock(), xp = 0, qxp = 0,
         fromLevel = level, level = level, lastXP = xp, lastMax = maxXP,
     }
     return session
@@ -144,6 +144,7 @@ function Pace:SaveSession()
         id = session.id, date = session.id, seconds = math.floor(self:SessionSeconds()),
         xp = session.xp, fromLevel = session.fromLevel, toLevel = session.level,
         quests = session.quests or 0,   -- counted by Rest.lua
+        qxp = session.qxp or 0,         -- 10-109: the experience of those hand-ins alone
     }
     -- 9.0 (9158): this session's time by kind (PaceLog.lua), to compare like with like.
     local PL = Engine.PaceLog
@@ -176,6 +177,32 @@ function Pace:EstimateRate()
     if rate and totalSec > seconds then return rate, L["recent sessions"] end
     return rate, L["this session"]
 end
+
+-- 10-109: experience an hour from quest hand-ins alone (the experience the
+-- game reports for each QUEST_TURNED_IN), so it compares fairly with a
+-- chapter's quest-experience forecast: this session once it has run a
+-- while, else with the logged sessions that counted it (older sessions
+-- didn't, and are left out). nil when no hand-in experience was seen.
+function Pace:AddQuestXP(xp)
+    xp = tonumber(xp)
+    if not xp or xp ~= xp or xp <= 0 or xp == math.huge then return end
+    if not session then self:Start() end
+    session.qxp = (session.qxp or 0) + math.floor(xp + 0.5)
+end
+
+function Pace:EstimateQuestRate()
+    local seconds, qxp = self:SessionSeconds(), session and session.qxp or 0
+    if seconds >= self.SESSION_TRUST and qxp > 0 then return self.Rate(qxp, seconds) end
+    local totalXP, totalSec = qxp, seconds
+    for _, e in ipairs(Log()) do
+        if not (session and e.id == session.id) and type(e.qxp) == "number" then
+            totalXP, totalSec = totalXP + e.qxp, totalSec + (tonumber(e.seconds) or 0)
+        end
+    end
+    return self.Rate(totalXP, totalSec)
+end
+
+Engine:OnGameEvent("QUEST_TURNED_IN", "PaceQuestXP", function(_, _, xp) Pace:AddQuestXP(Engine.Plain(xp)) end)
 
 -- Everything the window and note line show.
 function Pace:Summary()

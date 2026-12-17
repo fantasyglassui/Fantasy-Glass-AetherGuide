@@ -112,9 +112,9 @@ test("in the game: no step times yet, your experience an hour against the chapte
     AetherGuideDB.paceLog = nil; TP:Forget()
     E:SelectGuide(guide.id, 5)
     local P, Q = E.Pace, E.QuestXP
-    local secs, rate, turnins, forecast = P.SessionSeconds, P.EstimateRate, Q.RouteTurnIns, Q.Forecast
+    local secs, rate, turnins, forecast = P.SessionSeconds, P.EstimateQuestRate, Q.RouteTurnIns, Q.Forecast
     P.SessionSeconds = function() return 1200 end
-    P.EstimateRate = function() return 6000 end
+    P.EstimateQuestRate = function() return 6000 end
     Q.RouteTurnIns = function() return { 870005, 870007 } end
     local unknown = 0
     Q.Forecast = function() return { total = 1500, unknown = unknown } end
@@ -124,7 +124,43 @@ test("in the game: no step times yet, your experience an hour against the chapte
     eq(TP:For(guide).source, "typical", "a hand-in without a forecast: typical")
     P.SessionSeconds = function() return 60 end; unknown = 0; TP:Forget()
     eq(TP:For(guide).source, "typical", "a minute of play is too little")
-    P.SessionSeconds, P.EstimateRate, Q.RouteTurnIns, Q.Forecast = secs, rate, turnins, forecast
+    P.SessionSeconds, P.EstimateQuestRate, Q.RouteTurnIns, Q.Forecast = secs, rate, turnins, forecast
+    TP:Forget()
+end)
+
+test("10-109: the chapter's experience an hour counts quest hand-ins only", function()
+    AetherGuideDB.paceLog, AetherGuideDB.paceSteps = nil, nil; TP:Forget()
+    E:SelectGuide(guide.id, 5)
+    local P, Q = E.Pace, E.QuestXP
+    local clock, turnins, forecast = P.clock, Q.RouteTurnIns, Q.Forecast
+    AetherGuideCharDB.paceLog = {}
+    local t = 0
+    P.clock = function() return t end
+    P:Start()
+    t = 1800 -- half an hour: 9000 experience from monsters, 3000 from two hand-ins
+    local s = P:Session()
+    s.xp = 12000
+    UI.fire("QUEST_TURNED_IN", 870005, 1000, 0)
+    P:AddQuestXP(2000)
+    eq(s.qxp, 3000, "hand-in experience counted")
+    eq(P:EstimateRate(), 24000, "all experience: 24000 an hour")
+    eq(P:EstimateQuestRate(), 6000, "hand-ins only: 6000 an hour")
+    Q.RouteTurnIns = function() return { 870005, 870007 } end
+    Q.Forecast = function() return { total = 1500, unknown = 0 } end
+    local e = TP:For(guide)
+    eq(e.source, "xp"); eq(e.seconds, 900, "1500 at 6000 an hour, not at 24000")
+    -- No hand-in seen this session, and older sessions that didn't count them: as before, typical.
+    P:Start(); t = t + 1800; P:Session().xp = 9000
+    AetherGuideCharDB.paceLog = { { id = 1, seconds = 3600, xp = 20000 } }
+    TP:Forget()
+    eq(P:EstimateQuestRate(), nil, "nothing to go on")
+    eq(TP:For(guide).source, "typical", "falls back as before")
+    -- A saved session keeps its hand-in experience.
+    P:AddQuestXP(500); P:SaveSession()
+    eq(AetherGuideCharDB.paceLog[1].qxp, 500, "kept with the session")
+    P.clock, Q.RouteTurnIns, Q.Forecast = clock, turnins, forecast
+    AetherGuideCharDB.paceLog = {}
+    P:Start()
     TP:Forget()
 end)
 
