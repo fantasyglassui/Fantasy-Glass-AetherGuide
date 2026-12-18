@@ -141,6 +141,7 @@ G.layers = {}
 function G:RegisterMapLayer(id, fn) self.layers[#self.layers + 1] = { id = id, fn = fn } end
 
 local overlay, marks = nil, {}
+G.marks = marks
 local function Overlay()
     if overlay or not (WorldMapFrame and WorldMapFrame.ScrollContainer) then return overlay end
     local canvas = WorldMapFrame.ScrollContainer.Child or WorldMapFrame.ScrollContainer
@@ -151,14 +152,27 @@ local function Overlay()
     return overlay
 end
 
+-- Marks are small round dots that keep their size on screen however far
+-- the map is zoomed (10.0); a layer's size is a wish, capped at MAX_SIZE.
+G.MAX_SIZE = 10
+G.ROUND = "Interface\\AddOns\\AetherGuide\\Art\\RoundFill"
+function G.MarkSize(size)
+    return math.max(4, math.min(G.MAX_SIZE, math.floor((size or 8) * 0.7 + 0.5)))
+end
+
 local function Mark(i, parent)
     local m = marks[i]
     if m then return m end
     m = CreateFrame("Frame", nil, parent)
-    m:SetSize(8, 8)
+    m:SetSize(6, 6)
+    m.edge = m:CreateTexture(nil, "ARTWORK")
+    m.edge:SetAllPoints()
+    m.edge:SetTexture(G.ROUND)
+    m.edge:SetVertexColor(0.06, 0.05, 0.04, 0.85)
     m.dot = m:CreateTexture(nil, "OVERLAY")
-    m.dot:SetAllPoints()
-    m.dot:SetTexture("Interface\\Buttons\\WHITE8x8")
+    m.dot:SetPoint("TOPLEFT", 1, -1)
+    m.dot:SetPoint("BOTTOMRIGHT", -1, 1)
+    m.dot:SetTexture(G.ROUND)
     m.text = m:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     m.text:SetPoint("CENTER", 0, 0)
     m:EnableMouse(true)
@@ -182,6 +196,7 @@ function G:RefreshMap()
     local w, h = parent:GetWidth(), parent:GetHeight()
     if not w or w <= 0 or not h or h <= 0 then return end
     local n = 0
+    local s = Engine.MapMarkScale and Engine.MapMarkScale() or 1
     for _, layer in ipairs(self.layers) do
         local ok, list = pcall(layer.fn, mapId)
         if not ok then Engine:ReportError("map " .. layer.id, list)
@@ -190,13 +205,16 @@ function G:RefreshMap()
                 if n >= 400 then break end
                 n = n + 1
                 local m = Mark(n, parent)
-                local size = p.size or 8
+                local size = G.MarkSize(p.size)
+                m:SetScale(s)
+                m.markScale = s
                 m:ClearAllPoints()
-                m:SetPoint("CENTER", parent, "TOPLEFT", p.x * w, -p.y * h)
+                m:SetPoint("CENTER", parent, "TOPLEFT", p.x * w / s, -p.y * h / s)
                 m.tip = p.tip
                 if p.text then
                     m:SetSize(120, 16)
                     m.dot:Hide()
+                    m.edge:Hide()
                     m.text:SetText(p.text)
                     m.text:SetTextColor(p.r or 1, p.g or 1, p.b or 1)
                     m.text:Show()
@@ -204,8 +222,9 @@ function G:RefreshMap()
                 else
                     m:SetSize(size, size)
                     m.text:Hide()
-                    m.dot:SetVertexColor(p.r or 1, p.g or 1, p.b or 1, p.a or 0.9)
+                    m.dot:SetVertexColor(p.r or 1, p.g or 1, p.b or 1, p.a or 0.95)
                     m.dot:Show()
+                    m.edge:Show()
                     m:EnableMouse(p.tip ~= nil)
                 end
                 m:Show()

@@ -2300,7 +2300,6 @@ eee4956845,no herbs or ore gathered in this zone yet. Every node you gather is n
 f7ce110083,where you've gathered most in this zone:,你在此区域最常采集的地方：,machine,
 6b6c7a8f88,where you've gathered herbs and ore most in this zone (the world map shades it too),你在此区域最常采集草药和矿石的地方（世界地图上也会着色）,machine,
 4b59cd8054,Gathering heat map,采集热度图,machine,
-6a7ff77e04,Shade the world map where you've gathered herbs and ore most often.,在世界地图上为你最常采集草药和矿石的地方着色。,machine,
 5b0b5213a0,%s %d,%s %d,machine,
 6ca33ad04d,known,已学会,machine,
 5d5e191375,both factions,双方阵营,machine,
@@ -14144,3 +14143,4 @@ e4d3463da4,"New to the add-on? A short tour, a start-here choice, help on every 
 d6a385086f,"Shopping: what each vendor sells, bank items counted, a reminder at the next town and vendors grouped by town.",购物：每个商人卖什么、计入银行物品、到下个城镇时提醒，以及按城镇分组的商人。,machine,
 abf02b5ffa,"Group play: shared kill and collect progress, a catch-up tip and a group shopping list for the next zone.",组队：共享击杀和收集进度、追赶提示，以及下一区域的队伍购物清单。,machine,
 e63fa4ba28,"Quicker logins, German and Russian checked to fit, and a step you can have read aloud (/ag speak).",登录更快，已检查德语和俄语能完整显示，并可朗读当前步骤（/ag speak）。,machine,
+4bcbe511ae,Small dots on the world map where you've gathered herbs and ore most often.,在世界地图上用小圆点标出你最常采集草药和矿石的地方。,machine,

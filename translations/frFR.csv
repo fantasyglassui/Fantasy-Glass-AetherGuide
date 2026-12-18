@@ -2300,7 +2300,6 @@ eee4956845,no herbs or ore gathered in this zone yet. Every node you gather is n
 f7ce110083,where you've gathered most in this zone:,là où vous avez le plus récolté dans cette zone :,machine,
 6b6c7a8f88,where you've gathered herbs and ore most in this zone (the world map shades it too),là où vous avez le plus récolté d'herbes et de minerai dans cette zone (la carte du monde l'ombre aussi),machine,
 4b59cd8054,Gathering heat map,Carte de chaleur des récoltes,machine,
-6a7ff77e04,Shade the world map where you've gathered herbs and ore most often.,Ombrer la carte du monde là où vous avez le plus souvent récolté des herbes et du minerai.,machine,
 5b0b5213a0,%s %d,%s %d,machine,
 6ca33ad04d,known,connu,machine,
 5d5e191375,both factions,les deux factions,machine,
@@ -14144,3 +14143,4 @@ e4d3463da4,"New to the add-on? A short tour, a start-here choice, help on every 
 d6a385086f,"Shopping: what each vendor sells, bank items counted, a reminder at the next town and vendors grouped by town.","Achats : ce que vend chaque marchand, les objets de la banque comptés, un rappel à la prochaine ville et les marchands regroupés par ville.",machine,
 abf02b5ffa,"Group play: shared kill and collect progress, a catch-up tip and a group shopping list for the next zone.","Jeu en groupe : progression partagée des éliminations et collectes, un conseil pour rattraper et une liste d'achats de groupe pour la prochaine zone.",machine,
 e63fa4ba28,"Quicker logins, German and Russian checked to fit, and a step you can have read aloud (/ag speak).","Connexions plus rapides, allemand et russe vérifiés pour tenir, et une étape que vous pouvez faire lire à voix haute (/ag speak).",machine,
+4bcbe511ae,Small dots on the world map where you've gathered herbs and ore most often.,Petits points sur la carte du monde là où vous avez le plus souvent récolté des herbes et du minerai.,machine,

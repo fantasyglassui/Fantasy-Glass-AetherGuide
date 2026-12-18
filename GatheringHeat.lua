@@ -1,7 +1,9 @@
 -- AetherGuide/GatheringHeat.lua
 -- Gathering heat maps (roadmap, 4.0): every herb and ore node you gather is
 -- noted where you stood (account-wide, in squares of 2% of the map), so the
--- world map can shade where nodes turn up most, from your own gathering.
+-- world map can mark where nodes turn up most, from your own gathering:
+-- small round dots (10.0) that keep their size on screen at any zoom,
+-- bigger and brighter where nodes turned up more often.
 -- /ag nodes lists the busiest spots in the zone you're in; the map shading
 -- is a setting. Node names come from the Professions pack when it's loaded;
 -- the game's own Mining and Herb Gathering casts count either way.
@@ -23,7 +25,7 @@ GH.MAX_SQUARES = 400 -- per map, to keep the saved file small
 Engine:RegisterSetting({
     key = "gatherHeatMap", section = "professions", default = true,
     label = "Gathering heat map",
-    tooltip = "Shade the world map where you've gathered herbs and ore most often.",
+    tooltip = "Small dots on the world map where you've gathered herbs and ore most often.",
 })
 
 local function Store()
@@ -126,6 +128,7 @@ end
 -- The map
 ---------------------------------------------------------------------------
 local overlay, squares, marks = nil, {}, {}
+GH.dots = squares
 function GH:Draw()
     for _, s in ipairs(squares) do s:Hide() end
     for _, m in ipairs(marks) do m:Hide() end
@@ -142,17 +145,24 @@ function GH:Draw()
     if not w or w <= 0 then return end
     local top = GH.Top(Store(), map, 150)
     local most = top[1] and top[1].n or 1
+    -- Canvas units per screen pixel, so a dot is the same size at any zoom.
+    local scale = 1
+    if Engine.MapPins and Engine.MapPins.Zoom then scale = Engine.MapPins.Zoom() end
+    GH.lastScale = scale
     for i, v in ipairs(top) do
         local s = squares[i]
         if not s then
             s = overlay:CreateTexture(nil, "ARTWORK")
             squares[i] = s
         end
-        local a = 0.15 + 0.5 * (v.n / most)
-        -- Squares seen once are drawn fainter and grey: a guess, not a spot.
-        if GH.Sureness(v.n) == "once" then s:SetColorTexture(0.6, 0.6, 0.6, 0.12)
-        else s:SetColorTexture(1, 0.55, 0.1, a) end
-        s:SetSize(w * GH.CELL / 100, h * GH.CELL / 100)
+        local share = v.n / most
+        s:SetTexture("Interface\\AddOns\\AetherGuide\\Art\\RoundFill")
+        -- Spots seen once are fainter and grey: a guess, not a spot.
+        if GH.Sureness(v.n) == "once" then s:SetVertexColor(0.6, 0.6, 0.6, 0.5)
+        else s:SetVertexColor(1, 0.55, 0.1, 0.55 + 0.4 * share) end
+        local px = GH.Sureness(v.n) == "once" and 4 or math.floor(5 + 3 * share + 0.5)
+        s.dotSize = px
+        s:SetSize(px / scale, px / scale)
         s:ClearAllPoints()
         s:SetPoint("CENTER", overlay, "TOPLEFT", v.x * w / 100, -v.y * h / 100)
         s:Show()

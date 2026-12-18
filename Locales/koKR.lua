@@ -2306,7 +2306,6 @@ Engine:RegisterLocale("koKR", {
     ["Recipe vendors on the map"] = "지도에 제조법 상인 표시",
     ["Recipes: vendors and world drops"] = "제조법: 상인과 필드 드롭",
     ["Requires"] = "요구 사항",
-    ["Shade the world map where you've gathered herbs and ore most often."] = "약초와 광석을 가장 자주 채집한 곳을 세계 지도에 색으로 표시합니다.",
     ["Shopping list"] = "구매 목록",
     ["Show every recipe vendor for your professions on the world map (needs the Professions pack)."] = "내 전문 기술의 모든 제조법 상인을 세계 지도에 표시합니다 (전문 기술 팩 필요).",
     ["When you log in, say which of your characters have a crafting cooldown ready (transmutes, Mooncloth and others)."] = "접속할 때 제작 재사용 대기시간(변환식, 달빛 옷감 등)이 끝난 캐릭터를 알려 줍니다.",
@@ -14932,4 +14931,9 @@ AetherGuide:RegisterLocale("koKR", {
     ["Shopping: what each vendor sells, bank items counted, a reminder at the next town and vendors grouped by town."] = "구매: 상인별 판매 품목, 은행 아이템 포함, 다음 마을에서 알림, 마을별로 묶은 상인 목록.",
     ["Group play: shared kill and collect progress, a catch-up tip and a group shopping list for the next zone."] = "그룹 플레이: 처치와 수집 진행 공유, 따라잡기 팁, 다음 지역을 위한 그룹 구매 목록.",
     ["Quicker logins, German and Russian checked to fit, and a step you can have read aloud (/ag speak)."] = "더 빠른 접속, 독일어와 러시아어가 들어맞는지 확인, 단계를 소리 내어 읽기(/ag speak).",
+})
+
+-- 10.0.1: gathering dots
+AetherGuide:RegisterLocale("koKR", {
+    ["Small dots on the world map where you've gathered herbs and ore most often."] = "약초와 광석을 가장 자주 채집한 곳을 세계 지도에 작은 점으로 표시합니다.",
 })

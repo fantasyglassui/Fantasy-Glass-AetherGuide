@@ -298,14 +298,22 @@ function Engine:RefreshWorldMapPins()
     MP:Draw(parent, viewedMapId, width, height)
 end
 
--- Zooming re-groups the marks and keeps their size on screen.
+-- Zooming re-groups the marks and keeps every map mark's size on screen:
+-- all the map layers are drawn again, once per real change of scale.
+MP.OTHER_MAPS = { { "Places", "RefreshMap" }, { "MapSecrets", "RefreshMap" }, { "BoatClock", "Refresh" }, { "Guidance", "RefreshMap" } }
 function MP:OnZoom()
     if not (WorldMapFrame and P(WorldMapFrame:IsShown()) == true) or not overlayFrame then return end
     local scale = self.Zoom()
-    if self.lastScale and math.abs(scale - self.lastScale) < 0.001 then return end
-    local mid = WorldMapFrame.GetMapID and P(WorldMapFrame:GetMapID())
-    local w, h = overlayFrame:GetWidth(), overlayFrame:GetHeight()
-    if mid and w and w > 0 and h and h > 0 then self:Draw(overlayFrame, mid, w, h) end
+    if self.lastScale and math.abs(scale - self.lastScale) < 0.005 then return end
+    self.lastScale = scale
+    Engine:RefreshWorldMapPins()
+    for _, o in ipairs(self.OTHER_MAPS) do
+        local mod = Engine[o[1]]
+        if mod and mod[o[2]] then
+            local ok, err = pcall(mod[o[2]], mod)
+            if not ok then Engine:ReportError("map zoom " .. o[1], err) end
+        end
+    end
 end
 
 if WorldMapFrame then

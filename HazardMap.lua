@@ -305,7 +305,9 @@ function HM:RefreshPins()
         pin.txt:SetText(c[4])
         pin.hazard = z
         pin:ClearAllPoints()
-        pin:SetPoint("CENTER", parent, "TOPLEFT", z.x * w / 100, -z.y * h / 100)
+        local ms = AetherGuide.MapMarkScale and AetherGuide.MapMarkScale() or 1
+        pin:SetScale(ms)
+        pin:SetPoint("CENTER", parent, "TOPLEFT", z.x * w / 100 / ms, -z.y * h / 100 / ms)
         pin:Show()
     end
 end

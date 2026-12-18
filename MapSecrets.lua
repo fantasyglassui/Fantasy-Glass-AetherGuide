@@ -128,7 +128,9 @@ function MS:RefreshMap()
     for i, s in ipairs(list) do
         local p = Pin(i, parent)
         p:ClearAllPoints()
-        p:SetPoint("CENTER", parent, "TOPLEFT", s.x / 100 * w, -s.y / 100 * h)
+        local ms = AetherGuide.MapMarkScale and AetherGuide.MapMarkScale() or 1
+        p:SetScale(ms)
+        p:SetPoint("CENTER", parent, "TOPLEFT", s.x / 100 * w / ms, -s.y / 100 * h / ms)
         p.secret = s
         p:Show()
     end
