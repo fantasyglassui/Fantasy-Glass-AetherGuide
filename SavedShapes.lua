@@ -232,6 +232,8 @@ Engine.SavedShapes = {
         lowResource = { kinds = "boolean" },
         mailReminder = { kinds = "boolean" },
         makeOrBuyLine = { kinds = "boolean" },
+        mapPinNumbers = { kinds = "boolean" },
+        mapPinsAhead = { kinds = "string" },
         mapSecrets = { kinds = "boolean" },
         mapUnexplored = { kinds = "boolean" },
         matchFantasyGlass = { kinds = "boolean" },
