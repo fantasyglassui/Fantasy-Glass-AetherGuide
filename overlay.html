@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>AetherGuide stream overlay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Alegreya+Sans:wght@500;700&display=swap">
+<style>
+/* A browser source for OBS or Streamlabs: see-through, 520 x 160. */
+html, body { margin: 0; background: transparent; }
+.panel {
+  margin: 8px; width: 500px; box-sizing: border-box; padding: 14px 16px 12px;
+  background: rgba(16, 28, 52, 0.78); border: 1px solid rgba(115, 209, 255, 0.55); border-radius: 6px;
+  box-shadow: 0 10px 30px rgba(3, 8, 20, 0.55); color: #E8F1FB; font: 500 18px/1.35 "Alegreya Sans", system-ui, sans-serif;
+  position: relative;
+}
+.panel::after { content: ""; position: absolute; inset: 1px 1px auto 1px; height: 36px; border-radius: 5px 5px 0 0;
+  background: linear-gradient(rgba(115, 209, 255, 0.12), transparent); pointer-events: none; }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.brand { font-family: Cinzel, Georgia, serif; font-size: 15px; color: #73D1FF; letter-spacing: 0.03em; }
+.level { color: #FFD966; font-weight: 700; }
+.route { font-weight: 700; font-size: 21px; color: #FFD966; margin: 4px 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.note { color: #C9D8EA; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar { height: 4px; background: rgba(38, 56, 89, 0.9); border-radius: 2px; margin-top: 10px; overflow: hidden; }
+.bar div { height: 100%; background: linear-gradient(90deg, #73D1FF, #FFD161); }
+</style>
+</head>
+<body>
+<div class="panel">
+  <div class="top"><span class="brand">AetherGuide</span><span class="level" id="level"></span></div>
+  <div class="route" id="route"></div>
+  <div class="note" id="note"></div>
+  <div class="bar" id="bar" hidden><div id="fill"></div></div>
+</div>
+<script>
+// ?route=...&note=...&level=15&goal=60
+const q = new URLSearchParams(location.search);
+const text = (id, v) => { document.getElementById(id).textContent = v; };
+text("route", (q.get("route") || "Leveling with AetherGuide").slice(0, 60));
+text("note", (q.get("note") || "aetherguide.fantasyglassui.com").slice(0, 80));
+const level = parseInt(q.get("level"), 10), goal = parseInt(q.get("goal"), 10);
+if (level > 0) text("level", `Level ${Math.min(level, 60)}`);
+if (level > 0 && goal > 1) {
+  document.getElementById("bar").hidden = false;
+  document.getElementById("fill").style.width = `${Math.max(0, Math.min(100, (level / goal) * 100))}%`;
+}
+</script>
+</body>
+</html>

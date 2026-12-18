@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time to 60 calculator: AetherGuide</title>
+<meta name="description" content="Enter your level and time played in WoW: Forever and see roughly how long the rest of the way to 60 takes at your pace.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="community.css">
+<style>
+.calc { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 16px 20px; margin: 0 0 8px; }
+.calc label { display: block; font-weight: 700; color: #E8F1FB; margin-bottom: 6px; }
+.calc input { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 8px; border: 1px solid #3a5577; background: #0F1A30; color: #E8F1FB; font: inherit; }
+.calc .hint { font-size: 0.92rem; color: #9FB3CC; margin: 6px 0 0; }
+.time { display: flex; gap: 8px; }
+.time input { min-width: 0; }
+.answer { margin: 28px 0 0; padding: 22px 24px; border: 1px solid rgba(255, 209, 97, 0.45); border-radius: 12px; background: rgba(16, 28, 52, 0.62); }
+.answer .big { font-family: Cinzel, Georgia, serif; font-size: clamp(1.8rem, 5vw, 2.4rem); color: #FFD161; margin: 0 0 6px; line-height: 1.2; }
+.answer p { margin: 0 0 8px; }
+.bar { height: 10px; border-radius: 6px; background: rgba(115, 209, 255, 0.15); overflow: hidden; margin: 14px 0 6px; }
+.bar span { display: block; height: 100%; background: linear-gradient(90deg, #73D1FF, #FFD161); }
+.langs { font-size: 0.9rem; } .langs a { color: #9FB3CC; text-decoration: none; } .langs a[aria-current] { color: #E8F1FB; } .langs a:hover { color: #73D1FF; }
+</style>
+</head>
+<body>
+<div class="maker"><div class="maker-in"><span>Made by <strong>DustyMouse</strong></span><span class="maker-also">Also by DustyMouse: <a href="https://fantasyglassui.com/">Fantasy Glass UI</a> · <a href="https://warcrest-addon.com/">Warcrest</a></span><nav class="langs" aria-label="Language"><a data-lang-link="en" lang="en" href="calculator.html" aria-current="true">English</a> · <a data-lang-link="de" lang="de" href="de/calculator.html">Deutsch</a> · <a data-lang-link="fr" lang="fr" href="fr/calculator.html">Français</a> · <a data-lang-link="es" lang="es" href="es/calculator.html">Español</a> · <a data-lang-link="pt" lang="pt" href="pt/calculator.html">Português</a> · <a data-lang-link="ru" lang="ru" href="ru/calculator.html">Русский</a> · <a data-lang-link="ko" lang="ko" href="ko/calculator.html">한국어</a> · <a data-lang-link="zh-cn" lang="zh-cn" href="zh-cn/calculator.html">简体中文</a> · <a data-lang-link="zh-tw" lang="zh-tw" href="zh-tw/calculator.html">繁體中文</a></nav></div></div>
+<main>
+  <a class="back" href="./">Back to AetherGuide</a>
+  <h1>How long to 60?</h1>
+  <p class="lede">Enter where you are and how long it took to get there. At the pace you've played so far, here's roughly how much playing time the rest of the way takes.</p>
+
+  <form class="calc" id="calc" onsubmit="return false">
+    <div>
+      <label for="level">Your level</label>
+      <input id="level" type="number" min="1" max="59" step="1" value="20" inputmode="numeric">
+    </div>
+    <div>
+      <label for="pct">Into that level</label>
+      <input id="pct" type="number" min="0" max="99" step="1" value="0" inputmode="numeric">
+      <p class="hint">Percent of the bar, roughly.</p>
+    </div>
+    <div>
+      <label for="days">Time played</label>
+      <div class="time">
+        <input id="days" type="number" min="0" step="1" value="0" aria-label="Days" inputmode="numeric" placeholder="d">
+        <input id="hours" type="number" min="0" step="1" value="10" aria-label="Hours" inputmode="numeric" placeholder="h">
+        <input id="mins" type="number" min="0" max="59" step="1" value="0" aria-label="Minutes" inputmode="numeric" placeholder="m">
+      </div>
+      <p class="hint">Days, hours, minutes. Type <code>/played</code> in game.</p>
+    </div>
+  </form>
+
+  <div class="answer" id="answer" aria-live="polite"></div>
+
+  <h2>How it works</h2>
+  <p>Each level needs more experience than the one before: getting from 59 to 60 takes about as much as the first 21 levels together. The calculator works out your experience per hour played so far, then how many hours the experience still ahead of you takes at that rate. It uses WoW: Forever's experience per level, which matches Classic.</p>
+  <p>Treat it as a rough guide. Most players slow down in the 40s and 50s, when quests are further apart. Rested experience, a good route and doing quests in batches speed things up. AetherGuide's split timer (<code>/ag splits</code>, from 3.0) shows your real time for every level.</p>
+
+  <footer><p class="fine">Fantasy Glass: AetherGuide is made by DustyMouse and is not affiliated with or endorsed by Blizzard Entertainment. <a href="https://discord.gg/qeSMwQWyPR">Discord</a> · <a href="roadmap/">Roadmap</a> · <a href="refunds.html">Refund policy</a> · <a href="privacy.html">Privacy</a></p></footer>
+</main>
+<script>
+// Experience to go from each level to the next (WoW: Forever, levels 1-59).
+const XP = [400, 900, 1400, 2100, 2800, 3600, 4500, 5400, 6500, 7600, 8800, 10100, 11400, 12900, 14400, 16000, 17700, 19400, 21300, 23200,
+  25200, 27300, 29400, 31700, 34000, 36400, 38900, 41400, 44300, 47400, 50800, 54500, 58600, 62800, 67100, 71600, 76100, 80800, 85700, 90700,
+  95800, 101000, 106300, 111800, 117500, 123200, 129100, 135100, 141200, 147500, 153900, 160400, 167100, 173900, 180800, 187900, 195000, 202300, 209800];
+const TOTAL = XP.reduce((a, b) => a + b, 0);
+const $ = (id) => document.getElementById(id);
+const num = (id) => Math.max(0, Number($(id).value) || 0);
+
+// The page's words, in one place so the translated pages can swap them (site-src/i18n).
+const TEXT = {"minutes": "{n} minutes", "hours": "{h} hours", "hour": "1 hour", "hoursMin": "{h} hours {m} min", "hourMin": "1 hour {m} min", "days": "{d} days {h} hours", "day": "1 day {h} hours", "addTime": "Add your time played", "addTimeText": "You're {share}% of the way to 60 by experience. Enter your time played to see how long the rest takes.", "about": "About {t} more", "pace": "of playing time at your pace so far ({rate} experience an hour).", "bar": "{share}% of the way to 60", "perDay": "{share}% of the way to 60 by experience. At 2 hours a day that's about {two} days; at 4 hours a day, about {four}."};
+const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
+
+function hoursText(h) {
+  if (h < 1) return fill(TEXT.minutes, { n: Math.max(1, Math.round(h * 60)) });
+  const whole = Math.floor(h), m = Math.round((h - whole) * 60);
+  if (h < 48) return m ? fill(whole === 1 ? TEXT.hourMin : TEXT.hoursMin, { h: whole, m }) : fill(whole === 1 ? TEXT.hour : TEXT.hours, { h: whole });
+  const d = Math.floor(h / 24), rest = Math.round(h - d * 24);
+  return fill(d === 1 ? TEXT.day : TEXT.days, { d, h: rest });
+}
+
+function update() {
+  const level = Math.min(59, Math.max(1, Math.round(num("level")) || 1));
+  const pct = Math.min(99, num("pct")) / 100;
+  const hours = num("days") * 24 + num("hours") + num("mins") / 60;
+  let done = 0;
+  for (let i = 0; i < level - 1; i++) done += XP[i];
+  done += XP[level - 1] * pct;
+  const left = TOTAL - done;
+  const share = Math.round((done / TOTAL) * 100);
+  const out = $("answer");
+  if (hours <= 0 || done <= 0) {
+    out.innerHTML = `<p class="big">${TEXT.addTime}</p><p>${fill(TEXT.addTimeText, { share })}</p>`;
+    return;
+  }
+  const rate = done / hours;
+  const ahead = left / rate;
+  out.innerHTML = `<p class="big">${fill(TEXT.about, { t: hoursText(ahead) })}</p>
+    <p>${fill(TEXT.pace, { rate: Math.round(rate).toLocaleString(document.documentElement.lang) })}</p>
+    <div class="bar" role="img" aria-label="${fill(TEXT.bar, { share })}"><span style="width:${share}%"></span></div>
+    <p class="fine">${fill(TEXT.perDay, { share, two: Math.ceil(ahead / 2), four: Math.ceil(ahead / 4) })}</p>`;
+}
+for (const id of ["level", "pct", "days", "hours", "mins"]) $(id).addEventListener("input", update);
+update();
+</script>
+</body>
+</html>

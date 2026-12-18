@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vote on what's next: AetherGuide</title>
+<meta name="description" content="AetherGuide pack owners vote on which guide pack or fix comes first. See the current poll and its results.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="community.css">
+<style>
+.sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.options { border: 0; padding: 0; margin: 18px 0 8px; }
+.opt { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 4px 10px; padding: 14px 16px; margin: 0 0 10px; border: 1px solid rgba(115, 209, 255, 0.22); border-radius: 10px; background: rgba(16, 28, 52, 0.62); cursor: pointer; }
+.opt:hover { border-color: rgba(115, 209, 255, 0.6); }
+.opt.mine { border-color: #FFD161; }
+.opt input { width: 20px; height: 20px; margin: 3px 0 0; accent-color: #73D1FF; }
+.opt .name { font-weight: 700; color: #E8F1FB; }
+.opt .what { grid-column: 2; color: #9FB3CC; font-size: 1rem; }
+.opt .bar { grid-column: 2; display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.opt .track { flex: 1; height: 8px; border-radius: 4px; background: rgba(38, 56, 89, 0.8); overflow: hidden; }
+.opt .fill { display: block; height: 100%; width: 0; background: #73D1FF; border-radius: 0 4px 4px 0; transition: width 500ms ease; }
+.opt .count { min-width: 7.5em; text-align: right; color: #D6E2F0; font-size: 0.98rem; font-variant-numeric: tabular-nums; }
+#code { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #3a5577; background: #0F1A30; color: #E8F1FB; font: inherit; font-size: 1rem; margin-top: 8px; }
+#vote-status.ok { color: #66FF99; } #vote-status.bad { color: #FFD161; }
+.closed .opt { cursor: default; } .closed .opt input { display: none; }
+</style>
+</head>
+<body>
+<div class="maker"><div class="maker-in"><span>Made by <strong>DustyMouse</strong></span><span class="maker-also">Also by DustyMouse: <a href="https://fantasyglassui.com/">Fantasy Glass UI</a> · <a href="https://warcrest-addon.com/">Warcrest</a></span></div></div>
+<main>
+  <a class="back" href="./">Back to AetherGuide</a>
+  <nav class="subnav" aria-label="Community">
+    <a href="community.html">Community</a>
+    <a href="routes.html">Shared routes</a>
+    <a href="studio/">Route studio</a>
+    <a href="corrections/">Corrections</a>
+    <a href="race.html">Race to 60</a>
+    <a href="vote.html" aria-current="page">Vote on what's next</a>
+    <a href="testers.html">Testers</a>
+    <a href="community.html#priority">Priority help</a>
+    <a href="creators.html">Creators</a>
+    <a href="custom.html">Routes made for you</a>
+    <a href="translate.html">Help translate</a>
+    <a href="notes.html">Dev notes</a>
+    <a href="videos.html">Video guides</a>
+  </nav>
+  <h1>Vote on what's next</h1>
+  <p class="lede">If you own the campaign or a guide pack, you get a say in what we build first. One vote per buyer in each poll, and you can change it while the poll is open.</p>
+
+  <section id="poll" aria-labelledby="poll-q">
+    <h2 id="poll-q" style="margin-top:0">Loading the poll…</h2>
+    <p id="poll-when" class="dim"></p>
+    <form id="vote-form" hidden>
+      <fieldset class="options">
+        <legend class="sr-only">Options</legend>
+        <div id="poll-options"></div>
+      </fieldset>
+      <div id="vote-entry">
+        <p><label for="code"><strong>Your download link</strong></label><br>
+        <span class="fine">Paste the download link from your purchase email (or the page you downloaded from). It proves you own a pack. We don't show it to anyone.</span><br>
+        <input id="code" name="code" type="text" autocomplete="off" spellcheck="false" placeholder="https://…/download?session_id=cs_…" required></p>
+        <p><button class="btn" type="submit" id="vote-btn">Vote</button></p>
+      </div>
+    </form>
+    <p id="vote-status" role="status" aria-live="polite"></p>
+    <p id="poll-total" class="dim"></p>
+  </section>
+
+  <h2 id="how">How it works</h2>
+  <ul>
+    <li><strong>Who can vote:</strong> anyone who bought the campaign or a guide pack. Refunded purchases can't vote.</li>
+    <li><strong>One vote each:</strong> one vote per email address you bought with, however many packs you own. Vote again to change it.</li>
+    <li><strong>Your download link is the key.</strong> It's only in your purchase email, so nobody can vote as you. Lost it? <a href="https://download.fantasyglassui.com/resend">Get it emailed again</a>. Your download page also has a link here that fills it in for you.</li>
+    <li><strong>Results are public</strong> and update as votes come in. We keep a count of the votes, never who voted for what.</li>
+    <li><strong>What happens next:</strong> the results decide what moves to the front of the <a href="roadmap/">roadmap</a>. We'll say what we picked, and why, in the <a href="notes.html">dev notes</a>.</li>
+  </ul>
+  <p>Got an idea that isn't on the list? Post it in the <strong>#ideas</strong> forum on <a href="https://discord.gg/qeSMwQWyPR">our Discord</a> with the AetherGuide tag, and it may be in the next poll.</p>
+
+  <footer><p>Fantasy Glass: AetherGuide is made by DustyMouse and is not affiliated with or endorsed by Blizzard Entertainment. <a href="https://discord.gg/qeSMwQWyPR">Discord</a> · <a href="roadmap/">Roadmap</a> · <a href="refunds.html">Refund policy</a> · <a href="privacy.html">Privacy</a></p></footer>
+</main>
+<script>
+// The download service (worker/) answers GET /votes and POST /vote.
+const VOTE_API = "https://download.fantasyglassui.com";
+
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const form = $("vote-form"), say = $("vote-status");
+  let poll = null, mine = null;
+
+  // The download page links here with the purchase code after "#code=". Take it,
+  // then clear it from the address bar so it isn't shared by accident.
+  const m = location.hash.match(/code=(cs_[A-Za-z0-9_]+)/);
+  if (m) { $("code").value = m[1]; history.replaceState(null, "", location.pathname); }
+
+  function status(text, kind) { say.textContent = text; say.className = kind || ""; }
+  function when(p) {
+    // Dates in UTC, and a poll that closes at midnight is open "until" the day before.
+    const d = (s, end) => new Date(Date.parse(s) - (end ? 1 : 0)).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    return p.open ? "Open until " + d(p.closes, true) + "." : (Date.parse(p.closes) <= Date.now() ? "Closed on " + d(p.closes, true) + ". These are the final results." : "Opens " + d(p.opens) + ".");
+  }
+
+  function render(p) {
+    poll = p;
+    $("poll-q").textContent = p.question;
+    $("poll-when").textContent = when(p);
+    form.classList.toggle("closed", !p.open);
+    $("vote-entry").hidden = !p.open;
+    const box = $("poll-options");
+    const chosen = (form.querySelector("input[name=option]:checked") || {}).value || mine;
+    box.textContent = "";
+    for (const o of p.options) {
+      const pct = p.total ? Math.round((o.votes / p.total) * 100) : 0;
+      const label = document.createElement("label");
+      label.className = "opt" + (o.id === mine ? " mine" : "");
+      const input = document.createElement("input");
+      input.type = "radio"; input.name = "option"; input.value = o.id; input.required = true;
+      input.checked = o.id === chosen;
+      const name = document.createElement("span"); name.className = "name"; name.textContent = o.text + (o.id === mine ? " (your vote)" : "");
+      const what = document.createElement("span"); what.className = "what"; what.textContent = o.note;
+      const bar = document.createElement("span"); bar.className = "bar";
+      const track = document.createElement("span"); track.className = "track"; track.setAttribute("aria-hidden", "true");
+      const fill = document.createElement("span"); fill.className = "fill"; fill.style.width = pct + "%";
+      track.appendChild(fill);
+      const count = document.createElement("span"); count.className = "count";
+      count.textContent = o.votes + (o.votes === 1 ? " vote" : " votes") + " · " + pct + "%";
+      bar.append(track, count);
+      label.append(input, name, what, bar);
+      box.appendChild(label);
+    }
+    $("poll-total").textContent = p.total ? p.total + (p.total === 1 ? " pack owner has" : " pack owners have") + " voted." : "No votes yet. Be the first.";
+    form.hidden = false;
+  }
+
+  fetch(VOTE_API + "/votes")
+    .then((r) => r.ok ? r.json() : Promise.reject(r.status))
+    .then((d) => {
+      const list = (d && d.polls) || [];
+      const p = list.find((x) => x.open) || list[list.length - 1];
+      if (p) render(p);
+      else { $("poll-q").textContent = "No poll right now"; $("poll-when").textContent = "The next poll will show here. The dev notes say when it opens."; }
+    })
+    .catch(() => {
+      $("poll-q").textContent = "Voting opens soon";
+      $("poll-when").textContent = "The first poll isn't open yet, or we can't reach it right now. Check back soon.";
+    });
+
+  form.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const choice = form.querySelector("input[name=option]:checked");
+    if (!poll || !choice) { status("Pick one of the options first.", "bad"); return; }
+    const btn = $("vote-btn");
+    btn.disabled = true;
+    status("Checking your purchase…");
+    fetch(VOTE_API + "/vote", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ poll: poll.id, option: choice.value, code: $("code").value.trim() }),
+    })
+      .then((r) => r.json().catch(() => ({ ok: false, message: "Something went wrong. Try again in a minute." })))
+      .then((d) => {
+        if (d.ok) { mine = d.voted; render(d.poll); status(d.message, "ok"); }
+        else status(d.message || "That didn't work. Try again in a minute.", "bad");
+      })
+      .catch(() => status("We couldn't reach the voting service. Check your connection and try again.", "bad"))
+      .finally(() => { btn.disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+/* Shared look for the community pages (community, vote, testers, translate,
+   dev notes, videos). Same colours and type as install.html and privacy.html. */
+body { margin: 0; background: radial-gradient(1200px 600px at 78% 8%, rgba(115, 209, 255, 0.08), transparent 60%), #0B1324; color: #E8F1FB; font: 1.125rem/1.6 "Alegreya Sans", "Segoe UI", system-ui, sans-serif; }
+* { box-sizing: border-box; }
+main { max-width: 720px; margin: 0 auto; padding: 48px 24px 72px; }
+a { color: #73D1FF; } a:hover { color: #B8E8FF; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid #FFD161; outline-offset: 3px; border-radius: 4px; }
+.back { display: inline-block; margin-bottom: 18px; text-decoration: none; color: #9FB3CC; }
+h1 { font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: clamp(2rem, 5vw, 2.6rem); line-height: 1.15; margin: 0 0 12px; }
+.lede { color: #9FB3CC; margin: 0 0 32px; }
+h2 { font-size: 1.3rem; margin: 44px 0 8px; }
+h3 { font-size: 1.12rem; margin: 26px 0 6px; }
+p, li { color: #D6E2F0; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 8px; }
+code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.92em; background: rgba(115, 209, 255, 0.1); border-radius: 4px; padding: 1px 5px; word-break: break-word; }
+.summary { border-left: 2px solid #73D1FF; padding: 4px 0 4px 18px; margin: 0 0 8px; }
+.note { border-left: 2px solid #FFD161; padding: 4px 0 4px 18px; }
+.dim, .fine { color: #9FB3CC; }
+.fine { font-size: 0.95rem; }
+.maker { background: rgba(7, 12, 24, 0.85); border-bottom: 1px solid rgba(115, 209, 255, 0.14); font-size: 0.92rem; color: #9FB3CC; }
+.maker-in { max-width: 1160px; margin: 0 auto; padding: 8px 28px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; }
+.maker strong { color: #E8F1FB; font-weight: 700; }
+.maker a { color: #73D1FF; text-decoration: none; font-weight: 500; }
+.maker a:hover { text-decoration: underline; }
+
+/* The row of community pages under the back link */
+.subnav { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 0 0 18px; margin: 0 0 30px; border-bottom: 1px solid rgba(115, 209, 255, 0.14); font-size: 1rem; }
+.subnav a { color: #9FB3CC; text-decoration: none; font-weight: 500; }
+.subnav a:hover, .subnav a[aria-current] { color: #E8F1FB; }
+.subnav a[aria-current] { text-decoration: underline; text-decoration-color: #73D1FF; text-underline-offset: 6px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 22px; border-radius: 10px; font: inherit; font-weight: 700; text-decoration: none; border: 1px solid transparent; cursor: pointer; background: #73D1FF; color: #070C18; }
+.btn:hover { background: #A6E2FF; color: #070C18; }
+.btn[disabled] { opacity: 0.55; cursor: default; }
+
+/* Cards for the community hub */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; margin: 18px 0 8px; }
+.card { display: block; padding: 18px 20px; border: 1px solid rgba(115, 209, 255, 0.25); border-radius: 12px; background: rgba(16, 28, 52, 0.62); color: #E8F1FB; text-decoration: none; }
+a.card:hover { border-color: #73D1FF; color: #E8F1FB; }
+.card h3 { font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: 1.2rem; margin: 0 0 6px; }
+.card p { margin: 0; color: #9FB3CC; font-size: 1.02rem; }
+.channels { list-style: none; padding: 0; }
+.channels li { padding-left: 18px; border-left: 2px solid rgba(115, 209, 255, 0.45); margin-bottom: 14px; }
+.channels strong { color: #E8F1FB; }
+
+.steps { list-style: none; counter-reset: step; padding: 0; margin: 0; }
+.steps > li { counter-increment: step; position: relative; padding-left: 52px; margin: 0 0 26px; }
+.steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255, 209, 97, 0.55); color: #FFD161; font-family: Cinzel, Georgia, serif; font-weight: 600; display: grid; place-items: center; font-size: 1rem; }
+
+footer { color: #9FB3CC; font-size: 0.95rem; margin-top: 56px; padding-top: 20px; border-top: 1px solid rgba(115, 209, 255, 0.14); }
+@media (max-width: 600px) { .maker-in { padding: 8px 16px; } .steps > li { padding-left: 44px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+[hidden] { display: none !important; }

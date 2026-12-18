@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Установка кампании: AetherGuide</title>
+<meta content="Как установить кампанию AetherGuide в WoW: Forever по шагам и что проверить, если она не появилась." name="description"/>
+<link href="../logo.svg" rel="icon" type="image/svg+xml"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&amp;family=Alegreya+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<style>
+body { margin: 0; background: #0B1324; color: #E8F1FB; font: 1.125rem/1.6 "Alegreya Sans", "Segoe UI", system-ui, sans-serif; }
+main { max-width: 680px; margin: 0 auto; padding: 56px 24px 72px; }
+a { color: #73D1FF; } a:hover { color: #B8E8FF; }
+a:focus-visible { outline: 2px solid #FFD161; outline-offset: 3px; border-radius: 4px; }
+.back { display: inline-block; margin-bottom: 36px; text-decoration: none; color: #9FB3CC; }
+h1 { font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: clamp(2rem, 5vw, 2.6rem); line-height: 1.15; margin: 0 0 12px; }
+.lede { color: #9FB3CC; margin: 0 0 36px; }
+h2 { font-size: 1.3rem; margin: 44px 0 8px; }
+p, li { color: #D6E2F0; }
+ul { padding-left: 22px; }
+li { margin-bottom: 8px; }
+code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.92em; background: rgba(115, 209, 255, 0.1); border-radius: 4px; padding: 1px 5px; word-break: break-word; }
+.summary { border-left: 2px solid #73D1FF; padding: 4px 0 4px 18px; margin: 0 0 8px; }
+.warn { border-left: 2px solid #FFD161; padding: 4px 0 4px 18px; }
+.steps { list-style: none; counter-reset: step; padding: 0; margin: 0; }
+.steps > li { counter-increment: step; position: relative; padding-left: 52px; margin: 0 0 36px; }
+.steps > li::before { content: counter(step); position: absolute; left: 0; top: 2px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255, 209, 97, 0.55); color: #FFD161; font-family: Cinzel, Georgia, serif; font-weight: 600; display: grid; place-items: center; font-size: 1rem; }
+.steps h2 { margin: 0 0 6px; font-size: 1.25rem; }
+.steps p { margin: 0 0 10px; }
+.tree { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.95rem; line-height: 1.55; background: #0F1A30; border: 1px solid rgba(115, 209, 255, 0.18); border-radius: 8px; padding: 14px 18px; overflow-x: auto; color: #D6E2F0; margin: 10px 0 12px; }
+.tree .new { color: #FFD161; }
+.tree .dim { color: #7F93AD; }
+.paths { margin: 8px 0 12px; padding-left: 22px; }
+footer { color: #9FB3CC; font-size: 0.95rem; margin-top: 48px; }
+.maker { background: rgba(7, 12, 24, 0.85); border-bottom: 1px solid rgba(115, 209, 255, 0.14); font-size: 0.92rem; color: #9FB3CC; }
+.maker-in { max-width: 1160px; margin: 0 auto; padding: 8px 28px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; }
+.maker strong { color: #E8F1FB; font-weight: 700; }
+.maker a { color: #73D1FF; text-decoration: none; font-weight: 500; }
+.maker a:hover { text-decoration: underline; }
+@media (max-width: 600px) { .maker-in { padding: 8px 16px; } .steps > li { padding-left: 44px; } }
+[hidden] { display: none !important; }
+.langs { font-size: 0.9rem; } .langs a { color: #9FB3CC; text-decoration: none; } .langs a[aria-current] { color: #E8F1FB; } .langs a:hover { color: #73D1FF; }
+</style>
+</head>
+<body>
+<div class="maker"><div class="maker-in"><span>Автор: <strong>DustyMouse</strong></span><span class="maker-also">Также от DustyMouse: <a href="https://fantasyglassui.com/">Fantasy Glass UI</a> · <a href="https://warcrest-addon.com/">Warcrest</a></span><nav aria-label="Язык" class="langs"><a data-lang-link="en" href="../install.html" lang="en">English</a> · <a data-lang-link="de" href="../de/install.html" lang="de">Deutsch</a> · <a data-lang-link="fr" href="../fr/install.html" lang="fr">Français</a> · <a data-lang-link="es" href="../es/install.html" lang="es">Español</a> · <a data-lang-link="pt" href="../pt/install.html" lang="pt">Português</a> · <a aria-current="true" data-lang-link="ru" href="../ru/install.html" lang="ru">Русский</a> · <a data-lang-link="ko" href="../ko/install.html" lang="ko">한국어</a> · <a data-lang-link="zh-cn" href="../zh-cn/install.html" lang="zh-cn">简体中文</a> · <a data-lang-link="zh-tw" href="../zh-tw/install.html" lang="zh-tw">繁體中文</a></nav></div></div>
+<main>
+<a class="back" href="./">Назад к AetherGuide</a>
+<h1>Установка кампании</h1>
+<p class="lede">Около пяти минут. Нужны бесплатная модификация AetherGuide и скачанная кампания.</p>
+<p class="summary">Коротко: положите папку <code>AetherGuide_Content</code> из загрузки в <code>World of Warcraft\_forever_\Interface\AddOns</code>, рядом с бесплатной папкой <code>AetherGuide</code>, и перезапустите WoW.</p>
+<ol class="steps">
+<li>
+<h2 id="free">Установите бесплатную модификацию</h2>
+<p>Кампания работает внутри бесплатной модификации AetherGuide, поэтому сначала установите её.</p>
+<p data-when="listed" hidden="">Возьмите её на <a href="https://www.curseforge.com/projects/1839545">CurseForge</a> через приложение CurseForge (выберите WoW: Forever как версию игры) или скачав zip.</p>
+<p data-when="pending">Скачайте zip со <a href="https://github.com/fantasyglassui/Fantasy-Glass-AetherGuide/releases/latest">страницы релизов AetherGuide на GitHub</a>: в разделе Assets нажмите на файл, который начинается с <code>AetherGuide-</code> и заканчивается на <code>-forever.zip</code>. Он ждёт одобрения CurseForge и скоро появится и там.</p>
+<p>Бесплатная загрузка — одна папка, <code>AetherGuide</code>. При установке вручную она идёт в ту же папку AddOns, что и в шаге 2.</p>
+</li>
+<li>
+<h2 id="folder">Откройте папку AddOns WoW: Forever</h2>
+<p>Проще всего найти её через Battle.net. Выберите World of Warcraft, в меню версий над кнопкой «Играть» выберите <strong>WoW: Forever</strong>, нажмите шестерёнку рядом с «Играть» и выберите <strong>Показать в проводнике</strong> (<strong>Показать в Finder</strong> на Mac).</p>
+<p>Откроется папка World of Warcraft. Зайдите в <code>_forever_</code>, затем в <code>Interface</code>, затем в <code>AddOns</code>. Если <code>Interface</code> или <code>AddOns</code> ещё нет, создайте их. Обычные пути:</p>
+<ul class="paths">
+<li>Windows: <code>C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns</code></li>
+<li>Mac: <code>/Applications/World of Warcraft/_forever_/Interface/AddOns</code></li>
+</ul>
+<p class="warn">Используйте папку <code>_forever_</code>. Модификации в <code>_retail_</code>, <code>_classic_</code> или <code>_classic_era_</code> не появятся в Forever. Это самая частая причина, по которой модификация не загружается.</p>
+</li>
+<li>
+<h2 id="unzip">Распакуйте загрузку в AddOns</h2>
+<p>По ссылке для загрузки вы получите один zip со всем, что у вас есть: кампанией и наборами. В Windows щёлкните zip правой кнопкой и выберите <strong>Извлечь всё</strong>. На Mac дважды щёлкните его. Затем перенесите папку <code>AetherGuide_Content</code> из него в AddOns.</p>
+<p>В итоге AddOns должна выглядеть так, и каждый файл <code>.toc</code> лежит прямо в своей папке:</p>
+<pre class="tree">_forever_
+└─ Interface
+   └─ AddOns
+      ├─ AetherGuide
+      │  └─ AetherGuide.toc
+      └─ <span class="new">AetherGuide_Content</span>  <span class="dim">the campaign and your packs</span>
+         └─ <span class="new">AetherGuide_Content.toc</span></pre>
+<p>Следите за лишним уровнем папок. Если видите <code>AddOns\AetherGuide_Content\AetherGuide_Content\…</code>, перенесите внутреннюю папку <code>AetherGuide_Content</code> в AddOns и удалите пустую.</p>
+<p>Пользовались AetherGuide до 3.2? Удалите старые папки: <code>AetherGuide_Starter</code>, все папки <code>AetherGuide_Campaign</code> и папки наборов, например <code>AetherGuide_Gold</code>. В игре AetherGuide покажет, какие остались.</p>
+</li>
+<li>
+<h2 id="enable">Перезапустите WoW и включите модификации</h2>
+<p>Если WoW был открыт, пока вы копировали файлы, полностью закройте его и откройте снова. WoW замечает новые папки модификаций только при запуске.</p>
+<p>На экране выбора персонажа нажмите <strong>AddOns</strong> в левом нижнем углу. Отметьте <strong>AetherGuide</strong> и <strong>AetherGuide - Content</strong>. Если какой-то помечен как устаревший, отметьте <strong>Загружать устаревшие модификации</strong> вверху списка.</p>
+</li>
+<li>
+<h2 id="play">Выберите маршрут кампании</h2>
+<p>Войдите в игру и введите <code>/ag</code>, если трекера не видно. Нажмите на название гида вверху трекера, чтобы открыть список гидов. Маршруты кампании — в разделе <strong>Complete Campaign (12-60)</strong>. Выберите маршрут под свой уровень и фракцию, остальное сделает трекер.</p>
+</li>
+</ol>
+<h2 id="updates">Получение обновлений</h2>
+<p>Снова откройте ссылку для загрузки. Она всегда даёт новейшую версию, поэтому мы просим сохранить её в закладках. Удалите старую папку <code>AetherGuide_Content</code> из AddOns, распакуйте новую на её место и перезапустите WoW. Прогресс и настройки сохранятся: WoW хранит их отдельно от папки аддона.</p>
+<p>Обновляйте и бесплатную модификацию. Когда она будет на CurseForge, приложение CurseForge сделает это само.</p>
+<h2 id="trouble">Если кампания не появилась</h2>
+<p>Проверьте по порядку. Чаще всего проблема в одном из первых двух пунктов.</p>
+<ul>
+<li><strong>Не та папка игры.</strong> Убедитесь, что файлы в <code>_forever_</code>, а не в <code>_retail_</code> или папке Classic. Для уверенности используйте «Показать в проводнике» из шага 2.</li>
+<li><strong>Папка в папке.</strong> <code>AetherGuide_Content.toc</code> должен лежать прямо в <code>AddOns\AetherGuide_Content</code>. См. конец шага 3.</li>
+<li><strong>Нет бесплатной модификации.</strong> Если в списке модификаций сказано, что у кампании нет зависимости, установите бесплатную модификацию AetherGuide из шага 1.</li>
+<li><strong>Она выключена.</strong> Убедитесь, что обе модификации отмечены на экране выбора персонажа, и отметьте «Загружать устаревшие модификации», если они помечены как устаревшие.</li>
+<li><strong>WoW уже был запущен.</strong> Полностью закройте игру и откройте снова. Для новой папки модификации <code>/reload</code> не хватит.</li>
+<li><strong>Трекер скрыт или за краем экрана.</strong> Введите <code>/ag reset</code>, чтобы вернуть его в левый верхний угол.</li>
+</ul>
+<p>Всё ещё не выходит? Спросите в <a href="https://discord.gg/qeSMwQWyPR">нашем Discord</a>, где помогают и другие игроки, или напишите на <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a> с адреса, с которого платили. Снимок папки AddOns и списка модификаций на экране выбора персонажа поможет быстро разобраться.</p>
+<h2 id="lost">Потеряли ссылку на скачивание?</h2>
+<p><a href="https://download.fantasyglassui.com/resend">Найти мои покупки</a>: введите адрес, с которого платили, и мы отправим туда ссылку на скачивание всего, что вы с ним купили: кампании, каждого пакета гидов и полного набора. Каждая ссылка открывает страницу с загрузкой всего, что у вас есть. Всё ещё ничего? Напишите на <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a> с этого адреса.</p>
+<footer><p>Fantasy Glass: AetherGuide не связан с Blizzard Entertainment и не одобрен ею. См. <a href="../refunds.html">правила возврата</a> и <a href="../privacy.html">политику конфиденциальности</a> (на английском). Помощь от других игроков — на <a href="../community.html">странице сообщества</a>.</p></footer>
+</main>
+<script>
+// Set to true once CurseForge approves the project.
+const CURSEFORGE_LISTED = true;
+for (const el of document.querySelectorAll("[data-when]")) el.hidden = (el.dataset.when === "listed") !== CURSEFORGE_LISTED;
+</script>
+</body>
+</html>
