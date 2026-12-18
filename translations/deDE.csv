@@ -14180,7 +14180,6 @@ eac2d54076,"Map marks for ""%s"": click to clear",Kartenmarkierungen für „%s�
 5f0bd8a20d,Set vendors and trainers on the map to Only when I search first (map settings).,Stelle zuerst Händler und Lehrer auf der Karte auf Nur bei Suche (Karteneinstellungen).,machine,
 61aa624ea2,"Type /ag map and a trainer, vendor, flight master, innkeeper or name.","Gib /ag map und einen Lehrer, Händler, Flugmeister, Gastwirt oder Namen ein.",machine,
 69b45ae168,"vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)","Händler und Lehrer, die du nennst, auf der Karte (/ag map mining trainer, /ag map clear)",machine,
-<<<<<<< HEAD
 85d1c0a740,Share my zone shopping list with my group,Meine Zonen-Einkaufsliste mit meiner Gruppe teilen,machine,
 8ea2824d1b,"With your guide step shared, sends the items your zone shopping list needs to group members who use AetherGuide, and shows one list of who needs what. Only to your group, never in combat.","Wenn dein Guide-Schritt geteilt wird, sendet die Gegenstände deiner Zonen-Einkaufsliste an Gruppenmitglieder mit AetherGuide und zeigt eine Liste, wer was braucht. Nur an deine Gruppe, nie im Kampf.",machine,
 a270c463a8,"Kills: a party kill near you usually counts for each of you, but each of you needs your own count.","Tötungen: Ein Gruppenkill in deiner Nähe zählt meist für jeden von euch, aber jeder braucht seine eigene Anzahl.",machine,
@@ -14282,10 +14281,8 @@ d9e0bf5162,The tracker's Settings,Die Einstellungen des Trackers,machine,
 5ed1a9a194,Reset position puts it back where it started.,Position zurücksetzen bringt ihn an seinen Anfangsplatz.,machine,
 b2665fd99d,Tracker size: - and + make it smaller or larger.,Trackergröße: - und + machen ihn kleiner oder größer.,machine,
 22d465ca49,All tracker settings opens them in the dashboard.,Alle Tracker-Einstellungen öffnet sie im Dashboard.,machine,
-=======
 c435a8ac9b,1 chapter ahead,1 Kapitel voraus,machine,
 4fe68368ba,%d chapters ahead,%d Kapitel voraus,machine,
 ea2006e807,1 chapter behind,1 Kapitel zurück,machine,
 f4f33eb021,%d chapters behind,%d Kapitel zurück,machine,
 57accd3dcf,"%s (%s, step %d)","%s (%s, Schritt %d)",machine,
->>>>>>> agent10/t1misc

@@ -14180,7 +14180,6 @@ eac2d54076,"Map marks for ""%s"": click to clear","Метки для «%s»: н�
 5f0bd8a20d,Set vendors and trainers on the map to Only when I search first (map settings).,Сначала установите «Торговцы и учителя на карте» на «Только при поиске» (настройки карты).,machine,
 61aa624ea2,"Type /ag map and a trainer, vendor, flight master, innkeeper or name.","Введите /ag map и учителя, торговца, распорядителя полетов, хозяина таверны или имя.",machine,
 69b45ae168,"vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)","названные вами торговцы и учителя на карте (/ag map mining trainer, /ag map clear)",machine,
-<<<<<<< HEAD
 85d1c0a740,Share my zone shopping list with my group,Делиться списком покупок для зоны с группой,machine,
 8ea2824d1b,"With your guide step shared, sends the items your zone shopping list needs to group members who use AetherGuide, and shows one list of who needs what. Only to your group, never in combat.","Когда ваш шаг гайда виден группе, отправляет предметы из списка покупок для зоны участникам группы с AetherGuide и показывает общий список, кому что нужно. Только вашей группе, никогда в бою.",machine,
 a270c463a8,"Kills: a party kill near you usually counts for each of you, but each of you needs your own count.","Убийства: убийство группой рядом с вами обычно засчитывается каждому, но каждому нужен свой счёт.",machine,
@@ -14282,10 +14281,8 @@ d9e0bf5162,The tracker's Settings,Настройки трекера,machine,
 5ed1a9a194,Reset position puts it back where it started.,«Сбросить положение» возвращает его на исходное место.,machine,
 b2665fd99d,Tracker size: - and + make it smaller or larger.,Размер трекера: - и + уменьшают или увеличивают его.,machine,
 22d465ca49,All tracker settings opens them in the dashboard.,«Все настройки трекера» открывает их в панели.,machine,
-=======
 c435a8ac9b,1 chapter ahead,впереди на 1 главу,machine,
 4fe68368ba,%d chapters ahead,впереди на %d гл.,machine,
 ea2006e807,1 chapter behind,отстаёт на 1 главу,machine,
 f4f33eb021,%d chapters behind,отстаёт на %d гл.,machine,
 57accd3dcf,"%s (%s, step %d)","%s (%s, шаг %d)",machine,
->>>>>>> agent10/t1misc

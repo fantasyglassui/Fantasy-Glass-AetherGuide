@@ -14934,7 +14934,6 @@ AetherGuide:RegisterLocale("deDE", {
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "Händler und Lehrer, die du nennst, auf der Karte (/ag map mining trainer, /ag map clear)",
 })
 
-<<<<<<< HEAD
 -- 10.0 group play (GroupPlay.lua)
 AetherGuide:RegisterLocale("deDE", {
     ["Share my zone shopping list with my group"] = "Meine Zonen-Einkaufsliste mit meiner Gruppe teilen",
@@ -15046,7 +15045,8 @@ AetherGuide:RegisterLocale("deDE", {
     ["Reset position puts it back where it started."] = "Position zurücksetzen bringt ihn an seinen Anfangsplatz.",
     ["Tracker size: - and + make it smaller or larger."] = "Trackergröße: - und + machen ihn kleiner oder größer.",
     ["All tracker settings opens them in the dashboard."] = "Alle Tracker-Einstellungen öffnet sie im Dashboard.",
-=======
+})
+
 -- 10.0 (10-107): duo sync across chapters
 AetherGuide:RegisterLocale("deDE", {
     ["1 chapter ahead"] = "1 Kapitel voraus",
@@ -15054,5 +15054,4 @@ AetherGuide:RegisterLocale("deDE", {
     ["1 chapter behind"] = "1 Kapitel zurück",
     ["%d chapters behind"] = "%d Kapitel zurück",
     ["%s (%s, step %d)"] = "%s (%s, Schritt %d)",
->>>>>>> agent10/t1misc
 })

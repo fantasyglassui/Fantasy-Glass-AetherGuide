@@ -14934,7 +14934,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "이름을 댄 상인과 기술 전문가를 지도에 표시 (/ag map mining trainer, /ag map clear)",
 })
 
-<<<<<<< HEAD
 -- 10.0 group play (GroupPlay.lua)
 AetherGuide:RegisterLocale("koKR", {
     ["Share my zone shopping list with my group"] = "지역 쇼핑 목록을 파티와 공유",
@@ -15046,7 +15045,8 @@ AetherGuide:RegisterLocale("koKR", {
     ["Reset position puts it back where it started."] = "위치 초기화는 처음 자리로 되돌립니다.",
     ["Tracker size: - and + make it smaller or larger."] = "추적기 크기: -와 +로 작게 또는 크게 만듭니다.",
     ["All tracker settings opens them in the dashboard."] = "모든 추적기 설정은 대시보드에서 엽니다.",
-=======
+})
+
 -- 10.0 (10-107): duo sync across chapters
 AetherGuide:RegisterLocale("koKR", {
     ["1 chapter ahead"] = "1장 앞섬",
@@ -15054,5 +15054,4 @@ AetherGuide:RegisterLocale("koKR", {
     ["1 chapter behind"] = "1장 뒤처짐",
     ["%d chapters behind"] = "%d장 뒤처짐",
     ["%s (%s, step %d)"] = "%s (%s, %d단계)",
->>>>>>> agent10/t1misc
 })
