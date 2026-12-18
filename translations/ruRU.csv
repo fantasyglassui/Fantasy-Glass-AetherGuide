@@ -14180,6 +14180,7 @@ eac2d54076,"Map marks for ""%s"": click to clear","Метки для «%s»: н�
 5f0bd8a20d,Set vendors and trainers on the map to Only when I search first (map settings).,Сначала установите «Торговцы и учителя на карте» на «Только при поиске» (настройки карты).,machine,
 61aa624ea2,"Type /ag map and a trainer, vendor, flight master, innkeeper or name.","Введите /ag map и учителя, торговца, распорядителя полетов, хозяина таверны или имя.",machine,
 69b45ae168,"vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)","названные вами торговцы и учителя на карте (/ag map mining trainer, /ag map clear)",machine,
+<<<<<<< HEAD
 85d1c0a740,Share my zone shopping list with my group,Делиться списком покупок для зоны с группой,machine,
 8ea2824d1b,"With your guide step shared, sends the items your zone shopping list needs to group members who use AetherGuide, and shows one list of who needs what. Only to your group, never in combat.","Когда ваш шаг гайда виден группе, отправляет предметы из списка покупок для зоны участникам группы с AetherGuide и показывает общий список, кому что нужно. Только вашей группе, никогда в бою.",machine,
 a270c463a8,"Kills: a party kill near you usually counts for each of you, but each of you needs your own count.","Убийства: убийство группой рядом с вами обычно засчитывается каждому, но каждому нужен свой счёт.",machine,
@@ -14286,3 +14287,11 @@ c435a8ac9b,1 chapter ahead,впереди на 1 главу,machine,
 ea2006e807,1 chapter behind,отстаёт на 1 главу,machine,
 f4f33eb021,%d chapters behind,отстаёт на %d гл.,machine,
 57accd3dcf,"%s (%s, step %d)","%s (%s, шаг %d)",machine,
+=======
+4d7c520699,%d more marks show as you zoom in.,Ещё %d меток появится при увеличении.,machine,
+593a16dcc8,Arrow size,Размер стрелки,machine,
+838ab33003,"Small, normal or large: the arrow and its distance, above the tracker or in their own window.","Маленькая, обычная или большая: стрелка и расстояние, над трекером или в отдельном окне.",machine,
+2f3173f43c,"No map picture for this zone: the marks show where, not the ground.","Для этой зоны нет изображения карты: метки показывают место, но не местность.",machine,
+e05f613772,"Counted: %s at the flight master (a fixed allowance), %s in the air and %s on foot at the end.","Учтено: %s у распорядителя полетов (фиксированный запас), %s в полете и %s пешком в конце.",machine,
+183abf3a36,Counted: %s at the flight master (a fixed allowance).,Учтено: %s у распорядителя полетов (фиксированный запас).,machine,
+>>>>>>> agent10/t5map

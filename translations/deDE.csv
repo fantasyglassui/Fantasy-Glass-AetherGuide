@@ -14180,6 +14180,7 @@ eac2d54076,"Map marks for ""%s"": click to clear",Kartenmarkierungen für „%s�
 5f0bd8a20d,Set vendors and trainers on the map to Only when I search first (map settings).,Stelle zuerst Händler und Lehrer auf der Karte auf Nur bei Suche (Karteneinstellungen).,machine,
 61aa624ea2,"Type /ag map and a trainer, vendor, flight master, innkeeper or name.","Gib /ag map und einen Lehrer, Händler, Flugmeister, Gastwirt oder Namen ein.",machine,
 69b45ae168,"vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)","Händler und Lehrer, die du nennst, auf der Karte (/ag map mining trainer, /ag map clear)",machine,
+<<<<<<< HEAD
 85d1c0a740,Share my zone shopping list with my group,Meine Zonen-Einkaufsliste mit meiner Gruppe teilen,machine,
 8ea2824d1b,"With your guide step shared, sends the items your zone shopping list needs to group members who use AetherGuide, and shows one list of who needs what. Only to your group, never in combat.","Wenn dein Guide-Schritt geteilt wird, sendet die Gegenstände deiner Zonen-Einkaufsliste an Gruppenmitglieder mit AetherGuide und zeigt eine Liste, wer was braucht. Nur an deine Gruppe, nie im Kampf.",machine,
 a270c463a8,"Kills: a party kill near you usually counts for each of you, but each of you needs your own count.","Tötungen: Ein Gruppenkill in deiner Nähe zählt meist für jeden von euch, aber jeder braucht seine eigene Anzahl.",machine,
@@ -14286,3 +14287,11 @@ c435a8ac9b,1 chapter ahead,1 Kapitel voraus,machine,
 ea2006e807,1 chapter behind,1 Kapitel zurück,machine,
 f4f33eb021,%d chapters behind,%d Kapitel zurück,machine,
 57accd3dcf,"%s (%s, step %d)","%s (%s, Schritt %d)",machine,
+=======
+4d7c520699,%d more marks show as you zoom in.,Beim Hineinzoomen erscheinen %d weitere Markierungen.,machine,
+593a16dcc8,Arrow size,Pfeilgröße,machine,
+838ab33003,"Small, normal or large: the arrow and its distance, above the tracker or in their own window.","Klein, normal oder groß: der Pfeil und seine Entfernung, über dem Tracker oder in einem eigenen Fenster.",machine,
+2f3173f43c,"No map picture for this zone: the marks show where, not the ground.","Für dieses Gebiet gibt es kein Kartenbild: Die Markierungen zeigen, wo etwas ist, nicht das Gelände.",machine,
+e05f613772,"Counted: %s at the flight master (a fixed allowance), %s in the air and %s on foot at the end.","Eingerechnet: %s beim Flugmeister (fester Zuschlag), %s in der Luft und %s zu Fuß am Ende.",machine,
+183abf3a36,Counted: %s at the flight master (a fixed allowance).,Eingerechnet: %s beim Flugmeister (fester Zuschlag).,machine,
+>>>>>>> agent10/t5map

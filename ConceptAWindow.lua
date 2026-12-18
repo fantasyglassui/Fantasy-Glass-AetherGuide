@@ -204,6 +204,21 @@ function C.RouteSegments(data, pts)
     if data and data.nativeSegments == true and data.mapID and RL and RL.MapSegments then
         segs = Safe(RL.MapSegments, RL, data.mapID)
     end
+    -- 10.0: a focused map (Today) draws the way from you to the
+    -- destination: the route's next points when the travel planner has them
+    -- (data.path), else a straight line from you, as the arrow points.
+    if (type(segs) ~= "table" or #segs == 0) and data and data.focused and pts[1] then
+        local path = type(data.path) == "table" and #data.path >= 2 and data.path or nil
+        if not path and type(data.player) == "table" then path = { data.player, pts[1] } end
+        if path then
+            segs = {}
+            for j = 1, #path - 1 do
+                local a, b = path[j], path[j + 1]
+                segs[#segs + 1] = { a.x, a.y, b.x, b.y }
+            end
+            return segs
+        end
+    end
     if type(segs) ~= "table" or #segs == 0 then
         segs = {}
         for j = 1, math.min(#pts - 1, 4) do
@@ -292,6 +307,9 @@ function C:DrawRoute(w, data, aw, ah)
     local pts = data and type(data.points) == "table" and data.points or {}
     local player = data and data.player
     local viewport = player and pts[1] and { pts[1], player } or pts
+    if player and pts[1] and type(data.path) == "table" then
+        for _, p in ipairs(data.path) do viewport[#viewport + 1] = p end
+    end
     aw, ah = Finite(aw) or Finite(w.area:GetWidth()), Finite(ah) or Finite(w.area:GetHeight())
     if not aw or aw < 20 then aw = 220 end
     if not ah or ah < 20 then ah = 60 end
@@ -345,13 +363,22 @@ function C:DrawRoute(w, data, aw, ah)
     end
     local n = 0
     local segs = C.RouteSegments(data, pts)
+    -- The dots spread out on a long line so the pool reaches its end.
+    local length = 0
+    for j = 1, math.min(#segs, 16) do
+        local v = segs[j]
+        if type(v) == "table" and Finite(v[1]) and Finite(v[2]) and Finite(v[3]) and Finite(v[4]) then
+            length = length + math.sqrt(((v[3] - v[1]) * mw) ^ 2 + ((v[4] - v[2]) * mh) ^ 2)
+        end
+    end
+    local spacing = math.max(9, length / math.max(1, #w.dots))
     for j = 1, math.min(#segs, 16) do
         local v = segs[j]
         local a, b, c, d
         if type(v) == "table" then a, b, c, d = Finite(v[1]), Finite(v[2]), Finite(v[3]), Finite(v[4]) end
         if In01(a) and In01(b) and In01(c) and In01(d) then
             local dx, dy = (c - a) * mw, (d - b) * mh
-            local count = math.min(12, math.floor(math.sqrt(dx * dx + dy * dy) / 9))
+            local count = math.min(12, math.floor(math.sqrt(dx * dx + dy * dy) / spacing))
             for k = 1, count do
                 if n >= #w.dots then break end
                 n = n + 1

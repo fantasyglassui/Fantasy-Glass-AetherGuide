@@ -14180,6 +14180,7 @@ eac2d54076,"Map marks for ""%s"": click to clear",Marcas para «%s»: clic para 
 5f0bd8a20d,Set vendors and trainers on the map to Only when I search first (map settings).,Primero pon Comerciantes e instructores en el mapa en Solo al buscar (ajustes del mapa).,machine,
 61aa624ea2,"Type /ag map and a trainer, vendor, flight master, innkeeper or name.","Escribe /ag map y un instructor, comerciante, maestro de vuelo, posadero o un nombre.",machine,
 69b45ae168,"vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)","los comerciantes e instructores que nombres, en el mapa (/ag map mining trainer, /ag map clear)",machine,
+<<<<<<< HEAD
 85d1c0a740,Share my zone shopping list with my group,Compartir mi lista de compras de la zona con mi grupo,machine,
 8ea2824d1b,"With your guide step shared, sends the items your zone shopping list needs to group members who use AetherGuide, and shows one list of who needs what. Only to your group, never in combat.","Con tu paso de guía compartido, envía los objetos que necesita tu lista de compras de la zona a los miembros del grupo que usan AetherGuide y muestra una lista de quién necesita qué. Solo a tu grupo, nunca en combate.",machine,
 a270c463a8,"Kills: a party kill near you usually counts for each of you, but each of you needs your own count.","Muertes: una muerte del grupo cerca de ti suele contar para cada uno, pero cada uno necesita su propio recuento.",machine,
@@ -14286,3 +14287,11 @@ c435a8ac9b,1 chapter ahead,1 capítulo por delante,machine,
 ea2006e807,1 chapter behind,1 capítulo por detrás,machine,
 f4f33eb021,%d chapters behind,%d capítulos por detrás,machine,
 57accd3dcf,"%s (%s, step %d)","%s (%s, paso %d)",machine,
+=======
+4d7c520699,%d more marks show as you zoom in.,Al acercar el zoom aparecen %d marcas más.,machine,
+593a16dcc8,Arrow size,Tamaño de la flecha,machine,
+838ab33003,"Small, normal or large: the arrow and its distance, above the tracker or in their own window.","Pequeña, normal o grande: la flecha y su distancia, sobre el seguimiento o en su propia ventana.",machine,
+2f3173f43c,"No map picture for this zone: the marks show where, not the ground.","No hay imagen del mapa de esta zona: las marcas muestran dónde, no el terreno.",machine,
+e05f613772,"Counted: %s at the flight master (a fixed allowance), %s in the air and %s on foot at the end.","Contado: %s con el maestro de vuelo (margen fijo), %s en el aire y %s a pie al final.",machine,
+183abf3a36,Counted: %s at the flight master (a fixed allowance).,Contado: %s con el maestro de vuelo (margen fijo).,machine,
+>>>>>>> agent10/t5map
