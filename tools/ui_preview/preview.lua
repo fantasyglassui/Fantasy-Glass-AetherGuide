@@ -28,6 +28,10 @@ if #SIZES == 0 then SIZES = { { 1280, 720 }, { 1920, 1080 } } end
 dofile("tests/harness.lua")
 local UI = dofile("tests/uistub.lua")
 UI.installFull()
+-- AG_LOCALE=deDE (10.0, 10-705): the client's language, as the game gives it,
+-- so the TOC's language file for it loads and every text is in it.
+local LOCALE = os.getenv("AG_LOCALE")
+if LOCALE and LOCALE ~= "" then GetLocale = function() return LOCALE end end
 
 ---------------------------------------------------------------------------
 -- Text measuring (shared with render.py through metrics.lua)
@@ -566,6 +570,11 @@ local function Dump(roots)
                                 if was then item.cut = true end
                             else
                                 lines = Lines(c, widthUnits)
+                                -- More lines than the text's own height holds (a fixed height):
+                                -- the game draws them over what's below or cuts them.
+                                local hUnits = (rr.b - rr.t) / es
+                                if (c.h or 0) > 0 and #lines * size * LINE > hUnits + size * 0.5 then item.overflow = true end
+                                for _, l in ipairs(lines) do if l:sub(-3) == "..." and not text:find("...", 1, true) then item.cut = true end end
                             end
                             item.lines = lines
                             item.size = size * es

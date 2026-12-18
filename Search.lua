@@ -227,6 +227,8 @@ local function AttachToStepList()
 end
 
 Engine:RegisterCallback("ENGINE_READY", function() AttachToStepList() end)
+-- The classic tracker is made the first time it is used (UI.lua, 10.0).
+Engine:RegisterCallback("CLASSIC_TRACKER_BUILT", function() AttachToStepList() end)
 
 Engine:RegisterSlash("find", function(rest)
     rest = (rest or ""):gsub("^%s+", ""):gsub("%s+$", "")

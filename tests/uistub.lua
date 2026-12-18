@@ -326,12 +326,31 @@ function UI.installFull()
     AetherGuideDB, AetherGuideCharDB = nil, nil
 end
 
--- The files the TOC lists, in order.
-function UI.tocFiles()
+-- A TOC file line without its inline directives ("Locales/deDE.lua
+-- [AllowLoadTextLocale deDE]"), and whether the game loads it for this text
+-- locale (10.0: each language file loads only for its own language).
+function UI.tocLine(line, locale)
+    line = line:gsub("\r", "")
+    local file, rest = line:match("^([^%[]-)%s*(%[.*)$")
+    if not file then return line, true end
+    local ok = true
+    for name, values in rest:gmatch("%[%s*([%w]+)%s+([^%]]*)%]") do
+        if name:lower() == "allowloadtextlocale" then
+            ok = false
+            for v in values:gmatch("[^,%s]+") do if v == locale then ok = true end end
+        end
+    end
+    return file, ok
+end
+
+-- The files the TOC lists, in order: those the game loads for the client's
+-- language (GetLocale()), or every one with all = true.
+function UI.tocFiles(all)
     local files = {}
+    local locale = GetLocale and GetLocale() or "enUS"
     for line in io.lines("AetherGuide.toc") do
-        line = line:gsub("\r", "")
-        if line ~= "" and not line:match("^#") and line:match("%.lua$") then files[#files + 1] = line end
+        local file, ok = UI.tocLine(line, locale)
+        if file ~= "" and not file:match("^#") and file:match("%.lua$") and (ok or all) then files[#files + 1] = file end
     end
     return files
 end

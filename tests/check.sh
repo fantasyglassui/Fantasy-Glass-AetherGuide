@@ -17,6 +17,8 @@ while IFS= read -r toc; do
   while IFS= read -r line; do
     line="${line%$'\r'}"
     [[ -z "$line" || "$line" == \#* ]] && continue
+    # Inline directives after the file name ("Locales/deDE.lua [AllowLoadTextLocale deDE]").
+    line="${line%%[*}"; line="${line%"${line##*[![:space:]]}"}"
     path="$dir/$line"; path="${path#./}"
     if [[ ! -f "$path" ]]; then
       echo "MISSING: $toc lists $line, which doesn't exist"; fail=1

@@ -436,4 +436,6 @@ Engine:RegisterSlash("report", function(rest) SR:Slash(rest) end,
 
 if not SR:CreateButton() then
     Engine:RegisterCallback("ENGINE_READY", function() SR:CreateButton() end)
+    -- The classic tracker is made the first time it is used (UI.lua, 10.0).
+    Engine:RegisterCallback("CLASSIC_TRACKER_BUILT", function() SR:CreateButton() end)
 end

@@ -14180,3 +14180,7 @@ eac2d54076,"Map marks for ""%s"": click to clear","Marcas para ""%s"": clique pa
 5f0bd8a20d,Set vendors and trainers on the map to Only when I search first (map settings).,Primeiro defina Comerciantes e instrutores no mapa como Só quando eu pesquisar (configurações do mapa).,machine,
 61aa624ea2,"Type /ag map and a trainer, vendor, flight master, innkeeper or name.","Digite /ag map e um instrutor, comerciante, mestre de voo, estalajadeiro ou nome.",machine,
 69b45ae168,"vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)","os comerciantes e instrutores que você nomear, no mapa (/ag map mining trainer, /ag map clear)",machine,
+2b5ee88cf8,NPC: %s,PNJ: %s,machine,
+83d32da21f,In %s at %s,"Em %s, em %s",machine,
+3503546820,At %s,Em %s,machine,
+cfee5957d8,Read the step aloud,Ler a etapa em voz alta,machine,

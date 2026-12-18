@@ -14933,3 +14933,11 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Type /ag map and a trainer, vendor, flight master, innkeeper or name."] = "輸入 /ag map 加上訓練師、商人、飛行管理員、旅店老闆或名字。",
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "在地圖上顯示你指定的商人和訓練師（/ag map mining trainer、/ag map clear）",
 })
+
+-- 10.0 (10-706): the step read aloud as one plain line
+AetherGuide:RegisterLocale("zhTW", {
+    ["NPC: %s"] = "NPC：%s",
+    ["In %s at %s"] = "位於%s，座標%s",
+    ["At %s"] = "座標%s",
+    ["Read the step aloud"] = "朗讀目前步驟",
+})

@@ -26,6 +26,8 @@ BINDING_NAME_AETHERGUIDE_ALT = L["Arrow to the step's other spot (/ag alt)"]
 -- 8.2: the next dashboard workspace (WorkspaceNav.lua), your first workflow (Workflows.lua).
 BINDING_NAME_AETHERGUIDE_WORKSPACE = L["Next workspace"]
 BINDING_NAME_AETHERGUIDE_FLOW = L["Run your first workflow"]
+-- 10.0 (10-706): the step as one plain line, read by the game's text-to-speech (Speech.lua).
+BINDING_NAME_AETHERGUIDE_SPEAK = L["Read the step aloud"]
 -- Click bindings are named "BINDING_NAME_CLICK <button>:<mouse button>".
 _G["BINDING_NAME_CLICK AetherGuideArrowItemButton:LeftButton"] = L["Use the step's quest item"]
 _G["BINDING_NAME_CLICK AetherGuideTargetButton:LeftButton"] = L["Target a quest monster"]
@@ -43,6 +45,7 @@ Keys.actions = {
     now = function() Keys.Slash("now") end,
     alt = function() Keys.Slash("alt") end,
     workspace = function() if Engine.WorkspaceNav then Engine.WorkspaceNav:Go(1) end end,
+    speak = function() if Engine.Speech then Engine.Speech:ReadNow() end end,
     flow = function()
         local WF = Engine.Workflows
         local w = WF and WF:Data().list[1]

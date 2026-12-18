@@ -14180,3 +14180,7 @@ eac2d54076,"Map marks for ""%s"": click to clear",「%s」的地圖標記：點�
 5f0bd8a20d,Set vendors and trainers on the map to Only when I search first (map settings).,請先將「地圖上的商人和訓練師」設為「僅在搜尋時」（地圖設定）。,machine,
 61aa624ea2,"Type /ag map and a trainer, vendor, flight master, innkeeper or name.",輸入 /ag map 加上訓練師、商人、飛行管理員、旅店老闆或名字。,machine,
 69b45ae168,"vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)",在地圖上顯示你指定的商人和訓練師（/ag map mining trainer、/ag map clear）,machine,
+2b5ee88cf8,NPC: %s,NPC：%s,machine,
+83d32da21f,In %s at %s,位於%s，座標%s,machine,
+3503546820,At %s,座標%s,machine,
+cfee5957d8,Read the step aloud,朗讀目前步驟,machine,

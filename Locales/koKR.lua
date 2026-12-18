@@ -14933,3 +14933,11 @@ AetherGuide:RegisterLocale("koKR", {
     ["Type /ag map and a trainer, vendor, flight master, innkeeper or name."] = "/ag map 뒤에 기술 전문가, 상인, 비행 조련사, 여관주인 또는 이름을 입력하세요.",
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "이름을 댄 상인과 기술 전문가를 지도에 표시 (/ag map mining trainer, /ag map clear)",
 })
+
+-- 10.0 (10-706): the step read aloud as one plain line
+AetherGuide:RegisterLocale("koKR", {
+    ["NPC: %s"] = "NPC: %s",
+    ["In %s at %s"] = "%s, 좌표 %s",
+    ["At %s"] = "좌표 %s",
+    ["Read the step aloud"] = "단계 소리 내어 읽기",
+})

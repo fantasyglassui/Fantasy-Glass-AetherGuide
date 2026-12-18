@@ -58,3 +58,5 @@ Engine:RegisterSetting({
 })
 
 Engine:RegisterCallback("ENGINE_READY", function() SS:Hook() end)
+-- The classic tracker is made the first time it is used (UI.lua, 10.0).
+Engine:RegisterCallback("CLASSIC_TRACKER_BUILT", function() SS:Hook() end)

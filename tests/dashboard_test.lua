@@ -574,7 +574,7 @@ test("settings: the inspector and route checks are in Other", function()
         v.scripts.OnMouseWheel(v, -1)
     end
     assert(insp, "inspector row")
-    AetherGuideInspectorDialog:Hide()
+    if AetherGuideInspectorDialog then AetherGuideInspectorDialog:Hide() end -- made when it first opens (10.0)
     Click(insp.action)
     eq(AetherGuideInspectorDialog:IsShown(), true, "the inspector opens")
     AetherGuideInspectorDialog:Hide()

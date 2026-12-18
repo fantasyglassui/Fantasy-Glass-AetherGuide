@@ -14887,7 +14887,7 @@ AetherGuide:RegisterLocale("ruRU", {
 -- Modern Glass: moving the tracker (Feature 7)
 AetherGuide:RegisterLocale("ruRU", {
     ["Move, lock or resize the tracker"] = "Переместить, закрепить или изменить размер трекера",
-    ["Drag to move · Lock"] = "Перетащите, чтобы переместить · Закрепить",
+    ["Drag to move · Lock"] = "Перетащите · Закрепить",
     ["Drag the tracker where you want it. Click here to lock it in place."] = "Перетащите трекер, куда нужно. Нажмите здесь, чтобы закрепить его на месте.",
     ["Tracker position: locked"] = "Положение трекера: закреплено",
     ["Tracker position: can be moved"] = "Положение трекера: можно перемещать",
@@ -14932,4 +14932,12 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Set vendors and trainers on the map to Only when I search first (map settings)."] = "Сначала установите «Торговцы и учителя на карте» на «Только при поиске» (настройки карты).",
     ["Type /ag map and a trainer, vendor, flight master, innkeeper or name."] = "Введите /ag map и учителя, торговца, распорядителя полетов, хозяина таверны или имя.",
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "названные вами торговцы и учителя на карте (/ag map mining trainer, /ag map clear)",
+})
+
+-- 10.0 (10-706): the step read aloud as one plain line
+AetherGuide:RegisterLocale("ruRU", {
+    ["NPC: %s"] = "НИП: %s",
+    ["In %s at %s"] = "Локация %s, координаты %s",
+    ["At %s"] = "Координаты %s",
+    ["Read the step aloud"] = "Прочитать шаг вслух",
 })

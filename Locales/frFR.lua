@@ -14933,3 +14933,11 @@ AetherGuide:RegisterLocale("frFR", {
     ["Type /ag map and a trainer, vendor, flight master, innkeeper or name."] = "Tapez /ag map suivi d'un maître, marchand, maître de vol, aubergiste ou d'un nom.",
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "les marchands et maîtres que vous nommez sur la carte (/ag map mining trainer, /ag map clear)",
 })
+
+-- 10.0 (10-706): the step read aloud as one plain line
+AetherGuide:RegisterLocale("frFR", {
+    ["NPC: %s"] = "PNJ : %s",
+    ["In %s at %s"] = "Dans %s en %s",
+    ["At %s"] = "En %s",
+    ["Read the step aloud"] = "Lire l'étape à voix haute",
+})
