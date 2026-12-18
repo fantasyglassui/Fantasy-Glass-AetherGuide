@@ -5967,7 +5967,6 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Name a quest: /ag questrep <quest name or id>."] = "指定一個任務：/ag questrep <quest name or id>。",
     ["No hand-ins in the next steps of your route."] = "你路線的接下來幾步沒有交任務。",
     ["Chains worth following (from your quests, your route and quests near you):"] = "值得跟進的任務鏈（來自你的任務、你的路線和附近的任務）：",
-    ["The quest objective heatmap is off."] = "任務目標熱度圖已關閉。",
     ["Finishing %s"] = "完成 %s",
     ["Help when a quest fails"] = "任務失敗時的說明",
     ["/ag recover failed 1 opens the game's abandon box and points the arrow to the quest giver."] = "/ag recover failed 1 會開啟遊戲的放棄任務視窗，並讓箭頭指向任務發布者。",
@@ -6864,7 +6863,6 @@ AetherGuide:RegisterLocale("zhTW", {
     ["you're already Exalted"] = "你已經是崇拜",
     ["(%d quests)"] = "（%d 個任務）",
     ["That takes you to level %d (%d%% into it)."] = "這會讓你升到 %d 級（該級 %d%%）。",
-    ["Quest objective heatmap"] = "任務目標熱度圖",
     ["take"] = "接取",
     ["From the Explorer pack's quests for this zone."] = "來自 Explorer 資料包中該區域的任務。",
     ["%s in %s (%.0f, %.0f)"] = "%s，位於 %s（%.0f, %.0f）",
@@ -7043,7 +7041,6 @@ AetherGuide:RegisterLocale("zhTW", {
     ["it lowers your %s standing"] = "會降低你在%s的聲望",
     ["%d hand-ins ahead have no amount we know yet: hand them in once and they're learned."] = "接下來有%d次交付還沒有已知數值：交付一次即可記錄。",
     ["That's %d%% of your level."] = "這是你目前等級的%d%%。",
-    ["On the world map, color the places where the most of your quests' objectives meet, from the add-on's checked location data. Hover a square for its quests."] = "在世界地圖上，根據插件已核實的位置資料，為你的任務目標最集中的地方上色。將滑鼠懸停在方格上可查看其任務。",
     ["do"] = "完成",
     ["From the quest givers in the NPC data: hand-ins aren't included. The Explorer pack gives a full route."] = "基於NPC資料中的任務發布者：不含交付。探索者包提供完整路線。",
     ["Abandon it, then take it again from %s."] = "放棄它，然後從%s處重新接取。",
@@ -7580,7 +7577,6 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Reputation: %s."] = "聲望：%s。",
     ["About %s XP at your level (estimated from quests of its level you've handed in)."] = "在你的等級約 %s 經驗值（根據你交過的同等級任務估算）。",
     ["No chain from your quests leads to an upgrade or many more quests that we know of."] = "據我們所知，你的任務中沒有通往裝備提升或大量後續任務的任務線。",
-    ["The quest objective heatmap is on: open the world map to see it."] = "任務目標熱力圖已開啟：開啟世界地圖即可檢視。",
     ["Nothing left to do in %s that we know of."] = "據我們所知，%s 已沒有可做的事。",
     ["Next: %s. About 3 minutes a stop."] = "下一站：%s。每站約 3 分鐘。",
     ["The timer starts again when you take it: be ready to go first, and don't take another timed quest with it."] = "接取後計時會重新開始：準備好立刻出發，並且不要同時接取其他限時任務。",
@@ -14917,4 +14913,13 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Shows each step's number beside its mark on the world map. The number is always in the mark's tooltip."] = "在世界地圖上每個標記旁顯示步驟編號。標記的提示中始終有編號。",
     ["%d steps here"] = "此處有 %d 個步驟",
     ["Click to jump to the first of them. Zoom in to split them."] = "點擊跳到第一個。放大地圖可將其分開。",
+})
+
+-- 10.0: small quest objective marks
+AetherGuide:RegisterLocale("zhTW", {
+    ["Quest objective marks"] = "任務目標標記",
+    ["Small marks on the world map where your quests' objectives are, bigger and redder where more of them meet. Hover a mark for its quests."] = "在世界地圖上任務目標所在處顯示小標記，目標越集中，標記越大越紅。將滑鼠停在標記上可查看其任務。",
+    ["All my quests"] = "我的所有任務",
+    ["Quest objective marks are on: open the world map to see them."] = "任務目標標記已開啟：打開世界地圖即可查看。",
+    ["Quest objective marks are off."] = "任務目標標記已關閉。",
 })

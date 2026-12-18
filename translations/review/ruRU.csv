@@ -86,7 +86,7 @@ fcdad85a08,Guide ID: %s,ID гида: %s,machine,,UI.lua:1461,22,1
 5826c23c94,"Target MapID: %s   ·   Coords: %.1f, %.1f","Карта цели: %s   ·   Координаты: %.1f, %.1f",machine,,UI.lua:1464,,1
 0310afa647,Note: %s,Заметка: %s,machine,,UI.lua:1465,16,1
 785d8c0363,No active step selected.,Активный шаг не выбран.,machine,,UI.lua:1467,45,1
-be1ac4e322,Current step,Текущий шаг,machine,,UI.lua:1476,20,1
+be1ac4e322,Current step,Текущий шаг,machine,,UI.lua:1476 QuestHeat.lua:37,20,1
 bf2e9853d3,Validate routes,Проверить,machine,,UI.lua:1480 DashboardSettings.lua:460,21,1
 da6bac2901,LOCKED,ЗАКРЕПЛЕН,machine,,UI.lua:2333,14,1
 f6fee65965,UNLOCKED,СВОБОДЕН,machine,,UI.lua:2333,16,1
@@ -5759,7 +5759,6 @@ d81f3692d7,Chain,Цепочка,machine,,QuestGraph.lua:413,13,3
 9700130a08,Quest log: %d short for the pickups ahead,Журнал заданий: не хватает мест (%d) для заданий впереди,machine,,QuestLogPlan.lua:209,,3
 5735ef3c6e,Name a quest: /ag questrep <quest name or id>.,Укажите задание: /ag questrep <quest name or id>.,machine,,QuestRep.lua:224,,3
 7b8ce32e2a,"Chains worth following (from your quests, your route and quests near you):","Цепочки, за которыми стоит идти (по вашим заданиям, маршруту и заданиям поблизости):",machine,,QuestRewardChains.lua:195,,3
-cfd2ad7546,The quest objective heatmap is off.,Тепловая карта целей заданий выключена.,machine,,QuestHeat.lua:203,,3
 5069f9fd42,Finishing %s,Завершение: %s,machine,,ZoneRoute.lua:347,22,3
 68182c3296,Help when a quest fails,Помощь при провале задания,machine,,QuestFailure.lua:31,43,3
 77f66772fd,/ag recover failed 1 opens the game's abandon box and points the arrow to the quest giver.,"/ag recover failed 1 открывает окно отказа от задания и направляет стрелку на того, кто его выдал.",machine,,QuestFailure.lua:141,,3
@@ -5939,7 +5938,7 @@ db53febcaf,part of a chain,часть цепочки,machine,,QuestLogPlan.lua:4
 19209da0d2,We don't know what reputation %s gives. Hand it in once and it's learned.,"Неизвестно, сколько репутации даёт %s. Сдайте его один раз, и это запомнится.",machine,,QuestRep.lua:227,,3
 ebfb8f6819,The next %d hand-ins on your route: we don't know their experience yet.,Следующие сдачи на маршруте (%d): их опыт пока неизвестен.,machine,,QuestXP.lua:423,,3
 9bb44990cf,/ag chain graph <quest> maps any of them.,/ag chain graph <quest> покажет схему любого из них.,machine,,QuestRewardChains.lua:200,,3
-c648121f8c,We can't tell which map you're on.,"Не удаётся определить, на какой вы карте.",machine,,QuestHeat.lua:207,,3
+c648121f8c,We can't tell which map you're on.,"Не удаётся определить, на какой вы карте.",machine,,QuestHeat.lua:252,,3
 cab821b10e,We can't place these stops on the map.,Не удаётся отметить эти остановки на карте.,machine,,ZoneRoute.lua:348,,3
 7f65883160,"When a quest in your log fails, say how to take it again: who gives it, where, and what to get ready first. /ag recover failed lists them.","Если задание в журнале провалено, подсказать, как взять его снова: кто его даёт, где и что подготовить заранее. /ag recover failed — список.",machine,,QuestFailure.lua:32,,3
 0589c3bbbc,This quest failed. /ag recover failed says how to take it again.,"Задание провалено. /ag recover failed подскажет, как взять его снова.",machine,,QuestFailure.lua:193,,3
@@ -6116,7 +6115,7 @@ fb8f9dbd00,No deaths since level %d.,Ни одной смерти с %d-го у�
 768b5e0e5b,Reputation from %s:,Репутация от %s:,machine,,QuestRep.lua:229,36,3
 6da712a044,Hand in quests with a guide running and the forecast learns them (Quest XP per minute).,"Сдавайте задания с включённым руководством, и прогноз их учтёт (опыт за задания в минуту).",machine,,QuestXP.lua:424,,3
 2a5f2527ba,Quest chain to a gear upgrade: %s,Цепочка заданий к улучшению экипировки: %s,machine,,QuestRewardChains.lua:210,,3
-c85f19bc52,No quest objectives we know of on this map.,На этой карте нет известных целей заданий.,machine,,QuestHeat.lua:209,,3
+c85f19bc52,No quest objectives we know of on this map.,На этой карте нет известных целей заданий.,machine,,QuestHeat.lua:254,,3
 b80df5b0f8,"The arrow goes round %d stops in %s. /ag trip next skips one, /ag trip stop ends it.","Стрелка проведёт через %d остановок в %s. /ag trip next пропускает одну, /ag trip stop завершает.",machine,,ZoneRoute.lua:349,,3
 8504fc048d,%s failed: the one you escorted didn't make it.,%s провалено: сопровождаемый не выжил.,machine,,QuestFailure.lua:48,,3
 2335366102,Failed quests in your log: %d,Проваленные задания в журнале: %d,machine,,QuestFailure.lua:203,,3
@@ -6292,7 +6291,7 @@ c461d2e030,The map is cut short: there are more quests further out.,Карта �
 15e643ccb9,Quest reputation impact,Влияние заданий на репутацию,machine,,QuestRep.lua:27,43,3
 138b1078e6,No reputation we know of from the hand-ins ahead on your route.,Нам неизвестна репутация за предстоящие сдачи заданий на маршруте.,machine,,QuestRep.lua:235,,3
 063475a338,Quest chain that opens %d quests: %s,"Цепочка заданий, открывающая %d заданий: %s",machine,,QuestRewardChains.lua:211,,3
-709a1726c5,Where your quests' objectives meet in %s:,Где пересекаются цели ваших заданий в %s:,machine,,QuestHeat.lua:210,,3
+709a1726c5,Where your quests' objectives meet in %s:,Где пересекаются цели ваших заданий в %s:,machine,,QuestHeat.lua:255,,3
 d919308c42,"Finishing %s: %d stops (%d to take, %d objectives, %d to hand in).","Завершение %s: остановок %d (взять: %d, целей: %d, сдать: %d).",machine,,ZoneRoute.lua:352,,3
 40e3d092d5,%s failed: the time ran out.,%s провалено: время вышло.,machine,,QuestFailure.lua:50,,3
 4addbf1673,Recover,Восстановить,machine,,QuestFailure.lua:204,15,3
@@ -6468,7 +6467,7 @@ cfb4232a13,"You have %s, which rules out %s (your route takes it at step %d).","
 f20a6c119d,"Under a hand-in step, how far the quest's reputation takes you toward the next standing, when the amount is known. /ag questrep explains a quest or your route ahead.","Под шагом сдачи показывает, насколько репутация за задание приближает к следующему уровню отношения, если её количество известно. /ag questrep объясняет задание или маршрут впереди.",machine,,QuestRep.lua:28,,3
 6fe578c3b7,Reputation from the hand-ins ahead on your route:,Репутация за сдачу заданий впереди на маршруте:,machine,,QuestRep.lua:237,,3
 e2a9d2e7a0,(about 10 minutes a quest),(около 10 минут на задание),machine,,QuestRewardChains.lua:212,,3
-a5b416fe77,/ag combos heat on shows it on the world map.,/ag combos heat on показывает это на карте мира.,machine,,QuestHeat.lua:217,,3
+a5b416fe77,/ag combos heat on shows it on the world map.,/ag combos heat on показывает это на карте мира.,machine,,QuestHeat.lua:262,,3
 3d0ae95a76,"The way is about %d yards on foot, from where you are.",Путь пешком — около %d м от вашего места.,machine,,ZoneRoute.lua:354,,3
 b729e21e90,%s failed.,%s: провалено.,machine,,QuestFailure.lua:52,19,3
 0221024cd9,No failed quest with that number.,Проваленного задания с таким номером нет.,machine,,QuestFailure.lua:213,,3
@@ -6644,7 +6643,6 @@ d602ceb1cb,Quest log plan: %d of %d slots used; the pickups ahead need %d at the
 1d7d262e32,you're already Exalted,у вас уже Превознесение,machine,,QuestRep.lua:60,41,3
 2b1f6d19e8,(%d quests),(заданий: %d),machine,,QuestRep.lua:239,20,3
 5b1a4aa9c5,That takes you to level %d (%d%% into it).,Это доведет вас до уровня %d (%d%% от него).,machine,,QuestXP.lua:432,,3
-e739e92d72,Quest objective heatmap,Тепловая карта целей заданий,machine,,QuestHeat.lua:28,43,3
 53bd7d992e,take,взять,machine,,ZoneRoute.lua:321,12,3
 264e785e25,From the Explorer pack's quests for this zone.,Из заданий пакета Explorer для этой зоны.,machine,,ZoneRoute.lua:355,,3
 ac6d7248a7,"%s in %s (%.0f, %.0f)","%s: %s (%.0f, %.0f)",machine,,QuestFailure.lua:56 QuestState.lua:443,39,3
@@ -6819,7 +6817,6 @@ e7fd767790,%s and %s are both escorts: do them one at a time.,%s и %s — за�
 1ac60ff4ea,it lowers your %s standing,понижает репутацию: %s,machine,,QuestRep.lua:61,,3
 38f1e0e39a,%d hand-ins ahead have no amount we know yet: hand them in once and they're learned.,"У %d предстоящих сдач пока нет известного значения: сдайте их один раз, и они запомнятся.",machine,,QuestRep.lua:243,,3
 3f3b45a699,That's %d%% of your level.,Это %d%% вашего уровня.,machine,,QuestXP.lua:434,,3
-0d7cbbc781,"On the world map, color the places where the most of your quests' objectives meet, from the add-on's checked location data. Hover a square for its quests.","Окрашивает на карте мира места, где сходится больше всего целей ваших заданий, по проверенным данным о местах из аддона. Наведите курсор на квадрат, чтобы увидеть его задания.",machine,,QuestHeat.lua:29,,3
 eadcd9bd2a,do,выполнить,machine,,ZoneRoute.lua:321,10,3
 cf7c467a67,From the quest givers in the NPC data: hand-ins aren't included. The Explorer pack gives a full route.,"По данным о НИП, выдающих задания: сдача не учитывается. Полный маршрут даёт набор «Исследователь».",machine,,ZoneRoute.lua:356,,3
 ae2d43ab0c,"Abandon it, then take it again from %s.",Откажитесь от него и возьмите снова у %s.,machine,,QuestFailure.lua:59,,3
@@ -6995,7 +6992,7 @@ f4db58edfb,%s and %s both have timers running.,У %s и %s идут таймер
 cda8579a77,takes you to %s,ведёт в %s,machine,,QuestRep.lua:62,28,3
 af555622d3,"how a quest's reputation moves your standing; with no quest, what your route ahead gives each faction",как репутация за задание меняет ваш уровень; без задания — что ваш маршрут даст каждой фракции,machine,,QuestRep.lua:245,,3
 940e60b8bc,%s opens %d quests,%s открывает заданий: %d,machine,,QuestRewardChains.lua:171,34,3
-e5bb3c5c36,Quest objectives here,Цели заданий здесь,machine,,QuestHeat.lua:155,39,3
+e5bb3c5c36,Quest objectives here,Цели заданий здесь,machine,,QuestHeat.lua:195,39,3
 265fc52551,%s %s,%s %s,machine,,ZoneRoute.lua:323,13,3
 1dfd598904,/ag mastery route go points the arrow round them.,/ag mastery route go проведёт стрелку по ним.,machine,,ZoneRoute.lua:361,,3
 7d89bb8d6f,"Abandon it, then take it again where you first took it.","Отмените задание и возьмите его снова там, где взяли впервые.",machine,,QuestFailure.lua:61,,3
@@ -7173,7 +7170,7 @@ d6b6b5a64a,nothing either way,ничего в любом случае,machine,,Q
 38ddcf6f90,%d%% of the way to %s (%d to go),%d%% пути до %s (осталось %d),machine,,QuestRep.lua:63,,3
 6ed495de12,About %s XP at your level (from your own hand-in).,Около %s опыта на вашем уровне (по вашей сдаче).,machine,,QuestXP.lua:413,,3
 652173bca9,"Start with %s, %d quests to %s: %s",Начните с %s: заданий %d до %s: %s,machine,,QuestRewardChains.lua:176,,3
-a64820f572,"From your route, the packs and the NPC reference.","По вашему маршруту, пакетам и справочнику НИП.",machine,,QuestHeat.lua:160,,3
+a64820f572,"From your route, the packs and the NPC reference.","По вашему маршруту, пакетам и справочнику НИП.",machine,,QuestHeat.lua:200,,3
 15b34125f5,Name a zone: /ag mastery route <zone>.,Укажите зону: /ag mastery route <zone>.,machine,,ZoneRoute.lua:337,,3
 59d8d2fab2,Finish the quests in %s (%d stops),Выполните задания в %s (остановок: %d),machine,,ZoneRoute.lua:376,,3
 64e01ce83e,"If they aren't there yet, wait for them to come back. Rest to full first and stay close to them.","Если их еще нет, дождитесь их возвращения. Сначала восстановитесь полностью и держитесь рядом.",machine,,QuestFailure.lua:64,,3
@@ -7350,7 +7347,6 @@ a9f163c41e,%s lowered your standing with %s by %d last time.,В прошлый �
 641bd1a4ac,Reputation: %s.,Репутация: %s.,machine,,QuestKnowledge.lua:136 QuestRep.lua:216,28,3
 d665fba962,About %s XP at your level (estimated from quests of its level you've handed in).,Около %s опыта на вашем уровне (по оценке сданных заданий этого уровня).,machine,,QuestXP.lua:415,,3
 50a5d2dfa7,No chain from your quests leads to an upgrade or many more quests that we know of.,Ни одна известная цепочка из ваших заданий не ведет к улучшению или многим новым заданиям.,machine,,QuestRewardChains.lua:194,,3
-c2bb225131,The quest objective heatmap is on: open the world map to see it.,"Тепловая карта целей заданий включена: откройте карту мира, чтобы ее увидеть.",machine,,QuestHeat.lua:202,,3
 a4840d6edc,Nothing left to do in %s that we know of.,"В %s, насколько известно, делать больше нечего.",machine,,ZoneRoute.lua:343,,3
 4b7815474b,Next: %s. About 3 minutes a stop.,Далее: %s. Около 3 минут на остановку.,machine,,ZoneRoute.lua:377,,3
 0aa4e6c745,"The timer starts again when you take it: be ready to go first, and don't take another timed quest with it.","Таймер запустится заново, когда вы возьмете задание: будьте готовы сразу идти и не берите вместе другое задание на время.",machine,,QuestFailure.lua:66,,3
@@ -12916,6 +12912,11 @@ c244b4459b,Step numbers on map marks,Номера шагов у меток на 
 c473b3d557,Shows each step's number beside its mark on the world map. The number is always in the mark's tooltip.,Показывает номер каждого шага рядом с его меткой на карте мира. В подсказке метки номер есть всегда.,machine,,MapPins.lua:42,,3
 e50304fb64,%d steps here,Шагов здесь: %d,machine,,MapPins.lua:133,24,3
 7bd3bb4ef5,Click to jump to the first of them. Zoom in to split them.,"Щёлкните, чтобы перейти к первому. Приблизьте карту, чтобы разделить их.",machine,,MapPins.lua:142,,3
+32108c359b,Quest objective marks,Метки целей заданий,machine,,QuestHeat.lua:35,39,3
+25f85594a2,"Small marks on the world map where your quests' objectives are, bigger and redder where more of them meet. Hover a mark for its quests.","Небольшие метки на карте мира там, где цели ваших заданий; чем больше целей сходится, тем крупнее и краснее метка. Наведите на метку, чтобы увидеть задания.",machine,,QuestHeat.lua:36,,3
+3f0eda6302,All my quests,Все мои задания,machine,,QuestHeat.lua:37,24,3
+3aaa3d9a8e,Quest objective marks are on: open the world map to see them.,"Метки целей заданий включены: откройте карту мира, чтобы их увидеть.",machine,,QuestHeat.lua:247,,3
+09f6a0de1a,Quest objective marks are off.,Метки целей заданий выключены.,machine,,QuestHeat.lua:248,,3
 5b0b497eed,Take the best reward for your class when a route quest offers a choice,"Брать лучшую награду для вашего класса, когда задание маршрута предлагает выбор",machine,,,,4
 deadd38990,"Suggest flight paths, boats, zeppelins and your Hearthstone when they're quicker than running","Предлагать точки полета, корабли, дирижабли и камень возвращения, когда это быстрее, чем бежать",machine,,,,4
 a89fd73c47,Accept and turn in the route's quests when you talk to a quest giver. Hold Shift to do it yourself.,"Брать и сдавать задания маршрута, когда вы говорите с тем, кто их дает. Удерживайте Shift, чтобы сделать это самому.",machine,,,,4

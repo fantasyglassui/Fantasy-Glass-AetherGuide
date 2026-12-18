@@ -464,6 +464,7 @@ AetherGuide.INVERTED_SETTINGS = {
 -- the new choice once, then the old key goes.
 AetherGuide.CHOICE_SETTINGS = {
     referenceServicePins = { key = "servicePins", [true] = "always", [false] = "off" }, -- ServicePins.lua
+    questHeatmap = { key = "questObjectiveMarks", [true] = "all", [false] = "off" },  -- QuestHeat.lua (10.0)
 }
 -- Settings of retired features, and their saved values, dropped quietly
 -- (10-110: the Concept A window that Modern Glass replaced, with its

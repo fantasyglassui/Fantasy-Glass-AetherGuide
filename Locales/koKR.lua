@@ -5967,7 +5967,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["Name a quest: /ag questrep <quest name or id>."] = "퀘스트를 지정하세요: /ag questrep <quest name or id>.",
     ["No hand-ins in the next steps of your route."] = "경로의 다음 단계에 완료 보고가 없습니다.",
     ["Chains worth following (from your quests, your route and quests near you):"] = "따라갈 만한 연계 퀘스트 (내 퀘스트, 경로, 주변 퀘스트 기준):",
-    ["The quest objective heatmap is off."] = "퀘스트 목표 히트맵이 꺼져 있습니다.",
     ["Finishing %s"] = "%s 완료하기",
     ["Help when a quest fails"] = "퀘스트 실패 시 도움말",
     ["/ag recover failed 1 opens the game's abandon box and points the arrow to the quest giver."] = "/ag recover failed 1은 게임의 퀘스트 포기 창을 열고 화살표로 퀘스트 제공자를 가리킵니다.",
@@ -6864,7 +6863,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["you're already Exalted"] = "이미 확고한 동맹입니다",
     ["(%d quests)"] = "(퀘스트 %d개)",
     ["That takes you to level %d (%d%% into it)."] = "그러면 레벨 %d (%d%% 진행)에 도달합니다.",
-    ["Quest objective heatmap"] = "퀘스트 목표 히트맵",
     ["take"] = "수락",
     ["From the Explorer pack's quests for this zone."] = "이 지역의 Explorer 팩 퀘스트에서 가져옴.",
     ["%s in %s (%.0f, %.0f)"] = "%s, %s (%.0f, %.0f)",
@@ -7043,7 +7041,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["it lowers your %s standing"] = "%s 평판이 내려갑니다",
     ["%d hand-ins ahead have no amount we know yet: hand them in once and they're learned."] = "앞으로의 반납 %d건은 아직 수치를 모릅니다: 한 번 반납하면 기록됩니다.",
     ["That's %d%% of your level."] = "레벨의 %d%%입니다.",
-    ["On the world map, color the places where the most of your quests' objectives meet, from the add-on's checked location data. Hover a square for its quests."] = "세계 지도에서 퀘스트 목표가 가장 많이 모이는 곳을 애드온의 검증된 위치 데이터로 색칠합니다. 칸에 마우스를 올리면 해당 퀘스트를 볼 수 있습니다.",
     ["do"] = "수행",
     ["From the quest givers in the NPC data: hand-ins aren't included. The Explorer pack gives a full route."] = "NPC 데이터의 퀘스트 제공자 기준이며 반납은 포함되지 않습니다. 탐험가 팩에서 전체 경로를 제공합니다.",
     ["Abandon it, then take it again from %s."] = "포기한 다음 %s에게서 다시 받으세요.",
@@ -7580,7 +7577,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["Reputation: %s."] = "평판: %s",
     ["About %s XP at your level (estimated from quests of its level you've handed in)."] = "내 레벨에서 약 %s 경험치 (완료한 같은 레벨 퀘스트로 추정)",
     ["No chain from your quests leads to an upgrade or many more quests that we know of."] = "내 퀘스트 중 장비 향상이나 많은 후속 퀘스트로 이어지는 알려진 연계가 없습니다.",
-    ["The quest objective heatmap is on: open the world map to see it."] = "퀘스트 목표 히트맵이 켜져 있습니다. 세계 지도를 열어 확인하세요.",
     ["Nothing left to do in %s that we know of."] = "알려진 바로는 %s에서 더 할 일이 없습니다.",
     ["Next: %s. About 3 minutes a stop."] = "다음: %s. 정류지마다 약 3분",
     ["The timer starts again when you take it: be ready to go first, and don't take another timed quest with it."] = "퀘스트를 받으면 타이머가 다시 시작됩니다. 바로 출발할 준비를 하고 다른 시간제한 퀘스트는 함께 받지 마세요.",
@@ -14917,4 +14913,13 @@ AetherGuide:RegisterLocale("koKR", {
     ["Shows each step's number beside its mark on the world map. The number is always in the mark's tooltip."] = "세계 지도에서 각 단계의 번호를 표시 옆에 보여줍니다. 번호는 항상 표시의 툴팁에 있습니다.",
     ["%d steps here"] = "여기에 %d단계",
     ["Click to jump to the first of them. Zoom in to split them."] = "클릭하면 첫 번째 단계로 이동합니다. 확대하면 나뉩니다.",
+})
+
+-- 10.0: small quest objective marks
+AetherGuide:RegisterLocale("koKR", {
+    ["Quest objective marks"] = "퀘스트 목표 표시",
+    ["Small marks on the world map where your quests' objectives are, bigger and redder where more of them meet. Hover a mark for its quests."] = "세계 지도에서 퀘스트 목표가 있는 곳에 작은 표시를 합니다. 목표가 많이 모일수록 더 크고 붉어집니다. 표시에 마우스를 올리면 퀘스트를 볼 수 있습니다.",
+    ["All my quests"] = "내 모든 퀘스트",
+    ["Quest objective marks are on: open the world map to see them."] = "퀘스트 목표 표시가 켜졌습니다. 세계 지도를 열어 확인하세요.",
+    ["Quest objective marks are off."] = "퀘스트 목표 표시가 꺼졌습니다.",
 })

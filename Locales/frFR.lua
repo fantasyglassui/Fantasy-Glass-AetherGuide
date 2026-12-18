@@ -5967,7 +5967,6 @@ AetherGuide:RegisterLocale("frFR", {
     ["Name a quest: /ag questrep <quest name or id>."] = "Nommez une quête : /ag questrep <quest name or id>.",
     ["No hand-ins in the next steps of your route."] = "Aucun rendu dans les prochaines étapes de votre itinéraire.",
     ["Chains worth following (from your quests, your route and quests near you):"] = "Suites de quêtes à suivre (d'après vos quêtes, votre itinéraire et les quêtes proches) :",
-    ["The quest objective heatmap is off."] = "La carte de chaleur des objectifs de quête est désactivée.",
     ["Finishing %s"] = "Terminer %s",
     ["Help when a quest fails"] = "Aide en cas d'échec de quête",
     ["/ag recover failed 1 opens the game's abandon box and points the arrow to the quest giver."] = "/ag recover failed 1 ouvre la fenêtre d'abandon du jeu et pointe la flèche vers le donneur de quête.",
@@ -6864,7 +6863,6 @@ AetherGuide:RegisterLocale("frFR", {
     ["you're already Exalted"] = "vous êtes déjà Exalté",
     ["(%d quests)"] = "(%d quêtes)",
     ["That takes you to level %d (%d%% into it)."] = "Cela vous amène au niveau %d (%d%% dedans).",
-    ["Quest objective heatmap"] = "Carte de chaleur des objectifs de quête",
     ["take"] = "prendre",
     ["From the Explorer pack's quests for this zone."] = "D'après les quêtes du pack Explorer pour cette zone.",
     ["%s in %s (%.0f, %.0f)"] = "%s à %s (%.0f, %.0f)",
@@ -7043,7 +7041,6 @@ AetherGuide:RegisterLocale("frFR", {
     ["it lowers your %s standing"] = "baisse votre réputation auprès de %s",
     ["%d hand-ins ahead have no amount we know yet: hand them in once and they're learned."] = "%d rendus à venir n'ont pas encore de valeur connue : rendez-les une fois et ils seront appris.",
     ["That's %d%% of your level."] = "Cela représente %d%% de votre niveau.",
-    ["On the world map, color the places where the most of your quests' objectives meet, from the add-on's checked location data. Hover a square for its quests."] = "Sur la carte du monde, colore les endroits où se regroupent le plus d'objectifs de vos quêtes, d'après les données de lieux vérifiées de l'add-on. Survolez une case pour voir ses quêtes.",
     ["do"] = "faire",
     ["From the quest givers in the NPC data: hand-ins aren't included. The Explorer pack gives a full route."] = "D'après les donneurs de quêtes des données des PNJ : les rendus ne sont pas inclus. Le pack Explorateur donne un parcours complet.",
     ["Abandon it, then take it again from %s."] = "Abandonnez-la, puis reprenez-la auprès de %s.",
@@ -7580,7 +7577,6 @@ AetherGuide:RegisterLocale("frFR", {
     ["Reputation: %s."] = "Réputation : %s.",
     ["About %s XP at your level (estimated from quests of its level you've handed in)."] = "Environ %s points d'expérience à votre niveau (estimation d'après les quêtes de ce niveau que vous avez rendues).",
     ["No chain from your quests leads to an upgrade or many more quests that we know of."] = "Aucune chaîne connue issue de vos quêtes ne mène à une amélioration ou à beaucoup d'autres quêtes.",
-    ["The quest objective heatmap is on: open the world map to see it."] = "La carte de chaleur des objectifs de quête est activée : ouvrez la carte du monde pour la voir.",
     ["Nothing left to do in %s that we know of."] = "Plus rien à faire à %s, à notre connaissance.",
     ["Next: %s. About 3 minutes a stop."] = "Ensuite : %s. Environ 3 minutes par arrêt.",
     ["The timer starts again when you take it: be ready to go first, and don't take another timed quest with it."] = "Le minuteur redémarre quand vous la prenez : soyez prêt à partir, et ne prenez pas d'autre quête chronométrée en même temps.",
@@ -14917,4 +14913,13 @@ AetherGuide:RegisterLocale("frFR", {
     ["Shows each step's number beside its mark on the world map. The number is always in the mark's tooltip."] = "Affiche le numéro de chaque étape à côté de sa marque sur la carte du monde. Le numéro figure toujours dans l'infobulle de la marque.",
     ["%d steps here"] = "%d étapes ici",
     ["Click to jump to the first of them. Zoom in to split them."] = "Cliquez pour aller à la première. Zoomez pour les séparer.",
+})
+
+-- 10.0: small quest objective marks
+AetherGuide:RegisterLocale("frFR", {
+    ["Quest objective marks"] = "Marques des objectifs de quête",
+    ["Small marks on the world map where your quests' objectives are, bigger and redder where more of them meet. Hover a mark for its quests."] = "Petites marques sur la carte du monde là où se trouvent les objectifs de vos quêtes, plus grandes et plus rouges là où plusieurs se rejoignent. Survolez une marque pour voir ses quêtes.",
+    ["All my quests"] = "Toutes mes quêtes",
+    ["Quest objective marks are on: open the world map to see them."] = "Les marques des objectifs de quête sont activées : ouvrez la carte du monde pour les voir.",
+    ["Quest objective marks are off."] = "Les marques des objectifs de quête sont désactivées.",
 })

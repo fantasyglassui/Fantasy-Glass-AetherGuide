@@ -6095,7 +6095,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["Name a quest: /ag questrep <quest name or id>."] = true,
     ["No hand-ins in the next steps of your route."] = true,
     ["Chains worth following (from your quests, your route and quests near you):"] = true,
-    ["The quest objective heatmap is off."] = true,
     ["Finishing %s"] = true,
     ["Help when a quest fails"] = true,
     ["/ag recover failed 1 opens the game's abandon box and points the arrow to the quest giver."] = true,
@@ -6992,7 +6991,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["you're already Exalted"] = true,
     ["(%d quests)"] = true,
     ["That takes you to level %d (%d%% into it)."] = true,
-    ["Quest objective heatmap"] = true,
     ["take"] = true,
     ["From the Explorer pack's quests for this zone."] = true,
     ["%s in %s (%.0f, %.0f)"] = true,
@@ -7171,7 +7169,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["it lowers your %s standing"] = true,
     ["%d hand-ins ahead have no amount we know yet: hand them in once and they're learned."] = true,
     ["That's %d%% of your level."] = true,
-    ["On the world map, color the places where the most of your quests' objectives meet, from the add-on's checked location data. Hover a square for its quests."] = true,
     ["do"] = true,
     ["From the quest givers in the NPC data: hand-ins aren't included. The Explorer pack gives a full route."] = true,
     ["Abandon it, then take it again from %s."] = true,
@@ -7708,7 +7705,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["Reputation: %s."] = true,
     ["About %s XP at your level (estimated from quests of its level you've handed in)."] = true,
     ["No chain from your quests leads to an upgrade or many more quests that we know of."] = true,
-    ["The quest objective heatmap is on: open the world map to see it."] = true,
     ["Nothing left to do in %s that we know of."] = true,
     ["Next: %s. About 3 minutes a stop."] = true,
     ["The timer starts again when you take it: be ready to go first, and don't take another timed quest with it."] = true,
@@ -15068,4 +15064,13 @@ AetherGuide:RegisterLocale("enUS", {
     ["Shows each step's number beside its mark on the world map. The number is always in the mark's tooltip."] = true,
     ["%d steps here"] = true,
     ["Click to jump to the first of them. Zoom in to split them."] = true,
+})
+
+-- 10.0: small quest objective marks
+AetherGuide:RegisterLocale("enUS", {
+    ["Quest objective marks"] = true,
+    ["Small marks on the world map where your quests' objectives are, bigger and redder where more of them meet. Hover a mark for its quests."] = true,
+    ["All my quests"] = true,
+    ["Quest objective marks are on: open the world map to see them."] = true,
+    ["Quest objective marks are off."] = true,
 })

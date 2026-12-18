@@ -86,7 +86,7 @@ fcdad85a08,Guide ID: %s,Guide-ID: %s,machine,,UI.lua:1461,22,1
 5826c23c94,"Target MapID: %s   ·   Coords: %.1f, %.1f","Ziel-Karten-ID: %s   ·   Koordinaten: %.1f, %.1f",machine,,UI.lua:1464,,1
 0310afa647,Note: %s,Notiz: %s,machine,,UI.lua:1465,16,1
 785d8c0363,No active step selected.,Kein aktiver Schritt gewählt.,machine,,UI.lua:1467,45,1
-be1ac4e322,Current step,Aktueller Schritt,machine,,UI.lua:1476,20,1
+be1ac4e322,Current step,Aktueller Schritt,machine,,UI.lua:1476 QuestHeat.lua:37,20,1
 bf2e9853d3,Validate routes,Routen prüfen,machine,,UI.lua:1480 DashboardSettings.lua:460,21,1
 da6bac2901,LOCKED,GESPERRT,machine,,UI.lua:2333,14,1
 f6fee65965,UNLOCKED,FREI,machine,,UI.lua:2333,16,1
@@ -5759,7 +5759,6 @@ d81f3692d7,Chain,Kette,machine,,QuestGraph.lua:413,13,3
 9700130a08,Quest log: %d short for the pickups ahead,Questlog: %d Plätze zu wenig für die kommenden Quests,machine,,QuestLogPlan.lua:209,,3
 5735ef3c6e,Name a quest: /ag questrep <quest name or id>.,Nenne eine Quest: /ag questrep <quest name or id>.,machine,,QuestRep.lua:224,,3
 7b8ce32e2a,"Chains worth following (from your quests, your route and quests near you):","Ketten, die sich lohnen (aus deinen Quests, deiner Route und Quests in deiner Nähe):",machine,,QuestRewardChains.lua:195,,3
-cfd2ad7546,The quest objective heatmap is off.,Die Heatmap für Questziele ist aus.,machine,,QuestHeat.lua:203,,3
 5069f9fd42,Finishing %s,%s abschließen,machine,,ZoneRoute.lua:347,22,3
 68182c3296,Help when a quest fails,"Hilfe, wenn eine Quest fehlschlägt",machine,,QuestFailure.lua:31,43,3
 77f66772fd,/ag recover failed 1 opens the game's abandon box and points the arrow to the quest giver.,/ag recover failed 1 öffnet das Abbrechen-Fenster des Spiels und richtet den Pfeil auf den Questgeber.,machine,,QuestFailure.lua:141,,3
@@ -5939,7 +5938,7 @@ db53febcaf,part of a chain,Teil einer Questreihe,machine,,QuestLogPlan.lua:48,28
 19209da0d2,We don't know what reputation %s gives. Hand it in once and it's learned.,"Wir wissen nicht, wie viel Ruf %s gibt. Gib sie einmal ab, dann ist es bekannt.",machine,,QuestRep.lua:227,,3
 ebfb8f6819,The next %d hand-ins on your route: we don't know their experience yet.,Die nächsten %d Abgaben auf deiner Route: Ihre Erfahrung kennen wir noch nicht.,machine,,QuestXP.lua:423,,3
 9bb44990cf,/ag chain graph <quest> maps any of them.,/ag chain graph <quest> zeigt jede davon als Karte.,machine,,QuestRewardChains.lua:200,,3
-c648121f8c,We can't tell which map you're on.,"Wir können nicht erkennen, auf welcher Karte du bist.",machine,,QuestHeat.lua:207,,3
+c648121f8c,We can't tell which map you're on.,"Wir können nicht erkennen, auf welcher Karte du bist.",machine,,QuestHeat.lua:252,,3
 cab821b10e,We can't place these stops on the map.,Wir können diese Stationen nicht auf der Karte platzieren.,machine,,ZoneRoute.lua:348,,3
 7f65883160,"When a quest in your log fails, say how to take it again: who gives it, where, and what to get ready first. /ag recover failed lists them.","Wenn eine Quest in deinem Log fehlschlägt, zeigen, wie man sie erneut annimmt: wer sie gibt, wo und was vorher vorzubereiten ist. /ag recover failed listet sie auf.",machine,,QuestFailure.lua:32,,3
 0589c3bbbc,This quest failed. /ag recover failed says how to take it again.,"Diese Quest ist fehlgeschlagen. /ag recover failed zeigt, wie du sie erneut annimmst.",machine,,QuestFailure.lua:193,,3
@@ -6116,7 +6115,7 @@ fb8f9dbd00,No deaths since level %d.,Keine Tode seit Stufe %d.,machine,,StatCard
 768b5e0e5b,Reputation from %s:,Ruf von %s:,machine,,QuestRep.lua:229,36,3
 6da712a044,Hand in quests with a guide running and the forecast learns them (Quest XP per minute).,"Gib Quests mit laufendem Leitfaden ab, dann lernt die Prognose sie (Quest-EP pro Minute).",machine,,QuestXP.lua:424,,3
 2a5f2527ba,Quest chain to a gear upgrade: %s,Questreihe zu einer Ausrüstungsverbesserung: %s,machine,,QuestRewardChains.lua:210,,3
-c85f19bc52,No quest objectives we know of on this map.,Keine bekannten Questziele auf dieser Karte.,machine,,QuestHeat.lua:209,,3
+c85f19bc52,No quest objectives we know of on this map.,Keine bekannten Questziele auf dieser Karte.,machine,,QuestHeat.lua:254,,3
 b80df5b0f8,"The arrow goes round %d stops in %s. /ag trip next skips one, /ag trip stop ends it.","Der Pfeil führt über %d Stopps in %s. /ag trip next überspringt einen, /ag trip stop beendet das.",machine,,ZoneRoute.lua:349,,3
 8504fc048d,%s failed: the one you escorted didn't make it.,%s fehlgeschlagen: Dein Schützling hat es nicht geschafft.,machine,,QuestFailure.lua:48,,3
 2335366102,Failed quests in your log: %d,Fehlgeschlagene Quests in deinem Log: %d,machine,,QuestFailure.lua:203,,3
@@ -6292,7 +6291,7 @@ c461d2e030,The map is cut short: there are more quests further out.,Die Karte is
 15e643ccb9,Quest reputation impact,Ruf durch Quests,machine,,QuestRep.lua:27,43,3
 138b1078e6,No reputation we know of from the hand-ins ahead on your route.,Keine bekannten Rufgewinne durch die kommenden Abgaben auf deiner Route.,machine,,QuestRep.lua:235,,3
 063475a338,Quest chain that opens %d quests: %s,"Questreihe, die %d Quests freischaltet: %s",machine,,QuestRewardChains.lua:211,,3
-709a1726c5,Where your quests' objectives meet in %s:,Wo sich deine Questziele in %s treffen:,machine,,QuestHeat.lua:210,,3
+709a1726c5,Where your quests' objectives meet in %s:,Wo sich deine Questziele in %s treffen:,machine,,QuestHeat.lua:255,,3
 d919308c42,"Finishing %s: %d stops (%d to take, %d objectives, %d to hand in).","%s abschließen: %d Stationen (%d annehmen, %d Ziele, %d abgeben).",machine,,ZoneRoute.lua:352,,3
 40e3d092d5,%s failed: the time ran out.,%s fehlgeschlagen: die Zeit ist abgelaufen.,machine,,QuestFailure.lua:50,,3
 4addbf1673,Recover,Wiederherstellen,machine,,QuestFailure.lua:204,15,3
@@ -6468,7 +6467,7 @@ cfb4232a13,"You have %s, which rules out %s (your route takes it at step %d).","
 f20a6c119d,"Under a hand-in step, how far the quest's reputation takes you toward the next standing, when the amount is known. /ag questrep explains a quest or your route ahead.","Zeigt unter einem Abgabeschritt, wie weit dich der Ruf der Quest zur nächsten Rufstufe bringt, wenn die Menge bekannt ist. /ag questrep erklärt eine Quest oder deine weitere Route.",machine,,QuestRep.lua:28,,3
 6fe578c3b7,Reputation from the hand-ins ahead on your route:,Ruf aus den kommenden Abgaben auf deiner Route:,machine,,QuestRep.lua:237,,3
 e2a9d2e7a0,(about 10 minutes a quest),(etwa 10 Minuten pro Quest),machine,,QuestRewardChains.lua:212,,3
-a5b416fe77,/ag combos heat on shows it on the world map.,/ag combos heat on zeigt es auf der Weltkarte.,machine,,QuestHeat.lua:217,,3
+a5b416fe77,/ag combos heat on shows it on the world map.,/ag combos heat on zeigt es auf der Weltkarte.,machine,,QuestHeat.lua:262,,3
 3d0ae95a76,"The way is about %d yards on foot, from where you are.","Der Weg ist zu Fuß etwa %d Meter lang, von deinem Standort aus.",machine,,ZoneRoute.lua:354,,3
 b729e21e90,%s failed.,%s fehlgeschlagen.,machine,,QuestFailure.lua:52,19,3
 0221024cd9,No failed quest with that number.,Keine fehlgeschlagene Quest mit dieser Nummer.,machine,,QuestFailure.lua:213,,3
@@ -6644,7 +6643,6 @@ d602ceb1cb,Quest log plan: %d of %d slots used; the pickups ahead need %d at the
 1d7d262e32,you're already Exalted,du bist schon Ehrfürchtig,machine,,QuestRep.lua:60,41,3
 2b1f6d19e8,(%d quests),(%d Quests),machine,,QuestRep.lua:239,20,3
 5b1a4aa9c5,That takes you to level %d (%d%% into it).,Damit kommst du auf Stufe %d (%d%% davon).,machine,,QuestXP.lua:432,,3
-e739e92d72,Quest objective heatmap,Heatmap der Questziele,machine,,QuestHeat.lua:28,43,3
 53bd7d992e,take,annehmen,machine,,ZoneRoute.lua:321,12,3
 264e785e25,From the Explorer pack's quests for this zone.,Aus den Quests des Explorer-Pakets für diese Zone.,machine,,ZoneRoute.lua:355,,3
 ac6d7248a7,"%s in %s (%.0f, %.0f)","%s in %s (%.0f, %.0f)",machine,,QuestFailure.lua:56 QuestState.lua:443,39,3
@@ -6819,7 +6817,6 @@ e7fd767790,%s and %s are both escorts: do them one at a time.,%s und %s sind bei
 1ac60ff4ea,it lowers your %s standing,senkt deinen Ruf bei %s,machine,,QuestRep.lua:61,,3
 38f1e0e39a,%d hand-ins ahead have no amount we know yet: hand them in once and they're learned.,"%d bevorstehende Abgaben haben noch keinen bekannten Wert: Gib sie einmal ab, dann sind sie gelernt.",machine,,QuestRep.lua:243,,3
 3f3b45a699,That's %d%% of your level.,Das sind %d%% deiner Stufe.,machine,,QuestXP.lua:434,,3
-0d7cbbc781,"On the world map, color the places where the most of your quests' objectives meet, from the add-on's checked location data. Hover a square for its quests.","Färbt auf der Weltkarte die Orte, an denen sich die meisten Ziele deiner Quests treffen, anhand der geprüften Ortsdaten des Add-ons. Fahre mit der Maus über ein Feld, um seine Quests zu sehen.",machine,,QuestHeat.lua:29,,3
 eadcd9bd2a,do,erledigen,machine,,ZoneRoute.lua:321,10,3
 cf7c467a67,From the quest givers in the NPC data: hand-ins aren't included. The Explorer pack gives a full route.,Aus den Questgebern in den NPC-Daten: Abgaben sind nicht enthalten. Das Explorer-Paket bietet eine vollständige Route.,machine,,ZoneRoute.lua:356,,3
 ae2d43ab0c,"Abandon it, then take it again from %s.",Brich sie ab und nimm sie dann erneut bei %s an.,machine,,QuestFailure.lua:59,,3
@@ -6995,7 +6992,7 @@ f4db58edfb,%s and %s both have timers running.,Bei %s und %s laufen beide Timer.
 cda8579a77,takes you to %s,führt dich nach %s,machine,,QuestRep.lua:62,28,3
 af555622d3,"how a quest's reputation moves your standing; with no quest, what your route ahead gives each faction","wie der Ruf einer Quest deine Rufstufe verändert; ohne Quest, was deine weitere Route jeder Fraktion bringt",machine,,QuestRep.lua:245,,3
 940e60b8bc,%s opens %d quests,%s schaltet %d Quests frei,machine,,QuestRewardChains.lua:171,34,3
-e5bb3c5c36,Quest objectives here,Questziele hier,machine,,QuestHeat.lua:155,39,3
+e5bb3c5c36,Quest objectives here,Questziele hier,machine,,QuestHeat.lua:195,39,3
 265fc52551,%s %s,%s %s,machine,,ZoneRoute.lua:323,13,3
 1dfd598904,/ag mastery route go points the arrow round them.,/ag mastery route go lässt den Pfeil sie abklappern.,machine,,ZoneRoute.lua:361,,3
 7d89bb8d6f,"Abandon it, then take it again where you first took it.","Brich sie ab und nimm sie dort neu an, wo du sie zuerst angenommen hast.",machine,,QuestFailure.lua:61,,3
@@ -7173,7 +7170,7 @@ d6b6b5a64a,nothing either way,so oder so nichts,machine,,QuestLogPlan.lua:197,34
 38ddcf6f90,%d%% of the way to %s (%d to go),%d%% des Wegs zu %s (noch %d),machine,,QuestRep.lua:63,,3
 6ed495de12,About %s XP at your level (from your own hand-in).,Etwa %s EP auf deiner Stufe (aus deiner eigenen Abgabe).,machine,,QuestXP.lua:413,,3
 652173bca9,"Start with %s, %d quests to %s: %s","Beginne mit %s, %d Quests bis %s: %s",machine,,QuestRewardChains.lua:176,,3
-a64820f572,"From your route, the packs and the NPC reference.","Aus deiner Route, den Paketen und der NSC-Referenz.",machine,,QuestHeat.lua:160,,3
+a64820f572,"From your route, the packs and the NPC reference.","Aus deiner Route, den Paketen und der NSC-Referenz.",machine,,QuestHeat.lua:200,,3
 15b34125f5,Name a zone: /ag mastery route <zone>.,Nenne eine Zone: /ag mastery route <zone>.,machine,,ZoneRoute.lua:337,,3
 59d8d2fab2,Finish the quests in %s (%d stops),Schließe die Quests in %s ab (%d Halte),machine,,ZoneRoute.lua:376,,3
 64e01ce83e,"If they aren't there yet, wait for them to come back. Rest to full first and stay close to them.","Falls sie noch nicht da sind, warte auf ihre Rückkehr. Regeneriere dich vorher voll und bleib in ihrer Nähe.",machine,,QuestFailure.lua:64,,3
@@ -7350,7 +7347,6 @@ a9f163c41e,%s lowered your standing with %s by %d last time.,%s hat deinen Ruf b
 641bd1a4ac,Reputation: %s.,Ruf: %s.,machine,,QuestKnowledge.lua:136 QuestRep.lua:216,28,3
 d665fba962,About %s XP at your level (estimated from quests of its level you've handed in).,Etwa %s EP auf deiner Stufe (geschätzt aus abgegebenen Quests dieser Stufe).,machine,,QuestXP.lua:415,,3
 50a5d2dfa7,No chain from your quests leads to an upgrade or many more quests that we know of.,Keine uns bekannte Kette aus deinen Quests führt zu einer Verbesserung oder vielen weiteren Quests.,machine,,QuestRewardChains.lua:194,,3
-c2bb225131,The quest objective heatmap is on: open the world map to see it.,"Die Heatmap der Questziele ist an: öffne die Weltkarte, um sie zu sehen.",machine,,QuestHeat.lua:202,,3
 a4840d6edc,Nothing left to do in %s that we know of.,In %s gibt es nach unserem Wissen nichts mehr zu tun.,machine,,ZoneRoute.lua:343,,3
 4b7815474b,Next: %s. About 3 minutes a stop.,Als Nächstes: %s. Etwa 3 Minuten pro Halt.,machine,,ZoneRoute.lua:377,,3
 0aa4e6c745,"The timer starts again when you take it: be ready to go first, and don't take another timed quest with it.","Der Timer startet neu, wenn du sie annimmst: sei bereit, sofort loszulegen, und nimm keine andere zeitbegrenzte Quest dazu.",machine,,QuestFailure.lua:66,,3
@@ -12916,6 +12912,11 @@ c244b4459b,Step numbers on map marks,Schrittnummern an Kartenmarkierungen,machin
 c473b3d557,Shows each step's number beside its mark on the world map. The number is always in the mark's tooltip.,Zeigt die Nummer jedes Schritts neben seiner Markierung auf der Weltkarte. Im Tooltip der Markierung steht sie immer.,machine,,MapPins.lua:42,,3
 e50304fb64,%d steps here,%d Schritte hier,machine,,MapPins.lua:133,24,3
 7bd3bb4ef5,Click to jump to the first of them. Zoom in to split them.,"Klicken, um zum ersten zu springen. Hineinzoomen, um sie zu trennen.",machine,,MapPins.lua:142,,3
+32108c359b,Quest objective marks,Questziel-Markierungen,machine,,QuestHeat.lua:35,39,3
+25f85594a2,"Small marks on the world map where your quests' objectives are, bigger and redder where more of them meet. Hover a mark for its quests.","Kleine Markierungen auf der Weltkarte, wo die Ziele deiner Quests liegen – größer und röter, wo mehrere zusammentreffen. Fahre über eine Markierung, um ihre Quests zu sehen.",machine,,QuestHeat.lua:36,,3
+3f0eda6302,All my quests,Alle meine Quests,machine,,QuestHeat.lua:37,24,3
+3aaa3d9a8e,Quest objective marks are on: open the world map to see them.,"Questziel-Markierungen sind an: Öffne die Weltkarte, um sie zu sehen.",machine,,QuestHeat.lua:247,,3
+09f6a0de1a,Quest objective marks are off.,Questziel-Markierungen sind aus.,machine,,QuestHeat.lua:248,,3
 5b0b497eed,Take the best reward for your class when a route quest offers a choice,"Nimm die beste Belohnung für deine Klasse, wenn eine Routenquest eine Wahl bietet",machine,,,,4
 deadd38990,"Suggest flight paths, boats, zeppelins and your Hearthstone when they're quicker than running","Flugrouten, Schiffe, Zeppeline und deinen Ruhestein vorschlagen, wenn sie schneller sind als Laufen",machine,,,,4
 a89fd73c47,Accept and turn in the route's quests when you talk to a quest giver. Hold Shift to do it yourself.,"Die Quests der Route annehmen und abgeben, wenn du mit einem Questgeber sprichst. Halte Umschalt gedrückt, um es selbst zu tun.",machine,,,,4

@@ -5967,7 +5967,6 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Name a quest: /ag questrep <quest name or id>."] = "Укажите задание: /ag questrep <quest name or id>.",
     ["No hand-ins in the next steps of your route."] = "В следующих шагах маршрута нет сдачи заданий.",
     ["Chains worth following (from your quests, your route and quests near you):"] = "Цепочки, за которыми стоит идти (по вашим заданиям, маршруту и заданиям поблизости):",
-    ["The quest objective heatmap is off."] = "Тепловая карта целей заданий выключена.",
     ["Finishing %s"] = "Завершение: %s",
     ["Help when a quest fails"] = "Помощь при провале задания",
     ["/ag recover failed 1 opens the game's abandon box and points the arrow to the quest giver."] = "/ag recover failed 1 открывает окно отказа от задания и направляет стрелку на того, кто его выдал.",
@@ -6864,7 +6863,6 @@ AetherGuide:RegisterLocale("ruRU", {
     ["you're already Exalted"] = "у вас уже Превознесение",
     ["(%d quests)"] = "(заданий: %d)",
     ["That takes you to level %d (%d%% into it)."] = "Это доведет вас до уровня %d (%d%% от него).",
-    ["Quest objective heatmap"] = "Тепловая карта целей заданий",
     ["take"] = "взять",
     ["From the Explorer pack's quests for this zone."] = "Из заданий пакета Explorer для этой зоны.",
     ["%s in %s (%.0f, %.0f)"] = "%s: %s (%.0f, %.0f)",
@@ -7043,7 +7041,6 @@ AetherGuide:RegisterLocale("ruRU", {
     ["it lowers your %s standing"] = "понижает репутацию: %s",
     ["%d hand-ins ahead have no amount we know yet: hand them in once and they're learned."] = "У %d предстоящих сдач пока нет известного значения: сдайте их один раз, и они запомнятся.",
     ["That's %d%% of your level."] = "Это %d%% вашего уровня.",
-    ["On the world map, color the places where the most of your quests' objectives meet, from the add-on's checked location data. Hover a square for its quests."] = "Окрашивает на карте мира места, где сходится больше всего целей ваших заданий, по проверенным данным о местах из аддона. Наведите курсор на квадрат, чтобы увидеть его задания.",
     ["do"] = "выполнить",
     ["From the quest givers in the NPC data: hand-ins aren't included. The Explorer pack gives a full route."] = "По данным о НИП, выдающих задания: сдача не учитывается. Полный маршрут даёт набор «Исследователь».",
     ["Abandon it, then take it again from %s."] = "Откажитесь от него и возьмите снова у %s.",
@@ -7580,7 +7577,6 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Reputation: %s."] = "Репутация: %s.",
     ["About %s XP at your level (estimated from quests of its level you've handed in)."] = "Около %s опыта на вашем уровне (по оценке сданных заданий этого уровня).",
     ["No chain from your quests leads to an upgrade or many more quests that we know of."] = "Ни одна известная цепочка из ваших заданий не ведет к улучшению или многим новым заданиям.",
-    ["The quest objective heatmap is on: open the world map to see it."] = "Тепловая карта целей заданий включена: откройте карту мира, чтобы ее увидеть.",
     ["Nothing left to do in %s that we know of."] = "В %s, насколько известно, делать больше нечего.",
     ["Next: %s. About 3 minutes a stop."] = "Далее: %s. Около 3 минут на остановку.",
     ["The timer starts again when you take it: be ready to go first, and don't take another timed quest with it."] = "Таймер запустится заново, когда вы возьмете задание: будьте готовы сразу идти и не берите вместе другое задание на время.",
@@ -14917,4 +14913,13 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Shows each step's number beside its mark on the world map. The number is always in the mark's tooltip."] = "Показывает номер каждого шага рядом с его меткой на карте мира. В подсказке метки номер есть всегда.",
     ["%d steps here"] = "Шагов здесь: %d",
     ["Click to jump to the first of them. Zoom in to split them."] = "Щёлкните, чтобы перейти к первому. Приблизьте карту, чтобы разделить их.",
+})
+
+-- 10.0: small quest objective marks
+AetherGuide:RegisterLocale("ruRU", {
+    ["Quest objective marks"] = "Метки целей заданий",
+    ["Small marks on the world map where your quests' objectives are, bigger and redder where more of them meet. Hover a mark for its quests."] = "Небольшие метки на карте мира там, где цели ваших заданий; чем больше целей сходится, тем крупнее и краснее метка. Наведите на метку, чтобы увидеть задания.",
+    ["All my quests"] = "Все мои задания",
+    ["Quest objective marks are on: open the world map to see them."] = "Метки целей заданий включены: откройте карту мира, чтобы их увидеть.",
+    ["Quest objective marks are off."] = "Метки целей заданий выключены.",
 })
