@@ -39,7 +39,8 @@ def sha(path):
 def toc_files(root):
     out = []
     for line in (root / "AetherGuide.toc").read_text(encoding="utf-8").splitlines():
-        line = line.strip().replace("\\", "/")
+        # Without inline directives ("Locales/deDE.lua [AllowLoadTextLocale deDE]").
+        line = line.split("[", 1)[0].strip().replace("\\", "/")
         if line and not line.startswith("#") and line.endswith(".lua"):
             out.append(line)
     return out

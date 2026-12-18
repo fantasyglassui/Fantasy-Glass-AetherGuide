@@ -14722,7 +14722,7 @@ AetherGuide:RegisterLocale("ruRU", {
 -- Modern Glass: moving the tracker (Feature 7)
 AetherGuide:RegisterLocale("ruRU", {
     ["Move, lock or resize the tracker"] = "Переместить, закрепить или изменить размер трекера",
-    ["Drag to move · Lock"] = "Перетащите, чтобы переместить · Закрепить",
+    ["Drag to move · Lock"] = "Перетащите · Закрепить",
     ["Drag the tracker where you want it. Click here to lock it in place."] = "Перетащите трекер, куда нужно. Нажмите здесь, чтобы закрепить его на месте.",
     ["Tracker position: locked"] = "Положение трекера: закреплено",
     ["Tracker position: can be moved"] = "Положение трекера: можно перемещать",
@@ -14769,6 +14769,7 @@ AetherGuide:RegisterLocale("ruRU", {
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "названные вами торговцы и учителя на карте (/ag map mining trainer, /ag map clear)",
 })
 
+<<<<<<< HEAD
 -- 10.0 group play (GroupPlay.lua)
 AetherGuide:RegisterLocale("ruRU", {
     ["Share my zone shopping list with my group"] = "Делиться списком покупок для зоны с группой",
@@ -14899,4 +14900,12 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Counted: %s at the flight master (a fixed allowance), %s in the air and %s on foot at the end."] = "Учтено: %s у распорядителя полетов (фиксированный запас), %s в полете и %s пешком в конце.",
     ["Counted: %s at the flight master (a fixed allowance)."] = "Учтено: %s у распорядителя полетов (фиксированный запас).",
     ["Advanced"] = "Расширенный",
+=======
+-- 10.0 (10-706): the step read aloud as one plain line
+AetherGuide:RegisterLocale("ruRU", {
+    ["NPC: %s"] = "НИП: %s",
+    ["In %s at %s"] = "Локация %s, координаты %s",
+    ["At %s"] = "Координаты %s",
+    ["Read the step aloud"] = "Прочитать шаг вслух",
+>>>>>>> agent10/t7perf
 })

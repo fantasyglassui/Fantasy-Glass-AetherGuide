@@ -21,6 +21,9 @@ AetherGuideDB = nil
 UI.login()
 local C, BR = E.ConceptA, E.BugReport
 
+-- 10.0 (10-701): the inspector window is made the first time one opens.
+assert(_G.AetherGuideInspectorDialog == nil, "not made at login")
+E.MakeTrackerDialogs()
 local dialog = _G.AetherGuideInspectorDialog
 -- A shown button with this label (its own text or its label's).
 local function Labelled(c, label)

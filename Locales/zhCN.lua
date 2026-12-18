@@ -14769,6 +14769,7 @@ AetherGuide:RegisterLocale("zhCN", {
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "在地图上显示你指定的商人和训练师（/ag map mining trainer、/ag map clear）",
 })
 
+<<<<<<< HEAD
 -- 10.0 group play (GroupPlay.lua)
 AetherGuide:RegisterLocale("zhCN", {
     ["Share my zone shopping list with my group"] = "与队伍共享我的区域购物清单",
@@ -14899,4 +14900,12 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Counted: %s at the flight master (a fixed allowance), %s in the air and %s on foot at the end."] = "已计入：飞行管理员处%s（固定预留）、飞行%s、最后步行%s。",
     ["Counted: %s at the flight master (a fixed allowance)."] = "已计入：飞行管理员处%s（固定预留）。",
     ["Advanced"] = "高级",
+=======
+-- 10.0 (10-706): the step read aloud as one plain line
+AetherGuide:RegisterLocale("zhCN", {
+    ["NPC: %s"] = "NPC：%s",
+    ["In %s at %s"] = "位于%s，坐标%s",
+    ["At %s"] = "坐标%s",
+    ["Read the step aloud"] = "朗读当前步骤",
+>>>>>>> agent10/t7perf
 })

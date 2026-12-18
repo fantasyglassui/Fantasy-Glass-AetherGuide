@@ -1,0 +1,22 @@
+# 10.0 (10-703): what each feature group may cost when the add-on loads.
+# Checked by tests/load_budget_test.lua (each group may go 10% over before
+# it fails, with the group's name); docs/10.0-PERFORMANCE.md says how to
+# update it. Measured with tools/load_profile.lua: best of three loads, every
+# file the TOC loads for an English client.
+#   kb     what the group's files keep after loading (garbage collected)
+#   share  their share of the add-on's load time (compile and run), in per
+#          cent, so it holds on any machine and on a busy one
+#   files  Lua patterns for the files (TOC paths); a file counts in the first
+#          group that matches, "other" takes the rest
+# group          kb      share   files
+glass            217     1.19    ^Glass ^FantasyGlass
+concepta         988     4.07    ^ConceptA
+hints            119     0.61    ^ArrowHints%.lua$ ^StepTips%.lua$ ^ZoneTips%.lua$ ^EscapeHints%.lua$ ^QuestTooltip%.lua$ ^Guidance%.lua$
+tracker          705     1.58    ^UI%.lua$ ^Tracker ^Arrow ^MinimapArrow%.lua$ ^CorpseArrow%.lua$ ^StepIcons%.lua$ ^ShortSteps%.lua$
+dashboard        534     2.20    ^Dashboard ^DashWidgets%.lua$ ^Panels%.lua$ ^SidePanel%.lua$
+buylists         183     0.92    ^BuyList%.lua$ ^ZoneShop%.lua$ ^Shopping%.lua$ ^Supplies%.lua$ ^VendorStock%.lua$ ^Consumables%.lua$ ^RecipeVendors%.lua$
+studio           813     2.81    ^Studio ^GuideStudio%.lua$ ^Workshop%.lua$
+locales          1687    2.48    ^Locales
+starter          1176    2.35    ^AetherGuide_Starter/
+modules          11027   13.92   ^Modules/
+other            15806   67.94

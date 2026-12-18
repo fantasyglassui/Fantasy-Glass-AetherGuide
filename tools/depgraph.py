@@ -39,7 +39,7 @@ ALIAS2 = re.compile(r"\blocal\s+(\w+)\s*=\s*(Engine|E)\b(?![.:\[\w])")
 def toc_files():
     out = []
     for line in (ROOT / "AetherGuide.toc").read_text(encoding="utf-8").splitlines():
-        line = line.strip()
+        line = line.split("[", 1)[0].strip()  # without inline directives ([AllowLoadTextLocale deDE])
         if line and not line.startswith("#") and line.endswith(".lua"):
             out.append(line.replace("\\", "/"))
     return out

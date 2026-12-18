@@ -601,7 +601,8 @@ end
 -- A long label (a translation, a large font) shrinks to its button and is
 -- cut there, never spilling over the next one (Theme.lua's rule).
 function G.FitLabel(button)
-    if E.FitButtonLabel and button and button.label then E.FitButtonLabel(button, button.label) end
+    -- The label sits 12 in from the left and 10 from the right (G.Button).
+    if E.FitButtonLabel and button and button.label then E.FitButtonLabel(button, button.label, 22) end
 end
 
 -- How tall a text is once wrapped: the game measures it; without a

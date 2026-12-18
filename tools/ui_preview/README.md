@@ -25,6 +25,10 @@ AG_PACKS=../packs-9.0 bash tools/ui_preview/run.sh /tmp/glass_preview/now --bg s
   in the harness; nothing else is made up.
   `AG_PACKS=<campaign worktree>` lists the campaign's guides as installed
   (read only), as a player with the campaign has them.
+  `AG_LOCALE=deDE` (or ruRU, frFR...) draws every page in that language,
+  as a client in it loads the add-on; a text cut with "..." or longer than
+  its height is marked `"cut"` or `"overflow"` in the JSON
+  (tests/locale_fit_test.lua checks German and Russian at 1280x720).
   `AG_PREVIEW_SETUP=<lua file>` runs a scene of your own (another guide
   or step, a quest log, bags) with the add-on and the stand-in API before
   the pages are drawn: `loadfile(file)(E, UI)`.

@@ -65,11 +65,12 @@ function Engine.FitFontSize(base, avail, width, min)
     return math.max(math.min(base, min), math.floor(base * avail / width))
 end
 
-local function FitLabel(btn, fs)
+-- inset: what the button keeps beside its label (8; Glass buttons 22).
+local function FitLabel(btn, fs, inset)
     local ok = pcall(function()
         local w = btn:GetWidth()
         if not w or w <= 12 then return end
-        local avail = w - 8
+        local avail = w - (inset or 8)
         local file, size, flags = fs:GetFont()
         if not file or not size then return end
         if not btn.labelFitSize or size ~= btn.labelFitSize then btn.labelBaseSize = size end

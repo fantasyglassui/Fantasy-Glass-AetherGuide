@@ -14015,6 +14015,7 @@ eac2d54076,"Map marks for ""%s"": click to clear",Kartenmarkierungen für „%s�
 5f0bd8a20d,Set vendors and trainers on the map to Only when I search first (map settings).,Stelle zuerst Händler und Lehrer auf der Karte auf Nur bei Suche (Karteneinstellungen).,machine,
 61aa624ea2,"Type /ag map and a trainer, vendor, flight master, innkeeper or name.","Gib /ag map und einen Lehrer, Händler, Flugmeister, Gastwirt oder Namen ein.",machine,
 69b45ae168,"vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)","Händler und Lehrer, die du nennst, auf der Karte (/ag map mining trainer, /ag map clear)",machine,
+<<<<<<< HEAD
 85d1c0a740,Share my zone shopping list with my group,Meine Zonen-Einkaufsliste mit meiner Gruppe teilen,machine,
 8ea2824d1b,"With your guide step shared, sends the items your zone shopping list needs to group members who use AetherGuide, and shows one list of who needs what. Only to your group, never in combat.","Wenn dein Guide-Schritt geteilt wird, sendet die Gegenstände deiner Zonen-Einkaufsliste an Gruppenmitglieder mit AetherGuide und zeigt eine Liste, wer was braucht. Nur an deine Gruppe, nie im Kampf.",machine,
 a270c463a8,"Kills: a party kill near you usually counts for each of you, but each of you needs your own count.","Tötungen: Ein Gruppenkill in deiner Nähe zählt meist für jeden von euch, aber jeder braucht seine eigene Anzahl.",machine,
@@ -14127,3 +14128,9 @@ f4f33eb021,%d chapters behind,%d Kapitel zurück,machine,
 e05f613772,"Counted: %s at the flight master (a fixed allowance), %s in the air and %s on foot at the end.","Eingerechnet: %s beim Flugmeister (fester Zuschlag), %s in der Luft und %s zu Fuß am Ende.",machine,
 183abf3a36,Counted: %s at the flight master (a fixed allowance).,Eingerechnet: %s beim Flugmeister (fester Zuschlag).,machine,
 4d06472695,Advanced,Erweitert,machine,
+=======
+2b5ee88cf8,NPC: %s,NPC: %s,machine,
+83d32da21f,In %s at %s,In %s bei %s,machine,
+3503546820,At %s,Bei %s,machine,
+cfee5957d8,Read the step aloud,Schritt vorlesen,machine,
+>>>>>>> agent10/t7perf

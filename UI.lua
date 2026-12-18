@@ -35,13 +35,6 @@ if frame.SetClampRectInsets then frame:SetClampRectInsets(0, 0, 46, 0) end
 -- Default spot until saved settings load, so the tracker can always be seen.
 frame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 40, -180)
 
-local topSheen = frame:CreateTexture(nil, "ARTWORK")
-topSheen:SetPoint("TOPLEFT", 1, -1)
-topSheen:SetPoint("TOPRIGHT", -1, -1)
-topSheen:SetHeight(32)
-Engine:Tint(topSheen, "SetColorTexture", "highlight", 0.10)
-topSheen:Hide() -- 3.6.3: the rounded card has no square sheen
-
 frame:SetScript("OnDragStart", function(self)
     if AetherGuideDB and AetherGuideDB.locked then
         return
@@ -84,6 +77,26 @@ local navBox, arrowTex, distText = AW.frame, AW.arrow, AW.dist
 
 local OpenSettingsDialog -- forward declared so configBtn calls latest wrapper
 
+-- 10.0 (10-701): the classic tracker's parts are made the first time it is
+-- used: at login when the Modern Glass tracker isn't the one on screen, when
+-- it's switched off (/ag glass off), or when a feature truly needs them (the
+-- guide menu). Until then only the frame above exists: it keeps the
+-- position and visibility, and Modern Glass sits over it. Code that reads
+-- Engine.trackerParts finds just frame, navBox, arrow and distText until then
+-- and checks for the rest; Engine:OnClassicTracker(fn) runs fn once they're
+-- made (now, if they are). The import, export and inspector windows are made
+-- the first time one opens.
+local built, building = false, false
+local builders = {}
+local function Part(fn) builders[#builders + 1] = fn end
+local pill, configBtn, compactBtn, selectorBtn, selectorText, arrowText, topSheen
+local progressBg, progressFill, menuFrame, levelFilterBtn, searchBox, scrollFrame, scrollChild, dismissFrame
+local actionText, noteText, objectiveText, utilityBadge, utilityText
+local nextBtn, prevBtn, pinBtn, drawerFrame, stepsToggleBtn, skipBtn, undoSkipBtn, importBtn, exportBtn
+local resizeGrip, zoneBanner, zoneBannerText, timeText
+local BuildClassicTracker, Dialogs, GlassTrackerOwns
+local drawerRows = {}
+
 -- Icon buttons on the tracker: a texture instead of a cryptic character.
 local function ButtonIcon(btn, path, inset)
     btn:SetText("")
@@ -96,9 +109,17 @@ local function ButtonIcon(btn, path, inset)
     return icon
 end
 
+Part(function()
+topSheen = frame:CreateTexture(nil, "ARTWORK")
+topSheen:SetPoint("TOPLEFT", 1, -1)
+topSheen:SetPoint("TOPRIGHT", -1, -1)
+topSheen:SetHeight(32)
+Engine:Tint(topSheen, "SetColorTexture", "highlight", 0.10)
+topSheen:Hide() -- 3.6.3: the rounded card has no square sheen
+
 -- 3.6.3: the step sits in a rounded pill above the card, with the buttons you
 -- use most. Drag it to move the tracker.
-local pill = CreateFrame("Frame", "AetherGuideTrackerPill", frame, "BackdropTemplate")
+pill = CreateFrame("Frame", "AetherGuideTrackerPill", frame, "BackdropTemplate")
 pill:SetHeight(40)
 pill:SetPoint("BOTTOMLEFT", frame, "TOPLEFT", 0, 6)
 pill:SetPoint("BOTTOMRIGHT", frame, "TOPRIGHT", 0, 6)
@@ -135,7 +156,7 @@ do
     pill.title = title
 end
 
-local configBtn = CreateGlassButton(pill, 24, 24, "")
+configBtn = CreateGlassButton(pill, 24, 24, "")
 Engine.RoundGlass(configBtn, "pill", true)
 ButtonIcon(configBtn, "Interface\\Icons\\INV_Misc_Gear_01", 5):SetTexCoord(0.15, 0.85, 0.15, 0.85)
 configBtn:SetScript("OnClick", function()
@@ -155,13 +176,13 @@ configBtn:SetScript("OnLeave", function()
     GameTooltip:Hide()
 end)
 
-local compactBtn = CreateGlassButton(pill, 24, 24, "")
+compactBtn = CreateGlassButton(pill, 24, 24, "")
 Engine.RoundGlass(compactBtn, "pill", true)
 ButtonIcon(compactBtn, Engine.Icons.Path("collapse"), 4)
 compactBtn:SetPoint("RIGHT", configBtn, "LEFT", -4, 0)
 pill.title:SetPoint("RIGHT", compactBtn, "LEFT", -6, 0)
 
-local selectorBtn = CreateFrame("Button", nil, frame, "BackdropTemplate")
+selectorBtn = CreateFrame("Button", nil, frame, "BackdropTemplate")
 selectorBtn:SetHeight(22)
 selectorBtn:SetPoint("TOPLEFT", 10, -8)
 ApplyGlassStyle(selectorBtn, 0, 0, 0, 0, 0)
@@ -172,14 +193,14 @@ selectorHighlight:SetAllPoints()
 Engine:Tint(selectorHighlight, "SetColorTexture", "highlight", 0.08)
 end
 
-local selectorText = selectorBtn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+selectorText = selectorBtn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 selectorText:SetPoint("LEFT", 8, 0)
 selectorText:SetPoint("RIGHT", -22, 0)
 selectorText:SetJustifyH("LEFT")
 selectorText:SetWordWrap(false)
 selectorText:SetText(L["Select a Guide..."])
 
-local arrowText = selectorBtn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+arrowText = selectorBtn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 arrowText:SetPoint("RIGHT", -7, 0)
 arrowText:SetText("v")
 
@@ -194,45 +215,27 @@ Engine.trackerCount:SetPoint("RIGHT", frame, "TOPRIGHT", -12, -19)
 Engine.trackerCount:SetJustifyH("RIGHT")
 
 -- Time left in this guide at your pace ("about 2 h to 30"), in the header.
-do
-    local fs = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    Engine.trackerTimeText = fs -- in trackerParts too, as timeText
-    fs:SetPoint("RIGHT", Engine.trackerCount, "LEFT", -8, 0)
-    fs:SetJustifyH("RIGHT")
-    selectorBtn:SetPoint("RIGHT", fs, "LEFT", -4, 0)
-    function Engine:RefreshTimeLeft()
-        local text = ""
-        local guide = self:GetActiveGuide()
-        local target = guide and tonumber(guide.maxLevel)
-        if self:GetSetting("trackerTimeLeft") ~= false and target and self.Pace and not (AetherGuideDB and AetherGuideDB.compact) then
-            text = self.Pace:TimeToLevelText(target) or ""
-        end
-        fs:SetText(text)
-        fs:SetWidth(text ~= "" and math.min(140, (fs:GetStringWidth() or 0) + 2) or 1)
-    end
-    Engine:RegisterSetting({
-        key = "trackerTimeLeft", section = "display", default = true,
-        label = "Time left in the guide",
-        tooltip = "How long the rest of this guide should take at your pace so far, in the tracker's header.",
-        onChange = function() Engine:RefreshTimeLeft() end,
-    })
-end
+timeText = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+Engine.trackerTimeText = timeText -- in trackerParts too, as timeText
+timeText:SetPoint("RIGHT", Engine.trackerCount, "LEFT", -8, 0)
+timeText:SetJustifyH("RIGHT")
+selectorBtn:SetPoint("RIGHT", timeText, "LEFT", -4, 0)
 Engine:StyleTitle(selectorText, 13)
 
-local progressBg = frame:CreateTexture(nil, "ARTWORK")
+progressBg = frame:CreateTexture(nil, "ARTWORK")
 progressBg:SetPoint("TOPLEFT", frame, "TOPLEFT", 12, -32)
 progressBg:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -12, -32)
 progressBg:SetHeight(4)
 progressBg:SetColorTexture(0, 0, 0, 0.5)
 
-local progressFill = frame:CreateTexture(nil, "OVERLAY")
+progressFill = frame:CreateTexture(nil, "OVERLAY")
 progressFill:SetPoint("TOPLEFT", progressBg, "TOPLEFT", 0, 0)
 progressFill:SetHeight(4)
 progressFill:SetWidth(1)
 Engine:Tint(progressFill, "SetColorTexture", "navigation", 0.90)
 
 -- Dropdown Menu with Level Filter & Search
-local menuFrame = CreateFrame("Frame", "AetherGuideMenu", frame, "BackdropTemplate")
+menuFrame = CreateFrame("Frame", "AetherGuideMenu", frame, "BackdropTemplate")
 menuFrame:SetPoint("TOPLEFT", selectorBtn, "BOTTOMLEFT", 0, -5)
 menuFrame:SetWidth(276)
 menuFrame:SetHeight(272)
@@ -240,16 +243,36 @@ menuFrame:SetFrameStrata("DIALOG")
 ApplyGlassStyle(menuFrame, 0.90)
 menuFrame:Hide()
 
-local levelFilterBtn = CreateGlassButton(menuFrame, 260, 20, L["Level filter: off (all levels)"])
+levelFilterBtn = CreateGlassButton(menuFrame, 260, 20, L["Level filter: off (all levels)"])
 levelFilterBtn:SetPoint("TOPLEFT", 8, -8)
 
-local searchBox = CreateFrame("EditBox", nil, menuFrame, "InputBoxTemplate")
+searchBox = CreateFrame("EditBox", nil, menuFrame, "InputBoxTemplate")
 searchBox:SetSize(254, 20)
 searchBox:SetPoint("TOPLEFT", 12, -32)
 searchBox:SetAutoFocus(false)
 searchBox:SetScript("OnEscapePressed", function(self)
     self:ClearFocus()
 end)
+end)
+
+function Engine:RefreshTimeLeft()
+    local fs = timeText
+    if not fs then return end
+    local text = ""
+    local guide = self:GetActiveGuide()
+    local target = guide and tonumber(guide.maxLevel)
+    if self:GetSetting("trackerTimeLeft") ~= false and target and self.Pace and not (AetherGuideDB and AetherGuideDB.compact) then
+        text = self.Pace:TimeToLevelText(target) or ""
+    end
+    fs:SetText(text)
+    fs:SetWidth(text ~= "" and math.min(140, (fs:GetStringWidth() or 0) + 2) or 1)
+end
+Engine:RegisterSetting({
+    key = "trackerTimeLeft", section = "display", default = true,
+    label = "Time left in the guide",
+    tooltip = "How long the rest of this guide should take at your pace so far, in the tracker's header.",
+    onChange = function() Engine:RefreshTimeLeft() end,
+})
 
 local menuRows = {}
 
@@ -316,14 +339,16 @@ local function GetGroupedGuides()
     return categories, buckets
 end
 
-local scrollFrame = CreateFrame("ScrollFrame", "AetherGuideScroll", menuFrame, "UIPanelScrollFrameTemplate")
+Part(function()
+scrollFrame = CreateFrame("ScrollFrame", "AetherGuideScroll", menuFrame, "UIPanelScrollFrameTemplate")
 scrollFrame:SetPoint("TOPLEFT", 6, -56)
 scrollFrame:SetPoint("BOTTOMRIGHT", -26, 6)
 
-local scrollChild = CreateFrame("Frame", nil, scrollFrame)
+scrollChild = CreateFrame("Frame", nil, scrollFrame)
 scrollChild:SetWidth(240)
 scrollChild:SetHeight(1)
 scrollFrame:SetScrollChild(scrollChild)
+end)
 
 local function AcquireMenuRow(index)
     if menuRows[index] then return menuRows[index] end
@@ -370,6 +395,7 @@ local function RenderMenuRows()
 end
 local RebuildGuideMenu
 RebuildGuideMenu=function()
+    if not built then return end
     SyncLevelFilterButtonLabel()
     menuItems={}
     local categories,buckets=GetGroupedGuides()
@@ -435,6 +461,7 @@ RebuildGuideMenu=function()
     scrollChild:SetHeight(math.max(20,height)); menuFrame:SetHeight(math.min(272,height+66))
     scrollFrame:SetVerticalScroll(0); RenderMenuRows()
 end
+Part(function()
 scrollFrame:HookScript("OnVerticalScroll",RenderMenuRows)
 scrollFrame:HookScript("OnSizeChanged",RenderMenuRows)
 
@@ -445,7 +472,6 @@ searchBox:SetScript("OnTextChanged", function(self)
     if Engine.GuideMenu then Engine.GuideMenu:Later(RebuildGuideMenu) else RebuildGuideMenu() end
 end)
 Engine.guideMenuLevelButton = levelFilterBtn
-Engine.RebuildGuideMenu = function() RebuildGuideMenu() end
 
 levelFilterBtn:SetScript("OnClick", function()
     filterNearLevel = not filterNearLevel
@@ -460,13 +486,8 @@ selectorBtn:SetScript("OnClick", function()
         menuFrame:Show()
     end
 end)
-function Engine:OpenGuideMenu()
-    if _G.AetherGuideTrackerFrame then _G.AetherGuideTrackerFrame:Show() end
-    RebuildGuideMenu()
-    menuFrame:Show()
-end
 
-local dismissFrame = CreateFrame("Frame", nil, UIParent)
+dismissFrame = CreateFrame("Frame", nil, UIParent)
 dismissFrame:SetAllPoints(UIParent)
 dismissFrame:SetFrameStrata("MEDIUM")
 dismissFrame:EnableMouse(true)
@@ -479,26 +500,26 @@ menuFrame:HookScript("OnShow", function() dismissFrame:Show() end)
 menuFrame:HookScript("OnHide", function() dismissFrame:Hide() end)
 
 -- Step Action, Notes & Live Quest Objective Progress
-local actionText = pill:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+actionText = pill:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 actionText:SetPoint("TOPLEFT", pill.title, "BOTTOMLEFT", 0, -2)
 actionText:SetPoint("RIGHT", pill.title, "RIGHT", 0, 0)
 actionText:SetJustifyH("LEFT")
 actionText:SetWordWrap(false)
 
-local noteText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+noteText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 noteText:SetPoint("TOPLEFT", progressBg, "BOTTOMLEFT", 0, -8)
 noteText:SetPoint("TOPRIGHT", progressBg, "BOTTOMRIGHT", 0, -8)
 noteText:SetJustifyH("LEFT")
 noteText:SetWordWrap(true)
 Engine:Tint(noteText, "SetTextColor", "noteText")
 
-local objectiveText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+objectiveText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 objectiveText:SetPoint("TOPLEFT", noteText, "BOTTOMLEFT", 0, -5)
 objectiveText:SetPoint("TOPRIGHT", noteText, "BOTTOMRIGHT", 0, -5)
 objectiveText:SetJustifyH("LEFT")
 objectiveText:SetWordWrap(true)
 
-local utilityBadge = CreateFrame("Frame", nil, frame, "BackdropTemplate")
+utilityBadge = CreateFrame("Frame", nil, frame, "BackdropTemplate")
 utilityBadge:SetHeight(18)
 utilityBadge:SetPoint("BOTTOMLEFT", 10, 38)
 utilityBadge:SetPoint("BOTTOMRIGHT", -10, 38)
@@ -506,11 +527,21 @@ ApplyGlassStyle(utilityBadge, 0.65, 1.0, 0.82, 0.38, 0.65)
 Engine.RoundGlass(utilityBadge, 6)
 utilityBadge:Hide()
 
-local utilityText = utilityBadge:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+utilityText = utilityBadge:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 utilityText:SetPoint("LEFT", 6, 0)
 utilityText:SetPoint("RIGHT", -6, 0)
 utilityText:SetJustifyH("LEFT")
 utilityText:SetWordWrap(false)
+end)
+
+Engine.RebuildGuideMenu = function() RebuildGuideMenu() end
+-- The guide menu needs the classic tracker's parts: they're made for it.
+function Engine:OpenGuideMenu()
+    if BuildClassicTracker then BuildClassicTracker() end
+    if _G.AetherGuideTrackerFrame then _G.AetherGuideTrackerFrame:Show() end
+    RebuildGuideMenu()
+    if menuFrame then menuFrame:Show() end
+end
 
 Engine:RegisterSetting({
     key = "smoothArrow", section = "map", default = true,
@@ -579,10 +610,13 @@ local function ChipsShown()
     local TL = Engine.TrackerLayout
     return TL and TL.UpcomingCount and TL:UpcomingCount() or 3
 end
-local chipRow = CreateFrame("Frame", nil, frame)
+local chipRow
+Part(function()
+chipRow = CreateFrame("Frame", nil, frame)
 chipRow:SetHeight(CHIP_H)
 chipRow:SetPoint("BOTTOMLEFT", 10, 38)
 chipRow:SetPoint("BOTTOMRIGHT", -10, 38)
+end)
 -- 9.0 memory: a chip is made the first time a step needs it (never while
 -- the Modern Glass tracker shows the next steps in its own place).
 local function Chip(i)
@@ -650,7 +684,7 @@ Engine.TrackerChipText = ChipText -- for tests
 
 -- The Modern Glass tracker on screen (or about to be): this frame is parked
 -- out of sight and the Glass tracker lists the next steps itself.
-local function GlassTrackerOwns()
+GlassTrackerOwns = function()
     local C = Engine.ConceptA
     if not C then return false end
     local ok, v = pcall(function()
@@ -667,6 +701,12 @@ local function ChipsWanted()
 end
 
 RefreshChips = function()
+    -- Not made yet: made now if the classic tracker is the one in use (the
+    -- Glass tracker switched off calls this), which draws the chips too.
+    if not built then
+        if BuildClassicTracker and not GlassTrackerOwns() then BuildClassicTracker() end
+        return
+    end
     local guide = Engine:GetActiveGuide()
     local _, idx = Engine:GetActiveStep()
     local list = (ChipsWanted() and guide and idx and Engine.GetUpcomingSteps)
@@ -724,6 +764,7 @@ end
 local COMPACT_HEIGHT, COMPACT_WITH_OBJECTIVES = 1, 1 -- 3.6.3: compact is the pill alone
 local objectiveLayout
 local function LayoutObjectives(compact)
+    if not built then return end
     local mode = compact and "compact" or "full"
     if objectiveLayout == mode then return end
     objectiveLayout = mode
@@ -743,6 +784,11 @@ local UpdateObjectiveProgress
 function Engine.RefreshObjectives() if UpdateObjectiveProgress then UpdateObjectiveProgress() end end
 function UpdateObjectiveProgress()
     local compact = AetherGuideDB and AetherGuideDB.compact
+    if not built then
+        -- Other trackers redraw on this (GlassTracker.lua).
+        Engine:FireEvent("TRACKER_LAYOUT_CHANGED", "objectives")
+        return
+    end
     LayoutObjectives(compact)
     local step = Engine:GetActiveStep()
     local summary, count = BuildObjectiveSummary(step)
@@ -858,7 +904,7 @@ local function UpdateWhere(step, fresh)
     end
     if text ~= shownNote then
         shownNote = text
-        noteText:SetText(text)
+        if noteText then noteText:SetText(text) end
         Engine:FireEvent("TRACKER_LAYOUT_CHANGED", "note") -- the tracker may need more room (ConceptATracker.lua)
     end
 end
@@ -985,7 +1031,22 @@ Engine:RegisterNavigationTask("tracker",0.1,function() return frame:IsVisible() 
 Engine:RegisterNavigationTask("trackerWhere",0.5,function() return frame:IsVisible() end,function() UpdateWhere(Engine:GetActiveStep()) end)
 
 -- Bottom Control Bar (Left: Import, Export. Right: Skip, Steps, Pin, Prev, Next, then the resize grip; fits the 380px minimum width)
-local nextBtn = CreateGlassButton(pill, 58, 26, L["Next"])
+-- What the four step buttons do, for a tracker that has its own buttons
+-- (GlassTracker.lua) while these aren't made.
+local function UndoLastSkip()
+    if not Engine:UnskipStep() then
+        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["nothing to bring back. To return to an older skipped step, use the Back button or pick it in the step list."])
+    end
+end
+Engine.TrackerActions = {
+    nextButton = function() Engine:NextStep() end,
+    prevButton = function() Engine:PreviousStep() end,
+    skipButton = function() Engine:SkipStep() end,
+    undoSkipButton = UndoLastSkip,
+}
+
+Part(function()
+nextBtn = CreateGlassButton(pill, 58, 26, L["Next"])
 Engine.RoundGlass(nextBtn, "pill", true)
 nextBtn:SetPoint("RIGHT", pill, "RIGHT", -7, 0)
 configBtn:SetPoint("RIGHT", nextBtn, "LEFT", -5, 0)
@@ -996,13 +1057,13 @@ StylePrimary(nextBtn)
 
 
 
-local prevBtn = CreateGlassButton(frame, 90, 22, L["Back"])
+prevBtn = CreateGlassButton(frame, 90, 22, L["Back"])
 Engine.RoundGlass(prevBtn, "pill", true)
 prevBtn:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 10, 9)
 prevBtn:SetScript("OnClick", function() Engine:PreviousStep() end)
 
 -- 3.6.3: the waypoint is on the quest mark in the pill now; this stays hidden.
-local pinBtn = CreateGlassButton(frame, 38, 20, L["Pin"])
+pinBtn = CreateGlassButton(frame, 38, 20, L["Pin"])
 pinBtn:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 10, 9)
 pinBtn:Hide()
 pinBtn:SetScript("OnClick", function()
@@ -1010,7 +1071,7 @@ pinBtn:SetScript("OnClick", function()
     Engine:SetWaypoint(currentStep, true)
 end)
 
-local drawerFrame = CreateFrame("Frame", "AetherGuideStepDrawer", frame, "BackdropTemplate")
+drawerFrame = CreateFrame("Frame", "AetherGuideStepDrawer", frame, "BackdropTemplate")
 drawerFrame:SetHeight(126)
 drawerFrame:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 0, -3)
 drawerFrame:SetPoint("TOPRIGHT", frame, "BOTTOMRIGHT", 0, -3)
@@ -1018,7 +1079,6 @@ ApplyGlassStyle(drawerFrame, 0.78)
 Engine.RoundGlass(drawerFrame, 10)
 drawerFrame:Hide()
 
-local drawerRows = {}
 for i = 1, 5 do
     local row = CreateFrame("Button", nil, drawerFrame)
     row:SetHeight(22)
@@ -1050,9 +1110,10 @@ for i = 1, 5 do
 
     drawerRows[i] = row
 end
+end)
 
 local function RefreshStepDrawer()
-    if not drawerFrame:IsShown() then return end
+    if not (drawerFrame and drawerFrame:IsShown()) then return end
     local guide = Engine:GetActiveGuide()
     local _, activeIdx = Engine:GetActiveStep()
     if not guide then
@@ -1084,7 +1145,8 @@ local function RefreshStepDrawer()
     end
 end
 
-local stepsToggleBtn = CreateGlassButton(frame, 90, 22, L["Steps"])
+Part(function()
+stepsToggleBtn = CreateGlassButton(frame, 90, 22, L["Steps"])
 Engine.RoundGlass(stepsToggleBtn, "pill", true)
 stepsToggleBtn:SetScript("OnClick", function()
     if drawerFrame:IsShown() then
@@ -1097,23 +1159,20 @@ stepsToggleBtn:SetScript("OnClick", function()
     end
 end)
 
-local skipBtn = CreateGlassButton(frame, 90, 22, L["Skip"])
+skipBtn = CreateGlassButton(frame, 90, 22, L["Skip"])
 Engine.RoundGlass(skipBtn, "pill", true)
 skipBtn:SetPoint("LEFT", prevBtn, "RIGHT", 6, 0)
-local function UndoLastSkip()
-    if not Engine:UnskipStep() then
-        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["nothing to bring back. To return to an older skipped step, use the Back button or pick it in the step list."])
-    end
-end
 
-local undoSkipBtn = CreateGlassButton(frame, 90, 22, L["Undo Skip"])
+undoSkipBtn = CreateGlassButton(frame, 90, 22, L["Undo Skip"])
 Engine.RoundGlass(undoSkipBtn, "pill", true)
 undoSkipBtn:SetPoint("LEFT", skipBtn, "RIGHT", 6, 0)
 undoSkipBtn:SetScript("OnClick", UndoLastSkip)
 stepsToggleBtn:SetPoint("LEFT", undoSkipBtn, "RIGHT", 6, 0)
+end)
 -- The four share the width, leaving room for the resize grip.
 do
     local function SizeButtonRow()
+        if not built then return end
         local parts = Engine.trackerParts
         local report = parts and parts.reportButton
         local extra = report and report:GetWidth() + 4 or 0
@@ -1126,8 +1185,9 @@ do
     end
     Engine.SizeTrackerButtonRow = SizeButtonRow
     frame:HookScript("OnSizeChanged", SizeButtonRow)
-    SizeButtonRow()
+    Part(SizeButtonRow)
 end
+Part(function()
 skipBtn:SetScript("OnClick", function() Engine:SkipStep() end)
 skipBtn:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
@@ -1135,9 +1195,27 @@ skipBtn:SetScript("OnEnter", function(self)
     GameTooltip:Show()
 end)
 skipBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+end)
+
+-- The import, export and inspector windows (made the first time one opens).
+local importDialog, importTitle, importBox, importStatus, confirmImportBtn, cancelImportBtn
+local exportDialog, exportTitle, exportModeBtn, exportScroll, exportBox, exportHint, selectAllBtn, closeExportBtn
+local inspectorDialog, inspectorTitle, inspectorScroll, inspectorBox, inspectStepBtn, runAuditBtn, bugReportBtn, closeInspectorBtn
+local copyShortBtn, copyFullBtn
+local savedImportBtns = {}
+local dialogBuilders, StyleDialogs = {}
+local function DialogPart(fn) dialogBuilders[#dialogBuilders + 1] = fn end
+Dialogs = function()
+    if importDialog then return end
+    for _, fn in ipairs(dialogBuilders) do fn() end
+    -- In the theme, with what features add to it (GLASS_THEME_APPLIED).
+    if Engine.ApplyLiveGlassTheme then Engine.ApplyLiveGlassTheme() elseif StyleDialogs then StyleDialogs() end
+end
+Engine.MakeTrackerDialogs = function() Dialogs() end
 
 -- Import Dialog with Bulk Support & Saved Imports Manager
-local importDialog = CreateFrame("Frame", "AetherGuideImportDialog", UIParent, "BackdropTemplate")
+DialogPart(function()
+importDialog = CreateFrame("Frame", "AetherGuideImportDialog", UIParent, "BackdropTemplate")
 importDialog:SetSize(390, 256)
 importDialog:SetPoint("CENTER")
 importDialog:SetFrameStrata("FULLSCREEN_DIALOG")
@@ -1147,17 +1225,17 @@ importDialog:SetClampedToScreen(true)
 ApplyGlassStyle(importDialog, 0.97)
 importDialog:Hide()
 
-local importTitle = importDialog:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+importTitle = importDialog:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 importTitle:SetPoint("TOPLEFT", 12, -10)
 importTitle:SetText(AetherGuide:ThemeText("|cff66d9ff") .. L["Paste AG1 or AG2 strings (one per line)"] .. "|r")
 
-local importBox = CreateFrame("EditBox", nil, importDialog, "InputBoxTemplate")
+importBox = CreateFrame("EditBox", nil, importDialog, "InputBoxTemplate")
 importBox:SetMultiLine(true)
 importBox:SetSize(360, 42)
 importBox:SetPoint("TOPLEFT", 14, -34)
 importBox:SetAutoFocus(true)
 
-local importStatus = importDialog:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+importStatus = importDialog:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 importStatus:SetPoint("TOPLEFT", 12, -82)
 importStatus:SetPoint("TOPRIGHT", -12, -82)
 importStatus:SetJustifyH("LEFT")
@@ -1168,13 +1246,13 @@ savedListLabel:SetPoint("TOPLEFT", 12, -102)
 savedListLabel:SetText(AetherGuide:ThemeText("|cff66d9ff") .. L["Saved imported routes (click to delete):"] .. "|r")
 end
 
-local savedImportBtns = {}
 for i = 1, 3 do
     local b = CreateGlassButton(importDialog, 360, 20, "")
     b:SetPoint("TOPLEFT", 14, -120 - ((i - 1) * 23))
     b:Hide()
     savedImportBtns[i] = b
 end
+end)
 
 local function RefreshSavedImportsList()
     local imports = Engine:GetSavedImports()
@@ -1200,7 +1278,8 @@ local function RefreshSavedImportsList()
     end
 end
 
-local confirmImportBtn = CreateGlassButton(importDialog, 90, 22, L["Load guide"])
+DialogPart(function()
+confirmImportBtn = CreateGlassButton(importDialog, 90, 22, L["Load guide"])
 confirmImportBtn:SetPoint("BOTTOMRIGHT", -12, 10)
 confirmImportBtn:SetScript("OnClick", function()
     local count, lastGuide, errs = Engine:ImportBulkGuideStrings(importBox:GetText(), true)
@@ -1217,21 +1296,12 @@ confirmImportBtn:SetScript("OnClick", function()
     end
 end)
 
-local cancelImportBtn = CreateGlassButton(importDialog, 74, 22, L["Close"])
+cancelImportBtn = CreateGlassButton(importDialog, 74, 22, L["Close"])
 cancelImportBtn:SetPoint("RIGHT", confirmImportBtn, "LEFT", -6, 0)
 cancelImportBtn:SetScript("OnClick", function() importDialog:Hide() end)
 
-local importBtn = CreateGlassButton(frame, 48, 20, L["Import"])
-importBtn:SetPoint("BOTTOMLEFT", 8, 8)
-importBtn:Hide() -- 3.6.3: /ag import, or the settings
-importBtn:SetScript("OnClick", function()
-    importStatus:SetText("")
-    RefreshSavedImportsList()
-    importDialog:Show()
-end)
-
 -- Export Dialog (Blocks protected = true guides)
-local exportDialog = CreateFrame("Frame", "AetherGuideExportDialog", UIParent, "BackdropTemplate")
+exportDialog = CreateFrame("Frame", "AetherGuideExportDialog", UIParent, "BackdropTemplate")
 exportDialog:SetSize(440, 250)
 exportDialog:SetPoint("CENTER")
 exportDialog:SetFrameStrata("FULLSCREEN_DIALOG")
@@ -1241,18 +1311,18 @@ exportDialog:SetClampedToScreen(true)
 ApplyGlassStyle(exportDialog, 0.97)
 exportDialog:Hide()
 
-local exportTitle = exportDialog:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+exportTitle = exportDialog:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 exportTitle:SetPoint("TOPLEFT", 12, -10)
 exportTitle:SetText(AetherGuide:ThemeText("|cff66d9ff") .. L["Export guide (press Ctrl+C to copy)"] .. "|r")
 
-local exportModeBtn = CreateGlassButton(exportDialog, 118, 20, L["Format: AG2"])
+exportModeBtn = CreateGlassButton(exportDialog, 118, 20, L["Format: AG2"])
 exportModeBtn:SetPoint("TOPRIGHT", -12, -8)
 
-local exportScroll = CreateFrame("ScrollFrame", "AetherGuideExportScroll", exportDialog, "UIPanelScrollFrameTemplate")
+exportScroll = CreateFrame("ScrollFrame", "AetherGuideExportScroll", exportDialog, "UIPanelScrollFrameTemplate")
 exportScroll:SetPoint("TOPLEFT", 12, -36)
 exportScroll:SetPoint("BOTTOMRIGHT", -32, 62)
 
-local exportBox = CreateFrame("EditBox", nil, exportScroll)
+exportBox = CreateFrame("EditBox", nil, exportScroll)
 exportBox:SetMultiLine(true)
 exportBox:SetFontObject(ChatFontNormal)
 exportBox:SetSize(390, 140)
@@ -1263,11 +1333,12 @@ exportBox:SetScript("OnEscapePressed", function(self)
 end)
 exportScroll:SetScrollChild(exportBox)
 
-local exportHint = exportDialog:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+exportHint = exportDialog:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 exportHint:SetPoint("BOTTOMLEFT", 12, 38)
 exportHint:SetPoint("BOTTOMRIGHT", -12, 38)
 exportHint:SetJustifyH("LEFT")
 Engine:Tint(exportHint, "SetTextColor", "exportText", 1)
+end)
 
 local function RefreshExportContent()
     local guide = (Engine.Recorder and Engine.Recorder:IsRecording() and Engine.Recorder:BuildGuideTable())
@@ -1307,38 +1378,33 @@ local function RefreshExportContent()
 end
 
 local function OpenExportForActiveGuide()
+    Dialogs()
     exportDialog:Show()
     RefreshExportContent()
 end
 
+DialogPart(function()
 exportModeBtn:SetScript("OnClick", function()
     exportMode = (exportMode == "STRING") and "LUA" or "STRING"
     RefreshExportContent()
 end)
 
-local selectAllBtn = CreateGlassButton(exportDialog, 84, 22, L["Select all"])
+selectAllBtn = CreateGlassButton(exportDialog, 84, 22, L["Select all"])
 selectAllBtn:SetPoint("BOTTOMLEFT", 12, 10)
 selectAllBtn:SetScript("OnClick", function()
     exportBox:SetFocus()
     exportBox:HighlightText()
 end)
 
-local closeExportBtn = CreateGlassButton(exportDialog, 74, 22, L["Close"])
+closeExportBtn = CreateGlassButton(exportDialog, 74, 22, L["Close"])
 closeExportBtn:SetPoint("BOTTOMRIGHT", -12, 10)
 closeExportBtn:SetScript("OnClick", function()
     exportBox:ClearFocus()
     exportDialog:Hide()
 end)
 
-local exportBtn = CreateGlassButton(frame, 48, 20, L["Export"])
-exportBtn:SetPoint("LEFT", importBtn, "RIGHT", 3, 0)
-exportBtn:Hide() -- 3.6.3: /ag export, or the settings
-exportBtn:SetScript("OnClick", OpenExportForActiveGuide)
--- Features add small buttons beside it (BugButton.lua); they hide with it in compact mode.
-Engine.trackerExportButton = exportBtn
-
 -- Step Inspector & Route Validator Dialog
-local inspectorDialog = CreateFrame("Frame", "AetherGuideInspectorDialog", UIParent, "BackdropTemplate")
+inspectorDialog = CreateFrame("Frame", "AetherGuideInspectorDialog", UIParent, "BackdropTemplate")
 inspectorDialog:SetSize(450, 290)
 inspectorDialog:SetPoint("CENTER")
 inspectorDialog:SetFrameStrata("FULLSCREEN_DIALOG")
@@ -1348,15 +1414,15 @@ inspectorDialog:SetClampedToScreen(true)
 ApplyGlassStyle(inspectorDialog, 0.97)
 inspectorDialog:Hide()
 
-local inspectorTitle = inspectorDialog:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+inspectorTitle = inspectorDialog:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 inspectorTitle:SetPoint("TOPLEFT", 14, -12)
 inspectorTitle:SetText(AetherGuide:ThemeText("|cff66d9ffAetherGuide — ") .. L["Step inspector and route audit"] .. "|r")
 
-local inspectorScroll = CreateFrame("ScrollFrame", "AetherGuideInspectorScroll", inspectorDialog, "UIPanelScrollFrameTemplate")
+inspectorScroll = CreateFrame("ScrollFrame", "AetherGuideInspectorScroll", inspectorDialog, "UIPanelScrollFrameTemplate")
 inspectorScroll:SetPoint("TOPLEFT", 12, -36)
 inspectorScroll:SetPoint("BOTTOMRIGHT", -32, 42)
 
-local inspectorBox = CreateFrame("EditBox", nil, inspectorScroll)
+inspectorBox = CreateFrame("EditBox", nil, inspectorScroll)
 inspectorBox:SetMultiLine(true)
 inspectorBox:SetFontObject(ChatFontNormal)
 inspectorBox:SetSize(400, 210)
@@ -1366,6 +1432,7 @@ inspectorBox:SetScript("OnEscapePressed", function(self)
     inspectorDialog:Hide()
 end)
 inspectorScroll:SetScrollChild(inspectorBox)
+end)
 
 local function RefreshInspectorContent(showAudit)
     inspectorTitle:SetText(AetherGuide:ThemeText("|cff66d9ffAetherGuide — ") .. L["Step inspector and route audit"] .. "|r")
@@ -1405,26 +1472,29 @@ local function RefreshInspectorContent(showAudit)
     inspectorBox:SetCursorPosition(0)
 end
 
-local inspectStepBtn = CreateGlassButton(inspectorDialog, 96, 22, L["Current step"])
+DialogPart(function()
+inspectStepBtn = CreateGlassButton(inspectorDialog, 96, 22, L["Current step"])
 inspectStepBtn:SetPoint("BOTTOMLEFT", 12, 10)
 inspectStepBtn:SetScript("OnClick", function() RefreshInspectorContent(false) end)
 
-local runAuditBtn = CreateGlassButton(inspectorDialog, 104, 22, L["Validate routes"])
+runAuditBtn = CreateGlassButton(inspectorDialog, 104, 22, L["Validate routes"])
 runAuditBtn:SetPoint("LEFT", inspectStepBtn, "RIGHT", 6, 0)
 runAuditBtn:SetScript("OnClick", function() RefreshInspectorContent(true) end)
 
-local bugReportBtn = CreateGlassButton(inspectorDialog, 90, 22, L["Bug report"])
+bugReportBtn = CreateGlassButton(inspectorDialog, 90, 22, L["Bug report"])
 bugReportBtn:SetPoint("LEFT", runAuditBtn, "RIGHT", 6, 0)
 bugReportBtn:SetScript("OnClick", function() if Engine.OpenBugReport then Engine.OpenBugReport() end end)
 
-local closeInspectorBtn = CreateGlassButton(inspectorDialog, 74, 22, L["Close"])
+closeInspectorBtn = CreateGlassButton(inspectorDialog, 74, 22, L["Close"])
 closeInspectorBtn:SetPoint("BOTTOMRIGHT", -12, 10)
 closeInspectorBtn:SetScript("OnClick", function()
     inspectorBox:ClearFocus()
     inspectorDialog:Hide()
 end)
+end)
 
 local function OpenInspectorDialog(auditMode)
+    Dialogs()
     inspectorDialog:Show()
     if Engine.InspectorBugMode then Engine.InspectorBugMode(false) end
     RefreshInspectorContent(auditMode)
@@ -1434,8 +1504,9 @@ end
 -- ready to copy with Ctrl+C. "Copy short" puts only the summary in the box,
 -- selected; "Copy full" the whole report. The inspector's own buttons step
 -- aside while the report shows.
-local bugButtons, inspectorButtons = {}, { inspectStepBtn, runAuditBtn, bugReportBtn }
+local bugButtons, inspectorButtons = {}, {}
 local function BugMode(on)
+    if not inspectorDialog then return end
     for _, b in ipairs(bugButtons) do b:SetShown(on) end
     for _, b in ipairs(inspectorButtons) do b:SetShown(not on) end
 end
@@ -1449,17 +1520,27 @@ local function ShowBugText(which)
     inspectorBox:SetFocus()
     inspectorBox:HighlightText()
 end
-local copyShortBtn = CreateGlassButton(inspectorDialog, 96, 22, L["Copy short"])
+DialogPart(function()
+inspectorButtons[1], inspectorButtons[2], inspectorButtons[3] = inspectStepBtn, runAuditBtn, bugReportBtn
+copyShortBtn = CreateGlassButton(inspectorDialog, 96, 22, L["Copy short"])
 copyShortBtn:SetPoint("BOTTOMLEFT", 12, 10)
 copyShortBtn:SetScript("OnClick", function() ShowBugText("short") end)
-local copyFullBtn = CreateGlassButton(inspectorDialog, 96, 22, L["Copy full"])
+copyFullBtn = CreateGlassButton(inspectorDialog, 96, 22, L["Copy full"])
 copyFullBtn:SetPoint("LEFT", copyShortBtn, "RIGHT", 6, 0)
 copyFullBtn:SetScript("OnClick", function() ShowBugText("full") end)
 bugButtons[1], bugButtons[2] = copyShortBtn, copyFullBtn
 BugMode(false)
 inspectorDialog:HookScript("OnHide", function() BugMode(false) end)
+-- Escape closes AetherGuide's windows like every other WoW window.
+if UISpecialFrames then
+    for _, name in ipairs({ "AetherGuideImportDialog", "AetherGuideExportDialog", "AetherGuideInspectorDialog" }) do
+        table.insert(UISpecialFrames, name)
+    end
+end
+end)
 
 local function OpenBugReport()
+    Dialogs()
     inspectorDialog:Show()
     BugMode(true)
     inspectorTitle:SetText(AetherGuide:ThemeText("|cff66d9ffAetherGuide — ") .. L["Bug report"] .. "|r  " .. L["(Ctrl+C to copy)"])
@@ -1471,6 +1552,7 @@ Engine.InspectorBugMode = BugMode
 function Engine.OpenCopyText(title, text)
     -- Another face for it when one is set (ConceptAExchange.lua); else this window.
     if Engine.TextExchange and Engine.TextExchange("copy", title, text) then return end
+    Dialogs()
     inspectorDialog:Show()
     BugMode(false)
     inspectorTitle:SetText(Engine:ColorText("accent", title) .. "  " .. L["(Ctrl+C to copy)"])
@@ -1478,20 +1560,35 @@ function Engine.OpenCopyText(title, text)
 end
 function Engine.OpenVerificationExport(text)
     if Engine.TextExchange and Engine.TextExchange("copy", L["Quest verification export"], text) then return end
+    Dialogs()
     inspectorDialog:Show()
     BugMode(false)
     inspectorTitle:SetText(Engine:ColorText("accent",L["Quest verification export"]).."  "..L["(Ctrl+C to copy)"])
     inspectorBox:SetText(text); inspectorBox:SetFocus(); inspectorBox:HighlightText()
 end
 
--- Escape closes AetherGuide's windows like every other WoW window.
-if UISpecialFrames then
-    for _, name in ipairs({ "AetherGuideImportDialog", "AetherGuideExportDialog", "AetherGuideInspectorDialog" }) do
-        table.insert(UISpecialFrames, name)
-    end
-end
 -- The inspector, for the dashboard's settings (DashboardSettings.lua).
 Engine.OpenInspector = function(auditMode) OpenInspectorDialog(auditMode) end
+local function OpenImportDialog()
+    Dialogs()
+    importStatus:SetText("")
+    RefreshSavedImportsList()
+    importDialog:Show()
+end
+
+Part(function()
+importBtn = CreateGlassButton(frame, 48, 20, L["Import"])
+importBtn:SetPoint("BOTTOMLEFT", 8, 8)
+importBtn:Hide() -- 3.6.3: /ag import, or the settings
+importBtn:SetScript("OnClick", OpenImportDialog)
+
+exportBtn = CreateGlassButton(frame, 48, 20, L["Export"])
+exportBtn:SetPoint("LEFT", importBtn, "RIGHT", 3, 0)
+exportBtn:Hide() -- 3.6.3: /ag export, or the settings
+exportBtn:SetScript("OnClick", OpenExportForActiveGuide)
+-- Features add small buttons beside it (BugButton.lua); they hide with it in compact mode.
+Engine.trackerExportButton = exportBtn
+end)
 
 -- The glass look (5.0: set from the dashboard's Look settings,
 -- DashboardSettings.lua): the tracker and every glass window drawn again.
@@ -1503,11 +1600,14 @@ local function ApplyLiveGlassTheme()
     Engine:RefreshSharedGlass()
     ApplyGlassStyle(frame, cfg.bgAlpha or 0.66, bc[1], bc[2], bc[3], bc[4])
     AW:ApplyTheme(cfg)
-    progressFill:SetColorTexture(math.min(1, bc[1] * 1.35), math.min(1, bc[2] * 1.35), math.min(1, bc[3] * 1.35), 0.95)
     Engine:RecolorHeaderBands()
+    if StyleDialogs then StyleDialogs(bc) end
+    if not AW.conceptSkin then arrowTex:SetVertexColor(Engine:HexRGB(Engine:EdgeHex())) end
+    chipLook = { bc[1], bc[2], bc[3], (bc[4] or 0.6) * 0.45 }
+    if built then
+    progressFill:SetColorTexture(math.min(1, bc[1] * 1.35), math.min(1, bc[2] * 1.35), math.min(1, bc[3] * 1.35), 0.95)
     Engine:StyleTitle(selectorText, 13)
     StylePrimary(nextBtn, bc)
-    chipLook = { bc[1], bc[2], bc[3], (bc[4] or 0.6) * 0.45 }
     for _, chip in ipairs(chips) do ApplyGlassStyle(chip, 0.6, unpack(chipLook)) end
     ApplyGlassStyle(selectorBtn, 0, bc[1], bc[2], bc[3], 0) -- sits on the header band
     ApplyGlassStyle(menuFrame, 0.90, bc[1], bc[2], bc[3], bc[4])
@@ -1515,17 +1615,21 @@ local function ApplyLiveGlassTheme()
     pill.mark:SetBackdropBorderColor(bc[1], bc[2], bc[3], 1)
     Engine:StyleTitle(pill.title, 14)
     Engine:StyleTitle(pill.mark.glyph, 17)
-    ApplyGlassStyle(importDialog, 0.97, bc[1], bc[2], bc[3], bc[4])
-    ApplyGlassStyle(exportDialog, 0.97, bc[1], bc[2], bc[3], bc[4])
-    ApplyGlassStyle(inspectorDialog, 0.97, bc[1], bc[2], bc[3], bc[4])
     ApplyGlassStyle(drawerFrame, 0.78, bc[1], bc[2], bc[3], bc[4])
-
     topSheen:SetColorTexture(bc[1], bc[2], bc[3], 0.12)
-    if not AW.conceptSkin then arrowTex:SetVertexColor(Engine:HexRGB(Engine:EdgeHex())) end
+    end
     -- Lets features (Accessibility.lua) put their look back on top of the theme.
     Engine:FireEvent("GLASS_THEME_APPLIED")
 end
 Engine.ApplyLiveGlassTheme = function() ApplyLiveGlassTheme() end
+-- The import, export and inspector windows in the theme's colours (once made).
+StyleDialogs = function(bc)
+    if not importDialog then return end
+    bc = bc or GetGlassConfig().borderColor or { 0.45, 0.82, 1.0, 0.60 }
+    ApplyGlassStyle(importDialog, 0.97, bc[1], bc[2], bc[3], bc[4])
+    ApplyGlassStyle(exportDialog, 0.97, bc[1], bc[2], bc[3], bc[4])
+    ApplyGlassStyle(inspectorDialog, 0.97, bc[1], bc[2], bc[3], bc[4])
+end
 
 -- Public theme-sync API for Fantasy Glass UI
 function Engine:SyncExternalGlassTheme(opts)
@@ -1619,16 +1723,18 @@ end
 
 -- Shared with feature files (Accessibility.lua, Keybinds.lua, Search.lua).
 Engine.ToggleTracker = function() ToggleTracker() end
-Engine.trackerParts = {
-    frame = frame, navBox = navBox, arrow = arrowTex, distText = distText,
-    actionText = actionText, noteText = noteText, objectiveText = objectiveText,
-    utilityText = utilityText, selectorText = selectorText,
-    drawer = drawerFrame, drawerRows = drawerRows,
-    selector = selectorBtn, menu = menuFrame, menuRows = menuRows,
-    prevButton = prevBtn, skipButton = skipBtn, undoSkipButton = undoSkipBtn, stepsButton = stepsToggleBtn,
-    progressFill = progressFill, progressBg = progressBg, nextButton = nextBtn,
-    timeText = Engine.trackerTimeText, countText = Engine.trackerCount,
-}
+-- The rest of the parts join these when the classic tracker is made.
+Engine.trackerParts = { frame = frame, navBox = navBox, arrow = arrowTex, distText = distText }
+Part(function()
+    local p = Engine.trackerParts
+    p.actionText, p.noteText, p.objectiveText = actionText, noteText, objectiveText
+    p.utilityText, p.selectorText = utilityText, selectorText
+    p.drawer, p.drawerRows = drawerFrame, drawerRows
+    p.selector, p.menu, p.menuRows = selectorBtn, menuFrame, menuRows
+    p.prevButton, p.skipButton, p.undoSkipButton, p.stepsButton = prevBtn, skipBtn, undoSkipBtn, stepsToggleBtn
+    p.progressFill, p.progressBg, p.nextButton = progressFill, progressBg, nextBtn
+    p.timeText, p.countText = Engine.trackerTimeText, Engine.trackerCount
+end)
 
 -- Minimap Button & Add-On Compartment
 local minimapBtn = CreateFrame("Button", "AetherGuideMinimapButton", Minimap)
@@ -1685,9 +1791,7 @@ end)
 
 Engine.OpenImport = function()
     if Engine.TextExchange and Engine.TextExchange("import") then return end
-    importStatus:SetText("")
-    RefreshSavedImportsList()
-    importDialog:Show()
+    OpenImportDialog()
 end
 Engine.OpenSettings = function() OpenSettingsDialog() end
 -- One part at a time, for /ag reset <part> (Windows.lua).
@@ -1840,6 +1944,7 @@ end
 -- The pill: the step's title, its kind under it, and the quest mark.
 local MARKS = { ACCEPT = "!", TURNIN = "?", HANDIN = "?", DONE = "*" }
 function Engine.SetTrackerStep(title, kind, action)
+    if not built then return end -- drawn when the parts are made
     Engine.TrackerPill.title:SetText(title or "")
     actionText.aetherKind = kind or ""
     actionText:SetText(actionText.aetherKind)
@@ -1847,15 +1952,19 @@ function Engine.SetTrackerStep(title, kind, action)
 end
 
 local function RefreshUI(guide, step, idx)
+    -- The classic tracker in use and not made yet: made now (it draws this).
+    if not built and BuildClassicTracker and not GlassTrackerOwns() then return BuildClassicTracker() end
     if not guide then
-        selectorText:SetText(L["Select a Guide..."])
-        Engine.SetTrackerStep(L["Select a Guide..."], L["No active guide selected."], nil)
-        Engine.trackerCount:SetText("")
         baseNote, shownNote = "", nil
-        noteText:SetText("")
+        if built then
+            selectorText:SetText(L["Select a Guide..."])
+            Engine.SetTrackerStep(L["Select a Guide..."], L["No active guide selected."], nil)
+            Engine.trackerCount:SetText("")
+            noteText:SetText("")
+            utilityBadge:Hide()
+            progressFill:SetWidth(1)
+        end
         SendNotes(nil, "", nil)
-        utilityBadge:Hide()
-        progressFill:SetWidth(1)
         UpdateNavigationIndicator()
         UpdateObjectiveProgress()
         RefreshStepDrawer()
@@ -1864,19 +1973,23 @@ local function RefreshUI(guide, step, idx)
         return
     end
 
-    local done, total = Engine:GetApplicableProgress(guide)
-    selectorText:SetText((Engine.GuideHeaderTitle and Engine:GuideHeaderTitle(guide, AetherGuideCharDB and AetherGuideCharDB.stepIndex)) or guide.title or "")
-    Engine.trackerCount:SetText(L["%d of %d"]:format(done, total))
-    local pct = total > 0 and math.floor(done / total * 100 + 0.5) or 0
-    local barMax = math.max(1, (progressBg:GetWidth() or 260))
-    progressFill:SetWidth(math.max(1, barMax * (pct / 100)))
+    if built then
+        local done, total = Engine:GetApplicableProgress(guide)
+        selectorText:SetText((Engine.GuideHeaderTitle and Engine:GuideHeaderTitle(guide, AetherGuideCharDB and AetherGuideCharDB.stepIndex)) or guide.title or "")
+        Engine.trackerCount:SetText(L["%d of %d"]:format(done, total))
+        local pct = total > 0 and math.floor(done / total * 100 + 0.5) or 0
+        local barMax = math.max(1, (progressBg:GetWidth() or 260))
+        progressFill:SetWidth(math.max(1, barMax * (pct / 100)))
+    end
 
     if not step then
         Engine.SetTrackerStep(L["Route complete"], guide.title or "", "DONE")
         baseNote, shownNote = L["All steps in this guide module are finished."], nil
-        noteText:SetText(baseNote)
+        if built then
+            noteText:SetText(baseNote)
+            utilityBadge:Hide()
+        end
         SendNotes(nil, baseNote, nil)
-        utilityBadge:Hide()
         UpdateNavigationIndicator()
         UpdateObjectiveProgress()
         RefreshStepDrawer()
@@ -1892,12 +2005,14 @@ local function RefreshUI(guide, step, idx)
     shownNote = nil
     UpdateWhere(step, true)
 
-    local util = Engine:GetStepUtilityInfo(step)
-    if util and not (AetherGuideDB and AetherGuideDB.compact) then
-        utilityText:SetText((AetherGuide:ThemeText("|cffffd966[!] %s|r")):format(util.label))
-        utilityBadge:Show()
-    else
-        utilityBadge:Hide()
+    if built then
+        local util = Engine:GetStepUtilityInfo(step)
+        if util and not (AetherGuideDB and AetherGuideDB.compact) then
+            utilityText:SetText((AetherGuide:ThemeText("|cffffd966[!] %s|r")):format(util.label))
+            utilityBadge:Show()
+        else
+            utilityBadge:Hide()
+        end
     end
 
     UpdateNavigationIndicator()
@@ -1931,7 +2046,8 @@ local function SetSizeLimits(compact)
     end
 end
 
-local resizeGrip = CreateFrame("Button", nil, frame)
+Part(function()
+resizeGrip = CreateFrame("Button", nil, frame)
 resizeGrip:SetSize(14, 14)
 resizeGrip:SetPoint("BOTTOMRIGHT", -4, 4)
 resizeGrip:SetFrameLevel(frame:GetFrameLevel() + 10)
@@ -1964,11 +2080,12 @@ resizeGrip:SetScript("OnEnter", function(self)
     GameTooltip:Show()
 end)
 resizeGrip:SetScript("OnLeave", function() GameTooltip:Hide() end)
+end)
 
 -- Keep the progress bar's fill in proportion while the width changes.
 frame:HookScript("OnSizeChanged", function()
     local guide = Engine:GetActiveGuide()
-    if not guide then return end
+    if not (guide and built) then return end
     local pct = Engine:GetGuideProgressPercent(guide)
     local barMax = math.max(1, (progressBg:GetWidth() or 260))
     progressFill:SetWidth(math.max(1, barMax * (pct / 100)))
@@ -1978,9 +2095,10 @@ end)
 -- the gear and Next. The full tracker adds the rounded card under it; compact
 -- mode is the pill alone. Point at the pill in compact mode to see the note.
 local function LayoutMode(compact)
-    local cardParts = { selectorBtn, progressBg, progressFill, Engine.trackerCount, resizeGrip }
     Engine.ShowRoundGlass(frame, not compact)
     frame:EnableMouse(not compact)
+    if not built then return end
+    local cardParts = { selectorBtn, progressBg, progressFill, Engine.trackerCount, resizeGrip }
     for _, part in ipairs(cardParts) do
         if compact then part:Hide() else part:Show() end
     end
@@ -1988,6 +2106,7 @@ local function LayoutMode(compact)
 end
 
 -- Compact mode: the note and objectives in a tooltip when you point at the pill.
+Part(function()
 pill:SetScript("OnEnter", function(self)
     if not (AetherGuideDB and AetherGuideDB.compact) then return end
     local step = Engine:GetActiveStep()
@@ -2003,10 +2122,20 @@ pill:SetScript("OnEnter", function(self)
     GameTooltip:Show()
 end)
 pill:SetScript("OnLeave", function() GameTooltip:Hide() end)
+end)
 
 ApplyCompactMode = function()
     local isCompact = AetherGuideDB and AetherGuideDB.compact
+    if not built and BuildClassicTracker and not GlassTrackerOwns() then return BuildClassicTracker() end
     LayoutMode(isCompact)
+    if not built then
+        -- Only the frame: its size and limits, as the full tracker would set them.
+        SetSizeLimits(isCompact)
+        if isCompact then frame:SetSize((SavedSize()), COMPACT_HEIGHT) else frame:SetSize(SavedSize()) end
+        UpdateObjectiveProgress()
+        Engine:FireEvent("TRACKER_LAYOUT_CHANGED", "compact")
+        return
+    end
     if isCompact then
         compactBtn.icon:SetTexture(Engine.Icons.Path("expand"))
         SetSizeLimits(true)
@@ -2049,6 +2178,7 @@ end
 
 Engine.ApplyCompactMode = function() ApplyCompactMode() end -- for tests and features
 
+Part(function()
 compactBtn:SetScript("OnClick", function()
     if AetherGuideDB then AetherGuideDB.compact = not AetherGuideDB.compact end
     ApplyCompactMode()
@@ -2059,6 +2189,7 @@ compactBtn:SetScript("OnEnter", function(self)
     GameTooltip:Show()
 end)
 compactBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+end)
 
 local function RestorePosition()
     ApplyLiveGlassTheme()
@@ -2081,7 +2212,9 @@ local function RestorePosition()
 end
 
 -- Zone Auto-Suggestion Banner
-local zoneBanner = CreateFrame("Frame", "AetherGuideZoneBanner", frame, "BackdropTemplate")
+local pendingSuggestedGuide = nil
+Part(function()
+zoneBanner = CreateFrame("Frame", "AetherGuideZoneBanner", frame, "BackdropTemplate")
 zoneBanner:SetHeight(28)
 zoneBanner:SetPoint("BOTTOMLEFT", pill, "TOPLEFT", 0, 4) -- above the pill (3.6.3)
 zoneBanner:SetPoint("BOTTOMRIGHT", pill, "TOPRIGHT", 0, 4)
@@ -2089,13 +2222,12 @@ ApplyGlassStyle(zoneBanner, 0.88)
 Engine.RoundGlass(zoneBanner, 10)
 zoneBanner:Hide()
 
-local zoneBannerText = zoneBanner:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+zoneBannerText = zoneBanner:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 zoneBannerText:SetPoint("LEFT", 8, 0)
 zoneBannerText:SetPoint("RIGHT", -96, 0)
 zoneBannerText:SetJustifyH("LEFT")
 zoneBannerText:SetWordWrap(false)
 
-local pendingSuggestedGuide = nil
 local zoneLoadBtn = CreateGlassButton(zoneBanner, 48, 20, L["Switch"])
 zoneLoadBtn:SetPoint("RIGHT", -44, 0)
 zoneLoadBtn:SetScript("OnClick", function()
@@ -2113,8 +2245,12 @@ zoneDismissBtn:SetScript("OnClick", function()
     zoneBanner:Hide()
 end)
 
+end)
+
 Engine:RegisterCallback("ZONE_GUIDE_SUGGESTED", function(guide)
     pendingSuggestedGuide = guide
+    -- The banner sits on the classic tracker: nothing to show without it.
+    if not zoneBanner then return end
     zoneBannerText:SetText((AetherGuide:ThemeText("|cff66d9ff%s|r %s")):format(L["Zone route:"], guide.title))
     zoneBanner:Show()
 end)
@@ -2128,9 +2264,7 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
 
     if lower == "import" then
         if Engine.TextExchange and Engine.TextExchange("import") then return end
-        importStatus:SetText("")
-        RefreshSavedImportsList()
-        importDialog:Show()
+        OpenImportDialog()
     elseif lower == "export" then
         if Engine.TextExchange and Engine.TextExchange("export") then return end
         OpenExportForActiveGuide()
@@ -2176,6 +2310,7 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         UndoLastSkip()
     elseif lower == "discord" then
         -- WoW can't open links, so show it selected, ready to copy.
+        Dialogs()
         inspectorDialog:Show()
         inspectorTitle:SetText(AetherGuide:ThemeText("|cff66d9ff") .. L["AetherGuide on Discord"] .. "|r  " .. L["(Ctrl+C to copy)"])
         inspectorBox:SetText(Engine.DISCORD or "")
@@ -2237,6 +2372,34 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
     end
 end
 
+-- Make the classic tracker's parts (once), draw them for the step you're
+-- on, and tell the features that add to them (CLASSIC_TRACKER_BUILT).
+BuildClassicTracker = function()
+    if built or building then return end
+    building = true
+    built = true
+    for _, fn in ipairs(builders) do fn() end
+    building = false
+    ApplyLiveGlassTheme()
+    ApplyCompactMode()
+    local step, idx, guide = Engine:GetActiveStep()
+    RefreshUI(guide, step, idx)
+    -- Concept A's hooks on the step list and the guide button (its files run theirs at ENGINE_READY).
+    local C = Engine.ConceptA
+    if C then
+        if C.HookTracker then pcall(C.HookTracker, C) end
+        if C.HookGuideSelector then pcall(C.HookGuideSelector, C) end
+    end
+    Engine:FireEvent("CLASSIC_TRACKER_BUILT")
+end
+Engine.BuildClassicTracker = function() BuildClassicTracker() end
+function Engine:ClassicTrackerBuilt() return built end
+-- fn() now if the classic tracker's parts are made, else once they are.
+function Engine:OnClassicTracker(fn)
+    if built and not building then return fn() end
+    self:RegisterCallback("CLASSIC_TRACKER_BUILT", fn)
+end
+
 Engine:RegisterCallback("ENGINE_READY", function()
     if Engine.FantasyGlassBeforePosition then pcall(Engine.FantasyGlassBeforePosition) end
     RestorePosition()
@@ -2246,7 +2409,7 @@ end)
 
 local menuRefreshPending=false
 local function QueueMenuRefresh()
-    if not menuFrame:IsShown() or menuRefreshPending then return end
+    if not (menuFrame and menuFrame:IsShown()) or menuRefreshPending then return end
     if C_Timer and C_Timer.After then
         menuRefreshPending=true
         C_Timer.After(0.1,function() menuRefreshPending=false; if menuFrame:IsShown() then RebuildGuideMenu() end end)

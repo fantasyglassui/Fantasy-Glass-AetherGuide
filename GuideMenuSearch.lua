@@ -101,3 +101,5 @@ function GM:Create()
 end
 
 GM:Create()
+-- The classic tracker (and its guide menu) is made the first time it is used (UI.lua, 10.0).
+Engine:RegisterCallback("CLASSIC_TRACKER_BUILT", function() GM:Create() end)

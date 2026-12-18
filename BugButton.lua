@@ -53,3 +53,5 @@ function Bug:Create()
 end
 
 Bug:Create()
+-- The classic tracker is made the first time it is used (UI.lua, 10.0).
+if Engine.RegisterCallback then Engine:RegisterCallback("CLASSIC_TRACKER_BUILT", function() Bug:Create() end) end

@@ -6,6 +6,8 @@ dofile("tests/harness.lua")
 local UI = dofile("tests/uistub.lua")
 UI.installFull()
 local Engine = UI.loadAddon(UI.tocFiles())
+-- 10.0 (10-701): the classic tracker is made the first time it is used; these tests use it.
+Engine.BuildClassicTracker()
 
 local passed, failed = 0, 0
 local function test(name, fn)

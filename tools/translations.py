@@ -12,6 +12,7 @@ language is reviewed and how much is still machine-written.
     python3 tools/translations.py status [--json]        # reviewed share and review state per language
     python3 tools/translations.py check [deDE ...]       # translations whose %s or |c codes differ from English
     python3 tools/translations.py counts                 # rewrite TranslationCounts.lua
+    python3 tools/translations.py review [deDE frFR ruRU] # translations/review/<locale>.csv for a native speaker
 
 The sheet's columns: key, english, translation, status, note.
   key          a short id for the English text; don't change it
@@ -24,6 +25,15 @@ The sheet's columns: key, english, translation, status, note.
   note         anything for the next reviewer; kept in reviewed.json
 
 A line break inside a text is written as \\n in the sheet.
+
+Review files (10.0, 10-704; docs/TRANSLATION-REVIEW.md) are the same sheet
+with three more columns a reviewer reads but doesn't change, and sorted by
+how much players see a string (Modern Glass pages and the tracker first):
+  where        the first files and lines that show it
+  limit        about how many characters fit where it shows (blank: it wraps)
+  visibility   1 Glass pages and tracker, 2 settings and commands,
+               3 the rest of the add-on, 4 not found in the code (data)
+They import like any sheet: python3 tools/translations.py import translations/review/deDE.csv
 
 Rows are refused (and nothing in them is written) when the translation's
 %s %d %.0f %% placeholders or its |c colour, |r, |T picture and |H link codes
@@ -204,6 +214,110 @@ def export(code):
     return path
 
 
+# --- review files (10-704) ------------------------------------------------------------
+
+REVIEW = SHEETS / "review"
+REVIEW_COLUMNS = COLUMNS + ["where", "limit", "visibility"]
+# Files whose text players see most: the Modern Glass pages (drawn by the
+# Concept A code) and the trackers.
+VISIBLE = re.compile(r"^(Glass|ConceptA|UI\.lua$|Tracker|Arrow|ZoneShop\.lua$|Welcome\.lua$|StepTips\.lua$)")
+LIT = r'"((?:[^"\\]|\\.)*)"'
+USE_L = re.compile(r'\bL\[' + LIT + r'\]')
+USE_SETTING = re.compile(r'\b(?:label|tooltip|help)\s*=\s*' + LIT)
+
+
+def toc_sources():
+    """The engine's Lua files, in TOC order (language files left out)."""
+    out = []
+    for line in (ROOT / "AetherGuide.toc").read_text(encoding="utf-8").splitlines():
+        line = line.split("[", 1)[0].strip().replace("\\", "/")
+        if line and not line.startswith("#") and line.endswith(".lua") and not line.startswith("Locales"):
+            out.append(line)
+    return out
+
+
+def usages():
+    """{english: [(file, line, rank)]}: where each string is used, and how visible that place is."""
+    out = {}
+    for rel in toc_sources():
+        p = ROOT / rel
+        if not p.exists() or rel.startswith("Modules/"):
+            continue
+        visible = bool(VISIBLE.match(rel))
+        for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+            for lit in USE_L.findall(line):
+                out.setdefault(unquote('"' + lit + '"'), []).append((rel, n, 1 if visible else 3))
+            for lit in USE_SETTING.findall(line):
+                out.setdefault(unquote('"' + lit + '"'), []).append((rel, n, 1 if visible else 2))
+            if "RegisterSlash" in line:
+                for lit in USE_L.findall(line):
+                    out.setdefault(unquote('"' + lit + '"'), []).append((rel, n, 2))
+    return out
+
+
+def limits():
+    """{english: characters}: about how many fit where a label has a fixed room."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("locale_lengths", ROOT / "tools" / "locale_lengths.py")
+    ll = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ll)
+    out = {}
+    for p in sorted(ROOT.glob("*.lua")):
+        text = p.read_text(encoding="utf-8")
+        for w, k in ll.BUTTON.findall(text):
+            n = int((int(w) - 8) * ll.SHRINK / ll.PX)
+            en = unquote('"' + k + '"')
+            out[en] = min(out.get(en, n), n)
+    for en in ll.rail_labels():
+        n = int(ll.RAIL_ROOM * ll.RAIL_SHRINK / ll.RAIL_PX)
+        out[en] = min(out.get(en, n), n)
+    return out, ll
+
+
+def review_rows(code, keys=None, tr=None, rev=None, uses=None, lim=None):
+    """The review file's rows for a language, most visible first."""
+    keys = keys if keys is not None else english()
+    tr = tr if tr is not None else read_locale(code)
+    rev = rev if rev is not None else load_reviewed().get(code, {})
+    uses = uses if uses is not None else usages()
+    if lim is None:
+        lim, ll = limits()
+    else:
+        ll = None
+    rows = []
+    for i, en in enumerate(keys):
+        t = tr.get(en)
+        t = t if isinstance(t, str) else ""
+        status = "missing" if t == "" else ("reviewed" if is_reviewed(rev, en, t) else "machine")
+        note = rev.get(en, {}).get("note", "") if isinstance(rev.get(en), dict) else ""
+        u = uses.get(en, [])
+        rank = min((r for _, _, r in u), default=4)
+        seen, where = set(), []
+        for f, n, r in sorted(u, key=lambda x: (x[2], x[0], x[1])):
+            if f not in seen and len(where) < 3:
+                seen.add(f)
+                where.append(f"{f}:{n}")
+        limit = lim.get(en)
+        if limit is None and ll is not None and 0 < len(en) <= ll.SHORT:
+            # A short label: much longer than this may spill out of its place (tools/locale_lengths.py).
+            limit = int(max(ll.RATIO * len(en), len(en) + ll.SLACK))
+        rows.append((rank, i, [key_of(en), to_cell(en), to_cell(t), status, note, " ".join(where),
+                               "" if limit is None else str(limit), str(rank)]))
+    rows.sort(key=lambda r: (r[0], r[1]))
+    return [r[2] for r in rows]
+
+
+def export_review(code):
+    REVIEW.mkdir(parents=True, exist_ok=True)
+    path = REVIEW / f"{code}.csv"
+    with open(path, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(REVIEW_COLUMNS)
+        for row in review_rows(code):
+            w.writerow(row)
+    return path
+
+
 # --- import ------------------------------------------------------------------------
 
 def read_sheet(path):
@@ -380,6 +494,8 @@ def main():
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("check")
     p.add_argument("locales", nargs="*")
+    p = sub.add_parser("review")
+    p.add_argument("locales", nargs="*")
     p = sub.add_parser("counts")
     p.add_argument("--check", action="store_true")
     a = ap.parse_args()
@@ -389,6 +505,11 @@ def main():
             if code not in LANGS:
                 raise SystemExit(f"{code} isn't one of {', '.join(LANGS)}.")
             print(f"Wrote {export(code).relative_to(ROOT)}")
+    elif a.cmd == "review":
+        for code in a.locales or ["deDE", "frFR", "ruRU"]:
+            if code not in LANGS:
+                raise SystemExit(f"{code} isn't one of {', '.join(LANGS)}.")
+            print(f"Wrote {export_review(code).relative_to(ROOT)}")
     elif a.cmd == "import":
         sys.exit(do_import(a.sheet, code_from(a.sheet, a.locale), a.dry_run))
     elif a.cmd == "status":

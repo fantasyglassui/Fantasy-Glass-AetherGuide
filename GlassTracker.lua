@@ -26,7 +26,13 @@ local Queue
 
 local function Click(part)
     local button = E.trackerParts[part]
-    if button and button:IsEnabled() then button:Click() end
+    if button then
+        if button:IsEnabled() then button:Click() end
+        return
+    end
+    -- The classic tracker isn't made while this one is used (UI.lua, 10.0): the same action.
+    local act = E.TrackerActions and E.TrackerActions[part]
+    if act then act() end
 end
 
 local function Travel()
@@ -415,6 +421,32 @@ function C.GlassTrackerMeasures()
     return m
 end
 C.glassTrackerTop, C.glassTrackerFoot = C.GLASS_TRACKER_TOP, C.GLASS_TRACKER_FOOT
+
+-- How wide a button must be for its label at full size (the text and its insets).
+function C.LabelNeed(label)
+    if not (label and label.GetStringWidth) then return 0 end
+    if label.SetWidth then label:SetWidth(0) end
+    local w = label:GetStringWidth()
+    w = w and tonumber(w) or 0
+    return math.ceil(w + 24) -- G.Button keeps 22 beside its label
+end
+
+-- The footer's widths (10-705): each button at least as wide as its label
+-- needs, Next the rest; when they can't all fit, the room is shared by what
+-- each needs (the label then shrinks a little, Theme.lua FitLabel). Pure.
+function C.FooterWidths(base, need, room)
+    local n = #base
+    local out, used = {}, 0
+    for i = 1, n - 1 do out[i] = math.max(base[i], need[i] or 0); used = used + out[i] end
+    out[n] = room - used
+    if out[n] >= (need[n] or 0) then return out end
+    local total = 0
+    for i = 1, n do total = total + math.max(base[i], need[i] or 0) end
+    used = 0
+    for i = 1, n - 1 do out[i] = math.floor(room * math.max(base[i], need[i] or 0) / total); used = used + out[i] end
+    out[n] = room - used
+    return out
+end
 local laidOut
 function C:GlassTrackerLayout(force)
     if not tracker then return end
@@ -425,6 +457,9 @@ function C:GlassTrackerLayout(force)
     C.glassTrackerTop, C.glassTrackerFoot, C.glassTrackerMeasures = m.top, m.foot, m
     tracker:SetWidth(m.width)
     local settings = tracker.settings
+    -- 10.0 (10-705): longer words (German, Russian) get the room they need.
+    G.SetFont(settings.label, 11, "bold")
+    m.settingsW = math.max(m.settingsW, math.min(140, C.LabelNeed(settings.label)))
     settings:ClearAllPoints()
     settings:SetSize(m.settingsW, m.settingsH)
     settings:SetPoint("TOPRIGHT", -10, -math.floor((m.top - m.settingsH) / 2))
@@ -449,6 +484,12 @@ function C:GlassTrackerLayout(force)
     scroll:ClearAllPoints()
     scroll:SetPoint("TOPLEFT", m.pad, -m.top)
     scroll:SetPoint("BOTTOMRIGHT", -m.pad, m.foot)
+    local need = {}
+    for i, b in ipairs(C.glassTrackerButtons or {}) do
+        G.SetFont(b.button.label, 12, "bold")
+        need[i] = C.LabelNeed(b.button.label)
+    end
+    if #need == #m.widths then m.widths = C.FooterWidths(m.widths, need, m.width - m.pad * 2 - m.gap * (#need - 1)) end
     local x = m.pad
     for i, b in ipairs(C.glassTrackerButtons or {}) do
         local button = b.button

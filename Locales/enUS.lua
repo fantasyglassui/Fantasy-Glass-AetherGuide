@@ -15053,4 +15053,9 @@ AetherGuide:RegisterLocale("enUS", {
     ["Counted: %s at the flight master (a fixed allowance), %s in the air and %s on foot at the end."] = true,
     ["Counted: %s at the flight master (a fixed allowance)."] = true,
     ["Advanced"] = true,
+-- 10.0 (10-706): the step read aloud as one plain line
+    ["NPC: %s"] = true,
+    ["In %s at %s"] = true,
+    ["At %s"] = true,
+    ["Read the step aloud"] = true,
 })

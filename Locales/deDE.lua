@@ -14769,6 +14769,7 @@ AetherGuide:RegisterLocale("deDE", {
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "Händler und Lehrer, die du nennst, auf der Karte (/ag map mining trainer, /ag map clear)",
 })
 
+<<<<<<< HEAD
 -- 10.0 group play (GroupPlay.lua)
 AetherGuide:RegisterLocale("deDE", {
     ["Share my zone shopping list with my group"] = "Meine Zonen-Einkaufsliste mit meiner Gruppe teilen",
@@ -14899,4 +14900,12 @@ AetherGuide:RegisterLocale("deDE", {
     ["Counted: %s at the flight master (a fixed allowance), %s in the air and %s on foot at the end."] = "Eingerechnet: %s beim Flugmeister (fester Zuschlag), %s in der Luft und %s zu Fuß am Ende.",
     ["Counted: %s at the flight master (a fixed allowance)."] = "Eingerechnet: %s beim Flugmeister (fester Zuschlag).",
     ["Advanced"] = "Erweitert",
+=======
+-- 10.0 (10-706): the step read aloud as one plain line
+AetherGuide:RegisterLocale("deDE", {
+    ["NPC: %s"] = "NPC: %s",
+    ["In %s at %s"] = "In %s bei %s",
+    ["At %s"] = "Bei %s",
+    ["Read the step aloud"] = "Schritt vorlesen",
+>>>>>>> agent10/t7perf
 })

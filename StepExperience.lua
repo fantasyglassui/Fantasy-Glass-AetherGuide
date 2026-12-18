@@ -706,6 +706,8 @@ function SX:HookTracker()
 end
 SX:HookTracker()
 E:RegisterCallback("ENGINE_READY", function() SX:HookTracker() end)
+-- The classic tracker is made the first time it is used (UI.lua, 10.0).
+E:RegisterCallback("CLASSIC_TRACKER_BUILT", function() SX:HookTracker() end)
 
 ---------------------------------------------------------------------------
 -- /ag explain
