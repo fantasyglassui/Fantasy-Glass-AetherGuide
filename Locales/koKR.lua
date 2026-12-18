@@ -15061,7 +15061,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["%d more marks show as you zoom in."] = "확대하면 표시 %d개가 더 나타납니다.",
     ["Arrow size"] = "화살표 크기",
     ["Small, normal or large: the arrow and its distance, above the tracker or in their own window."] = "작게, 보통, 크게: 추적기 위나 별도 창에 있는 화살표와 거리.",
-    ["No map picture for this zone: the marks show where, not the ground."] = "이 지역의 지도 그림이 없습니다. 표시는 위치만 보여 주고 지형은 보여 주지 않습니다.",
     ["Counted: %s at the flight master (a fixed allowance), %s in the air and %s on foot at the end."] = "포함됨: 비행 조련사에서 %s(고정 여유 시간), 비행 %s, 마지막 도보 %s.",
     ["Counted: %s at the flight master (a fixed allowance)."] = "포함됨: 비행 조련사에서 %s(고정 여유 시간).",
 })

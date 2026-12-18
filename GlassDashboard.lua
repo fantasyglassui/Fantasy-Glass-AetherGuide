@@ -530,9 +530,26 @@ local function CardAt(slot, data, x, y, width, style)
             map.glassArea = true
         end
         local height = style == "route" and math.max(G.Grow(110), (data.minHeight or 0) - at - buttonsH - pad - 18) or G.Grow(150)
+        -- No zone art: a one-line note under the map, taken out of its height
+        -- (never over the pins).
+        local noteH = data.map.note and (G.Grow(11) + 6) or 0
+        height = math.max(G.Grow(80), height - noteH)
         G.Place(map, frame, pad, at, inner, height)
         C:DrawRoute(map, data.map, inner, height)
         if map.label then map.label:Hide() end
+        -- No zone art: the note on one line under the map.
+        if data.map.note then
+            map.glassNote = map.glassNote or G.Text(frame, 11, "muted")
+            map.glassNote:ClearAllPoints()
+            map.glassNote:SetPoint("TOPLEFT", map, "BOTTOMLEFT", 0, -4)
+            map.glassNote:SetPoint("TOPRIGHT", map, "BOTTOMRIGHT", 0, -4)
+            map.glassNote:SetJustifyH("LEFT")
+            map.glassNote:SetWordWrap(false)
+            map.glassNote:SetText(data.map.note)
+            map.glassNote:Show()
+        elseif map.glassNote then
+            map.glassNote:Hide()
+        end
         -- Its tags ("You", "Destination") as small dark pills over the map.
         for _, key in ipairs({ "destTag", "youTag" }) do
             local tag = map[key]
@@ -677,6 +694,12 @@ local function Draw(self)
     local searchW = math.max(160, math.min(G.Grow(300), room, width - 470 + math.max(0, G.Grow(300) - 300)))
     search:ClearAllPoints()
     search:SetHeight(searchH)
+    -- Large text: a short hint ("Search") keeps the box on the header row
+    -- when the long one wouldn't fit beside the tabs, "?" and ×.
+    if G.TextScale() > 1 and searchW < need then
+        hint:SetText(L["Search"])
+        need = math.floor((tonumber(hint.GetUnboundedStringWidth and hint:GetUnboundedStringWidth() or hint:GetStringWidth()) or 0) + 24)
+    end
     if G.TextScale() <= 1 or searchW >= need then
         search:SetPoint("TOPRIGHT", -(14 + closeW + helpW + 8), -(13 + math.floor((tabH - searchH) / 2)))
         search:SetWidth(searchW)

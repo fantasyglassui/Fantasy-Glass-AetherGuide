@@ -1725,8 +1725,10 @@ function C:GlassToday(g, i, step)
     local routeLines = {}
     if #route.points == 0 then routeLines[1] = L["This step has no map location."]
     elseif not self:Contrast() and not C.MapArt(route.mapID, C.MAX_TILES) then
-        -- 10.0: no zone art from the game for this map: say so, the marks still show.
-        routeLines[1] = L["No map picture for this zone: the marks show where, not the ground."]
+        -- 10.0: no zone art from the game for this map: say so in one line
+        -- under the map (GlassDashboard draws route.note there, out of the
+        -- map's height), the marks still show.
+        route.note = L["No map art"]
     end
     local arrival, direction = self:TravelContext(step)
     if direction then routeLines[#routeLines + 1] = direction end

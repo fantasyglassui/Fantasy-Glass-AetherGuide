@@ -15061,7 +15061,6 @@ AetherGuide:RegisterLocale("esES", {
     ["%d more marks show as you zoom in."] = "Al acercar el zoom aparecen %d marcas más.",
     ["Arrow size"] = "Tamaño de la flecha",
     ["Small, normal or large: the arrow and its distance, above the tracker or in their own window."] = "Pequeña, normal o grande: la flecha y su distancia, sobre el seguimiento o en su propia ventana.",
-    ["No map picture for this zone: the marks show where, not the ground."] = "No hay imagen del mapa de esta zona: las marcas muestran dónde, no el terreno.",
     ["Counted: %s at the flight master (a fixed allowance), %s in the air and %s on foot at the end."] = "Contado: %s con el maestro de vuelo (margen fijo), %s en el aire y %s a pie al final.",
     ["Counted: %s at the flight master (a fixed allowance)."] = "Contado: %s con el maestro de vuelo (margen fijo).",
 })

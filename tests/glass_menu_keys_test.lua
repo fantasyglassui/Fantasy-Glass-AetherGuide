@@ -40,7 +40,7 @@ test("Tab and Shift-Tab, arrows, wrapping round", function()
     local keys = {}
     for _, item in ipairs(C:GlassTrackerMenuFocusList()) do keys[#keys + 1] = item.key end
     -- the smallest size: "-" can't be used, so it is left out
-    eq(table.concat(keys, ","), "lock,snap,reset,larger,all", "the rows in order")
+    eq(table.concat(keys, ","), "lock,snap,reset,larger,all,help", "the rows in order")
     eq(C:GlassTrackerMenuKey("TAB"), true)
     eq(C.glassMenu.focusKey, "lock", "the first row")
     assert(C.glassMenu.focusRing and C.glassMenu.focusRing:IsShown(), "the ring shows")
@@ -50,7 +50,7 @@ test("Tab and Shift-Tab, arrows, wrapping round", function()
     local shift = IsShiftKeyDown
     IsShiftKeyDown = function() return true end
     C:GlassTrackerMenuKey("TAB"); eq(C.glassMenu.focusKey, "lock", "Shift-Tab goes back")
-    C:GlassTrackerMenuKey("TAB"); eq(C.glassMenu.focusKey, "all", "and round to the last")
+    C:GlassTrackerMenuKey("TAB"); eq(C.glassMenu.focusKey, "help", "and round to the last")
     IsShiftKeyDown = shift
     C:GlassTrackerMenuKey("TAB"); eq(C.glassMenu.focusKey, "lock", "Tab round to the first")
 end)

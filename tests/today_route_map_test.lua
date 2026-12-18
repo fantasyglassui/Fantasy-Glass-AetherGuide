@@ -107,7 +107,7 @@ test("drawn on the real zone art, the line reaches the destination, You and Dest
     assert(lowest > area * 0.6, ("the dots reach the end of a long route: lowest at %.0f of %d"):format(lowest, area))
 end)
 
-test("Today's card: art there, no note; no art from the game, an honest line", function()
+test("Today's card: art there, no note; no art from the game, an honest note inside the map", function()
     hint = nil
     artOn = true
     local cards = C:GlassToday(g, idx, step)
@@ -117,10 +117,14 @@ test("Today's card: art there, no note; no art from the game, an honest line", f
     for _, l in ipairs(route.lines) do
         assert(not tostring(type(l) == "table" and l.label or l):find("No map picture", 1, true), "no note with art")
     end
+    eq(route.map.note, nil, "no note on the map with art")
     artOn = false
     cards = C:GlassToday(g, idx, step)
     for _, c in ipairs(cards) do if c.key == "route" then route = c end end
-    eq(route.lines[1], "No map picture for this zone: the marks show where, not the ground.", "said plainly")
+    eq(route.map.note, "No map art", "said plainly, under the map")
+    for _, l in ipairs(route.lines) do
+        assert(not tostring(type(l) == "table" and l.label or l):find("No map art", 1, true), "not as a line above the map")
+    end
     assert(route.map, "the marks still show")
     artOn = true
 end)
