@@ -2300,7 +2300,6 @@ eee4956845,no herbs or ore gathered in this zone yet. Every node you gather is n
 f7ce110083,where you've gathered most in this zone:,wo du in dieser Zone am meisten gesammelt hast:,machine,
 6b6c7a8f88,where you've gathered herbs and ore most in this zone (the world map shades it too),wo du in dieser Zone am meisten Kräuter und Erz gesammelt hast (die Weltkarte schattiert es auch),machine,
 4b59cd8054,Gathering heat map,Sammel-Heatmap,machine,
-6a7ff77e04,Shade the world map where you've gathered herbs and ore most often.,"Die Weltkarte dort schattieren, wo du am häufigsten Kräuter und Erz gesammelt hast.",machine,
 5b0b5213a0,%s %d,%s %d,machine,
 6ca33ad04d,known,bekannt,machine,
 5d5e191375,both factions,beide Fraktionen,machine,
@@ -14144,3 +14143,4 @@ e4d3463da4,"New to the add-on? A short tour, a start-here choice, help on every 
 d6a385086f,"Shopping: what each vendor sells, bank items counted, a reminder at the next town and vendors grouped by town.","Einkaufen: was jeder Händler verkauft, Bankgegenstände mitgezählt, eine Erinnerung in der nächsten Stadt und Händler nach Stadt sortiert.",machine,
 abf02b5ffa,"Group play: shared kill and collect progress, a catch-up tip and a group shopping list for the next zone.","Gruppenspiel: geteilter Fortschritt bei Töten und Sammeln, ein Tipp zum Aufholen und eine gemeinsame Einkaufsliste für die nächste Zone.",machine,
 e63fa4ba28,"Quicker logins, German and Russian checked to fit, and a step you can have read aloud (/ag speak).","Schnellere Anmeldung, Deutsch und Russisch auf Platz geprüft und ein Schritt, den du dir vorlesen lassen kannst (/ag speak).",machine,
+4bcbe511ae,Small dots on the world map where you've gathered herbs and ore most often.,"Kleine Punkte auf der Weltkarte, wo du am häufigsten Kräuter und Erz gesammelt hast.",machine,

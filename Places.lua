@@ -285,7 +285,9 @@ function Places:RefreshMap()
     for i, a in ipairs(left) do
         local p = Pin(i, parent)
         p:ClearAllPoints()
-        p:SetPoint("CENTER", parent, "TOPLEFT", a.x / 100 * w, -a.y / 100 * h)
+        local ms = AetherGuide.MapMarkScale and AetherGuide.MapMarkScale() or 1
+        p:SetScale(ms)
+        p:SetPoint("CENTER", parent, "TOPLEFT", a.x / 100 * w / ms, -a.y / 100 * h / ms)
         p.areaName, p.left, p.total = a.name, #left, total
         p.bordered = self:Boundary(mapId, a.area) ~= nil
         p:Show()

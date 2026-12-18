@@ -2453,7 +2453,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["where you've gathered most in this zone:"] = true,
     ["where you've gathered herbs and ore most in this zone (the world map shades it too)"] = true,
     ["Gathering heat map"] = true,
-    ["Shade the world map where you've gathered herbs and ore most often."] = true,
     ["%s %d"] = true,
     ["known"] = true,
     ["both factions"] = true,
@@ -15083,4 +15082,9 @@ AetherGuide:RegisterLocale("enUS", {
     ["Shopping: what each vendor sells, bank items counted, a reminder at the next town and vendors grouped by town."] = true,
     ["Group play: shared kill and collect progress, a catch-up tip and a group shopping list for the next zone."] = true,
     ["Quicker logins, German and Russian checked to fit, and a step you can have read aloud (/ag speak)."] = true,
+})
+
+-- 10.0.1: gathering dots
+AetherGuide:RegisterLocale("enUS", {
+    ["Small dots on the world map where you've gathered herbs and ore most often."] = true,
 })

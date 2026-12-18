@@ -1,5 +1,8 @@
 # Changelog
 
+## v10.0.1
+* **Small map marks everywhere:** herb and ore nodes, the best kill spot and wanderers are small round dots instead of big squares; the gathering heat and hardcore incidents are dots too; places, map secrets, recipe vendors, boats, the safe spot and hazards keep their pin size on screen. Every map mark now stays the same size at any zoom.
+
 ## v10.0.0
 * **Map marks:** small round marks that keep their size on screen at any zoom. Vendors and trainers (Off / Only when I search / Always, `/ag map`), the guide's steps (only the next 15 by default, overlapping marks merged with a count, step numbers in the tooltip), quest objective marks instead of the green heatmap squares (Off / Current step / All my quests) and smaller item-start markers. In big cities only the nearest of each kind until you zoom in.
 * **Objective spots:** 250 "do the objectives" steps that pointed at the quest giver now point where the objective is done (Murkdeep, the Cliffspring River, Riverglades, Mount Hyjal, Shen'dralas and more), with notes that say what to do.

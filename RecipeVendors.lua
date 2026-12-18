@@ -113,7 +113,9 @@ function RV:Draw()
         end
         pin.v = v
         pin:ClearAllPoints()
-        pin:SetPoint("CENTER", overlay, "TOPLEFT", v.npc.x * w / 100, -v.npc.y * h / 100)
+        local ms = AetherGuide.MapMarkScale and AetherGuide.MapMarkScale() or 1
+        pin:SetScale(ms)
+        pin:SetPoint("CENTER", overlay, "TOPLEFT", v.npc.x * w / 100 / ms, -v.npc.y * h / 100 / ms)
         pin:Show()
     end
 end

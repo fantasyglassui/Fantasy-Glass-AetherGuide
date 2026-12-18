@@ -98,7 +98,9 @@ function BC:Refresh()
         local p = Pin(i, parent)
         p.data = c
         p:ClearAllPoints()
-        p:SetPoint("CENTER", parent, "TOPLEFT", c.x * w, -c.y * h - c.stack * (BC.SIZE + 2))
+        local ms = AetherGuide.MapMarkScale and AetherGuide.MapMarkScale() or 1
+        p:SetScale(ms)
+        p:SetPoint("CENTER", parent, "TOPLEFT", c.x * w / ms, -c.y * h / ms - c.stack * (BC.SIZE + 2))
         p.label:SetText(BC.Short(c.wait))
         p:Show()
     end

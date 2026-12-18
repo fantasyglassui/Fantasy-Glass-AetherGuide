@@ -236,7 +236,7 @@ e93b785107,the arrow is at %d%%. /ag arrow scale <50-200> changes it.,разме
 6e83b1872c,Smooth arrow,Плавная стрелка,machine,,UI.lua:548,22,1
 aaa118c3bb,The arrow turns smoothly and holds still in the last few yards instead of jittering.,"Стрелка поворачивается плавно и замирает в последние несколько метров, а не дергается.",machine,,UI.lua:549,,1
 b52b36b726,Back,Назад,machine,,ConceptACards.lua:2226 ConceptAEditor.lua:207 ConceptAExchange.lua:37,11,1
-c8bd26eea5,%d of %d,%d из %d,machine,,GlassWelcome.lua:554 UI.lua:1979 Guidance.lua:292,16,1
+c8bd26eea5,%d of %d,%d из %d,machine,,GlassWelcome.lua:554 UI.lua:1979 Guidance.lua:311,16,1
 d1f002ba96,Click to put a waypoint on the map for this step.,"Нажмите, чтобы поставить на карте метку для этого шага.",machine,,UI.lua:147,,1
 fc321d0594,"A Next button next to the arrow, so you can go to the next step without looking at the tracker. Off by default: Next is on the tracker's top bar.","Кнопка «Далее» рядом со стрелкой, чтобы переходить к следующему шагу, не глядя на трекер. По умолчанию выключено: «Далее» есть на верхней панели трекера.",machine,,ArrowWindow.lua:337,,1
 2dfa66079d,Standard,Стандартный,machine,,ConceptA.lua:560 ConceptACards.lua:1431 TrackerLayout.lua:97,16,1
@@ -1288,8 +1288,7 @@ e90efa5947,Crafting costs from your auction scans,Стоимость ремес�
 dbc6e65cc5,"Note auction and merchant prices as you browse, and show what each skill-up costs and the cheapest recipe you know.","Запоминать цены аукциона и торговцев при просмотре и показывать, сколько стоит каждое повышение навыка и самый дешевый известный вам рецепт.",machine,,ProfessionMarket.lua:29,,2
 d67036baa1,Crafting cooldown reminders,Напоминания о перезарядке ремесла,machine,,ProfessionCooldowns.lua:22,,2
 ad9867472b,"When you log in, say which of your characters have a crafting cooldown ready (transmutes, Mooncloth and others).","При входе сообщать, у каких ваших персонажей готова перезарядка ремесла (трансмутации, луноткань и другое).",machine,,ProfessionCooldowns.lua:23,,2
-4b59cd8054,Gathering heat map,Тепловая карта сбора,machine,,GatheringHeat.lua:25,34,2
-6a7ff77e04,Shade the world map where you've gathered herbs and ore most often.,"Затенять на карте мира места, где вы чаще всего собирали травы и руду.",machine,,GatheringHeat.lua:26,,2
+4b59cd8054,Gathering heat map,Тепловая карта сбора,machine,,GatheringHeat.lua:27,34,2
 8429edfdc9,Recipe vendors on the map,Торговцы рецептами на карте,machine,,RecipeVendors.lua:23,,2
 d12717b4f7,Show every recipe vendor for your professions on the world map (needs the Professions pack).,Показывать на карте мира всех торговцев рецептами для ваших профессий (нужен пакет «Профессии»).,machine,,RecipeVendors.lua:24,,2
 97cce31d7f,Wrong place,Не то место,machine,,StepReport.lua:32,20,2
@@ -1556,6 +1555,7 @@ b25928c699,Total,Всего,machine,,Accessibility.lua:384 DataIntelView.lua:314
 adbcff70c4,Hearthstone and flight advice on Today,Советы о камне возвращения и полётах на странице «Сегодня»,machine,,TimePlan.lua:58,,2
 322c679f9a,"On Today, suggest setting your hearthstone where the route comes back, and flight paths that save time on the next long trip. Advice only: it never binds, flies or changes steps for you.","На странице «Сегодня» советует привязать камень возвращения там, куда маршрут вернётся, и полёты, которые сэкономят время в следующей долгой поездке. Только советы: ничего не привязывает, никуда не летит и не меняет шаги за вас.",machine,,TimePlan.lua:59,,2
 9edc230321,"your group's steps; catchup sets a waypoint to the step ahead, shop shows who needs what, debug the last messages","шаги вашей группы; catchup ставит метку на шаг впереди, shop показывает, кому что нужно, debug — последние сообщения",machine,,GroupPlay.lua:722,,2
+4bcbe511ae,Small dots on the world map where you've gathered herbs and ore most often.,"Маленькие точки на карте мира там, где вы чаще всего собирали травы и руду.",machine,,GatheringHeat.lua:28,,2
 7b864b3437,Buy %dx %s,Купите %dx %s,machine,,Core.lua:127,19,3
 b1ee17098a,item #%s,предмет №%s,machine,,Core.lua:113 Logistics.lua:58 ProfessionData.lua:59,16,3
 c32c2214ee,Use item: %s,Использовать предмет: %s,machine,,Core.lua:142,22,3
@@ -2818,10 +2818,10 @@ d20429c73f,the Hardcore escapes are in the Dungeons and classes pack.,спосо
 701ed0e731,Unexplored area,Неисследованная область,machine,,Places.lua:256,28,3
 9e7b04f5e5,Not explored yet.,Еще не исследовано.,machine,,Places.lua:257,32,3
 01b05b54b4,%d of %d areas in this zone left to find.,Неоткрытых областей в этой зоне: %d из %d.,machine,,Places.lua:259,,3
-ea30ff2c91,no history note for this place. Notes come with the Explorer and achievements pack.,для этого места нет исторической заметки. Заметки входят в пакет «Исследователь и достижения».,machine,,Places.lua:358,,3
-0b7291f6c3,"no exploration data for this zone, or this game client can't tell what you've explored.","для этой зоны нет данных исследования, или этот клиент игры не может определить, что вы исследовали.",machine,,Places.lua:367,,3
-36642de18f,you've explored every area of this zone.,вы исследовали все области этой зоны.,machine,,Places.lua:369,,3
-4d7669e3d8,%d of %d areas left to explore here: %s.,Неисследованных областей здесь: %d из %d: %s.,machine,,Places.lua:373,,3
+ea30ff2c91,no history note for this place. Notes come with the Explorer and achievements pack.,для этого места нет исторической заметки. Заметки входят в пакет «Исследователь и достижения».,machine,,Places.lua:360,,3
+0b7291f6c3,"no exploration data for this zone, or this game client can't tell what you've explored.","для этой зоны нет данных исследования, или этот клиент игры не может определить, что вы исследовали.",machine,,Places.lua:369,,3
+36642de18f,you've explored every area of this zone.,вы исследовали все области этой зоны.,machine,,Places.lua:371,,3
+4d7669e3d8,%d of %d areas left to explore here: %s.,Неисследованных областей здесь: %d из %d: %s.,machine,,Places.lua:375,,3
 bab5633642,self-found challenge broken at level %d: %s.,испытание самообеспечения нарушено на %d уровне: %s.,machine,,Challenges.lua:95,,3
 74863a2586,self-found is on: %s will break it.,самообеспечение включено: его нарушит %s.,machine,,Challenges.lua:102,,3
 f537894561,took mail from another player,получена почта от другого игрока,machine,,Challenges.lua:116,,3
@@ -2955,21 +2955,21 @@ af904dcff9,merchant,торговец,machine,,GatheringSupply.lua:87 ProfessionM
 660b234fff,crafting cooldowns on your characters:,перезарядки ремесла на ваших персонажах:,machine,,ProfessionCooldowns.lua:119,,3
 94a993a455,"crafting cooldowns (transmutes, Mooncloth and more) on all your characters","перезарядки ремесла (трансмутации, луноткань и другое) на всех ваших персонажах",machine,,ProfessionCooldowns.lua:121,,3
 6da816d0a1,crafting cooldowns ready: %s.,готовы перезарядки ремесла: %s.,machine,,ProfessionCooldowns.lua:139,,3
-59304ff90e,couldn't tell where you are.,"не удалось определить, где вы.",machine,,GatheringHeat.lua:188,,3
-eee4956845,no herbs or ore gathered in this zone yet. Every node you gather is noted.,в этой зоне вы еще не собирали травы или руду. Каждое собранное месторождение запоминается.,machine,,GatheringHeat.lua:190,,3
-f7ce110083,where you've gathered most in this zone:,где вы чаще всего собирали в этой зоне:,machine,,GatheringHeat.lua:191,,3
-6b6c7a8f88,where you've gathered herbs and ore most in this zone (the world map shades it too),где вы чаще всего собирали травы и руду в этой зоне (на карте мира это тоже затенено),machine,,GatheringHeat.lua:195,,3
+59304ff90e,couldn't tell where you are.,"не удалось определить, где вы.",machine,,GatheringHeat.lua:198,,3
+eee4956845,no herbs or ore gathered in this zone yet. Every node you gather is noted.,в этой зоне вы еще не собирали травы или руду. Каждое собранное месторождение запоминается.,machine,,GatheringHeat.lua:200,,3
+f7ce110083,where you've gathered most in this zone:,где вы чаще всего собирали в этой зоне:,machine,,GatheringHeat.lua:201,,3
+6b6c7a8f88,where you've gathered herbs and ore most in this zone (the world map shades it too),где вы чаще всего собирали травы и руду в этой зоне (на карте мира это тоже затенено),machine,,GatheringHeat.lua:205,,3
 5b0b5213a0,%s %d,%s %d,machine,,GroupPlay.lua:588 RecipeVendors.lua:57,13,3
 6ca33ad04d,known,известно,machine,,ClassTimeline.lua:115 RecipeVendors.lua:64,13,3
 5d5e191375,both factions,обе фракции,machine,,RecipeVendors.lua:104,24,3
-2fc5f7b353,Recipe vendors come with the Professions pack.,Торговцы рецептами входят в пакет «Профессии».,machine,,RecipeVendors.lua:135,,3
-42b655f0c5,Recipe vendors in this zone,Торговцы рецептами в этой зоне,machine,,RecipeVendors.lua:142,,3
-29ddd3d2a3,  none for your professions here.,  здесь нет для ваших профессий.,machine,,RecipeVendors.lua:147,,3
-c965b90669,World-drop recipes for your professions,Рецепты из добычи в мире для ваших профессий,machine,,RecipeVendors.lua:149,,3
-819090d644,drops from level %d-%d monsters (%d kinds),падает с существ %d-%d уровня (видов: %d),machine,,RecipeVendors.lua:161,,3
-1bef6f7f71,  none (or learn a crafting profession first).,  нет (или сначала изучите ремесленную профессию).,machine,,RecipeVendors.lua:163,,3
-7531752e0b,Recipes: vendors and world drops,Рецепты: торговцы и добыча в мире,machine,,RecipeVendors.lua:169,,3
-155d6e5d2e,recipe vendors in this zone and world-drop recipes for your professions,торговцы рецептами в этой зоне и рецепты из добычи в мире для ваших профессий,machine,,RecipeVendors.lua:170,,3
+2fc5f7b353,Recipe vendors come with the Professions pack.,Торговцы рецептами входят в пакет «Профессии».,machine,,RecipeVendors.lua:137,,3
+42b655f0c5,Recipe vendors in this zone,Торговцы рецептами в этой зоне,machine,,RecipeVendors.lua:144,,3
+29ddd3d2a3,  none for your professions here.,  здесь нет для ваших профессий.,machine,,RecipeVendors.lua:149,,3
+c965b90669,World-drop recipes for your professions,Рецепты из добычи в мире для ваших профессий,machine,,RecipeVendors.lua:151,,3
+819090d644,drops from level %d-%d monsters (%d kinds),падает с существ %d-%d уровня (видов: %d),machine,,RecipeVendors.lua:163,,3
+1bef6f7f71,  none (or learn a crafting profession first).,  нет (или сначала изучите ремесленную профессию).,machine,,RecipeVendors.lua:165,,3
+7531752e0b,Recipes: vendors and world drops,Рецепты: торговцы и добыча в мире,machine,,RecipeVendors.lua:171,,3
+155d6e5d2e,recipe vendors in this zone and world-drop recipes for your professions,торговцы рецептами в этой зоне и рецепты из добычи в мире для ваших профессий,machine,,RecipeVendors.lua:172,,3
 03801612e2,In a pack,В наборе,machine,,Dashboard.lua:521,17,3
 3a37873ffa,On it,Сейчас,machine,,Dashboard.lua:523,13,3
 952f375412,Start,Начать,machine,,Dashboard.lua:526,13,3
@@ -3174,10 +3174,10 @@ dcaeb8c11a,"Escort check: you're ready (health and mana up, no hostile monsters 
 0f95a38c06,this zone,эту зону,machine,,GuideEngine.lua:299 OptionalSummary.lua:74 ServicePins.lua:510,17,3
 0f474fc991,"Chain: quest %d of %d (%d done, %s). /ag chain shows it.","Цепочка: задание %d из %d (выполнено %d, %s). /ag chain покажет её.",machine,,QuestChains.lua:119,,3
 1b6f912cc7,World secret,Тайна мира,machine,,MapSecrets.lua:103 Passport.lua:44 WorldBook.lua:302,22,3
-9e538db32f,no world secrets known. They come with the Explorer and achievements pack.,тайны мира неизвестны. Они идут с набором «Исследователь и достижения».,machine,,MapSecrets.lua:160,,3
-d618d52b26,no world secrets known in this zone (%d zones have some: open the world map to see them).,"в этой зоне тайны мира неизвестны (они есть в зонах: %d; откройте карту мира, чтобы их увидеть).",machine,,MapSecrets.lua:164,,3
-e12a1c933d,world secrets in this zone:,тайны мира в этой зоне:,machine,,MapSecrets.lua:166,,3
-b1242250ba,list the hidden spots known in your zone (they're on the world map too),показать известные скрытые места в вашей зоне (они есть и на карте мира),machine,,MapSecrets.lua:168,,3
+9e538db32f,no world secrets known. They come with the Explorer and achievements pack.,тайны мира неизвестны. Они идут с набором «Исследователь и достижения».,machine,,MapSecrets.lua:162,,3
+d618d52b26,no world secrets known in this zone (%d zones have some: open the world map to see them).,"в этой зоне тайны мира неизвестны (они есть в зонах: %d; откройте карту мира, чтобы их увидеть).",machine,,MapSecrets.lua:166,,3
+e12a1c933d,world secrets in this zone:,тайны мира в этой зоне:,machine,,MapSecrets.lua:168,,3
+b1242250ba,list the hidden spots known in your zone (they're on the world map too),показать известные скрытые места в вашей зоне (они есть и на карте мира),machine,,MapSecrets.lua:170,,3
 72260034a2,an unknown zone,неизвестной зоне,machine,,RareAlerts.lua:125,28,3
 4fd14a1b2b,no respawn learned yet,время появления ещё не известно,machine,,RareAlerts.lua:139,41,3
 c4dad7361d,%s may be up again in %s (learned from past kills).,"%s, возможно, снова появился (%s; узнано по прошлым убийствам).",machine,,RareAlerts.lua:172,,3
@@ -3716,9 +3716,9 @@ c10c09c45a,Today's gold plan:,План на золото на сегодня:,ma
 204cf54cae,a short plan for today's gold from what you've measured,короткий план на золото на сегодня по вашим замерам,machine,,Economy.lua:403,,3
 01b1906800, - careful: seen on only %d days, - осторожно: видели только %d дн.,machine,,AuctionPrices.lua:352,,3
 cef0d79834, - careful: it swings a lot from day to day, - осторожно: сильно скачет день ото дня,machine,,AuctionPrices.lua:353,,3
-e220983e64,seen often,видели часто,machine,,GatheringHeat.lua:66,19,3
-57a3c4c9b4,seen a few times,видели несколько раз,machine,,GatheringHeat.lua:66,30,3
-a851b1fa26,seen once,видели один раз,machine,,AuctionPrices.lua:227 GatheringHeat.lua:66,17,3
+e220983e64,seen often,видели часто,machine,,GatheringHeat.lua:68,19,3
+57a3c4c9b4,seen a few times,видели несколько раз,machine,,GatheringHeat.lua:68,30,3
+a851b1fa26,seen once,видели один раз,machine,,AuctionPrices.lua:227 GatheringHeat.lua:68,17,3
 c730d77cbf,Plan for %s:,План: %s,machine,,EndgamePlan.lua:35,22,3
 280579a34e,Plan for the dungeon you're in or near:,"План подземелья, в котором вы или рядом:",machine,,EndgamePlan.lua:35,,3
 ff57c64171,1. Quests to take before you go,"1. Задания, которые взять заранее",machine,,EndgamePlan.lua:36,,3
@@ -3925,7 +3925,7 @@ d273f955d1,Try: /ag goals here kill the bear by the lake.,Попробуйте: 
 c56c15353c,Try: /ag recipe rage potion.,Попробуйте: /ag recipe rage potion.,machine,,RecipeSources.lua:246,,3
 5101be33b3,Which goal? /ag goals lists them with their numbers.,Какая цель? /ag goals покажет их с номерами.,machine,,Goals.lua:164,,3
 6bc3a029b8,Your own goal: /ag goals done %d ticks it.,Ваша цель: /ag goals done %d отметит её.,machine,,Goals.lua:107,,3
-576bc242bb,Your spot can't be read here.,Здесь не удаётся определить ваше место.,machine,,Goals.lua:185 HazardMap.lua:327 Itinerary.lua:384,,3
+576bc242bb,Your spot can't be read here.,Здесь не удаётся определить ваше место.,machine,,Goals.lua:185 HazardMap.lua:329 Itinerary.lua:384,,3
 7932f03dce,Your step comes after the current one: %s.,Ваш шаг идёт после текущего: %s.,machine,,Goals.lua:298,,3
 686e90044e,Your step: %s (/ag mystep done),Ваш шаг: %s (/ag mystep done),machine,,Goals.lua:274,,3
 fed4ea3817,Your steps were cleared.,Ваши шаги удалены.,machine,,Goals.lua:290,45,3
@@ -4201,7 +4201,7 @@ b8a928b149,by Hearthstone,через камень возвращения,machine
 6c316ae96d,"Your journey: level %d, %d close calls survived, %d deaths.","Ваш путь: уровень %d, пережито опасных моментов: %d, смертей: %d.",machine,,SurvivalHistory.lua:369,,3
 3eb2c58902,"your close calls and deaths, what caused them and where (/ag survival on keeps them)","ваши опасные моменты и смерти, их причины и места (/ag survival on сохраняет их)",machine,,SurvivalHistory.lua:401,,3
 965eaf7029,A hazard you marked: %s,Отмеченная вами опасность: %s,machine,,HazardMap.lua:230,43,3
-515ad60a9c,"Turn on ""Dangerous places on the world map"" to see them as pins.","Включите «Опасные места на карте мира», чтобы видеть их метками.",machine,,HazardMap.lua:334,,3
+515ad60a9c,"Turn on ""Dangerous places on the world map"" to see them as pins.","Включите «Опасные места на карте мира», чтобы видеть их метками.",machine,,HazardMap.lua:336,,3
 b38af8dbf1,Not ready: fix these before you go on.,"Не готовы: исправьте это, прежде чем идти дальше.",machine,,HardcoreReadiness.lua:91,,3
 6cc1f3d54c,no potions,нет зелий,machine,,HardcoreReadiness.lua:219,19,3
 1ace6feedf,Hearthstone ready in %s,Камень возвращения будет готов через %s,machine,,HardcoreReadiness.lua:230,43,3
@@ -4381,7 +4381,7 @@ e670d92ac9,"Note your close calls and deaths with where they happened and what c
 54b647862c,"On the road for %s, %d new zones, %d guides finished.","В пути: %s, новых зон: %d, пройдено руководств: %d.",machine,,SurvivalHistory.lua:371,,3
 a9d9eb93d9,"your journey: milestones, close calls and what you survived","ваш путь: вехи, опасные моменты и то, что вы пережили",machine,,SurvivalHistory.lua:405,,3
 95086f21e6,"%s patrols here (%s, level %d)","%s патрулирует здесь (%s, уровень %d)",machine,,HazardMap.lua:232,,3
-a5e97352a4,The world map shows them as pins.,Карта мира показывает их метками.,machine,,HazardMap.lua:336,,3
+a5e97352a4,The world map shows them as pins.,Карта мира показывает их метками.,machine,,HazardMap.lua:338,,3
 98f5e4aed2,Class escapes ready: %s,Классовые способности побега готовы: %s,machine,,HardcoreReadiness.lua:205,43,3
 b3206fc701,No potions in your bags,В сумках нет зелий,machine,,HardcoreReadiness.lua:219,43,3
 8ced57b08e,Hearthstone ready,Камень возвращения готов,machine,,HardcoreReadiness.lua:232,32,3
@@ -4562,7 +4562,7 @@ b8e9d62cc2,somewhere unknown,неизвестное место,machine,,Hardcore
 6ad7cd22d4,Your toughest fights:,Ваши самые тяжёлые бои:,machine,,SurvivalHistory.lua:374,39,3
 431b1a890b,Dangerous places on the world map,Опасные места на карте мира,machine,,HazardMap.lua:27,,3
 cf8e9a56c4,%s: about %d yards %s,%s: около %d м %s,machine,,HardcorePanel.lua:160 HazardMap.lua:244,39,3
-ae3827e434,"dangerous places near you: deaths, close calls, your marks and elite patrols","опасные места рядом: смерти, опасные ситуации, ваши метки и элитные патрули",machine,,HazardMap.lua:338,,3
+ae3827e434,"dangerous places near you: deaths, close calls, your marks and elite patrols","опасные места рядом: смерти, опасные ситуации, ваши метки и элитные патрули",machine,,HazardMap.lua:340,,3
 aa50880272,no class escape ready,классовые способности побега не готовы,machine,,HardcoreReadiness.lua:207,39,3
 fc0eeaba02,Bandages: %d,Бинты: %d,machine,,HardcoreReadiness.lua:222,22,3
 d0de314de8,A safe spot is known for this step,Для этого шага известно безопасное место,machine,,HardcoreReadiness.lua:237,,3
@@ -4609,7 +4609,7 @@ da574603b8,"Add paths with /ag edit paths <question>: <option>, <option>.","До
 85088b9a2f,From your wishlist: %s,Из списка желаний: %s,machine,,RunHistory.lua:172,41,3
 ef5424d0d2,Latest runs (click one for its bosses and loot),"Последние забеги (нажмите, чтобы увидеть боссов и добычу)",machine,,RunHistory.lua:236,,3
 b9b3bad0c4,"your wishlist in %s, boss by boss:","ваш список желаний в %s, по боссам:",machine,,DungeonGear.lua:297,,3
-ef4e4d334e,"the story of the zone you're in: its history, story chains and your quests (/ag lore all, chains, read)","история текущей зоны: прошлое, цепочки заданий и ваши задания (/ag lore all, chains, read)",machine,,Places.lua:360,,3
+ef4e4d334e,"the story of the zone you're in: its history, story chains and your quests (/ag lore all, chains, read)","история текущей зоны: прошлое, цепочки заданий и ваши задания (/ag lore all, chains, read)",machine,,Places.lua:362,,3
 0bb9ff5ffc,you died there,вы погибли здесь,machine,,Challenges.lua:359,26,3
 0308e91aa4,No level range is known for this zone.,Диапазон уровней для этой зоны неизвестен.,machine,,Challenges.lua:397,,3
 5a00c3b6ab,(and %d more),(и ещё %d),machine,,Challenges.lua:443,24,3
@@ -4791,7 +4791,7 @@ e7bf505be3,"Walk to a spot and press Add step, or turn on Place on map and click
 ba883fd9a4,That run isn't saved any more.,Это прохождение больше не сохранено.,machine,,RunHistory.lua:214,,3
 8e9f0808c1,Boss times and wishlist drops are noted (Dungeon run details is on).,Время боссов и добыча из списка желаний записываются (включено «Подробности прохождений подземелий»).,machine,,RunHistory.lua:243,,3
 59534bcd8c,(down),(убит),machine,,DungeonAtlas.lua:308 DungeonFloorView.lua:146 DungeonGear.lua:302,14,3
-7e42cd4982,/ag atlas next points the way round them; /ag atlas shows every zone.,/ag atlas next проведет вас по ним; /ag atlas покажет все зоны.,machine,,Places.lua:374,,3
+7e42cd4982,/ag atlas next points the way round them; /ag atlas shows every zone.,/ag atlas next проведет вас по ним; /ag atlas покажет все зоны.,machine,,Places.lua:376,,3
 e5df36a6a4,you used your hearthstone,вы использовали камень возвращения,machine,,Challenges.lua:359,,3
 abdafbd2b9,You're already past this zone's levels.,Вы уже переросли уровни этой зоны.,machine,,Challenges.lua:398,,3
 8247d7434c,"start one in the zone you're in: /ag challenges start deathless, explore, quests, rares, mastery or nohearth.","начните испытание в текущей зоне: /ag challenges start deathless, explore, quests, rares, mastery или nohearth.",machine,,Challenges.lua:506,,3
@@ -5131,7 +5131,7 @@ a5d32975b2,"Town visit: 1 stop, about %d yards:","Визит в город: 1 о
 72275625c8,supplies,припасы,machine,,Departure.lua:68,16,3
 97b4b0c2ef,"Quest log: %d of %d, and the route picks up %d more soon (/ag tidy).","Журнал заданий: %d из %d, и скоро маршрут добавит еще %d (/ag tidy).",machine,,Departure.lua:94,,3
 0dc14e0059,to do,сделать,machine,,AdventureNetwork.lua:383 Departure.lua:219 PrepProfiles.lua:197,13,3
-03efccb49f,Zone,Зона,machine,,DataIntelView.lua:317 HardcoreIncidents.lua:831 Notebook.lua:186,12,3
+03efccb49f,Zone,Зона,machine,,DataIntelView.lua:317 HardcoreIncidents.lua:836 Notebook.lua:186,12,3
 56c251b9e7,Note saved on this spot.,Заметка сохранена в этом месте.,machine,,Notebook.lua:305,45,3
 7c2a1f5539,Your notebook:,Ваш блокнот:,machine,,Notebook.lua:341,26,3
 3d61e2ad26,%d h %d min,%d ч %d мин,machine,,Resume.lua:47 TimePlan.lua:201,20,3
@@ -5289,7 +5289,7 @@ f1179ce4e8,Last here: %s,Последний визит: %s,machine,,TravelHistor
 effa8c3b3e,Riskiest zone: %s (%d).,Самая опасная зона: %s (%d).,machine,,StatCards.lua:186 SurvivalHistory.lua:349,43,3
 6c007b8947,Survival history off. What's kept stays until you clear it.,"История выживания выключена. Сохранённое останется, пока вы его не очистите.",machine,,SurvivalHistory.lua:394,,3
 4076d49af4,%s nearly killed you here,%s чуть не убил вас здесь,machine,,HazardMap.lua:227,,3
-7d8bfd25cc,No known dangerous places near you. The data isn't complete: no warning doesn't mean it's safe.,Рядом нет известных опасных мест. Данные неполные: отсутствие предупреждения не означает безопасность.,machine,,HazardMap.lua:329,,3
+7d8bfd25cc,No known dangerous places near you. The data isn't complete: no warning doesn't mean it's safe.,Рядом нет известных опасных мест. Данные неполные: отсутствие предупреждения не означает безопасность.,machine,,HazardMap.lua:331,,3
 a0d73bcd75,Ready.,Готово.,machine,,HardcoreReadiness.lua:89,14,3
 c5e92de866,Class escapes: the Dungeons and classes pack lists them (/ag escape),Классовые способы спастись: их перечисляет пакет «Подземелья и классы» (/ag escape),machine,,HardcoreReadiness.lua:213,,3
 2743dfed01,No Hearthstone in your bags,В сумках нет камня возвращения,machine,,HardcoreReadiness.lua:228,,3
@@ -5312,7 +5312,7 @@ e35b23abb9,"Town visit: %d stops in this order, about %d yards:","Визит в 
 006fc1b425,Only %d bag slots free: sell or bank something (/ag trash).,Свободно лишь %d ячеек в сумках: продайте что-нибудь или положите в банк (/ag trash).,machine,,Departure.lua:72,,3
 e4947833e9,quest log room,место в журнале заданий,machine,,Departure.lua:94,26,3
 d2e3b1135d,All set. Have a good trip.,Всё готово. Хорошего пути.,machine,,Departure.lua:222 LogisticsPlans.lua:624,,3
-c5c5ba59d0,Spot,Место,machine,,GatheringHeat.lua:224 Notebook.lua:186,12,3
+c5c5ba59d0,Spot,Место,machine,,GatheringHeat.lua:234 Notebook.lua:186,12,3
 7e1444e68f,"Notes with ""%s"":",Заметки с «%s»:,machine,,Notebook.lua:313,30,3
 cc736c5c49,"Your notebook is empty. Try: /ag notebook here <text>, /ag notebook zone <text> or /ag note <text>.","Ваш блокнот пуст. Попробуйте: /ag notebook here <text>, /ag notebook zone <text> или /ag note <text>.",machine,,Notebook.lua:342,,3
 080397ef59,The game stopped %s ago without a log out. Here's where you were:,Игра закрылась %s назад без выхода из мира. Вот где вы были:,machine,,Resume.lua:72,,3
@@ -5471,7 +5471,7 @@ e95bad885a,Where you've been,Где вы побывали,machine,,TravelHistory
 bdfcffec42,/ag survival all lists more; /ag hcjournal tells the whole journey; /ag hazards shows them on the map.,/ag survival all покажет больше; /ag hcjournal расскажет весь путь; /ag hazards покажет их на карте.,machine,,SurvivalHistory.lua:360,,3
 5d151ae7af,Survival history cleared.,История выживания очищена.,machine,,SurvivalHistory.lua:398,,3
 e276a8f2bb,You nearly died here,Здесь вы чуть не погибли,machine,,HazardMap.lua:228,38,3
-26ce32874e,"Dangerous places near you, nearest first:","Опасные места рядом, сначала ближайшие:",machine,,HazardMap.lua:331,,3
+26ce32874e,"Dangerous places near you, nearest first:","Опасные места рядом, сначала ближайшие:",machine,,HazardMap.lua:333,,3
 7077641590,Nearly ready: fix the first thing below.,Почти готово: исправьте первый пункт ниже.,machine,,HardcoreReadiness.lua:90,,3
 a49b31023d,Potions: %d (%s),Зелья: %d (%s),machine,,HardcoreReadiness.lua:217,30,3
 8337581d27,Hearthstone on cooldown,Камень возвращения перезаряжается,machine,,HardcoreReadiness.lua:230,43,3
@@ -7177,7 +7177,7 @@ a64820f572,"From your route, the packs and the NPC reference.","По вашем�
 95aa06a511,timed,на время,machine,,QuestFailure.lua:231,13,3
 b0af5713d6,Given by %s.,Выдает: %s.,machine,,QuestKnowledge.lua:147,22,3
 5ce48a3240,Name a quest: /ag quest <quest name or id>.,Укажите задание: /ag quest <quest name or id>.,machine,,QuestKnowledge.lua:269,,3
-e71ea0d336,sure,Хорошо,machine,,AuctionPrices.lua:219 DataIntelView.lua:315 HardcoreIncidents.lua:709,12,3
+e71ea0d336,sure,Хорошо,machine,,AuctionPrices.lua:219 DataIntelView.lua:315 HardcoreIncidents.lua:714,12,3
 597692081f,"Your own order of dungeons: /ag dungeonplan list, add <dungeon> or suggest.","Ваш порядок подземелий: /ag dungeonplan list, add <dungeon> или suggest.",machine,,EndgamePlan.lua:42,,3
 65f453228a,Loot plan: the runs that get your wishlist,План добычи: забеги ради списка желаний,machine,,DungeonBriefing.lua:684 DungeonIntel.lua:717,,3
 05077dea72,"your dungeon plan is empty. /ag dungeonplan suggest fills it for your level, /ag dungeonplan add <dungeon> adds one.","ваш план подземелий пуст. /ag dungeonplan suggest заполнит его под ваш уровень, /ag dungeonplan add <dungeon> добавит одно.",machine,,DungeonIntel.lua:252,,3
@@ -8561,21 +8561,21 @@ a1160baf96,No incidents recorded yet. /ag survival record on keeps them.,Про�
 7b6be5850d,Busiest spots in %s:,Самые людные места в %s:,machine,,HardcoreIncidents.lua:533,38,3
 51f862523b,"around %.0f, %.0f: %d","около %.0f, %.0f: %d",machine,,HardcoreIncidents.lua:535,39,3
 ea341903a2,Only deaths and close calls are counted; /ag survival record on adds hard fights and shades the world map.,Учитываются только смерти и опасные моменты; /ag survival record on добавляет тяжелые бои и закрашивает карту мира.,machine,,HardcoreIncidents.lua:538,,3
-957f4ab91d,Survival milestone: %s.,Рубеж выживания: %s.,machine,,HardcoreIncidents.lua:636,43,3
-49c640d263,Survival milestones on: a line in chat when you reach one.,"Рубежи выживания вкл.: строка в чате, когда вы достигаете рубежа.",machine,,HardcoreIncidents.lua:647,,3
-df4a87f639,Survival milestones off.,Рубежи выживания выкл.,machine,,HardcoreIncidents.lua:647,45,3
-70f05853cd,Survival milestones: %d of %d.,Рубежи выживания: %d из %d.,machine,,HardcoreIncidents.lua:651,,3
-69a52c6de6,Next:,Далее:,machine,,HardcoreIncidents.lua:658 ProductExperience.lua:571,13,3
-33c3323afd,%s (%d so far),%s (пока %d),machine,,HardcoreIncidents.lua:660,26,3
-12a8a216d0,"Counted from your level, survival history (/ag survival on) and dungeon runs.","Рассчитано по вашему уровню, истории выживания (/ag survival on) и походам в подземелья.",machine,,HardcoreIncidents.lua:663,,3
-dd892ed037,"Recording dangerous fights: close calls, deaths and hard fights are kept for the account, on your computer.","Запись опасных боев: опасные моменты, смерти и тяжелые бои сохраняются для всей учетной записи на вашем компьютере.",machine,,HardcoreIncidents.lua:789,,3
-efc2985514,Not recording dangerous fights any more. What's kept stays until /ag survival record clear.,Опасные бои больше не записываются. Сохраненное останется до /ag survival record clear.,machine,,HardcoreIncidents.lua:790,,3
-9b9e04f29c,Dangerous fights cleared.,Опасные бои пройдены.,machine,,HardcoreIncidents.lua:794,,3
-3fcfb490d9,Recording dangerous fights: %d kept.,Запись опасных боев: сохранено %d.,machine,,HardcoreIncidents.lua:796,,3
-eaeaa46faf,Not recording dangerous fights. /ag survival record on starts.,Опасные бои не записываются. Начать: /ag survival record on.,machine,,HardcoreIncidents.lua:796,,3
-17fe316fb5,Milestones %d,Вехи: %d,machine,,HardcoreIncidents.lua:805,24,3
-72eb968b35,Incidents here %d,Происшествий здесь: %d,machine,,HardcoreIncidents.lua:817,32,3
-623426e44d,Past incidents near you,Прошлые случаи рядом с вами,machine,,HardcoreIncidents.lua:818,43,3
+957f4ab91d,Survival milestone: %s.,Рубеж выживания: %s.,machine,,HardcoreIncidents.lua:641,43,3
+49c640d263,Survival milestones on: a line in chat when you reach one.,"Рубежи выживания вкл.: строка в чате, когда вы достигаете рубежа.",machine,,HardcoreIncidents.lua:652,,3
+df4a87f639,Survival milestones off.,Рубежи выживания выкл.,machine,,HardcoreIncidents.lua:652,45,3
+70f05853cd,Survival milestones: %d of %d.,Рубежи выживания: %d из %d.,machine,,HardcoreIncidents.lua:656,,3
+69a52c6de6,Next:,Далее:,machine,,HardcoreIncidents.lua:663 ProductExperience.lua:571,13,3
+33c3323afd,%s (%d so far),%s (пока %d),machine,,HardcoreIncidents.lua:665,26,3
+12a8a216d0,"Counted from your level, survival history (/ag survival on) and dungeon runs.","Рассчитано по вашему уровню, истории выживания (/ag survival on) и походам в подземелья.",machine,,HardcoreIncidents.lua:668,,3
+dd892ed037,"Recording dangerous fights: close calls, deaths and hard fights are kept for the account, on your computer.","Запись опасных боев: опасные моменты, смерти и тяжелые бои сохраняются для всей учетной записи на вашем компьютере.",machine,,HardcoreIncidents.lua:794,,3
+efc2985514,Not recording dangerous fights any more. What's kept stays until /ag survival record clear.,Опасные бои больше не записываются. Сохраненное останется до /ag survival record clear.,machine,,HardcoreIncidents.lua:795,,3
+9b9e04f29c,Dangerous fights cleared.,Опасные бои пройдены.,machine,,HardcoreIncidents.lua:799,,3
+3fcfb490d9,Recording dangerous fights: %d kept.,Запись опасных боев: сохранено %d.,machine,,HardcoreIncidents.lua:801,,3
+eaeaa46faf,Not recording dangerous fights. /ag survival record on starts.,Опасные бои не записываются. Начать: /ag survival record on.,machine,,HardcoreIncidents.lua:801,,3
+17fe316fb5,Milestones %d,Вехи: %d,machine,,HardcoreIncidents.lua:810,24,3
+72eb968b35,Incidents here %d,Происшествий здесь: %d,machine,,HardcoreIncidents.lua:822,32,3
+623426e44d,Past incidents near you,Прошлые случаи рядом с вами,machine,,HardcoreIncidents.lua:823,43,3
 4b1bb97246,Where to retreat,Куда отступать,machine,,HardcorePanel.lua:108,30,3
 45e673e470,No retreat known here. /ag risk retreat add marks where you stand.,"Здесь не известно мест отступления. /ag risk retreat add отмечает место, где вы стоите.",machine,,HardcorePanel.lua:113,,3
 206af16908,Dangers near you,Опасности рядом,machine,,HardcorePanel.lua:115,30,3
@@ -11071,9 +11071,9 @@ a26474562f,"Pinned commands come first here, in the side panel and on the home, 
 d1983a9f20,Full or compact,Полный или компактный,machine,,Dashboard.lua:3140,28,3
 19aaab0e53,Compact shows only the first few lines of this panel. Each workspace keeps its own.,В компактном виде показаны только первые строки этой панели. У каждого рабочего пространства своя настройка.,machine,,Dashboard.lua:3140,,3
 2eba6a03b8,Unpin,Открепить,machine,,Dashboard.lua:3197,13,3
-4b0f911f6c,Times,Время,machine,,GatheringHeat.lua:224,13,3
-df6428aae1,Most often,Чаще всего,machine,,GatheringHeat.lua:224,19,3
-efd1ceea68,How sure,Насколько точно,machine,,GatheringHeat.lua:224,16,3
+4b0f911f6c,Times,Время,machine,,GatheringHeat.lua:234,13,3
+df6428aae1,Most often,Чаще всего,machine,,GatheringHeat.lua:234,19,3
+efd1ceea68,How sure,Насколько точно,machine,,GatheringHeat.lua:234,16,3
 d3e1300f15,Which command? /ag panel pin bags,Какая команда? /ag panel pin bags,machine,,SidePanel.lua:409,,3
 3fc1be755d,/ag %s is pinned.,/ag %s закреплена.,machine,,SidePanel.lua:413,32,3
 e7ae0452af,/ag %s is unpinned.,/ag %s откреплена.,machine,,SidePanel.lua:413,36,3
@@ -11092,10 +11092,10 @@ ada10fcdfc,Turned off: /ag setup on %s turns it back on.,Выключено: /ag
 527517ca3f,Only does something in a dungeon or raid.,Работает только в подземелье или рейде.,machine,,DashboardSettings.lua:317,,3
 6f528041b7,Profession,Профессия,machine,,DataIntelView.lua:322 EndgameActivities.lua:629,19,3
 bce16dd026,sources,источники,machine,,DataIntelView.lua:323,15,3
-5e326b17d2,Incidents,Происшествия,machine,,HardcoreIncidents.lua:831,17,3
-41cd883d2e,Deaths,Смерти,machine,,HardcoreIncidents.lua:831,14,3
-a562cbe264,Close calls,На волоске,machine,,HardcoreIncidents.lua:832,20,3
-164a0e9ec4,Hard fights,Тяжёлые бои,machine,,HardcoreIncidents.lua:832,20,3
+5e326b17d2,Incidents,Происшествия,machine,,HardcoreIncidents.lua:836,17,3
+41cd883d2e,Deaths,Смерти,machine,,HardcoreIncidents.lua:836,14,3
+a562cbe264,Close calls,На волоске,machine,,HardcoreIncidents.lua:837,20,3
+164a0e9ec4,Hard fights,Тяжёлые бои,machine,,HardcoreIncidents.lua:837,20,3
 c6a143441b,Uncertain,Неясно,machine,,SearchSyntax.lua:44,17,3
 f73f0a0d40,Historical reference,Историческая справка,machine,,SearchSyntax.lua:44,38,3
 e0ea40bb98,"larger text, high contrast, colour-blind friendly pins, profiles (/ag see profiles), charts as tables and warning previews","крупный текст, высокая контрастность, метки для людей с нарушением цветового зрения, профили (/ag see profiles), графики в виде таблиц и предпросмотр предупреждений",machine,,AccessProfiles.lua:308,,3
@@ -12242,36 +12242,36 @@ db823c65fd,/ag risk downgrade lists them.,/ag risk downgrade покажет их
 f7c9719691,This guide hasn't lost safety evidence since you last had it. That isn't proof it's safe.,"Это руководство не теряло данных о безопасности с тех пор, как оно у вас было. Это не доказывает его безопасность.",machine,,HardcoreGuardian.lua:1167,,3
 0938233055,How old: %s.,Давность: %s.,machine,,HardcoreIncidents.lua:282,22,3
 226d02815e,Your label: %s.,Ваша метка: %s.,machine,,HardcoreIncidents.lua:283,28,3
-6552f79186,too many enemies at once,слишком много врагов сразу,machine,,HardcoreIncidents.lua:681,45,3
-040fd1284a,a patrol,патруль,machine,,HardcoreIncidents.lua:681,16,3
-669d42c840,an elite,элитный монстр,machine,,HardcoreIncidents.lua:681,16,3
-a0c3ee9f6c,enemies above my level,враги выше моего уровня,machine,,HardcoreIncidents.lua:681,41,3
-d40daaa786,a fall,падение,machine,,HardcoreIncidents.lua:682,14,3
-1ac494692d,drowning,утопление,machine,,HardcoreIncidents.lua:682,16,3
-36454fb146,lag or a disconnect,лаг или отключение,machine,,HardcoreIncidents.lua:682,36,3
-dfc4039e32,my mistake,моя ошибка,machine,,HardcoreIncidents.lua:682,19,3
-f348b15579,another player,другой игрок,machine,,HardcoreIncidents.lua:682,26,3
-637828c03a,something else,что-то другое,machine,,HardcoreIncidents.lua:683,26,3
-49f25741ff,solo,в одиночку,machine,,EndgameActivities.lua:759 HardcoreIncidents.lua:685,12,3
-1ffd2cbb5c,in a group,в группе,machine,,HardcoreIncidents.lua:685,19,3
-33cefb78de,in a dungeon,в подземелье,machine,,HardcoreIncidents.lua:685,22,3
-259903d4e6,on an escort,во время сопровождения,machine,,HardcoreIncidents.lua:685,22,3
-f8ad630d45,travelling,в пути,machine,,HardcoreIncidents.lua:686,19,3
-8f7e24933a,questing,при выполнении заданий,machine,,HardcoreIncidents.lua:686,16,3
-3410d5f4a0,not sure,не уверен,machine,,HardcoreIncidents.lua:709,16,3
-6646174ab1,how sure not said,степень уверенности не указана,machine,,HardcoreIncidents.lua:709,32,3
-065e085e7b,/ag survival label <n> <cause> [sure or unsure] [where]: n as in /ag survival last <n>.,/ag survival label <n> <cause> [sure / unsure] [where]: n как в /ag survival last <n>.,machine,,HardcoreIncidents.lua:742,,3
-7d24d59f66,No incident with that number.,Происшествия с таким номером нет.,machine,,HardcoreIncidents.lua:744,,3
-ea02c01d6f,Only incidents in your own log can be labelled (/ag survival record on keeps them).,Метить можно только происшествия из вашего собственного журнала (/ag survival record on сохраняет их).,machine,,HardcoreIncidents.lua:746,,3
-0bce962665,Label removed.,Метка удалена.,machine,,HardcoreIncidents.lua:750,26,3
-ed503f37cf,Not a cause or context: %s.,Это не причина и не обстоятельство: %s.,machine,,HardcoreIncidents.lua:754,,3
-21ff4ff81f,Name a cause first.,Сначала укажите причину.,machine,,HardcoreIncidents.lua:754,36,3
-268c756506,"Causes: %s. Then sure or unsure, and solo, group, dungeon, escort, travel or quest.","Причины: %s. Затем sure или unsure, и solo, group, dungeon, escort, travel или quest.",machine,,HardcoreIncidents.lua:757,,3
-4cb6934e57,Labelled: %s.,Помечено: %s.,machine,,HardcoreIncidents.lua:761,24,3
-42ccd098fa,No labelled incidents. /ag survival label <n> <cause> adds one.,Помеченных происшествий нет. /ag survival label <n> <cause> добавляет метку.,machine,,HardcoreIncidents.lua:766,,3
-3b82913668,Your incidents by the cause you gave:,Ваши происшествия по указанной вами причине:,machine,,HardcoreIncidents.lua:767,,3
-89702954b6,%s: %d (%d not sure),%s: %d (%d неуверенно),machine,,HardcoreIncidents.lua:769,38,3
-eba2af169c,"These are your own labels, not checked by AetherGuide.","Это ваши собственные метки, AetherGuide их не проверял.",machine,,HardcoreIncidents.lua:771,,3
+6552f79186,too many enemies at once,слишком много врагов сразу,machine,,HardcoreIncidents.lua:686,45,3
+040fd1284a,a patrol,патруль,machine,,HardcoreIncidents.lua:686,16,3
+669d42c840,an elite,элитный монстр,machine,,HardcoreIncidents.lua:686,16,3
+a0c3ee9f6c,enemies above my level,враги выше моего уровня,machine,,HardcoreIncidents.lua:686,41,3
+d40daaa786,a fall,падение,machine,,HardcoreIncidents.lua:687,14,3
+1ac494692d,drowning,утопление,machine,,HardcoreIncidents.lua:687,16,3
+36454fb146,lag or a disconnect,лаг или отключение,machine,,HardcoreIncidents.lua:687,36,3
+dfc4039e32,my mistake,моя ошибка,machine,,HardcoreIncidents.lua:687,19,3
+f348b15579,another player,другой игрок,machine,,HardcoreIncidents.lua:687,26,3
+637828c03a,something else,что-то другое,machine,,HardcoreIncidents.lua:688,26,3
+49f25741ff,solo,в одиночку,machine,,EndgameActivities.lua:759 HardcoreIncidents.lua:690,12,3
+1ffd2cbb5c,in a group,в группе,machine,,HardcoreIncidents.lua:690,19,3
+33cefb78de,in a dungeon,в подземелье,machine,,HardcoreIncidents.lua:690,22,3
+259903d4e6,on an escort,во время сопровождения,machine,,HardcoreIncidents.lua:690,22,3
+f8ad630d45,travelling,в пути,machine,,HardcoreIncidents.lua:691,19,3
+8f7e24933a,questing,при выполнении заданий,machine,,HardcoreIncidents.lua:691,16,3
+3410d5f4a0,not sure,не уверен,machine,,HardcoreIncidents.lua:714,16,3
+6646174ab1,how sure not said,степень уверенности не указана,machine,,HardcoreIncidents.lua:714,32,3
+065e085e7b,/ag survival label <n> <cause> [sure or unsure] [where]: n as in /ag survival last <n>.,/ag survival label <n> <cause> [sure / unsure] [where]: n как в /ag survival last <n>.,machine,,HardcoreIncidents.lua:747,,3
+7d24d59f66,No incident with that number.,Происшествия с таким номером нет.,machine,,HardcoreIncidents.lua:749,,3
+ea02c01d6f,Only incidents in your own log can be labelled (/ag survival record on keeps them).,Метить можно только происшествия из вашего собственного журнала (/ag survival record on сохраняет их).,machine,,HardcoreIncidents.lua:751,,3
+0bce962665,Label removed.,Метка удалена.,machine,,HardcoreIncidents.lua:755,26,3
+ed503f37cf,Not a cause or context: %s.,Это не причина и не обстоятельство: %s.,machine,,HardcoreIncidents.lua:759,,3
+21ff4ff81f,Name a cause first.,Сначала укажите причину.,machine,,HardcoreIncidents.lua:759,36,3
+268c756506,"Causes: %s. Then sure or unsure, and solo, group, dungeon, escort, travel or quest.","Причины: %s. Затем sure или unsure, и solo, group, dungeon, escort, travel или quest.",machine,,HardcoreIncidents.lua:762,,3
+4cb6934e57,Labelled: %s.,Помечено: %s.,machine,,HardcoreIncidents.lua:766,24,3
+42ccd098fa,No labelled incidents. /ag survival label <n> <cause> adds one.,Помеченных происшествий нет. /ag survival label <n> <cause> добавляет метку.,machine,,HardcoreIncidents.lua:771,,3
+3b82913668,Your incidents by the cause you gave:,Ваши происшествия по указанной вами причине:,machine,,HardcoreIncidents.lua:772,,3
+89702954b6,%s: %d (%d not sure),%s: %d (%d неуверенно),machine,,HardcoreIncidents.lua:774,38,3
+eba2af169c,"These are your own labels, not checked by AetherGuide.","Это ваши собственные метки, AetherGuide их не проверял.",machine,,HardcoreIncidents.lua:776,,3
 c8396e9938,"(bookmark, not verified)","(закладка, не проверено)",machine,,HardcorePanel.lua:156,45,3
 f5f63cd6d8,"%s: observed, you stood there%s.","%s: замечено, вы там стояли%s.",machine,,HardcorePanel.lua:263,,3
 0297ff8457,"%s: a bookmark you typed in, not verified: nobody has been seen reaching it.","%s: закладка, введённая вами, не проверена: никто не был замечен на этом месте.",machine,,HardcorePanel.lua:266,,3

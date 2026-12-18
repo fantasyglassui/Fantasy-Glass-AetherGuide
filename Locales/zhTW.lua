@@ -2306,7 +2306,6 @@ Engine:RegisterLocale("zhTW", {
     ["Recipe vendors on the map"] = "地圖上的配方商人",
     ["Recipes: vendors and world drops"] = "配方：商人和世界掉落",
     ["Requires"] = "需要",
-    ["Shade the world map where you've gathered herbs and ore most often."] = "在世界地圖上以陰影標示你最常採集草藥和礦石的地方。",
     ["Shopping list"] = "購物清單",
     ["Show every recipe vendor for your professions on the world map (needs the Professions pack)."] = "在世界地圖上顯示你專業技能的所有配方商人（需要專業技能包）。",
     ["When you log in, say which of your characters have a crafting cooldown ready (transmutes, Mooncloth and others)."] = "登入時，告訴你哪些角色的製作冷卻已就緒（轉化、月布等）。",
@@ -14932,4 +14931,9 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Shopping: what each vendor sells, bank items counted, a reminder at the next town and vendors grouped by town."] = "購物：每個商人賣什麼、計入銀行物品、到下個城鎮時提醒，以及依城鎮分組的商人。",
     ["Group play: shared kill and collect progress, a catch-up tip and a group shopping list for the next zone."] = "組隊：共享擊殺和收集進度、追趕提示，以及下一區域的隊伍購物清單。",
     ["Quicker logins, German and Russian checked to fit, and a step you can have read aloud (/ag speak)."] = "登入更快，已檢查德語和俄語能完整顯示，並可朗讀目前步驟（/ag speak）。",
+})
+
+-- 10.0.1: gathering dots
+AetherGuide:RegisterLocale("zhTW", {
+    ["Small dots on the world map where you've gathered herbs and ore most often."] = "在世界地圖上用小圓點標出你最常採集草藥和礦石的地方。",
 })

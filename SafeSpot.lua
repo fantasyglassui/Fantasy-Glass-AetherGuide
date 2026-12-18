@@ -135,7 +135,9 @@ function SS:RefreshPin()
     local p = Pin(parent)
     p.spot = spot
     p:ClearAllPoints()
-    p:SetPoint("CENTER", parent, "TOPLEFT", spot.x * w / 100, -spot.y * h / 100)
+    local ms = AetherGuide.MapMarkScale and AetherGuide.MapMarkScale() or 1
+    p:SetScale(ms)
+    p:SetPoint("CENTER", parent, "TOPLEFT", spot.x * w / 100 / ms, -spot.y * h / 100 / ms)
     p:Show()
 end
 

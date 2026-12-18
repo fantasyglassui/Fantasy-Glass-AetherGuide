@@ -1,3 +1,11 @@
+# AetherGuide 10.0.1
+
+Every mark on the world map is small again, at any zoom.
+
+* **Small map marks everywhere:** herb and ore nodes, the best kill spot and wanderers are small round dots instead of big squares. The gathering heat and hardcore incidents are dots too. Places, map secrets, recipe vendors, boats, the safe spot and hazards keep their pin size on screen however far you zoom.
+
+---
+
 # AetherGuide 10.0.0
 
 Smaller map marks, objective steps that point where you do them, a gentler start for new players, smarter shopping and better group play. `/ag help` lists every command by topic.

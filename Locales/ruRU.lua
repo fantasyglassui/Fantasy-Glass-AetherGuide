@@ -2306,7 +2306,6 @@ Engine:RegisterLocale("ruRU", {
     ["Recipe vendors on the map"] = "Торговцы рецептами на карте",
     ["Recipes: vendors and world drops"] = "Рецепты: торговцы и добыча в мире",
     ["Requires"] = "Требуется",
-    ["Shade the world map where you've gathered herbs and ore most often."] = "Затенять на карте мира места, где вы чаще всего собирали травы и руду.",
     ["Shopping list"] = "Список покупок",
     ["Show every recipe vendor for your professions on the world map (needs the Professions pack)."] = "Показывать на карте мира всех торговцев рецептами для ваших профессий (нужен пакет «Профессии»).",
     ["When you log in, say which of your characters have a crafting cooldown ready (transmutes, Mooncloth and others)."] = "При входе сообщать, у каких ваших персонажей готова перезарядка ремесла (трансмутации, луноткань и другое).",
@@ -14932,4 +14931,9 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Shopping: what each vendor sells, bank items counted, a reminder at the next town and vendors grouped by town."] = "Покупки: что продаёт каждый торговец, учёт предметов в банке, напоминание в следующем городе и торговцы по городам.",
     ["Group play: shared kill and collect progress, a catch-up tip and a group shopping list for the next zone."] = "Игра в группе: общий прогресс убийств и сбора, совет, как догнать, и общий список покупок для следующей зоны.",
     ["Quicker logins, German and Russian checked to fit, and a step you can have read aloud (/ag speak)."] = "Быстрее вход в игру, проверено, что немецкий и русский текст помещается, и шаг можно прослушать вслух (/ag speak).",
+})
+
+-- 10.0.1: gathering dots
+AetherGuide:RegisterLocale("ruRU", {
+    ["Small dots on the world map where you've gathered herbs and ore most often."] = "Маленькие точки на карте мира там, где вы чаще всего собирали травы и руду.",
 })

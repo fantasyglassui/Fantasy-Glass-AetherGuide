@@ -2306,7 +2306,6 @@ Engine:RegisterLocale("frFR", {
     ["Recipe vendors on the map"] = "Marchands de recettes sur la carte",
     ["Recipes: vendors and world drops"] = "Recettes : marchands et butins du monde",
     ["Requires"] = "Nécessite",
-    ["Shade the world map where you've gathered herbs and ore most often."] = "Ombrer la carte du monde là où vous avez le plus souvent récolté des herbes et du minerai.",
     ["Shopping list"] = "Liste de courses",
     ["Show every recipe vendor for your professions on the world map (needs the Professions pack)."] = "Afficher tous les marchands de recettes pour vos métiers sur la carte du monde (nécessite le pack Métiers).",
     ["When you log in, say which of your characters have a crafting cooldown ready (transmutes, Mooncloth and others)."] = "À la connexion, indiquer lesquels de vos personnages ont un temps de recharge d'artisanat prêt (transmutations, étoffe lunaire et autres).",
@@ -14932,4 +14931,9 @@ AetherGuide:RegisterLocale("frFR", {
     ["Shopping: what each vendor sells, bank items counted, a reminder at the next town and vendors grouped by town."] = "Achats : ce que vend chaque marchand, les objets de la banque comptés, un rappel à la prochaine ville et les marchands regroupés par ville.",
     ["Group play: shared kill and collect progress, a catch-up tip and a group shopping list for the next zone."] = "Jeu en groupe : progression partagée des éliminations et collectes, un conseil pour rattraper et une liste d'achats de groupe pour la prochaine zone.",
     ["Quicker logins, German and Russian checked to fit, and a step you can have read aloud (/ag speak)."] = "Connexions plus rapides, allemand et russe vérifiés pour tenir, et une étape que vous pouvez faire lire à voix haute (/ag speak).",
+})
+
+-- 10.0.1: gathering dots
+AetherGuide:RegisterLocale("frFR", {
+    ["Small dots on the world map where you've gathered herbs and ore most often."] = "Petits points sur la carte du monde là où vous avez le plus souvent récolté des herbes et du minerai.",
 })

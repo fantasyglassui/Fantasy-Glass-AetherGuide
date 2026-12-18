@@ -558,12 +558,17 @@ function HI:Draw()
     if not w or w <= 0 then return end
     local sq = HI.Heat(Incidents(self:All()), map)
     local most = sq[1] and sq[1].n or 1
+    -- Small dots that keep their size on screen at any zoom (10.0).
+    local scale = E.MapPins and E.MapPins.Zoom and E.MapPins.Zoom() or 1
     for i = 1, math.min(HI.MAX_SQUARES, #sq) do
         local v = sq[i]
         local s = squares[i]
         if not s then s = overlay:CreateTexture(nil, "ARTWORK"); squares[i] = s end
-        s:SetColorTexture(0.9, 0.15, 0.1, 0.12 + 0.4 * (v.n / most))
-        s:SetSize(w * HI.CELL / 100, h * HI.CELL / 100)
+        s:SetTexture("Interface\\AddOns\\AetherGuide\\Art\\RoundFill")
+        s:SetVertexColor(0.9, 0.15, 0.1, 0.55 + 0.4 * (v.n / most))
+        local px = math.floor(5 + 4 * (v.n / most) + 0.5)
+        s.dotSize = px
+        s:SetSize(px / scale, px / scale)
         s:ClearAllPoints()
         s:SetPoint("CENTER", overlay, "TOPLEFT", v.x * w / 100, -v.y * h / 100)
         s:Show()
