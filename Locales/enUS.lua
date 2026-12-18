@@ -15059,3 +15059,13 @@ AetherGuide:RegisterLocale("enUS", {
     ["At %s"] = true,
     ["Read the step aloud"] = true,
 })
+
+-- 10.0: smaller step marks on the world map
+AetherGuide:RegisterLocale("enUS", {
+    ["Steps marked on the map"] = true,
+    ["How many steps from the current one get a mark on the world map."] = true,
+    ["Step numbers on map marks"] = true,
+    ["Shows each step's number beside its mark on the world map. The number is always in the mark's tooltip."] = true,
+    ["%d steps here"] = true,
+    ["Click to jump to the first of them. Zoom in to split them."] = true,
+})

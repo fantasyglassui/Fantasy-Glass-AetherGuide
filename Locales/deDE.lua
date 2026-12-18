@@ -14908,3 +14908,13 @@ AetherGuide:RegisterLocale("deDE", {
     ["At %s"] = "Bei %s",
     ["Read the step aloud"] = "Schritt vorlesen",
 })
+
+-- 10.0: smaller step marks on the world map
+AetherGuide:RegisterLocale("deDE", {
+    ["Steps marked on the map"] = "Markierte Schritte auf der Karte",
+    ["How many steps from the current one get a mark on the world map."] = "Wie viele Schritte ab dem aktuellen auf der Weltkarte markiert werden.",
+    ["Step numbers on map marks"] = "Schrittnummern an Kartenmarkierungen",
+    ["Shows each step's number beside its mark on the world map. The number is always in the mark's tooltip."] = "Zeigt die Nummer jedes Schritts neben seiner Markierung auf der Weltkarte. Im Tooltip der Markierung steht sie immer.",
+    ["%d steps here"] = "%d Schritte hier",
+    ["Click to jump to the first of them. Zoom in to split them."] = "Klicken, um zum ersten zu springen. Hineinzoomen, um sie zu trennen.",
+})

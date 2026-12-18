@@ -340,7 +340,7 @@ ee1ac47f71,As you sized it,Comme vous l'avez réglé,machine,,TrackerLayout.lua:
 8ff3b74296,How many of the next steps show as buttons above the tracker's buttons. A narrow tracker fits fewer.,Nombre d'étapes suivantes affichées en boutons au-dessus des boutons du suivi. Un suivi étroit en affiche moins.,machine,,TrackerLayout.lua:103,,1
 a2cc92eb61,Lines under the step,Lignes sous l'étape,machine,,TrackerLayout.lua:108,38,1
 67cc97c1d4,"The extra lines under the step's note: tips, warnings, pace and so on. The note itself always shows.","Les lignes supplémentaires sous la note de l'étape : conseils, avertissements, rythme, etc. La note elle-même s'affiche toujours.",machine,,TrackerLayout.lua:109,,1
-6a72085653,All,Toutes,machine,,TrackerLayout.lua:110,11,1
+6a72085653,All,Toutes,machine,,TrackerLayout.lua:110 MapPins.lua:36,11,1
 cb4db8e853,First 2,Les 2 premières,machine,,TrackerLayout.lua:110,15,1
 2f5b4ae391,Show step numbers,Afficher les numéros d'étape,machine,,TrackerLayout.lua:114,32,1
 8bd977ce5d,Put the step's number in the route before its name.,Affiche le numéro de l'étape dans l'itinéraire avant son nom.,machine,,TrackerLayout.lua:115,,1
@@ -1076,8 +1076,8 @@ f26c64b670,Arrow on the minimap,Flèche sur la minicarte,machine,,MinimapArrow.l
 b8c73b88ef,"Shows the way to your next step on the edge of the minimap, so you can follow it even with the tracker tucked away.","Montre le chemin vers votre prochaine étape au bord de la minicarte, pour le suivre même avec le suivi replié.",machine,,MinimapArrow.lua:23,,2
 2bb395c610,Coming up: next steps under the tracker,À venir : prochaines étapes sous le suivi,machine,,StepPreview.lua:27,,2
 0dd174c706,Lists the next few steps under the tracker so you can see what's coming up. Click one to jump to it.,Liste les prochaines étapes sous le suivi pour voir ce qui arrive. Cliquez sur l'une pour y sauter.,machine,,StepPreview.lua:28,,2
-d60dc2f151,Mark item and object quests,Signaler les quêtes lancées par objet,machine,,ItemStarts.lua:32,,2
-ca0bcec976,"Marks quests on your route that start from an item or something you click (like a wanted poster) on the world map, with a label saying what to look for.","Signale sur la carte du monde les quêtes de votre itinéraire qui commencent par un objet ou quelque chose à cliquer (comme un avis de recherche), avec une étiquette disant quoi chercher.",machine,,ItemStarts.lua:33,,2
+d60dc2f151,Mark item and object quests,Signaler les quêtes lancées par objet,machine,,ItemStarts.lua:33,,2
+ca0bcec976,"Marks quests on your route that start from an item or something you click (like a wanted poster) on the world map, with a label saying what to look for.","Signale sur la carte du monde les quêtes de votre itinéraire qui commencent par un objet ou quelque chose à cliquer (comme un avis de recherche), avec une étiquette disant quoi chercher.",machine,,ItemStarts.lua:34,,2
 fc25337513,Bag helper,Aide aux sacs,machine,,Bags.lua:24,19,2
 811d1710fd,Sell grey items at merchants,Vendre les objets gris chez les marchands,machine,,Bags.lua:29,,2
 38075a81ad,"When you talk to a merchant, sell every grey (poor quality) item in your bags.","Quand vous parlez à un marchand, vendre tous les objets gris (de mauvaise qualité) de vos sacs.",machine,,Bags.lua:30,,2
@@ -1086,12 +1086,12 @@ a724a4569a,"When you talk to a merchant who can repair, repair all your gear if 
 d2b3de0204,Shopping stops,Arrêts courses,machine,,Shopping.lua:22,26,2
 b7e22db011,My reward rules,Mes règles de récompense,machine,,RewardRules.lua:19,28,2
 fd7218ec61,Use the reward rules you set with /ag prefer when picking quest rewards.,Utiliser les règles réglées avec /ag prefer pour choisir les récompenses de quête.,machine,,RewardRules.lua:20,,2
-118f9b2b30,Larger text,Texte plus grand,machine,,Accessibility.lua:618,20,2
-b0d5d8ffc9,"Makes the text in the tracker, the step list, map pins and AetherGuide's windows bigger.","Agrandit le texte du suivi, de la liste d'étapes, des repères de carte et des fenêtres d'AetherGuide.",machine,,Accessibility.lua:619,,2
-43601b27d8,High-contrast tracker,Suivi à fort contraste,machine,,Accessibility.lua:620,39,2
-bc5f5b8f69,"A solid dark background with white text and border, and a bright yellow arrow.","Un fond sombre opaque avec texte et bordure blancs, et une flèche jaune vif.",machine,,Accessibility.lua:621,,2
-59ac0c007f,Colour-blind friendly,Adapté au daltonisme,machine,,Accessibility.lua:622,39,2
-8283d31c6e,"Map pins show a symbol and shape for each kind of step (! accept, ? turn in, x do, F flight path...) and the arrow gets a dark outline, so nothing relies on colour alone.","Les repères de carte montrent un symbole et une forme par type d'étape (! accepter, ? rendre, x faire, F trajet aérien...) et la flèche a un contour sombre, pour que rien ne dépende de la couleur seule.",machine,,Accessibility.lua:623,,2
+118f9b2b30,Larger text,Texte plus grand,machine,,Accessibility.lua:608,20,2
+b0d5d8ffc9,"Makes the text in the tracker, the step list, map pins and AetherGuide's windows bigger.","Agrandit le texte du suivi, de la liste d'étapes, des repères de carte et des fenêtres d'AetherGuide.",machine,,Accessibility.lua:609,,2
+43601b27d8,High-contrast tracker,Suivi à fort contraste,machine,,Accessibility.lua:610,39,2
+bc5f5b8f69,"A solid dark background with white text and border, and a bright yellow arrow.","Un fond sombre opaque avec texte et bordure blancs, et une flèche jaune vif.",machine,,Accessibility.lua:611,,2
+59ac0c007f,Colour-blind friendly,Adapté au daltonisme,machine,,Accessibility.lua:612,39,2
+8283d31c6e,"Map pins show a symbol and shape for each kind of step (! accept, ? turn in, x do, F flight path...) and the arrow gets a dark outline, so nothing relies on colour alone.","Les repères de carte montrent un symbole et une forme par type d'étape (! accepter, ? rendre, x faire, F trajet aérien...) et la flèche a un contour sombre, pour que rien ne dépende de la couleur seule.",machine,,Accessibility.lua:613,,2
 c61aa4ac15,Pace window,Fenêtre de rythme,machine,,Pace.lua:316,20,2
 94310b6274,"A small window with your experience an hour, time to the next level and a rough time to 60.","Une petite fenêtre avec votre expérience par heure, le temps jusqu'au niveau suivant et une estimation jusqu'au 60.",machine,,Pace.lua:317,,2
 6ce72adf6e,Pace under the step,Rythme sous l'étape,machine,,Pace.lua:319,36,2
@@ -1550,8 +1550,8 @@ c688b33499,"your class's abilities to take less damage, heal or get away (/ag co
 1ac81fc199,your fights summed up (/ag combat journal [on||off||clear]),résumé de vos combats (/ag combat journal [on||off||clear]),machine,,CombatKnowledge.lua:1106,,2
 bb9077fa64,what to prepare after your last fight (/ag combat last [n]),quoi préparer après votre dernier combat (/ag combat last [n]),machine,,CombatKnowledge.lua:1107,,2
 659b43a841,combat words explained,termes de combat expliqués,machine,,CombatKnowledge.lua:1108,41,2
-e00ac23f2a,Kind,Type,machine,,Accessibility.lua:394 DataIntelView.lua:314,12,2
-b25928c699,Total,Total,machine,,Accessibility.lua:394 DataIntelView.lua:314,13,2
+e00ac23f2a,Kind,Type,machine,,Accessibility.lua:384 DataIntelView.lua:314,12,2
+b25928c699,Total,Total,machine,,Accessibility.lua:384 DataIntelView.lua:314,13,2
 22df63bd1a,documented,documenté,machine,,Completionist.lua:819 FishingIntel.lua:222 GuideReliability.lua:67,19,2
 adbcff70c4,Hearthstone and flight advice on Today,Conseils de pierre de foyer et de vol dans Aujourd'hui,machine,,TimePlan.lua:58,,2
 322c679f9a,"On Today, suggest setting your hearthstone where the route comes back, and flight paths that save time on the next long trip. Advice only: it never binds, flies or changes steps for you.","Dans Aujourd'hui, suggère de lier votre pierre de foyer là où l'itinéraire revient, et les trajets aériens qui font gagner du temps sur le prochain long trajet. Simples conseils : rien n'est lié, aucun vol n'est pris et aucune étape n'est changée à votre place.",machine,,TimePlan.lua:59,,2
@@ -1586,8 +1586,8 @@ e98db8acc0,Input must be a text string.,Il faut saisir du texte.,machine,,Import
 196a95a000,No valid steps found in guide string.,Aucune étape valide dans le texte du guide.,machine,,Importer.lua:183,,3
 2ac2cfdfa8,Imported Routes,Parcours importés,machine,,Importer.lua:189,28,3
 5db235f2dc,Input must be a text block.,Il faut saisir un bloc de texte.,machine,,Importer.lua:245,,3
-66c48449db,Step %d [%s],Étape %d [%s],machine,,MapPins.lua:51,22,3
-b2334b3cfd,Click to jump to this step,Cliquez pour aller à cette étape,machine,,ItemStarts.lua:188 MapPins.lua:56 StepPreview.lua:106,,3
+66c48449db,Step %d [%s],Étape %d [%s],machine,,MapPins.lua:127,22,3
+b2334b3cfd,Click to jump to this step,Cliquez pour aller à cette étape,machine,,ItemStarts.lua:194 MapPins.lua:130 StepPreview.lua:106,,3
 808038dfeb,finished the route,a terminé le parcours,machine,,Party.lua:247,34,3
 b13f95ff52,same step,même étape,machine,,DuoSync.lua:374 Party.lua:265,17,3
 4737826b39,%d steps ahead,%d étapes d'avance,machine,,Party.lua:268,26,3
@@ -1687,15 +1687,15 @@ d7cf54fada,Scroll for more (%d of %d),Faites défiler pour en voir plus (%d sur 
 591bc31e08,|cff66d9ffComing up|r,|cff66d9ffÀ venir|r,machine,,StepPreview.lua:123,39,3
 b97ef5ffbe,|cff66d9ffAetherGuide:|r showing the next %d steps.,|cff66d9ffAetherGuide :|r affichage des %d prochaines étapes.,machine,,StepPreview.lua:190,,3
 99359a6f7e,next steps list ,liste des prochaines étapes ,machine,,StepPreview.lua:193,30,3
-d2dcfe5636,Starts from an item,Commence par un objet,machine,,ItemStarts.lua:71,36,3
-c43a94ac73,You have %s. Use it from your bags to start the quest.,Vous avez %s. Utilisez-le depuis vos sacs pour lancer la quête.,machine,,ItemStarts.lua:74,,3
-f2266ca50c,the item,l'objet,machine,,ItemStarts.lua:74,16,3
-af1b1d1ead,"Get %s here, then use it from your bags to start the quest.","Récupérez %s ici, puis utilisez-le depuis vos sacs pour lancer la quête.",machine,,ItemStarts.lua:76,,3
-40dbc451a1,Starts from ,Commence par ,machine,,ItemStarts.lua:84,22,3
-ac1a0ef1f6,Starts from something you click,Commence par quelque chose à cliquer,machine,,ItemStarts.lua:84,,3
-dbee46cddb,Click %s to start the quest.,Cliquez sur %s pour lancer la quête.,machine,,ItemStarts.lua:85,,3
-93065ae783,Look for something to click here to start the quest.,Cherchez ici quelque chose à cliquer pour lancer la quête.,machine,,ItemStarts.lua:86,,3
-5c822b21dc,Quest: ,Quête : ,machine,,ItemStarts.lua:185,15,3
+d2dcfe5636,Starts from an item,Commence par un objet,machine,,ItemStarts.lua:72,36,3
+c43a94ac73,You have %s. Use it from your bags to start the quest.,Vous avez %s. Utilisez-le depuis vos sacs pour lancer la quête.,machine,,ItemStarts.lua:75,,3
+f2266ca50c,the item,l'objet,machine,,ItemStarts.lua:75,16,3
+af1b1d1ead,"Get %s here, then use it from your bags to start the quest.","Récupérez %s ici, puis utilisez-le depuis vos sacs pour lancer la quête.",machine,,ItemStarts.lua:77,,3
+40dbc451a1,Starts from ,Commence par ,machine,,ItemStarts.lua:85,22,3
+ac1a0ef1f6,Starts from something you click,Commence par quelque chose à cliquer,machine,,ItemStarts.lua:85,,3
+dbee46cddb,Click %s to start the quest.,Cliquez sur %s pour lancer la quête.,machine,,ItemStarts.lua:86,,3
+93065ae783,Look for something to click here to start the quest.,Cherchez ici quelque chose à cliquer pour lancer la quête.,machine,,ItemStarts.lua:87,,3
+5c822b21dc,Quest: ,Quête : ,machine,,ItemStarts.lua:191,15,3
 6d44231b70,a later route step needs this,une étape plus loin en a besoin,machine,,Bags.lua:205,,3
 0f9a292e9b,starts a quest on your route,lance une quête de votre itinéraire,machine,,Bags.lua:207,,3
 d66515472d,a quest in your log needs this,une quête de votre journal en a besoin,machine,,Bags.lua:209,,3
@@ -1761,8 +1761,8 @@ be773dbece,reward rules cleared. Rewards are picked by your class's stats.,règl
 806636f660,there's no rule number ,il n'y a pas de règle numéro ,machine,,RewardRules.lua:254,43,3
 a43c32c280, Type /ag prefer help for the list., Tape /ag prefer help pour la liste.,machine,,RewardRules.lua:258,,3
 8510487cbd,you didn't have that rule.,vous n'aviez pas cette règle.,machine,,RewardRules.lua:263,,3
-204515194f,"larger text %s, high contrast %s, colour-blind friendly %s.","texte plus grand %s, fort contraste %s, adapté au daltonisme %s.",machine,,Accessibility.lua:747,,3
-f0e21d3e1f,"  Switch one with /ag see text, /ag see contrast or /ag see shapes.","  Change-en un avec /ag see text, /ag see contrast ou /ag see shapes.",machine,,Accessibility.lua:750,,3
+204515194f,"larger text %s, high contrast %s, colour-blind friendly %s.","texte plus grand %s, fort contraste %s, adapté au daltonisme %s.",machine,,Accessibility.lua:737,,3
+f0e21d3e1f,"  Switch one with /ag see text, /ag see contrast or /ag see shapes.","  Change-en un avec /ag see text, /ag see contrast ou /ag see shapes.",machine,,Accessibility.lua:740,,3
 2c4f87a8f2,under a minute,moins d'une minute,machine,,Pace.lua:62 QuestRate.lua:129 TimePlan.lua:195,26,3
 085d51780b,%dd %dh,%d j %d h,machine,,EventCountdown.lua:43 Pace.lua:66,15,3
 072ac44b19,%dh %dm,%d h %d min,machine,,EventCountdown.lua:44 GoldPlans.lua:249 Pace.lua:67,15,3
@@ -3877,12 +3877,12 @@ e8500ea020,Side panel on.,Panneau latéral activé.,machine,,SidePanel.lua:435,2
 e949ef615c,Side panel off.,Panneau latéral désactivé.,machine,,SidePanel.lua:435,28,3
 b3f3058b48,Match Fantasy Glass UI,S'accorder à Fantasy Glass UI,machine,,FantasyGlass.lua:132,41,3
 2706e52908,"On: the tracker, arrow, dashboard and panels take your Fantasy Glass UI colours, opacity and fonts. Off: AetherGuide's own Gold trim look (/ag theme picks another). Only matters when Fantasy Glass UI is installed.","Activé : le suivi, la flèche, le tableau de bord et les panneaux prennent les couleurs, l'opacité et les polices de Fantasy Glass UI. Désactivé : le style Bordure dorée d'AetherGuide (/ag theme en choisit un autre). Utile seulement si Fantasy Glass UI est installé.",machine,,FantasyGlass.lua:133,,3
-3cc6e124a8,Text size,Taille du texte,machine,,Accessibility.lua:624,17,3
-081efafed9,"How big all of AetherGuide's own text is: the tracker, the arrow, the dashboard, map pins and windows. Click to try the next size.","Taille de tout le texte propre à AetherGuide : suivi, flèche, tableau de bord, repères de carte et fenêtres. Cliquez pour essayer la taille suivante.",machine,,Accessibility.lua:625,,3
-71fe57fb6c,Words beside colours,Mots à côté des couleurs,machine,,Accessibility.lua:627,38,3
-f0f8cd6c02,"Where a colour means something, a word or mark says it too: Danger above the arrow, (done) after finished objectives, ! before a warning, + on the heat map.","Quand une couleur a un sens, un mot ou un signe le dit aussi : Danger au-dessus de la flèche, (fait) après les objectifs terminés, ! avant un avertissement, + sur la carte de chaleur.",machine,,Accessibility.lua:628,,3
-e9505183f8,Text size: %d%%.,Taille du texte : %d%%.,machine,,Accessibility.lua:740,30,3
-843eb3359e,  Text size %d%% (/ag see size 90 to 150); words beside colours %s (/ag see words).,  Taille du texte %d%% (/ag see size 90 à 150) ; mots à côté des couleurs %s (/ag see words).,machine,,Accessibility.lua:754,,3
+3cc6e124a8,Text size,Taille du texte,machine,,Accessibility.lua:614,17,3
+081efafed9,"How big all of AetherGuide's own text is: the tracker, the arrow, the dashboard, map pins and windows. Click to try the next size.","Taille de tout le texte propre à AetherGuide : suivi, flèche, tableau de bord, repères de carte et fenêtres. Cliquez pour essayer la taille suivante.",machine,,Accessibility.lua:615,,3
+71fe57fb6c,Words beside colours,Mots à côté des couleurs,machine,,Accessibility.lua:617,38,3
+f0f8cd6c02,"Where a colour means something, a word or mark says it too: Danger above the arrow, (done) after finished objectives, ! before a warning, + on the heat map.","Quand une couleur a un sens, un mot ou un signe le dit aussi : Danger au-dessus de la flèche, (fait) après les objectifs terminés, ! avant un avertissement, + sur la carte de chaleur.",machine,,Accessibility.lua:618,,3
+e9505183f8,Text size: %d%%.,Taille du texte : %d%%.,machine,,Accessibility.lua:730,30,3
+843eb3359e,  Text size %d%% (/ag see size 90 to 150); words beside colours %s (/ag see words).,  Taille du texte %d%% (/ag see size 90 à 150) ; mots à côté des couleurs %s (/ag see words).,machine,,Accessibility.lua:744,,3
 ae8ec6203e,What fits in the time you have (/ag now),Ce qui tient dans le temps dont vous disposez (/ag now),machine,,Keybinds.lua:24,,3
 a89f0e0edf,Arrow to the step's other spot (/ag alt),Flèche vers l'autre endroit de l'étape (/ag alt),machine,,Keybinds.lua:25,,3
 23db88996b,"AetherGuide is in English, the language it's written in.","AetherGuide est en anglais, la langue dans laquelle il est écrit.",machine,,Translate.lua:59,,3
@@ -4424,7 +4424,7 @@ b074231773,%s (1 spawn spot),%s (1 point d'apparition),machine,,Rares.lua:236,32
 486c34dc1d,You've killed it.,Vous l'avez tué.,machine,,Rares.lua:255,32,3
 969eda9acc,no rares at your level close to you or your next step. /ag rares zone lists every rare of your zone.,aucun rare de votre niveau près de vous ou de votre prochaine étape. /ag rares zone liste tous les rares de votre zone.,machine,,Rares.lua:346,,3
 048fe4389e,"Leave empty for everyone. Or, with commas: alliance, horde, a class (mage), a race (orc), after <quest id>, path <option>. Press Enter to keep it.","Laissez vide pour tout le monde. Ou, séparés par des virgules : alliance, horde, une classe (mage), une race (orc), after <quest id>, path <option>. Appuyez sur Entrée pour valider.",machine,,RouteEditor.lua:721,,3
-b5f13c4e11,%d yards,%d mètres,machine,,Accessibility.lua:671 MyPins.lua:198 StudioChecks.lua:66,16,3
+b5f13c4e11,%d yards,%d mètres,machine,,Accessibility.lua:661 MyPins.lua:198 StudioChecks.lua:66,16,3
 322581c7fe,Also note when each boss died and which wishlist drops you got in each dungeon run. Kept for your last 50 runs on this computer; /ag runs clear removes them.,Noter aussi quand chaque boss est mort et quels objets de votre liste de souhaits vous avez obtenus à chaque passage en donjon. Conservé pour vos 50 derniers passages sur cet ordinateur ; /ag runs clear les supprime.,machine,,RunHistory.lua:36,,3
 06fac141c7,%d full clears,%d nettoyages complets,machine,,RunHistory.lua:233,26,3
 a4ec38dde4,nothing on your wishlist drops in %s.,rien de votre liste de souhaits ne tombe dans %s.,machine,,DungeonGear.lua:295,,3
@@ -7684,7 +7684,7 @@ f64f01c566,To your step and back to where you are:,Jusqu'à votre étape et reto
 5762544bcc,How fast you move:,Votre vitesse de déplacement :,machine,,RouteAnalysis.lua:983,34,3
 9c55ae852a,Your learned travel times and routes are forgotten.,Vos temps de trajet et chemins appris sont oubliés.,machine,,RouteAnalysis.lua:985,,3
 8b83c07df4,"Learning your travel times is %s. /ag route learn on, off or clear.","L'apprentissage de vos temps de trajet est %s. /ag route learn on, off ou clear.",machine,,RouteAnalysis.lua:987,,3
-db3d405b10,on,activé,machine,,Accessibility.lua:570 Extensions.lua:343 GroupAdventure.lua:647,10,3
+db3d405b10,on,activé,machine,,Accessibility.lua:560 Extensions.lua:343 GroupAdventure.lua:647,10,3
 da7a687343,off,désactivé,machine,,Extensions.lua:343 GroupAdventure.lua:647 HistoryBounds.lua:521,11,3
 16a5702471,Contested places are forgotten.,Les lieux contestés sont oubliés.,machine,,RouteAnalysis.lua:990,,3
 3f15130162,"No contested places noted. Remembering them is %s: /ag route busy on, off or clear.","Aucun lieu disputé noté. La mémorisation est %s : /ag route busy on, off ou clear.",machine,,RouteAnalysis.lua:997,,3
@@ -11042,21 +11042,21 @@ a3c33c166a,leave combat first.,Quittez d'abord le combat.,machine,,DataIntelView
 69ca6391d9,the counts differ from what shipped,les nombres diffèrent de ceux livrés,machine,,DataIntelView.lua:489,,3
 d30ce42dde,the same counts as shipped,les mêmes nombres que ceux livrés,machine,,DataIntelView.lua:489,,3
 c5ce11c73c,worst,pire,machine,,Performance.lua:584,13,3
-59ae1be7ef,This chart couldn't be read just now.,Ce graphique n'a pas pu être lu à l'instant.,machine,,Accessibility.lua:463,,3
-04d90acbd6,No numbers for this chart yet.,Pas encore de chiffres pour ce graphique.,machine,,Accessibility.lua:467,,3
-e95963cfd7,Charts with a table (/ag see chart <name>):,Graphiques avec tableau (/ag see chart <name>) :,machine,,Accessibility.lua:484,,3
-ecb264cd3a,No chart with that name. /ag see charts lists them.,Aucun graphique de ce nom. /ag see charts les liste.,machine,,Accessibility.lua:490,,3
-f6a4190539,"Preview: %s (a test, nothing is wrong)","Aperçu : %s (un test, tout va bien)",machine,,Accessibility.lua:544,,3
-d7bd1a0008,not available here,indisponible ici,machine,,Accessibility.lua:569,34,3
-349b9ffac6,off (turned on by: %s),désactivé (activé par : %s),machine,,Accessibility.lua:576,41,3
-0e688f7fff,"Warnings AetherGuide can give (/ag see alert <name> shows a preview, /ag see alert all shows each):","Alertes qu'AetherGuide peut donner (/ag see alert <name> montre un aperçu, /ag see alert all les montre toutes) :",machine,,Accessibility.lua:596,,3
-7169f2edc5,No warning with that name. /ag see alerts lists them.,Aucune alerte de ce nom. /ag see alerts les liste.,machine,,Accessibility.lua:604,,3
-898a695231,Previewed: %s. It is %s.,Aperçu affiché : %s. État : %s.,machine,,Accessibility.lua:607,45,3
-9610259895,%s can't be shown: %s.,%s ne peut pas être affiché : %s.,machine,,Accessibility.lua:608,41,3
-644dcfa3f7,it hit a problem,un problème est survenu,machine,,Accessibility.lua:608,30,3
-d404f781e0,Charts as tables,Graphiques en tableaux,machine,,Accessibility.lua:630,30,3
-10d87bc892,"Where AetherGuide draws bars, show a table of the same numbers instead. /ag see charts lists every chart's table.","Là où AetherGuide dessine des barres, affiche à la place un tableau avec les mêmes chiffres. /ag see charts liste le tableau de chaque graphique.",machine,,Accessibility.lua:631,,3
-8af76ac820,  Charts as tables: /ag see charts. Warning previews: /ag see alerts.,  Graphiques en tableaux : /ag see charts. Aperçus d'alertes : /ag see alerts.,machine,,Accessibility.lua:751,,3
+59ae1be7ef,This chart couldn't be read just now.,Ce graphique n'a pas pu être lu à l'instant.,machine,,Accessibility.lua:453,,3
+04d90acbd6,No numbers for this chart yet.,Pas encore de chiffres pour ce graphique.,machine,,Accessibility.lua:457,,3
+e95963cfd7,Charts with a table (/ag see chart <name>):,Graphiques avec tableau (/ag see chart <name>) :,machine,,Accessibility.lua:474,,3
+ecb264cd3a,No chart with that name. /ag see charts lists them.,Aucun graphique de ce nom. /ag see charts les liste.,machine,,Accessibility.lua:480,,3
+f6a4190539,"Preview: %s (a test, nothing is wrong)","Aperçu : %s (un test, tout va bien)",machine,,Accessibility.lua:534,,3
+d7bd1a0008,not available here,indisponible ici,machine,,Accessibility.lua:559,34,3
+349b9ffac6,off (turned on by: %s),désactivé (activé par : %s),machine,,Accessibility.lua:566,41,3
+0e688f7fff,"Warnings AetherGuide can give (/ag see alert <name> shows a preview, /ag see alert all shows each):","Alertes qu'AetherGuide peut donner (/ag see alert <name> montre un aperçu, /ag see alert all les montre toutes) :",machine,,Accessibility.lua:586,,3
+7169f2edc5,No warning with that name. /ag see alerts lists them.,Aucune alerte de ce nom. /ag see alerts les liste.,machine,,Accessibility.lua:594,,3
+898a695231,Previewed: %s. It is %s.,Aperçu affiché : %s. État : %s.,machine,,Accessibility.lua:597,45,3
+9610259895,%s can't be shown: %s.,%s ne peut pas être affiché : %s.,machine,,Accessibility.lua:598,41,3
+644dcfa3f7,it hit a problem,un problème est survenu,machine,,Accessibility.lua:598,30,3
+d404f781e0,Charts as tables,Graphiques en tableaux,machine,,Accessibility.lua:620,30,3
+10d87bc892,"Where AetherGuide draws bars, show a table of the same numbers instead. /ag see charts lists every chart's table.","Là où AetherGuide dessine des barres, affiche à la place un tableau avec les mêmes chiffres. /ag see charts liste le tableau de chaque graphique.",machine,,Accessibility.lua:621,,3
+8af76ac820,  Charts as tables: /ag see charts. Warning previews: /ag see alerts.,  Graphiques en tableaux : /ag see charts. Aperçus d'alertes : /ag see alerts.,machine,,Accessibility.lua:741,,3
 f3677e0367,"In the dashboard: Tab and Shift-Tab move between its controls, Enter or Space uses one, Escape closes it.","Dans le tableau de bord : Tab et Maj+Tab passent d'une commande à l'autre, Entrée ou Espace en active une, Échap le ferme.",machine,,Keybinds.lua:169,,3
 c15771fc77,Tracker,Suivi,machine,,Windows.lua:56,15,3
 7907c33b34,Side panel,Panneau latéral,machine,,Windows.lua:59,19,3
@@ -11818,25 +11818,25 @@ b75a8987b6,Leaving %s,Quitter %s,machine,,InstanceRoutes.lua:595,19,3
 69b7adb758,The words in %s's mechanics,Les mots des mécaniques de %s,machine,,InstanceRoutes.lua:618,,3
 6548a1b1ce,Where %s's mechanics come from,D'où viennent les mécaniques de %s,machine,,InstanceRoutes.lua:623,,3
 5ef32b5ad3,which boss? Name one after the word.,quel boss ? Nommez-en un après le mot.,machine,,InstanceRoutes.lua:636,,3
-22a9bc4ee1,Words and shapes,Mots et formes,machine,,Accessibility.lua:649,30,3
-f77b7b8056,Clock face,Cadran d'horloge,machine,,Accessibility.lua:649,19,3
-a748134041,ahead,devant,machine,,Accessibility.lua:653,13,3
-849835c54b,"ahead, to the left","devant, à gauche",machine,,Accessibility.lua:653,34,3
-dc12b7c009,to your left,à votre gauche,machine,,Accessibility.lua:653,22,3
-c8946e0f8a,"behind, to the left","derrière, à gauche",machine,,Accessibility.lua:654,36,3
-e3d7bf1303,behind you,derrière vous,machine,,Accessibility.lua:654,19,3
-6dcfceb904,"behind, to the right","derrière, à droite",machine,,Accessibility.lua:654,38,3
-b09154c24b,to your right,à votre droite,machine,,Accessibility.lua:655,24,3
-6538083a3e,"ahead, to the right","devant, à droite",machine,,Accessibility.lua:655,36,3
-4ad081f6ed,[o] you're there,[o] vous y êtes,machine,,Accessibility.lua:668,30,3
-6ab9091cd0,at %d o'clock,à %d heures,machine,,Accessibility.lua:676,24,3
-3092f038c3,Direction cue above the arrow,Indication de direction au-dessus de la flèche,machine,,Accessibility.lua:719,,3
-f34c9dd968,"Above the arrow, words and a shape say where the step is (ahead, to your left, behind you) and how far, so the arrow's turn and colour aren't needed.","Au-dessus de la flèche, des mots et une forme indiquent où se trouve l'étape (devant, à votre gauche, derrière vous) et à quelle distance, sans avoir besoin de la rotation ni de la couleur de la flèche.",machine,,Accessibility.lua:720,,3
-400eec5bde,Direction cue style,Style de l'indication de direction,machine,,Accessibility.lua:721,36,3
-ea9a04677b,"Words and shapes ([<] to your left), or a clock face (at 9 o'clock).",Mots et formes ([<] à votre gauche) ou cadran d'horloge (à 9 heures).,machine,,Accessibility.lua:722,,3
-386d8aff88,Sound when facing the step,Son quand vous faites face à l'étape,machine,,Accessibility.lua:723,,3
-ce33798205,"Plays the map ping when you turn to face the step, at most every few seconds.","Joue le ping de la carte quand vous vous tournez vers l'étape, au plus toutes les quelques secondes.",machine,,Accessibility.lua:724,,3
-bfc9a3d29e,  Direction cue above the arrow %s (/ag see cues); sound when facing the step %s (/ag see cuesound).,  Indication de direction au-dessus de la flèche %s (/ag see cues) ; son quand vous faites face à l'étape %s (/ag see cuesound).,machine,,Accessibility.lua:752,,3
+22a9bc4ee1,Words and shapes,Mots et formes,machine,,Accessibility.lua:639,30,3
+f77b7b8056,Clock face,Cadran d'horloge,machine,,Accessibility.lua:639,19,3
+a748134041,ahead,devant,machine,,Accessibility.lua:643,13,3
+849835c54b,"ahead, to the left","devant, à gauche",machine,,Accessibility.lua:643,34,3
+dc12b7c009,to your left,à votre gauche,machine,,Accessibility.lua:643,22,3
+c8946e0f8a,"behind, to the left","derrière, à gauche",machine,,Accessibility.lua:644,36,3
+e3d7bf1303,behind you,derrière vous,machine,,Accessibility.lua:644,19,3
+6dcfceb904,"behind, to the right","derrière, à droite",machine,,Accessibility.lua:644,38,3
+b09154c24b,to your right,à votre droite,machine,,Accessibility.lua:645,24,3
+6538083a3e,"ahead, to the right","devant, à droite",machine,,Accessibility.lua:645,36,3
+4ad081f6ed,[o] you're there,[o] vous y êtes,machine,,Accessibility.lua:658,30,3
+6ab9091cd0,at %d o'clock,à %d heures,machine,,Accessibility.lua:666,24,3
+3092f038c3,Direction cue above the arrow,Indication de direction au-dessus de la flèche,machine,,Accessibility.lua:709,,3
+f34c9dd968,"Above the arrow, words and a shape say where the step is (ahead, to your left, behind you) and how far, so the arrow's turn and colour aren't needed.","Au-dessus de la flèche, des mots et une forme indiquent où se trouve l'étape (devant, à votre gauche, derrière vous) et à quelle distance, sans avoir besoin de la rotation ni de la couleur de la flèche.",machine,,Accessibility.lua:710,,3
+400eec5bde,Direction cue style,Style de l'indication de direction,machine,,Accessibility.lua:711,36,3
+ea9a04677b,"Words and shapes ([<] to your left), or a clock face (at 9 o'clock).",Mots et formes ([<] à votre gauche) ou cadran d'horloge (à 9 heures).,machine,,Accessibility.lua:712,,3
+386d8aff88,Sound when facing the step,Son quand vous faites face à l'étape,machine,,Accessibility.lua:713,,3
+ce33798205,"Plays the map ping when you turn to face the step, at most every few seconds.","Joue le ping de la carte quand vous vous tournez vers l'étape, au plus toutes les quelques secondes.",machine,,Accessibility.lua:714,,3
+bfc9a3d29e,  Direction cue above the arrow %s (/ag see cues); sound when facing the step %s (/ag see cuesound).,  Indication de direction au-dessus de la flèche %s (/ag see cues) ; son quand vous faites face à l'étape %s (/ag see cuesound).,machine,,Accessibility.lua:742,,3
 0bef4a2ef8,Saved with %d of %d bosses down.,Enregistré avec %d boss vaincus sur %d.,machine,,Planner.lua:135,,3
 62e074cd2d,At %s the game said it resets in %s.,"À %s, le jeu indiquait une réinitialisation dans %s.",machine,,Planner.lua:136,,3
 2acfa148b1,You extended this lockout: it stays past the reset.,Vous avez prolongé cette sauvegarde : elle reste valable après la réinitialisation.,machine,,Planner.lua:137,,3
@@ -12910,6 +12910,12 @@ e05f613772,"Counted: %s at the flight master (a fixed allowance), %s in the air 
 83d32da21f,In %s at %s,Dans %s en %s,machine,,Speech.lua:108,20,3
 3503546820,At %s,En %s,machine,,Speech.lua:110,13,3
 cfee5957d8,Read the step aloud,Lire l'étape à voix haute,machine,,Keybinds.lua:30,36,3
+cf3bfeae43,Steps marked on the map,Étapes marquées sur la carte,machine,,MapPins.lua:34,43,3
+e0626f165d,How many steps from the current one get a mark on the world map.,Combien d'étapes à partir de l'actuelle sont marquées sur la carte du monde.,machine,,MapPins.lua:35,,3
+c244b4459b,Step numbers on map marks,Numéros d'étape sur les marques de la carte,machine,,MapPins.lua:41,,3
+c473b3d557,Shows each step's number beside its mark on the world map. The number is always in the mark's tooltip.,Affiche le numéro de chaque étape à côté de sa marque sur la carte du monde. Le numéro figure toujours dans l'infobulle de la marque.,machine,,MapPins.lua:42,,3
+e50304fb64,%d steps here,%d étapes ici,machine,,MapPins.lua:133,24,3
+7bd3bb4ef5,Click to jump to the first of them. Zoom in to split them.,Cliquez pour aller à la première. Zoomez pour les séparer.,machine,,MapPins.lua:142,,3
 5b0b497eed,Take the best reward for your class when a route quest offers a choice,Prendre la meilleure récompense pour votre classe quand une quête du parcours propose un choix,machine,,,,4
 deadd38990,"Suggest flight paths, boats, zeppelins and your Hearthstone when they're quicker than running","Proposer les trajets aériens, bateaux, zeppelins et votre pierre de foyer quand ils sont plus rapides que la course",machine,,,,4
 a89fd73c47,Accept and turn in the route's quests when you talk to a quest giver. Hold Shift to do it yourself.,Accepter et rendre les quêtes du parcours quand vous parlez à un donneur de quêtes. Maintenez Maj pour le faire vous-même.,machine,,,,4

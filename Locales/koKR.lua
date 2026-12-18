@@ -14908,3 +14908,13 @@ AetherGuide:RegisterLocale("koKR", {
     ["At %s"] = "좌표 %s",
     ["Read the step aloud"] = "단계 소리 내어 읽기",
 })
+
+-- 10.0: smaller step marks on the world map
+AetherGuide:RegisterLocale("koKR", {
+    ["Steps marked on the map"] = "지도에 표시할 단계",
+    ["How many steps from the current one get a mark on the world map."] = "현재 단계부터 몇 단계를 세계 지도에 표시할지 정합니다.",
+    ["Step numbers on map marks"] = "지도 표시에 단계 번호",
+    ["Shows each step's number beside its mark on the world map. The number is always in the mark's tooltip."] = "세계 지도에서 각 단계의 번호를 표시 옆에 보여줍니다. 번호는 항상 표시의 툴팁에 있습니다.",
+    ["%d steps here"] = "여기에 %d단계",
+    ["Click to jump to the first of them. Zoom in to split them."] = "클릭하면 첫 번째 단계로 이동합니다. 확대하면 나뉩니다.",
+})

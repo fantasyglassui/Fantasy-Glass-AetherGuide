@@ -14908,3 +14908,13 @@ AetherGuide:RegisterLocale("zhTW", {
     ["At %s"] = "座標%s",
     ["Read the step aloud"] = "朗讀目前步驟",
 })
+
+-- 10.0: smaller step marks on the world map
+AetherGuide:RegisterLocale("zhTW", {
+    ["Steps marked on the map"] = "地圖上標記的步驟",
+    ["How many steps from the current one get a mark on the world map."] = "從目前步驟起，在世界地圖上標記多少個步驟。",
+    ["Step numbers on map marks"] = "地圖標記旁顯示步驟編號",
+    ["Shows each step's number beside its mark on the world map. The number is always in the mark's tooltip."] = "在世界地圖上每個標記旁顯示步驟編號。標記的提示中始終有編號。",
+    ["%d steps here"] = "此處有 %d 個步驟",
+    ["Click to jump to the first of them. Zoom in to split them."] = "點擊跳到第一個。放大地圖可將其分開。",
+})

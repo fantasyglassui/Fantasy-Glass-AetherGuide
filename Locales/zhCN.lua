@@ -14908,3 +14908,13 @@ AetherGuide:RegisterLocale("zhCN", {
     ["At %s"] = "坐标%s",
     ["Read the step aloud"] = "朗读当前步骤",
 })
+
+-- 10.0: smaller step marks on the world map
+AetherGuide:RegisterLocale("zhCN", {
+    ["Steps marked on the map"] = "地图上标记的步骤",
+    ["How many steps from the current one get a mark on the world map."] = "从当前步骤起，在世界地图上标记多少个步骤。",
+    ["Step numbers on map marks"] = "地图标记旁显示步骤编号",
+    ["Shows each step's number beside its mark on the world map. The number is always in the mark's tooltip."] = "在世界地图上每个标记旁显示步骤编号。标记的提示中始终有编号。",
+    ["%d steps here"] = "此处有 %d 个步骤",
+    ["Click to jump to the first of them. Zoom in to split them."] = "点击跳到第一个。放大地图可将其分开。",
+})

@@ -14908,3 +14908,13 @@ AetherGuide:RegisterLocale("ruRU", {
     ["At %s"] = "Координаты %s",
     ["Read the step aloud"] = "Прочитать шаг вслух",
 })
+
+-- 10.0: smaller step marks on the world map
+AetherGuide:RegisterLocale("ruRU", {
+    ["Steps marked on the map"] = "Шаги на карте",
+    ["How many steps from the current one get a mark on the world map."] = "Сколько шагов, начиная с текущего, отмечается на карте мира.",
+    ["Step numbers on map marks"] = "Номера шагов у меток на карте",
+    ["Shows each step's number beside its mark on the world map. The number is always in the mark's tooltip."] = "Показывает номер каждого шага рядом с его меткой на карте мира. В подсказке метки номер есть всегда.",
+    ["%d steps here"] = "Шагов здесь: %d",
+    ["Click to jump to the first of them. Zoom in to split them."] = "Щёлкните, чтобы перейти к первому. Приблизьте карту, чтобы разделить их.",
+})
