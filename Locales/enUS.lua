@@ -15074,3 +15074,13 @@ AetherGuide:RegisterLocale("enUS", {
     ["Quest objective marks are on: open the world map to see them."] = true,
     ["Quest objective marks are off."] = true,
 })
+
+-- 10.0: What's new
+AetherGuide:RegisterLocale("enUS", {
+    ["Map marks: small marks that keep their size at any zoom, for vendors and trainers (/ag map), the guide's next steps and your quest objectives."] = true,
+    ["250 objective steps now point where the objective is done instead of at the quest giver, with notes that say what to do."] = true,
+    ["New to the add-on? A short tour, a start-here choice, help on every Glass page and settings in Basic and Advanced."] = true,
+    ["Shopping: what each vendor sells, bank items counted, a reminder at the next town and vendors grouped by town."] = true,
+    ["Group play: shared kill and collect progress, a catch-up tip and a group shopping list for the next zone."] = true,
+    ["Quicker logins, German and Russian checked to fit, and a step you can have read aloud (/ag speak)."] = true,
+})

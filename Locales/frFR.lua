@@ -14923,3 +14923,13 @@ AetherGuide:RegisterLocale("frFR", {
     ["Quest objective marks are on: open the world map to see them."] = "Les marques des objectifs de quête sont activées : ouvrez la carte du monde pour les voir.",
     ["Quest objective marks are off."] = "Les marques des objectifs de quête sont désactivées.",
 })
+
+-- 10.0: What's new
+AetherGuide:RegisterLocale("frFR", {
+    ["Map marks: small marks that keep their size at any zoom, for vendors and trainers (/ag map), the guide's next steps and your quest objectives."] = "Marques sur la carte : de petites marques qui gardent leur taille à tous les zooms, pour les marchands et les maîtres (/ag map), les prochaines étapes du guide et vos objectifs de quête.",
+    ["250 objective steps now point where the objective is done instead of at the quest giver, with notes that say what to do."] = "250 étapes d'objectif indiquent désormais l'endroit où l'objectif se fait plutôt que le donneur de quête, avec des notes qui disent quoi faire.",
+    ["New to the add-on? A short tour, a start-here choice, help on every Glass page and settings in Basic and Advanced."] = "Nouveau dans l'add-on ? Une courte visite, un choix de départ, de l'aide sur chaque page Glass et des réglages en Simple et Avancé.",
+    ["Shopping: what each vendor sells, bank items counted, a reminder at the next town and vendors grouped by town."] = "Achats : ce que vend chaque marchand, les objets de la banque comptés, un rappel à la prochaine ville et les marchands regroupés par ville.",
+    ["Group play: shared kill and collect progress, a catch-up tip and a group shopping list for the next zone."] = "Jeu en groupe : progression partagée des éliminations et collectes, un conseil pour rattraper et une liste d'achats de groupe pour la prochaine zone.",
+    ["Quicker logins, German and Russian checked to fit, and a step you can have read aloud (/ag speak)."] = "Connexions plus rapides, allemand et russe vérifiés pour tenir, et une étape que vous pouvez faire lire à voix haute (/ag speak).",
+})

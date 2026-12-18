@@ -14923,3 +14923,13 @@ AetherGuide:RegisterLocale("deDE", {
     ["Quest objective marks are on: open the world map to see them."] = "Questziel-Markierungen sind an: Öffne die Weltkarte, um sie zu sehen.",
     ["Quest objective marks are off."] = "Questziel-Markierungen sind aus.",
 })
+
+-- 10.0: What's new
+AetherGuide:RegisterLocale("deDE", {
+    ["Map marks: small marks that keep their size at any zoom, for vendors and trainers (/ag map), the guide's next steps and your quest objectives."] = "Kartenmarkierungen: kleine Markierungen, die bei jedem Zoom gleich groß bleiben – für Händler und Lehrer (/ag map), die nächsten Schritte der Anleitung und deine Questziele.",
+    ["250 objective steps now point where the objective is done instead of at the quest giver, with notes that say what to do."] = "250 Zielschritte zeigen jetzt dorthin, wo das Ziel erledigt wird, statt zum Questgeber – mit Hinweisen, was zu tun ist.",
+    ["New to the add-on? A short tour, a start-here choice, help on every Glass page and settings in Basic and Advanced."] = "Neu beim Add-on? Eine kurze Tour, eine Startauswahl, Hilfe auf jeder Glass-Seite und Einstellungen in Einfach und Erweitert.",
+    ["Shopping: what each vendor sells, bank items counted, a reminder at the next town and vendors grouped by town."] = "Einkaufen: was jeder Händler verkauft, Bankgegenstände mitgezählt, eine Erinnerung in der nächsten Stadt und Händler nach Stadt sortiert.",
+    ["Group play: shared kill and collect progress, a catch-up tip and a group shopping list for the next zone."] = "Gruppenspiel: geteilter Fortschritt bei Töten und Sammeln, ein Tipp zum Aufholen und eine gemeinsame Einkaufsliste für die nächste Zone.",
+    ["Quicker logins, German and Russian checked to fit, and a step you can have read aloud (/ag speak)."] = "Schnellere Anmeldung, Deutsch und Russisch auf Platz geprüft und ein Schritt, den du dir vorlesen lassen kannst (/ag speak).",
+})

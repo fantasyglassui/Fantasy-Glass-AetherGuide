@@ -13,6 +13,14 @@ Engine.Changes = CH
 
 -- Newest first. Short lines, in a player's words.
 CH.VERSIONS = {
+    { "10.0", {
+        "Map marks: small marks that keep their size at any zoom, for vendors and trainers (/ag map), the guide's next steps and your quest objectives.",
+        "250 objective steps now point where the objective is done instead of at the quest giver, with notes that say what to do.",
+        "New to the add-on? A short tour, a start-here choice, help on every Glass page and settings in Basic and Advanced.",
+        "Shopping: what each vendor sells, bank items counted, a reminder at the next town and vendors grouped by town.",
+        "Group play: shared kill and collect progress, a catch-up tip and a group shopping list for the next zone.",
+        "Quicker logins, German and Russian checked to fit, and a step you can have read aloud (/ag speak).",
+    } },
     { "9.0", {
         "Every step can show what backs it and where it came from (/ag report evidence); step reports export without your name, and a fix is tried on a copy first (/ag report fix).",
         "Steadier and quicker: big data loads a piece at a time, a feature that keeps failing turns itself off, and /ag perf live measures your logins, memory and frame times.",

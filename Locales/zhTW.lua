@@ -14923,3 +14923,13 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Quest objective marks are on: open the world map to see them."] = "任務目標標記已開啟：打開世界地圖即可查看。",
     ["Quest objective marks are off."] = "任務目標標記已關閉。",
 })
+
+-- 10.0: What's new
+AetherGuide:RegisterLocale("zhTW", {
+    ["Map marks: small marks that keep their size at any zoom, for vendors and trainers (/ag map), the guide's next steps and your quest objectives."] = "地圖標記：任何縮放下大小不變的小標記，用於商人和訓練師（/ag map）、指南的後續步驟以及你的任務目標。",
+    ["250 objective steps now point where the objective is done instead of at the quest giver, with notes that say what to do."] = "250 個目標步驟現在指向完成目標的地點，而不是任務發布者，並附有說明要做什麼的提示。",
+    ["New to the add-on? A short tour, a start-here choice, help on every Glass page and settings in Basic and Advanced."] = "初次使用？簡短導覽、起點選擇、每個 Glass 頁面的說明，以及分為基礎和進階的設定。",
+    ["Shopping: what each vendor sells, bank items counted, a reminder at the next town and vendors grouped by town."] = "購物：每個商人賣什麼、計入銀行物品、到下個城鎮時提醒，以及依城鎮分組的商人。",
+    ["Group play: shared kill and collect progress, a catch-up tip and a group shopping list for the next zone."] = "組隊：共享擊殺和收集進度、追趕提示，以及下一區域的隊伍購物清單。",
+    ["Quicker logins, German and Russian checked to fit, and a step you can have read aloud (/ag speak)."] = "登入更快，已檢查德語和俄語能完整顯示，並可朗讀目前步驟（/ag speak）。",
+})

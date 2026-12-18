@@ -12,7 +12,7 @@ local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end }
 
 local W = {}
 Engine.Welcome = W
-W.NEWS_VERSION = "9.0"
+W.NEWS_VERSION = "10.0"
 
 local function Window(name, width)
     local f = CreateFrame("Frame", name, UIParent, "BackdropTemplate")
@@ -110,12 +110,12 @@ end
 ---------------------------------------------------------------------------
 local news
 W.NEWS = {
-    L["Every step can show what backs it and where it came from (/ag report evidence); step reports export without your name, and a fix is tried on a copy first (/ag report fix)."],
-    L["Steadier and quicker: big data loads a piece at a time, a feature that keeps failing turns itself off, and /ag perf live measures your logins, memory and frame times."],
-    L["Leveling: the experience of the hand-ins ahead (/ag pace range), checkpoints that keep your place when the route changes (/ag campaign checkpoints) and careful Hardcore plans (/ag risk lock)."],
-    L["Professions and gold: materials set aside for your projects (/ag reserve), fishing and gathering tools (/ag fishing) and endgame plans for your role (/ag endgame)."],
-    L["Your data: its size, how long history is kept, and your progress to export or bring back (/ag savedata); settings to copy by section, sealed so a damaged copy shows (/ag settings export)."],
-    L["Shared routes keep their author, licence and the game build they're for (/ag studio community); known issues and help after an update (/ag changes issues)."],
+    L["Map marks: small marks that keep their size at any zoom, for vendors and trainers (/ag map), the guide's next steps and your quest objectives."],
+    L["250 objective steps now point where the objective is done instead of at the quest giver, with notes that say what to do."],
+    L["New to the add-on? A short tour, a start-here choice, help on every Glass page and settings in Basic and Advanced."],
+    L["Shopping: what each vendor sells, bank items counted, a reminder at the next town and vendors grouped by town."],
+    L["Group play: shared kill and collect progress, a catch-up tip and a group shopping list for the next zone."],
+    L["Quicker logins, German and Russian checked to fit, and a step you can have read aloud (/ag speak)."],
 }
 function W:ShowNews()
     if not news then

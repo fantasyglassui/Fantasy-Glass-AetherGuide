@@ -1,5 +1,15 @@
 # Changelog
 
+## v10.0.0
+* **Map marks:** small round marks that keep their size on screen at any zoom. Vendors and trainers (Off / Only when I search / Always, `/ag map`), the guide's steps (only the next 15 by default, overlapping marks merged with a count, step numbers in the tooltip), quest objective marks instead of the green heatmap squares (Off / Current step / All my quests) and smaller item-start markers. In big cities only the nearest of each kind until you zoom in.
+* **Objective spots:** 250 "do the objectives" steps that pointed at the quest giver now point where the objective is done (Murkdeep, the Cliffspring River, Riverglades, Mount Hyjal, Shen'dralas and more), with notes that say what to do.
+* **New players:** a short tour of the Glass look, a start-here choice on first login, picking up where a character already is, help for each Glass page, settings in Basic and Advanced, and a "What's new" card.
+* **Shopping:** what each vendor sells, bank items counted in every buy list, "remind me at the next town", vendor rows grouped by town with the ones on your way marked (click one for a waypoint), the zone list when you arrive, and food and ammo top-ups that can suggest only.
+* **Map and travel:** dungeon entrance maps in the catalog, a route preview over the zone's own art, an arrow size option, and flight tips and "time left" that count the wait, the walk and the ground.
+* **Group play:** shared progress on kill and collect steps, a "catch up" tip for whoever is behind, a group shopping list for the next zone, and "Level together" with duo sync.
+* **Faster and easier to read:** login is quicker than 8.0 again (the classic tracker is built only when used, and each client loads only its own language), German and Russian text checked to fit at 1280x720, and a plain step line for text-to-speech (`/ag speak` and a key to read the step aloud).
+* **Polish:** keyboard use in the tracker's menu, Today fits at 1.5x text, the guide list opens at your chapter, real per-step times in the pace log, and the leftover Concept A look removed (Modern Glass replaces it).
+
 ## v9.0.0
 * **Modern Glass:** the new default look for the dashboard (Today, Guides, Tools) and the tracker; `/ag glass on|off` switches between it and the classic look. Guide sections with place names, short chapter names and descriptions, rounded pictures, one blue action per page.
 * **Tracker:** smaller; one danger line per risk; the arrow and distance above it ("Arrow above the tracker"); a menu to unlock, snap, reset and resize it; a shopping list when the guide enters a new zone (`/ag shoplist zone`).
