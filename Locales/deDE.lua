@@ -14722,7 +14722,7 @@ AetherGuide:RegisterLocale("deDE", {
 -- Modern Glass: moving the tracker (Feature 7)
 AetherGuide:RegisterLocale("deDE", {
     ["Move, lock or resize the tracker"] = "Tracker verschieben, sperren oder skalieren",
-    ["Drag to move · Lock"] = "Zum Verschieben ziehen · Sperren",
+    ["Drag to move · Lock"] = "Ziehen · Sperren",
     ["Drag the tracker where you want it. Click here to lock it in place."] = "Zieh den Tracker an die gewünschte Stelle. Klick hier, um ihn dort zu sperren.",
     ["Tracker position: locked"] = "Trackerposition: gesperrt",
     ["Tracker position: can be moved"] = "Trackerposition: verschiebbar",
