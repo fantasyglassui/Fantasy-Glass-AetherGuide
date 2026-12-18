@@ -14934,7 +14934,6 @@ AetherGuide:RegisterLocale("zhCN", {
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "在地图上显示你指定的商人和训练师（/ag map mining trainer、/ag map clear）",
 })
 
-<<<<<<< HEAD
 -- 10.0 group play (GroupPlay.lua)
 AetherGuide:RegisterLocale("zhCN", {
     ["Share my zone shopping list with my group"] = "与队伍共享我的区域购物清单",
@@ -15055,7 +15054,8 @@ AetherGuide:RegisterLocale("zhCN", {
     ["1 chapter behind"] = "落后1章",
     ["%d chapters behind"] = "落后%d章",
     ["%s (%s, step %d)"] = "%s（%s，第%d步）",
-=======
+})
+
 -- 10.0 map and travel (10-502 to 10-505)
 AetherGuide:RegisterLocale("zhCN", {
     ["%d more marks show as you zoom in."] = "放大后还会显示%d个标记。",
@@ -15064,5 +15064,4 @@ AetherGuide:RegisterLocale("zhCN", {
     ["No map picture for this zone: the marks show where, not the ground."] = "此区域没有地图图片：标记只显示位置，不显示地形。",
     ["Counted: %s at the flight master (a fixed allowance), %s in the air and %s on foot at the end."] = "已计入：飞行管理员处%s（固定预留）、飞行%s、最后步行%s。",
     ["Counted: %s at the flight master (a fixed allowance)."] = "已计入：飞行管理员处%s（固定预留）。",
->>>>>>> agent10/t5map
 })

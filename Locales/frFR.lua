@@ -14934,7 +14934,6 @@ AetherGuide:RegisterLocale("frFR", {
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "les marchands et maîtres que vous nommez sur la carte (/ag map mining trainer, /ag map clear)",
 })
 
-<<<<<<< HEAD
 -- 10.0 group play (GroupPlay.lua)
 AetherGuide:RegisterLocale("frFR", {
     ["Share my zone shopping list with my group"] = "Partager ma liste d'achats de zone avec mon groupe",
@@ -15055,7 +15054,8 @@ AetherGuide:RegisterLocale("frFR", {
     ["1 chapter behind"] = "1 chapitre de retard",
     ["%d chapters behind"] = "%d chapitres de retard",
     ["%s (%s, step %d)"] = "%s (%s, étape %d)",
-=======
+})
+
 -- 10.0 map and travel (10-502 to 10-505)
 AetherGuide:RegisterLocale("frFR", {
     ["%d more marks show as you zoom in."] = "%d autres marques apparaissent quand vous zoomez.",
@@ -15064,5 +15064,4 @@ AetherGuide:RegisterLocale("frFR", {
     ["No map picture for this zone: the marks show where, not the ground."] = "Pas d'image de carte pour cette zone : les marques indiquent l'endroit, pas le terrain.",
     ["Counted: %s at the flight master (a fixed allowance), %s in the air and %s on foot at the end."] = "Compté : %s auprès du maître de vol (forfait fixe), %s en vol et %s à pied à l'arrivée.",
     ["Counted: %s at the flight master (a fixed allowance)."] = "Compté : %s auprès du maître de vol (forfait fixe).",
->>>>>>> agent10/t5map
 })

@@ -4,22 +4,14 @@
 -- Time (Guides detail card, Today's banner): how long the rest of a guide
 -- takes you, in this order:
 --   1. your pace: the steps left times your median time a step of the same
-<<<<<<< HEAD
 --      action (else kind: travel, preparation, objective), from the steps
 --      the pace log (PaceLog.lua) timed one by one, else its totals, once
---      it has timed TP.MIN_STEPS steps;
+--      it has timed TP.MIN_STEPS steps; a travel step's walk measured by the
+--      terrain data (only when that data is already loaded, never in combat)
+--      replaces the median for it;
 --   2. your quest experience an hour (Pace.lua, hand-ins only) against the
 --      experience the rest of the chapter's hand-ins forecast (QuestXP.lua),
 --      when every hand-in has a forecast;
-=======
---      kind (travel, preparation, objective), from the pace log
---      (PaceLog.lua) once it has timed TP.MIN_STEPS steps; 10.0: a travel
---      step's walk measured by the terrain data (only when that data is
---      already loaded, never in combat) replaces the median for it;
---   2. your experience an hour (Pace.lua) against the experience the rest of
---      the chapter's hand-ins forecast (QuestXP.lua), when every hand-in has
---      a forecast;
->>>>>>> agent10/t5map
 --   3. the route's own estimate (RouteData.lua's paceEstimates), labelled
 --      "typical";
 --   4. else "not enough data yet".
