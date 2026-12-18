@@ -884,11 +884,10 @@ function C:GuideLibraryCards()
     if f.kind == "leveling" or f.kind == "all" then
         nextLeveling, linked, entryTarget = self:NextLevelingGuide()
     end
-<<<<<<< HEAD
     -- 10-106: the Leveling tab opens on the page that holds the chapter
     -- you're on (else the next one); a page you turn to is kept after that.
     local openPage
-    if self.modernGlass and levelingGroup == "campaign" then
+    if levelingGroup == "campaign" then
         openPage = C.ChapterPage(matches, pageSize, ActiveId(), nextLeveling and nextLeveling.id)
         if self.guidePageOpen then self.guidePage = openPage end
     end
@@ -896,21 +895,14 @@ function C:GuideLibraryCards()
     self.guidePage = math.floor(Clamp(Finite(self.guidePage) or 1, 1, pages))
     local first = (self.guidePage - 1) * pageSize + 1
     local last = math.min(#matches, first + pageSize - 1)
-    if self.modernGlass and self.guidePage == 1 and f.mode == "all" and f.kind == "all"
-=======
     if self.guidePage == 1 and f.mode == "all" and f.kind == "all"
->>>>>>> agent10/t1tests
         and not f.level and not f.owned and f.pack == "all" and f.query == "" then
         featured, requiredLevel = nextLeveling, entryTarget
         featuredLabel = linked and L["Next campaign chapter"] or L["Leveling guide for your level"]
     end
     -- The Leveling tab keeps its list in level order and opens on the next
     -- campaign chapter (or the one you're on), named in the preview's kicker.
-<<<<<<< HEAD
-    if self.modernGlass and levelingGroup == "campaign" and self.guidePage == (openPage or 1) then
-=======
-    if levelingGroup == "campaign" and self.guidePage == 1 then
->>>>>>> agent10/t1tests
+    if levelingGroup == "campaign" and self.guidePage == (openPage or 1) then
         featuredLabel = linked and L["Next campaign chapter"] or L["Leveling guide for your level"]
         requiredLevel = entryTarget
         if not self.guidePreview and nextLeveling then self.guidePreview = nextLeveling.id end
