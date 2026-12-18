@@ -221,6 +221,7 @@ function C:OpenGuideBrowser(mode, kind)
         if self.search then self.search:SetText("") end
     end
     self.guidePage, self.guidePreview, self.guideBackTo = 1, nil, nil
+    self.guidePageOpen = true
     self.tab = "guides"
     if not self:IsShown() then self:Show() end
     if C.Guided() and not self.modernGlass then return self:OpenEmbedded("@guides") end
@@ -256,7 +257,21 @@ function C:GuideFilter(key, value)
     return true
 end
 
+-- The page (of pageSize rows) that holds the first of these guide ids
+-- found in the list; 1 when neither is there.
+function C.ChapterPage(matches, pageSize, first, second)
+    for _, id in ipairs({ first or false, second or false }) do
+        if id then
+            for i, m in ipairs(matches or {}) do
+                if m.entry and m.entry.id == id then return math.floor((i - 1) / pageSize) + 1 end
+            end
+        end
+    end
+    return 1
+end
+
 function C:GuidePage(delta)
+    self.guidePageOpen = nil
     self.guidePage = (self.guidePage or 1) + delta
     self.embedRows = nil
     self:Render()
@@ -891,14 +906,22 @@ function C:GuideLibraryCards()
     local levelingGroup = LevelingGroup(self, f)
     local pageSize = PageSize()
     local pages = math.max(1, math.ceil(#matches / pageSize))
-    self.guidePage = math.floor(Clamp(Finite(self.guidePage) or 1, 1, pages))
-    local first = (self.guidePage - 1) * pageSize + 1
-    local last = math.min(#matches, first + pageSize - 1)
     local featured, featuredLabel, requiredLevel
     local nextLeveling, linked, entryTarget
     if self.modernGlass and (f.kind == "leveling" or f.kind == "all") then
         nextLeveling, linked, entryTarget = self:NextLevelingGuide()
     end
+    -- 10-106: the Leveling tab opens on the page that holds the chapter
+    -- you're on (else the next one); a page you turn to is kept after that.
+    local openPage
+    if self.modernGlass and levelingGroup == "campaign" then
+        openPage = C.ChapterPage(matches, pageSize, ActiveId(), nextLeveling and nextLeveling.id)
+        if self.guidePageOpen then self.guidePage = openPage end
+    end
+    self.guidePageOpen = nil
+    self.guidePage = math.floor(Clamp(Finite(self.guidePage) or 1, 1, pages))
+    local first = (self.guidePage - 1) * pageSize + 1
+    local last = math.min(#matches, first + pageSize - 1)
     if self.modernGlass and self.guidePage == 1 and f.mode == "all" and f.kind == "all"
         and not f.level and not f.owned and f.pack == "all" and f.query == "" then
         featured, requiredLevel = nextLeveling, entryTarget
@@ -906,7 +929,7 @@ function C:GuideLibraryCards()
     end
     -- The Leveling tab keeps its list in level order and opens on the next
     -- campaign chapter (or the one you're on), named in the preview's kicker.
-    if self.modernGlass and levelingGroup == "campaign" and self.guidePage == 1 then
+    if self.modernGlass and levelingGroup == "campaign" and self.guidePage == (openPage or 1) then
         featuredLabel = linked and L["Next campaign chapter"] or L["Leveling guide for your level"]
         requiredLevel = entryTarget
         if not self.guidePreview and nextLeveling then self.guidePreview = nextLeveling.id end
@@ -1017,7 +1040,7 @@ function C:GuideLibraryCards()
                     if not U.NotInFight() then return end
                     self:OpenGuideBrowser(mode, kind)
                     self.levelingGroup = group
-                    self.guidePage, self.guidePreview = 1, nil
+                    self.guidePage, self.guidePreview, self.guidePageOpen = 1, nil, true
                     self:Render()
                 end }
         end

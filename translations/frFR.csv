@@ -14180,6 +14180,7 @@ eac2d54076,"Map marks for ""%s"": click to clear",Marques pour « %s » : clique
 5f0bd8a20d,Set vendors and trainers on the map to Only when I search first (map settings).,Réglez d'abord Marchands et maîtres sur la carte sur Seulement quand je cherche (réglages de la carte).,machine,
 61aa624ea2,"Type /ag map and a trainer, vendor, flight master, innkeeper or name.","Tapez /ag map suivi d'un maître, marchand, maître de vol, aubergiste ou d'un nom.",machine,
 69b45ae168,"vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)","les marchands et maîtres que vous nommez sur la carte (/ag map mining trainer, /ag map clear)",machine,
+<<<<<<< HEAD
 85d1c0a740,Share my zone shopping list with my group,Partager ma liste d'achats de zone avec mon groupe,machine,
 8ea2824d1b,"With your guide step shared, sends the items your zone shopping list needs to group members who use AetherGuide, and shows one list of who needs what. Only to your group, never in combat.","Si votre étape de guide est partagée, envoie les objets de votre liste d'achats de zone aux membres du groupe qui utilisent AetherGuide, et affiche une liste de qui a besoin de quoi. Seulement à votre groupe, jamais en combat.",machine,
 a270c463a8,"Kills: a party kill near you usually counts for each of you, but each of you needs your own count.","Victimes : une victime du groupe près de vous compte en général pour chacun, mais chacun a besoin de son propre compte.",machine,
@@ -14281,3 +14282,10 @@ d9e0bf5162,The tracker's Settings,Les réglages du suivi,machine,
 5ed1a9a194,Reset position puts it back where it started.,Réinitialiser la position le remet à sa place de départ.,machine,
 b2665fd99d,Tracker size: - and + make it smaller or larger.,Taille du suivi : - et + le réduisent ou l'agrandissent.,machine,
 22d465ca49,All tracker settings opens them in the dashboard.,Tous les réglages du suivi les ouvre dans le tableau de bord.,machine,
+=======
+c435a8ac9b,1 chapter ahead,1 chapitre d'avance,machine,
+4fe68368ba,%d chapters ahead,%d chapitres d'avance,machine,
+ea2006e807,1 chapter behind,1 chapitre de retard,machine,
+f4f33eb021,%d chapters behind,%d chapitres de retard,machine,
+57accd3dcf,"%s (%s, step %d)","%s (%s, étape %d)",machine,
+>>>>>>> agent10/t1misc

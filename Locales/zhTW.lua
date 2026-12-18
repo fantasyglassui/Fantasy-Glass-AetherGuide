@@ -14934,6 +14934,7 @@ AetherGuide:RegisterLocale("zhTW", {
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "在地圖上顯示你指定的商人和訓練師（/ag map mining trainer、/ag map clear）",
 })
 
+<<<<<<< HEAD
 -- 10.0 group play (GroupPlay.lua)
 AetherGuide:RegisterLocale("zhTW", {
     ["Share my zone shopping list with my group"] = "與隊伍分享我的區域購物清單",
@@ -15045,4 +15046,13 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Reset position puts it back where it started."] = "「重設位置」讓它回到最初的位置。",
     ["Tracker size: - and + make it smaller or larger."] = "追蹤器大小：- 和 + 可縮小或放大。",
     ["All tracker settings opens them in the dashboard."] = "「所有追蹤器設定」會在儀表板中開啟它們。",
+=======
+-- 10.0 (10-107): duo sync across chapters
+AetherGuide:RegisterLocale("zhTW", {
+    ["1 chapter ahead"] = "領先1章",
+    ["%d chapters ahead"] = "領先%d章",
+    ["1 chapter behind"] = "落後1章",
+    ["%d chapters behind"] = "落後%d章",
+    ["%s (%s, step %d)"] = "%s（%s，第%d步）",
+>>>>>>> agent10/t1misc
 })

@@ -15205,4 +15205,10 @@ AetherGuide:RegisterLocale("enUS", {
     ["Reset position puts it back where it started."] = true,
     ["Tracker size: - and + make it smaller or larger."] = true,
     ["All tracker settings opens them in the dashboard."] = true,
+-- 10.0 (10-107): duo sync across chapters
+    ["1 chapter ahead"] = true,
+    ["%d chapters ahead"] = true,
+    ["1 chapter behind"] = true,
+    ["%d chapters behind"] = true,
+    ["%s (%s, step %d)"] = true,
 })
