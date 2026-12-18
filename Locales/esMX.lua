@@ -14898,4 +14898,5 @@ AetherGuide:RegisterLocale("esMX", {
     ["Small, normal or large: the arrow and its distance, above the tracker or in their own window."] = "Pequeña, normal o grande: la flecha y su distancia, sobre el seguimiento o en su propia ventana.",
     ["Counted: %s at the flight master (a fixed allowance), %s in the air and %s on foot at the end."] = "Contado: %s con el maestro de vuelo (margen fijo), %s en el aire y %s a pie al final.",
     ["Counted: %s at the flight master (a fixed allowance)."] = "Contado: %s con el maestro de vuelo (margen fijo).",
+    ["Advanced"] = "Avanzado",
 })

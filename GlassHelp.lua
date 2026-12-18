@@ -86,7 +86,7 @@ end
 do
     local base = C.OpenHelp
     function C:OpenHelp(...)
-        if self.modernGlass and C.Enabled() then return GH:OpenForDashboard() end
+        if C.Enabled() then return GH:OpenForDashboard() end
         if base then return base(self, ...) end
     end
 end

@@ -14898,4 +14898,5 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Small, normal or large: the arrow and its distance, above the tracker or in their own window."] = "Маленькая, обычная или большая: стрелка и расстояние, над трекером или в отдельном окне.",
     ["Counted: %s at the flight master (a fixed allowance), %s in the air and %s on foot at the end."] = "Учтено: %s у распорядителя полетов (фиксированный запас), %s в полете и %s пешком в конце.",
     ["Counted: %s at the flight master (a fixed allowance)."] = "Учтено: %s у распорядителя полетов (фиксированный запас).",
+    ["Advanced"] = "Расширенный",
 })

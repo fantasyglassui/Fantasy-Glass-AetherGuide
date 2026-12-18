@@ -14898,4 +14898,5 @@ AetherGuide:RegisterLocale("deDE", {
     ["Small, normal or large: the arrow and its distance, above the tracker or in their own window."] = "Klein, normal oder groß: der Pfeil und seine Entfernung, über dem Tracker oder in einem eigenen Fenster.",
     ["Counted: %s at the flight master (a fixed allowance), %s in the air and %s on foot at the end."] = "Eingerechnet: %s beim Flugmeister (fester Zuschlag), %s in der Luft und %s zu Fuß am Ende.",
     ["Counted: %s at the flight master (a fixed allowance)."] = "Eingerechnet: %s beim Flugmeister (fester Zuschlag).",
+    ["Advanced"] = "Erweitert",
 })

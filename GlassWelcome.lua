@@ -49,7 +49,7 @@ local function PlayerLevel()
 end
 
 -- Is Modern Glass the dashboard in use?
-function GW:GlassOn() return C.Enabled() == true and C.modernGlass == true end
+function GW:GlassOn() return C.Enabled() == true end
 
 ---------------------------------------------------------------------------
 -- The card

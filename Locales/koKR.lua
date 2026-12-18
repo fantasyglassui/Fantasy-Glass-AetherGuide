@@ -14898,4 +14898,5 @@ AetherGuide:RegisterLocale("koKR", {
     ["Small, normal or large: the arrow and its distance, above the tracker or in their own window."] = "작게, 보통, 크게: 추적기 위나 별도 창에 있는 화살표와 거리.",
     ["Counted: %s at the flight master (a fixed allowance), %s in the air and %s on foot at the end."] = "포함됨: 비행 조련사에서 %s(고정 여유 시간), 비행 %s, 마지막 도보 %s.",
     ["Counted: %s at the flight master (a fixed allowance)."] = "포함됨: 비행 조련사에서 %s(고정 여유 시간).",
+    ["Advanced"] = "고급",
 })

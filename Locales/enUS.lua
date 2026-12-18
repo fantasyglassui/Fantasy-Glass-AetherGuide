@@ -15052,4 +15052,5 @@ AetherGuide:RegisterLocale("enUS", {
     ["Small, normal or large: the arrow and its distance, above the tracker or in their own window."] = true,
     ["Counted: %s at the flight master (a fixed allowance), %s in the air and %s on foot at the end."] = true,
     ["Counted: %s at the flight master (a fixed allowance)."] = true,
+    ["Advanced"] = true,
 })

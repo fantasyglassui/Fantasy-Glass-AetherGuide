@@ -265,7 +265,7 @@ end
 do
     local base = C.OpenRegisteredSettings
     function C:OpenRegisteredSettings(id, ...)
-        if self.modernGlass then
+        do
             if id then return GS:OpenSection(id) end
             return GS:OpenHome()
         end
@@ -273,7 +273,7 @@ do
     end
     local open = C.OpenEmbedded
     function C:OpenEmbedded(key, title, ...)
-        if key == "@allsettings" and self.modernGlass then key, title = GS.HOME, L["Settings"] end
+        if key == "@allsettings" then key, title = GS.HOME, L["Settings"] end
         return open(self, key, title, ...)
     end
 end
