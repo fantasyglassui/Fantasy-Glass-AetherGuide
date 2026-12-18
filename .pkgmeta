@@ -25,6 +25,7 @@ ignore:
   - AetherGuide_Terrain08
   - AetherGuide_TerrainEvidence
   - AetherGuide_Transport
+  - AetherGuide_VendorItems
   - AetherGuide_Starter/AetherGuide_Starter.toc
   - .github
   - .gitignore

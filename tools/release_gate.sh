@@ -26,6 +26,15 @@ for tool in lua5.1 luac5.1 python3; do
   command -v "$tool" >/dev/null || failed+=("$tool is not installed")
 done
 
+# 10.0 (10-803): for a release (and the release dry run) the load time must be
+# compared with the last release measured on this machine (tests/perf_compare_test.lua);
+# falling back to the stored number would hide a slowdown, so it fails instead.
+# The release jobs check out with every tag (fetch-depth: 0).
+if [[ -n "${RELEASE_TAG:-}" ]]; then
+  export AG_PERF_STRICT=1
+  command -v git >/dev/null || failed+=("git is not installed (the load-time check needs it)")
+fi
+
 if [[ ${#failed[@]} -eq 0 ]]; then
   step "Version matches the tag" python3 tools/version_check.py "${RELEASE_TAG:-}"
   step "Release certification (docs/*-CERTIFICATION.md)" python3 tools/certification_check.py "${RELEASE_TAG:-}"

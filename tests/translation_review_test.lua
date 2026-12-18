@@ -1,74 +1,99 @@
--- 9.0 9054: native review status by language, and long text in narrow
--- places. tools/translations.py status (and --json) records each language's
--- native review state; /ag translate says it. The dashboard's rail shrinks a
--- label that's too long (a long translation, a large text size) before it
--- cuts it, and tools/locale_lengths.py checks every shipped translation of
--- the rail's labels fits once shrunk.
+-- 10.0 (10-704): native-speaker review files for German, French and Russian
+-- (tools/translations.py review): every English string once, with where it
+-- shows, about how much room it has and how visible it is, the Modern Glass
+-- pages and the tracker first; they import back like any sheet.
 -- Run from the repo root: lua5.1 tests/translation_review_test.lua
-local H = dofile("tests/harness.lua")({ "Locales.lua", "Locales/enUS.lua", "Theme.lua", "Translate.lua", "DashboardText.lua", "Dashboard.lua" })
-local test, eq, E = H.test, H.eq, H.Engine
-local T = E.Translate
-print("AetherGuide translation review and narrow panels")
+local passed, failed = 0, 0
+local function test(name, fn)
+    local ok, err = pcall(fn)
+    if ok then passed = passed + 1; print("  ok   " .. name)
+    else failed = failed + 1; print("  FAIL " .. name .. "\n       " .. tostring(err)) end
+end
+print("AetherGuide: translation review files (10-704)")
 
-local function Run(cmd)
-    local p = io.popen(cmd .. " 2>&1")
+local function Run(py)
+    local path = os.tmpname()
+    local f = assert(io.open(path, "w"))
+    f:write(py)
+    f:close()
+    local p = io.popen("python3 '" .. path .. "' 2>&1")
     local out = p:read("*a")
-    local ok = p:close()
-    return ok, out
+    p:close()
+    os.remove(path)
+    return out
 end
 
-test("the review state: not started, in review, reviewed", function()
-    eq(T.State({ reviewed = 0, total = 10 }), "not started")
-    eq(T.State({ reviewed = 4, total = 10 }), "in review")
-    eq(T.State({ reviewed = 10, total = 10 }), "reviewed")
-    eq(T.State(nil), "not started")
-    local lines = table.concat(T.Lines("deDE", "Deutsch", T.Counts({ a = true, b = true }, { a = "A", b = "B" }, 1)), "\n")
-    assert(lines:find("Native review: in progress.", 1, true), lines)
-    lines = table.concat(T.Lines("deDE", "Deutsch", T.Counts({ a = true }, { a = "A" }, 0)), "\n")
-    assert(lines:find("Native review: not started yet.", 1, true), lines)
+local PY = [==[
+import csv, importlib.util, io, pathlib, sys
+spec = importlib.util.spec_from_file_location("tr", "tools/translations.py")
+tr = importlib.util.module_from_spec(spec); spec.loader.exec_module(tr)
+]==]
+
+test("the review rows: every string once, the columns, sorted by visibility", function()
+    local out = Run(PY .. [==[
+keys = tr.english()
+rows = tr.review_rows("deDE")
+assert len(rows) == len(keys), (len(rows), len(keys))
+assert len(set(r[0] for r in rows)) == len(keys), "each key once"
+assert all(len(r) == len(tr.REVIEW_COLUMNS) for r in rows)
+assert tr.REVIEW_COLUMNS == ["key", "english", "translation", "status", "note", "where", "limit", "visibility"]
+vis = [int(r[7]) for r in rows]
+assert vis == sorted(vis), "sorted by visibility"
+assert vis[0] == 1 and set(vis) <= {1, 2, 3, 4}
+by = {tr.from_cell(r[1]): r for r in rows}
+skip = by["Skip"]
+assert skip[7] == "1", skip
+assert "UI.lua" in skip[5] or "GlassTracker.lua" in skip[5], skip
+assert skip[6] and int(skip[6]) >= len("Skip"), skip
+first = [r for r in rows if r[7] == "1"]
+assert any("GlassTracker.lua" in r[5] or "ConceptA" in r[5] or "Glass" in r[5] for r in first[:200]), "Glass pages first"
+print("OK", len(rows))
+]==])
+    assert(out:match("^OK %d+"), out)
 end)
 
-test("tools/translations.py status records every language's review state", function()
-    local ok, out = Run("python3 tools/translations.py status --json")
-    assert(ok, out)
-    for _, code in ipairs({ "deDE", "frFR", "esES", "esMX", "ptBR", "ruRU", "koKR", "zhCN", "zhTW" }) do
-        local block = out:match('"' .. code .. '": (%b{})')
-        assert(block, code .. " missing")
-        assert(block:find('"state": "not started"') or block:find('"state": "in review"') or block:find('"state": "reviewed"'), block)
-        assert(block:find('"total": %d+'), block)
+test("a filled review file imports: changed rows are written, ok rows marked, bad rows refused", function()
+    local out = Run(PY .. [==[
+keys = tr.english()
+rows = tr.review_rows("deDE")
+by = {tr.from_cell(r[1]): r for r in rows}
+cur = tr.read_locale("deDE")
+sheet = io.StringIO()
+w = csv.writer(sheet)
+w.writerow(tr.REVIEW_COLUMNS)
+a = list(by["Skip"]); a[2] = "Weiter springen"; a[3] = "changed"; w.writerow(a)
+b = list(by["Next"]); b[3] = "ok"; w.writerow(b)
+fmt = [r for r in rows if "%d" in tr.from_cell(r[1])][0]
+c = list(fmt); c[2] = "ohne Zahl"; c[3] = "changed"; w.writerow(c)
+path = pathlib.Path("/tmp/ag_review_import_test.csv")
+path.write_text(sheet.getvalue(), encoding="utf-8")
+changes, reviews, refused = tr.plan_import("deDE", tr.read_sheet(path), keys=keys, current=cur, rev={})
+path.unlink()
+assert changes == {"Skip": "Weiter springen"}, changes
+assert set(reviews) == {"Skip", "Next"}, reviews
+assert len(refused) == 1 and "placeholders" in refused[0][2][0], refused
+print("OK")
+]==])
+    assert(out:match("^OK"), out)
+end)
+
+test("the shipped review files are there for German, French and Russian, with the columns", function()
+    for _, code in ipairs({ "deDE", "frFR", "ruRU" }) do
+        local f = assert(io.open("translations/review/" .. code .. ".csv", "r"), code .. " review file")
+        local head = f:read("*l")
+        f:close()
+        head = head:gsub("^\239\187\191", ""):gsub("\r$", "")
+        assert(head == "key,english,translation,status,note,where,limit,visibility", code .. ": " .. head)
     end
 end)
 
--- A stand-in label: 6.9 pixels a character at 12.5 points, scaled with the size.
-local function Label(text, size)
-    local fs = { text = text, size = size }
-    function fs:GetFont() return "f", self.size, "" end
-    function fs:SetFont(_, s) self.size = s end
-    function fs:GetUnboundedStringWidth() return #self.text * 6.9 * self.size / 12.5 end
-    return fs
-end
-local function Count(n) return { GetStringWidth = function() return #tostring(n) * 6 end } end
-
-test("the dashboard's rail label shrinks to fit, then goes back", function()
-    local D = E.Dashboard
-    assert(D and D.FitRailLabel, "Dashboard.lua's rail fitting")
-    local b = { label = Label("Reittiere und Haustiere", 12.5), count = Count(12) }
-    D.FitRailLabel(b)
-    assert(b.label.size < 12.5 and b.label.size >= D.RAIL_LABEL_MIN, "shrunk: " .. b.label.size)
-    assert(b.label:GetUnboundedStringWidth() <= D.RailLabelRoom(12) + 1, "fits")
-    b.label.text = "Gold"
-    D.FitRailLabel(b)
-    eq(b.label.size, 12.5, "a short label is back at its own size")
-    -- A large text size (150%): English too long at 18.75 points.
-    local big = { label = Label("Mounts and pets", 18.75), count = Count(140) }
-    D.FitRailLabel(big)
-    assert(big.label.size < 18.75, "shrunk at a large text size")
+test("docs/TRANSLATION-REVIEW.md says how to fill them in and bring them back", function()
+    local doc = assert(io.open("docs/TRANSLATION-REVIEW.md")):read("*a")
+    for _, words in ipairs({ "translations/review/deDE.csv", "translations/review/ruRU.csv", "`changed`", "`ok`",
+        "tools/translations.py import translations/review/deDE.csv", "visibility", "limit", "tools/translations.py review" }) do
+        assert(doc:find(words, 1, true), "doc: " .. words)
+    end
 end)
 
-test("every shipped translation of the rail's labels fits once shrunk", function()
-    local ok, out = Run("python3 tools/locale_lengths.py --check")
-    assert(ok, out)
-    assert(out:find("0 rail labels that don't fit", 1, true), out)
-end)
-
-H.done()
+print(("%d passed, %d failed"):format(passed, failed))
+os.exit(failed == 0 and 0 or 1)

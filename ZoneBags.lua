@@ -11,7 +11,13 @@
 -- What you already carry is taken off. Free slots: ordinary bags 0-4
 -- (Bags:FreeSlots). It uses the quest data once something has loaded it
 -- (the zone shopping card, a quest window, Items to buy), as the other
--- quest lines do: it never loads it itself. One quiet line on the Modern Glass tracker and on
+-- quest lines do: it never loads it itself.
+-- 10.0: what the bank held when you last opened it counts ("Have 3 (2 in
+-- the bank)": those are fetched, not collected, but still need room), and
+-- each item's stack size, once the game has told it, is kept (account-wide,
+-- at most ZB.STACK_KEEP items) so the line needn't say "about" before the
+-- game has loaded the item again. QuestieDB, the add-on's item data, has no
+-- stack sizes, so none are shipped. One quiet line on the Modern Glass tracker and on
 -- Today's Up next, a line under the step on the classic tracker. Nothing is
 -- sold, moved or saved.
 local ADDON_NAME, NS = ...
@@ -28,6 +34,7 @@ ZB.AHEAD = 6       -- warn when the next stay starts within this many steps
 ZB.ENTER = 3       -- ...or in the first steps of the stay you entered
 ZB.KEEP = 2        -- seconds a result is kept (the tracker asks often)
 ZB.TIP_ITEMS = 8   -- items the tooltip lists
+ZB.STACK_KEEP = 300 -- stack sizes kept between sessions (AetherGuideDB.itemStacks)
 
 E:RegisterSetting({
     key = "zoneBagSpace", section = "quests", default = true,
@@ -96,8 +103,11 @@ end
 
 -- The bag slots the quest items of quests need. quests = { q, ... };
 -- look = { facts(q), done(q), log(q) -> objectives, count(item),
--- stack(item) -> max stack or nil, name(item) }. Returns { items = { {
--- item, name, missing, slots, about } }, count, slots, about }. Pure on look.
+-- stack(item) -> max stack or nil, name(item), bank(item) (optional) }.
+-- Returns { items = { { item, name, need, have, bank, missing, slots,
+-- about } }, count, slots, about }: missing is what neither your bags nor
+-- the bank hold; slots what the whole count takes beyond what you carry.
+-- Pure on look.
 function ZB.Need(quests, look)
     local byItem, order = {}, {}
     for _, q in ipairs(quests or {}) do
@@ -134,8 +144,10 @@ function ZB.Need(quests, look)
     local out = { items = {}, count = 0, slots = 0, about = false }
     for _, row in ipairs(order) do
         local have = math.max(0, tonumber(look.count(row.item)) or 0)
-        row.missing = math.max(0, row.need - have)
-        if row.missing > 0 then
+        local bank = math.max(0, look.bank and tonumber(look.bank(row.item)) or 0)
+        row.have, row.bank = have, bank
+        row.missing = math.max(0, row.need - have - bank)
+        if row.need > have then
             local stack = tonumber(look.stack(row.item))
             if stack and stack >= 1 then
                 row.slots = math.ceil(row.need / stack) - math.ceil(math.min(have, row.need) / stack)
@@ -178,7 +190,11 @@ function ZB.Text(zoneName, need, free, greys)
             tip[#tip + 1] = (L["%d more"]):format(#need.items - ZB.TIP_ITEMS)
             break
         end
-        tip[#tip + 1] = (L["%s: %d to collect"]):format(row.name or ("#" .. row.item), row.missing)
+        local line = (L["%s: %d to collect"]):format(row.name or ("#" .. row.item), row.missing)
+        if (row.bank or 0) > 0 then
+            line = line .. "; " .. (L["Have %d (%d in the bank)"]):format((row.have or 0) + row.bank, row.bank)
+        end
+        tip[#tip + 1] = line
     end
     if need.about then tip[#tip + 1] = L["Some stack sizes aren't known yet: one slot each is counted."] end
     return text .. " " .. hint, tip
@@ -219,16 +235,41 @@ local function ZoneName(zone)
     return (L["Map %d"]):format(tonumber(zone) or 0)
 end
 
-local function Stack(item)
-    local info = C_Item and C_Item.GetItemInfo or GetItemInfo
-    if not info then return nil end
-    local ok, name, _, _, _, _, _, _, stack = pcall(info, item)
-    if not ok or Plain(name) == nil then
-        if C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, item) end
-        return nil
-    end
-    return tonumber(Plain(stack))
+-- Stack sizes the game has told (account-wide, at most ZB.STACK_KEEP).
+local function Stacks()
+    local db = AetherGuideDB
+    if type(db) ~= "table" then return nil end
+    if type(db.itemStacks) ~= "table" then db.itemStacks = {} end
+    return db.itemStacks
 end
+ZB.Stacks = Stacks
+
+-- Keep one: when full, the smallest item ids go first (as HistoryBounds does).
+function ZB.KeepStack(t, item, stack)
+    if type(t) ~= "table" or not (tonumber(item) and tonumber(stack)) then return end
+    if t[item] == stack then return end
+    t[item] = stack
+    local n, keys = 0, {}
+    for k in pairs(t) do n = n + 1; keys[n] = k end
+    if n <= ZB.STACK_KEEP then return end
+    table.sort(keys, function(a, b) return (tonumber(a) or 0) < (tonumber(b) or 0) end)
+    for i = 1, n - ZB.STACK_KEEP do t[keys[i]] = nil end
+end
+
+local function Stack(item)
+    local saved = Stacks()
+    local info = C_Item and C_Item.GetItemInfo or GetItemInfo
+    local ok, name, stack, _
+    if info then ok, name, _, _, _, _, _, _, stack = pcall(info, item) end
+    stack = ok and Plain(name) ~= nil and tonumber(Plain(stack)) or nil
+    if stack and stack >= 1 then
+        ZB.KeepStack(saved, item, stack)
+        return stack
+    end
+    if C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, item) end
+    return saved and tonumber(saved[item]) or nil
+end
+ZB.Stack = Stack
 
 local function Look()
     local QM, BL = E.QuestMastery, E.BuyList
@@ -236,6 +277,7 @@ local function Look()
         facts = function(q) return QM.Facts(q) end,
         done = QM.Done, log = QM.LogObjectives,
         count = BL and BL.BagCount or function() return 0 end,
+        bank = BL and BL.BankCount or nil,
         stack = Stack, name = QM.ItemName,
     }
 end

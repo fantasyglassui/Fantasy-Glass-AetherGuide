@@ -256,4 +256,46 @@ test("a request for steps is answered once, and names go with the group", functi
     party = { "Anna", "Tengenn" }
 end)
 
+test("chapters of one campaign: ahead or behind by chapters, with their chapter and step (10-107)", function()
+    reset()
+    -- three chapters linked by nextGuideId: c1 -> c2 -> c3
+    local c1 = H.newGuide({ H.at("ACCEPT", { questId = 30 }), H.at("TURNIN", { questId = 30 }) })
+    local c2 = H.newGuide({ H.at("ACCEPT", { questId = 31 }), H.at("TURNIN", { questId = 31 }) })
+    local c3 = H.newGuide({ H.at("ACCEPT", { questId = 32 }), H.at("TURNIN", { questId = 32 }) })
+    Engine:GetGuide(c1.id).nextGuideId = c2.id
+    Engine:GetGuide(c2.id).nextGuideId = c3.id
+    Engine:GetGuide(c2.id).shortTitle = "Duskwood campaign"
+    Engine:GetGuide(c3.id).shortTitle = "Stranglethorn campaign"
+    eq(DS.ChapterDistance(c1.id, c3.id), 2, "two chapters on")
+    eq(DS.ChapterDistance(c3.id, c1.id), -2, "two chapters back")
+    eq(DS.ChapterDistance(c1.id, solo.id), nil, "not in the campaign")
+    Engine:SelectGuide(c1.id, 1)
+    from("Anna", status(c2.id, 12, 40))
+    eq((rowsText()), "Anna: 1 chapter ahead (Duskwood campaign, step 12)", "one ahead")
+    from("Anna", status(c3.id, 3, 40))
+    eq((rowsText()), "Anna: 2 chapters ahead (Stranglethorn campaign, step 3)", "two ahead")
+    Engine:SelectGuide(c3.id, 1)
+    from("Anna", status(c2.id, 12, 40))
+    eq((rowsText()), "Anna: 1 chapter behind (Duskwood campaign, step 12)", "one behind")
+    -- No links loaded: the catalog's family, same faction, in level order.
+    local catalog = Engine.CampaignCatalog
+    Engine.CampaignCatalog = {
+        families = { campaign = { "x_duskwood", "x_finish", "x_westfall", "y_horde" } },
+        byId = { x_duskwood = "campaign", x_finish = "campaign", x_westfall = "campaign", y_horde = "campaign" },
+        guides = {
+            x_duskwood = { faction = "Alliance", minLevel = 20, maxLevel = 30, shortTitle = "Ashenvale campaign" },
+            x_finish = { faction = "Alliance", minLevel = 55, maxLevel = 60 },
+            x_westfall = { faction = "Alliance", minLevel = 12, maxLevel = 20 },
+            y_horde = { faction = "Horde", minLevel = 12, maxLevel = 20 },
+        },
+    }
+    eq(DS.ChapterDistance("x_westfall", "x_finish"), 2, "level order")
+    eq(DS.ChapterDistance("x_finish", "x_duskwood"), -1)
+    eq(DS.ChapterDistance("x_westfall", "y_horde"), nil, "another faction")
+    eq(DS.Relation({ guideId = "x_duskwood", idx = 7, count = 90, title = "" }, { id = "x_westfall" }, 4),
+        "1 chapter ahead (Ashenvale campaign, step 7)", "from the catalog")
+    Engine.CampaignCatalog = catalog
+    Engine:SelectGuide(duo.id, 3)
+end)
+
 H.done()

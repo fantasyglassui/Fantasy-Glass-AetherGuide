@@ -444,3 +444,57 @@ E.ActivityPages.phelp = function(page, rows, open)
         Row(rows, "  " .. L[g.title] .. "  " .. Dim(L[g.text]), function() open("phelp:" .. gid) end, g.command)
     end
 end
+
+---------------------------------------------------------------------------
+-- 10.0 (10-204): help for each Modern Glass page, opened by the "?" on the
+-- page (GlassHelp.lua draws it in the dashboard). Each: its name, what it is
+-- for, then one line for each part of it. tour = the page has a stop of the
+-- Glass tour (GlassWelcome.lua).
+---------------------------------------------------------------------------
+PH.GLASS = {
+    { id = "today", title = L["Today"], tour = true,
+      about = L["Today shows the guide you're on and what to do now."],
+      lines = {
+          L["The banner names your guide and how far through it you are."],
+          L["Guide sections: click one to look at its steps; Back to current step comes back."],
+          L["Current objective: your step, who it's with and its objectives. Continue guide closes the window and takes you back to it."],
+          L["Route preview: where the step is and the way there. Travel itinerary has the whole trip."],
+          L["Up next: the steps after this one."],
+      } },
+    { id = "guides", title = L["Guides"], tour = true,
+      about = L["Guides lists every guide you have, by kind, with the next one for your level first."],
+      lines = {
+          L["The tabs pick a kind of guide; Filters narrows the list."],
+          L["Click a guide to see it beside the list. Start guide starts it and keeps your place in it."],
+          L["A guide from a pack that isn't loaded says Load to preview; that changes nothing until you start it."],
+          L["The search box at the top finds a guide by its name or zone."],
+      } },
+    { id = "tools", title = L["Tools"],
+      about = L["Tools holds everything else, in Play, Plan and Review."],
+      lines = {
+          L["Pinned: the tools you use most, in the row under the banner. More shows the rest."],
+          L["Settings: Basic first, then Advanced, with one search over both."],
+          L["Back at the top of a tool's page brings you here again."],
+      } },
+    { id = "tracker", title = L["The tracker"], tour = true,
+      about = L["The tracker shows your step: where, what to do, who it's with and its objectives."],
+      lines = {
+          L["A tinted box is a danger warning for this step."],
+          L["Up next is the step after this one."],
+          L["Next moves on by hand, Skip passes this step, Back goes to the one before and Undo Skip brings a skipped step back."],
+          L["Drag the tracker to move it, unless it's locked. Settings has the rest."],
+      } },
+    { id = "trackermenu", title = L["The tracker's Settings"],
+      about = L["The Settings button on the tracker moves, locks and sizes it."],
+      lines = {
+          L["Unlock to move lets you drag the tracker; Lock keeps it where it is."],
+          L["Snap to screen edges lines it up with the edges and the middle of the screen."],
+          L["Reset position puts it back where it started."],
+          L["Tracker size: - and + make it smaller or larger."],
+          L["All tracker settings opens them in the dashboard."],
+      } },
+}
+function PH:GlassPage(id)
+    for _, p in ipairs(self.GLASS) do if p.id == id then return p end end
+    return nil
+end

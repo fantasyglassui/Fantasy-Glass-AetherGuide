@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: AetherGuide - Vendor items reference data
+## Notes: Which vendor sells which item, for searches and buy lists; loaded only when needed.
+## Version: @project-version@
+## Dependencies: AetherGuide
+## LoadOnDemand: 1
+## X-AetherGuide-Data: 1
+
+Data.lua

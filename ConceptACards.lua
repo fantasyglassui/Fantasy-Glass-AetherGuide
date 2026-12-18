@@ -119,8 +119,37 @@ function C:RoutePoints(g, i, objective)
             if x and y and x >= 0 and x <= 1 and y >= 0 and y <= 1 then player = { x = x, y = y } end
         end
     end
+    -- 10.0: the way from you to the destination, as the travel planner
+    -- has it on this map (the terrain route's next points, TerrainNavigation
+    -- via GetTravelHint), for the step you're on only. None: a straight line.
+    local path = player and C.RoutePath(objective, map, player) or nil
     return { mapID = map, points = points, name = name, nextMapID = nextMap, nextStep = nextStep,
-        missing = missing, guideID = g and g.id, focused = objective ~= nil, player = player }
+        missing = missing, guideID = g and g.id, focused = objective ~= nil, player = player, path = path }
+end
+
+-- The route's next points from you to the step's place on map (0-1),
+-- thinned to at most C.ROUTE_PATH_POINTS, or nil. Only the active step's
+-- travel hint is read (the arrow already asks for it, so it is cached).
+C.ROUTE_PATH_POINTS = 13
+function C.RoutePath(step, map, player)
+    if not (step and map and E.GetTravelHint) then return nil end
+    local active = Safe(E.GetActiveStep, E)
+    if active ~= step then return nil end
+    local hint = Safe(E.GetTravelHint, E, step)
+    if type(hint) ~= "table" or hint.referenceMap ~= map or type(hint.referencePoints) ~= "table" then return nil end
+    local all = {}
+    for _, p in ipairs(hint.referencePoints) do
+        local x, y = type(p) == "table" and Finite(p.x), type(p) == "table" and Finite(p.y)
+        if not (x and y and x >= 0 and x <= 1 and y >= 0 and y <= 1) then return nil end
+        all[#all + 1] = { x = x, y = y }
+    end
+    if #all < 2 then return nil end
+    local keep, out = C.ROUTE_PATH_POINTS, {}
+    if #all <= keep then return all end
+    for k = 0, keep - 1 do
+        out[#out + 1] = all[math.floor(k * (#all - 1) / (keep - 1) + 0.5) + 1]
+    end
+    return out
 end
 
 ---------------------------------------------------------------------------
@@ -185,13 +214,6 @@ end
 local function GuideCard(g, s)
     if not g then
         local lines = { L["No guide is selected."] }
-        if C.tab == "home" and C.RecommendedCard then
-            local recommended = C:RecommendedCard()
-            for _, row in ipairs(recommended.lines or {}) do
-                if #lines >= C.MAX_ROWS then break end
-                lines[#lines + 1] = row
-            end
-        end
         return Card(L["Current guide"], lines,
             { Page(L["Resume campaign"], "@campaignresume"), C.BrowseAction(L["Choose a guide"], "recommended"), C.BrowseAction(L["Browse guides"], "all") }, nil, nil, "guide")
     end
@@ -479,41 +501,6 @@ local function RiskCard(g, i)
     return card
 end
 
-local function DirectorCard(decisionsOnly)
-    local lines = {}
-    local d = E.AdventureDirector
-    if d and Setting("adventureDirector") ~= false then
-        local list = Safe(d.List, d)
-        if type(list) == "table" then
-            for index, o in ipairs(list) do
-                if index > 3 and not decisionsOnly then break end
-                if type(o) == "table" and Str(o.title) ~= "" and (not decisionsOnly
-                    or o.source == "blockers" or o.source == "campaign" or o.source == "continuity") then
-                    local r = Row(Str(o.title), function() C:Hide(); Safe(d.Act, d, o) end)
-                    -- Where the idea comes from and how long it takes, as the Director says.
-                    local parts = {}
-                    local from = type(d.SOURCE_NAMES) == "table" and Str(d.SOURCE_NAMES[o.source or ""]) or ""
-                    if from ~= "" then parts[#parts + 1] = from end
-                    local time = Finite(o.minutes) and d.MinutesText and Str(Safe(d.MinutesText, o.minutes, o.timeSure)) or ""
-                    if time ~= "" then parts[#parts + 1] = time end
-                    r.subtitle = table.concat(parts, "  ·  ")
-                    r.icon = o.source == "training" and "professions" or o.source == "handin" and "quests" or o.source == "farm" and "gold" or "star"
-                    lines[#lines + 1] = r
-                    if #lines >= 3 then break end
-                end
-            end
-        end
-    end
-    if #lines == 0 and not decisionsOnly and d and Setting("adventureDirector") ~= false then
-        -- What fits the next hour, when there is nothing to click.
-        for _, line in ipairs(Safe(d.NowLines, d, 60, 3) or {}) do
-            if type(line) == "string" and line ~= "" and #lines < 3 then lines[#lines + 1] = line end
-        end
-    end
-    if #lines == 0 and not decisionsOnly then lines[1] = L["No suggestions right now."] end
-    return Card(L["What to do next"], lines, { Action(L["Adventure Director"], "next", "") }, nil, nil, "director")
-end
-
 -- Session alternatives stay in the workspace; selection is not activation.
 function C:DirectorOptions(minutes, fresh)
     local d = E.AdventureDirector
@@ -761,13 +748,6 @@ local function PickGuideRow(q)
     end, tip)
 end
 
-local function GuideLibrary()
-    local lines = {}
-    for _, q in ipairs(FittingGuides(6)) do lines[#lines + 1] = PickGuideRow(q) end
-    if #lines == 0 then lines[1] = L["No guides are loaded."] end
-    return lines
-end
-
 -- Dungeons the add-on has walkthroughs for (DungeonIntel.lua); a click
 -- shows its overview in the next card.
 -- Keep the primary workspace usable beyond the first six entries. The final
@@ -807,48 +787,43 @@ local function DungeonCard()
         { Page(L["Instances"], "@instances"), Page(L["Dungeon walkthroughs"], "dungeons"), Page(L["Raid journal"], "raidj") })
 end
 
--- Reuse the existing collection detail page from the workspace itself.
-function C:CollectionPreview(list, page)
-    local valid, rows = {}, {}
-    if type(list) == "table" then
-        for _, r in ipairs(list) do
-            local e = type(r) == "table" and r.e
-            if type(e) == "table" and type(e.key) == "string" and not r.have then valid[#valid + 1] = r end
+-- The quests in your log: { id, title, complete }, from the game, at most
+-- C.QUEST_LOG_MAX.
+C.QUEST_LOG_MAX = 60
+function C.QuestLog()
+    local out = {}
+    local api = C_QuestLog
+    if api and api.GetNumQuestLogEntries and api.GetInfo then
+        local n = Finite(U.Plain(Safe(api.GetNumQuestLogEntries))) or 0
+        for i = 1, math.min(n, 200) do
+            local q = Safe(api.GetInfo, i)
+            if type(q) == "table" and not q.isHeader and Finite(q.questID) and type(q.title) == "string" and #out < C.QUEST_LOG_MAX then
+                out[#out + 1] = { id = q.questID, title = Str(q.title), complete = api.IsComplete and Safe(api.IsComplete, q.questID) == true }
+            end
+        end
+    elseif GetNumQuestLogEntries and GetQuestLogTitle then
+        local n = Finite(U.Plain(Safe(GetNumQuestLogEntries))) or 0
+        for i = 1, math.min(n, 200) do
+            local title, _, _, header, _, complete, _, id = Safe(GetQuestLogTitle, i)
+            if not header and Finite(id) and type(title) == "string" and #out < C.QUEST_LOG_MAX then
+                out[#out + 1] = { id = id, title = Str(title), complete = complete == 1 or complete == true }
+            end
         end
     end
-    local per = math.max(1, C.MAX_ROWS - 1)
-    local pages = math.max(1, math.ceil(#valid / per))
-    page = math.floor(Clamp(Finite(page) or 1, 1, pages))
-    for i = (page - 1) * per + 1, math.min(page * per, #valid) do
-        local r = valid[i]
-        local key = r.e.key
-        local label = Str(E.Collections and Safe(E.Collections.Line, r) or r.e.name or key)
-        local row = Row(label, function()
-            C.collectionKey = key
-            C:OpenEmbedded("@collectionitem")
-        end, label)
-        row.selected = C.collectionKey == key
-        rows[#rows + 1] = row
-    end
-    if pages > 1 then
-        rows[#rows + 1] = Row((L["Page %d of %d"]):format(page, pages) .. " · " .. L["Next page"], function()
-            C.collectionPreviewPage = page % pages + 1; C:Render()
-        end)
-    end
-    return rows, page, pages
+    return out
 end
 
-local function CollectionPreviewCard()
-    local co = E.Collections
-    local rows, page = C:CollectionPreview(co and Safe(co.List, co), C.collectionPreviewPage)
-    C.collectionPreviewPage = page
-    if #rows == 0 then rows[1] = L["Your collection"] end
-    return Card(L["Mounts and pets"], rows, { Page(L["Your collection"], "@collectionlist"), Page(L["Collection goals"], "collectgoals") })
+-- A quest's details (QuestKnowledge's lines), on a page of their own.
+function C:OpenQuestDetail(id)
+    id = Finite(id)
+    if not (U.NotInFight() and id and id > 0 and id % 1 == 0) then return false end
+    self.detailQuest = id
+    return self:OpenEmbedded("@questdetail")
 end
 
 -- Integrated quest-log workspace; selections are read-only until an explicit detail action.
 function C:QuestWorkspace()
-    local raw = self.QuestLog and Safe(self.QuestLog) or {}
+    local raw = Safe(C.QuestLog) or {}
     local entries, seen = {}, {}
     local filter = self.questFilter == "ready" and "ready" or "all"
     for _, q in ipairs(type(raw)=="table" and raw or {}) do
@@ -1446,14 +1421,11 @@ local function SettingsCards()
     return {
         ToolCard(L["Appearance"], L["Window and tracker appearance."], {
             { label = L["Window size"], run = function() C:CycleScale() end },
-            { label = L["See-through"], run = function() C:CycleAlpha() end },
         }),
         Card(L["Tracker behavior"], {
             (L["Window size: %d%%"]):format(math.floor(Clamp(Setting("conceptAScale") or 1, 0.70, 1.20) * 100 + 0.5)),
-            (L["See-through: %d%%"]):format(math.floor(Clamp(Setting("conceptAAlpha") or 0.96, 0.70, 1) * 100 + 0.5)),
-            L["Layout"] .. ": " .. C.SettingLabel("conceptALayoutPreset"),
             L["Tracker detail"] .. ": " .. C.SettingLabel("conceptATrackerDensity"),
-        }, { Page(L["Tracker layout"], "@settings"), { label = L["Reset the home cards"], run = function() C:ResetLayout() end },
+        }, { Page(L["Tracker layout"], "@settings"),
             Page(L["All settings"], "@allsettings"), Classic(L["Commands"], "settings", "commands") }),
         ToolCard(L["Accessibility and tracker layout"], L["Choose how much information the tracker shows."], {
             Action(L["Compact"], "tracker", "compact"), Action(L["Standard"], "tracker", "standard"),
@@ -1576,7 +1548,7 @@ function C:GlassToday(g, i, step)
     end
     local hero = Card(g.title, { heroLine or L["Current guide"] }, {}, nil, nil, "guide")
     hero.glassHero, hero.progress = true, share
-    hero.banner = step and step.skillName and C.ART_PROFESSION or C.ART_WORLD
+    hero.banner = step and step.skillName and "profession" or "world"
     if step and step.zoneMapId == 1434 then hero.glassArtwork = "GlassHarbor" end
     if not step then
         -- The guide is finished: say so, and what comes next when the campaign knows.
@@ -1650,10 +1622,12 @@ function C:GlassToday(g, i, step)
     end
     -- At most C.GLASS_SECTIONS a card: a window centred on the current
     -- section (Completed before it, Upcoming after it).
-    if #sections > C.GLASS_SECTIONS then
-        local first = math.max(1, math.min(current - math.floor(C.GLASS_SECTIONS / 2), #sections - C.GLASS_SECTIONS + 1))
+    -- (Large text: C.COMPACT_SECTIONS, 10-105.)
+    local most = C.TodayCompact and C.TodayCompact() and C.COMPACT_SECTIONS or C.GLASS_SECTIONS
+    if #sections > most then
+        local first = math.max(1, math.min(current - math.floor(most / 2), #sections - most + 1))
         local shown = {}
-        for n = first, first + C.GLASS_SECTIONS - 1 do shown[#shown + 1] = sections[n] end
+        for n = first, first + most - 1 do shown[#shown + 1] = sections[n] end
         sections = shown
     end
     local list = Card(L["Guide sections"], sections, {}, nil, nil, "sections", "guide")
@@ -1692,7 +1666,13 @@ function C:GlassToday(g, i, step)
     -- The route preview: the destination and you (when you are on its map).
     local route = self:RoutePoints(g, i, step)
     local routeLines = {}
-    if #route.points == 0 then routeLines[1] = L["This step has no map location."] end
+    if #route.points == 0 then routeLines[1] = L["This step has no map location."]
+    elseif not self:Contrast() and not C.MapArt(route.mapID, C.MAX_TILES) then
+        -- 10.0: no zone art from the game for this map: say so in one line
+        -- under the map (GlassDashboard draws route.note there, out of the
+        -- map's height), the marks still show.
+        route.note = L["No map art"]
+    end
     local arrival, direction = self:TravelContext(step)
     if direction then routeLines[#routeLines + 1] = direction end
     if arrival then routeLines[#routeLines + 1] = arrival end
@@ -1704,7 +1684,8 @@ function C:GlassToday(g, i, step)
     if tips then context.titleActions = { tips.hide } end
     -- The next two steps.
     local upcoming = {}
-    for _, item in ipairs(self:Steps(g, i + 1, C.TODAY_NEXT)) do
+    local nextCount = C.TodayCompact and C.TodayCompact() and C.COMPACT_NEXT or C.TODAY_NEXT
+    for _, item in ipairs(self:Steps(g, i + 1, nextCount)) do
         upcoming[#upcoming + 1] = { label = C.GlassDescribe(item.step), number = item.index }
     end
     if #upcoming == 0 then upcoming[1] = L["No steps ahead."] end
@@ -1765,7 +1746,7 @@ function C:GlassTools()
         { label = L["More"], glassMore = true, tip = L["More tools and your pinned commands"],
             run = function() C:OpenEmbedded("@moretools", L["More"]) end },
     }, nil, nil, "toolbar")
-    pinned.glassHero, pinned.banner = true, C.ART_PROFESSION
+    pinned.glassHero, pinned.banner = true, "profession"
     local cards = { pinned }
     for _, group in ipairs(C.TOOL_GROUPS) do
         local rows = {}
@@ -1802,43 +1783,13 @@ end
 function C:Cards()
     local s, i, g = self:Active()
     local t = self.tab
-    if self.modernGlass then
-        if t == "home" then return self:GlassToday(g, i, s) end
-        if t == "guides" and self.GuideLibraryCards then return self:GuideLibraryCards() end
-        if t == "tools" then return self:GlassTools() end
-    end
-    if t == "home" then
-        return { GuideCard(g, s), DirectorCard(), RouteCard(g, i), QuestCard(g, i), SkillCard(), RiskCard(g, i),
-            CollectionCard(), ActivityCard(), PinnedCard() }
-    elseif t == "professions" then
+    if t == "home" then return self:GlassToday(g, i, s) end
+    if t == "guides" then return self:GuideLibraryCards() end
+    if t == "tools" then return self:GlassTools() end
+    if t == "professions" then
         return ProfessionCards()
     elseif t == "gold" then
         return C.GoldCards and C:GoldCards() or {}
-    elseif t == "guides" then
-        local tools = {
-            GuideCard(g, s),
-            C.RecommendedCard and C:RecommendedCard()
-                or Card(L["Loaded guides"], GuideLibrary(), { Page(L["Pick a guide"], "@guides"), Classic(L["Class guides"], "class") }),
-            C.KindsCard and C:KindsCard() or ToolCard(L["Kinds of guide"], L["Browse the packs you have and the ones you can add."], {
-                Classic(L["Endgame"], "endgame"), Classic(L["Exploring"], "exploring"),
-                Classic(L["Battlegrounds"], "pvp"), Classic(L["World events"], "events"),
-            }),
-            ToolCard(L["Make a guide"], L["Write, check and share guide drafts."],
-                { Page(L["Studio"], "@studio"), Page(L["Guide Factory"], "@factory"), Action(L["Review guide"], "review", "") }),
-            ToolCard(L["Guide exchange"], L["Bring routes in, write them out, and pick your path."], {
-                { label = L["Import"], run = function() C:ShowExchange("import", L["Import"], "") end },
-                { label = L["Export"], run = function() C:OpenExport() end },
-                Page(L["Your imported routes"], "@imports"), Page(L["Route choices"], "@choices"),
-            }),
-            ToolCard(L["Class guides"], L["Your talent window marks the next talent for the spec you pick. It never spends points for you."],
-                { Page(L["Pick your spec"], "@specs") }),
-        }
-        if C.GuideLibraryCards and not C.Guided() then
-            local cards = C:GuideLibraryCards()
-            for j = 3, #tools do cards[#cards + 1] = tools[j] end
-            return cards
-        end
-        return tools
     elseif t == "routes" then
         local cards = {
             RouteCard(g, i), QuestCard(g, i),
@@ -2150,7 +2101,7 @@ Pages["@collections"] = function(rows)
 end
 
 -- The tracker's layout settings, each a click to the next choice.
-C.TRACKER_SETTINGS = { "conceptALayoutPreset", "conceptATrackerDensity", "conceptAArt", "conceptAAutoRefresh", "conceptAMotion", "trackerWidth", "trackerUpcoming", "accessLargeText", "accessHighContrast",
+C.TRACKER_SETTINGS = { "conceptATrackerDensity", "conceptAArt", "conceptAAutoRefresh", "trackerWidth", "trackerUpcoming", "accessLargeText", "accessHighContrast",
     "conceptATrackerScale", "conceptATrackerAlpha" }
 
 local function Def(key)
@@ -2370,6 +2321,25 @@ end
 -- C.CARD_PAGES[key]() -> cards.
 C.CARD_PAGES = C.CARD_PAGES or {}
 C.CARD_PAGES["@moretools"] = function() return C.GlassMoreCards() end
+C.EMBED_TITLES["@questdetail"] = L["Quest details"]
+C.CARD_PAGES["@questdetail"] = function()
+    local QK = E.QuestKnowledge
+    local lines = {}
+    for _, l in ipairs(QK and QK.Lines and Safe(QK.Lines, QK, C.detailQuest) or {}) do
+        if type(l) == "string" and l ~= "" and #lines < 36 then lines[#lines + 1] = Str(l) end
+    end
+    if #lines == 0 then lines[1] = L["The add-on knows nothing more about this quest."] end
+    local out = { Card(L["Quest details"], { (L["Quest %d"]):format(C.detailQuest or 0) },
+        { { label = L["Back"], run = function() C:CloseEmbedded() end } }, nil, nil, nil, "quest") }
+    for i = 1, #lines, C.MAX_ROWS do
+        local part = {}
+        for j = i, math.min(i + C.MAX_ROWS - 1, #lines) do part[#part + 1] = lines[j] end
+        local d = Card(L["Details"], part, {})
+        d.presentation = "detail"
+        out[#out + 1] = d
+    end
+    return out
+end
 
 function C:EmbeddedCards()
     local key = self.embedded

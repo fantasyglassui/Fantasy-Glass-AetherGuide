@@ -298,8 +298,74 @@ function DS.GuideName(p)
     return Clean(title, 50)
 end
 
--- "same step", "2 steps behind", "ahead by 1", "on <guide>"... for one
--- partner against our step.
+-- How many chapters guide b is after guide a in the same campaign family
+-- (negative: before it), or nil when they aren't chapters of one campaign.
+-- The chapters' own links (nextGuideId) first; else the campaign catalog's
+-- family, same faction, in level order.
+DS.MAX_CHAPTERS = 40
+local function Walk(from, to)
+    local id, seen = from, {}
+    for n = 1, DS.MAX_CHAPTERS do
+        local g = id and not seen[id] and E.GetGuide and E:GetGuide(id) or nil
+        if not g then return nil end
+        seen[id] = true
+        id = g.nextGuideId
+        if id == to then return n end
+    end
+end
+
+local function CatalogOrder(a, b)
+    local c = E.CampaignCatalog
+    if type(c) ~= "table" or type(c.byId) ~= "table" or type(c.families) ~= "table" then return nil end
+    local fam = c.byId[a]
+    if type(fam) ~= "string" or c.byId[b] ~= fam or type(c.families[fam]) ~= "table" then return nil end
+    local info = type(c.guides) == "table" and c.guides or {}
+    local function Info(id) return type(info[id]) == "table" and info[id] or {} end
+    local faction = Info(a).faction
+    if Info(b).faction ~= faction then return nil end
+    local list = {}
+    for _, id in ipairs(c.families[fam]) do
+        local i = Info(id)
+        if i.faction == faction and tonumber(i.minLevel) then list[#list + 1] = id end
+    end
+    table.sort(list, function(x, y)
+        local ix, iy = Info(x), Info(y)
+        if ix.minLevel ~= iy.minLevel then return ix.minLevel < iy.minLevel end
+        local mx, my = tonumber(ix.maxLevel) or 0, tonumber(iy.maxLevel) or 0
+        if mx ~= my then return mx < my end
+        return x < y
+    end)
+    local at, bt
+    for i, id in ipairs(list) do
+        if id == a then at = i end
+        if id == b then bt = i end
+    end
+    return at and bt and (bt - at) or nil
+end
+
+function DS.ChapterDistance(a, b)
+    if type(a) ~= "string" or type(b) ~= "string" or a == "" or b == "" then return nil end
+    if a == b then return 0 end
+    local n = Walk(a, b)
+    if n then return n end
+    n = Walk(b, a)
+    if n then return -n end
+    return CatalogOrder(a, b)
+end
+
+-- A chapter's short name ("Duskwood campaign"): the guide's, else the
+-- catalog's, else its title.
+function DS.ChapterName(p)
+    local g = p.guideId ~= "" and E.GetGuide and E:GetGuide(p.guideId) or nil
+    local c = E.CampaignCatalog
+    local info = type(c) == "table" and type(c.guides) == "table" and c.guides[p.guideId] or nil
+    local short = g and g.shortTitle or type(info) == "table" and info.shortTitle or nil
+    if type(short) == "string" and short:match("%S") then return Clean(short, 50) end
+    return DS.GuideName(p)
+end
+
+-- "same step", "2 steps behind", "ahead by 1", "1 chapter ahead (Duskwood
+-- campaign, step 12)", "on <guide>"... for one partner against our step.
 function DS.Relation(p, myGuide, myIdx)
     if p.other then return L["another AetherGuide version"] end
     if p.guideId == "" then return L["no guide picked"] end
@@ -309,6 +375,15 @@ function DS.Relation(p, myGuide, myIdx)
         if d == -1 then return L["1 step behind"] end
         if d < 0 then return (L["%d steps behind"]):format(-d) end
         return (L["ahead by %d"]):format(d)
+    end
+    local d = myGuide and DS.ChapterDistance(myGuide.id, p.guideId)
+    if d and d ~= 0 then
+        local rel
+        if d == 1 then rel = L["1 chapter ahead"]
+        elseif d > 1 then rel = (L["%d chapters ahead"]):format(d)
+        elseif d == -1 then rel = L["1 chapter behind"]
+        else rel = (L["%d chapters behind"]):format(-d) end
+        return (L["%s (%s, step %d)"]):format(rel, DS.ChapterName(p), p.idx)
     end
     return (L["on %s"]):format(DS.GuideName(p))
 end

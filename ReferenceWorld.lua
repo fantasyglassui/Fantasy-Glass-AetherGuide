@@ -134,7 +134,7 @@ E:RegisterSetting({key="referenceNavigation",section="map",default=true,label="A
 -- "Warn about dangerous quests" (referenceRisk) is part of the danger score
 -- setting since 5.0 (Registry.lua MERGED_SETTINGS): this line only shows
 -- when the danger score itself isn't loaded.
-E:RegisterSetting({key="referenceServicePins",section="map",default=false,label="Vendors and trainers on the map",tooltip="Show up to 60 nearby vendors, trainers, flight masters and innkeepers on the world map.",onChange=function() if E.RefreshWorldMapPins then E:RefreshWorldMapPins() end end})
+-- "Vendors and trainers on the map" is ServicePins.lua since 9.0.
 E:RegisterNoteLine("referenceRisk",function(step)
     if not step or not E:GetSetting("stepDanger") or not step.questId or step.questId<=0 then return end
     if E.StepDanger then return end -- the danger score (StepDanger.lua) says it

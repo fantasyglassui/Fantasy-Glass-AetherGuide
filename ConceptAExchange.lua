@@ -1,8 +1,7 @@
 -- AetherGuide/ConceptAExchange.lua
--- Concept A (development overlay 7): routes in and out, route choices, the
--- talent build picker and step notes (ConceptA.lua has the overview). Each
--- is a face on the module that owns the work; nothing here keeps data of
--- its own or sends anything.
+-- Concept A (development overlay 7): routes in and out and step notes
+-- (ConceptA.lua has the overview). Each is a face on the module that owns
+-- the work; nothing here keeps data of its own or sends anything.
 --
 --   One text window for import, export and copy text. Import: the codec
 --   reads every line first (nothing is loaded), the counts show, and only a
@@ -14,14 +13,9 @@
 --   import, /ag export, the route editor's share text, copy text and the
 --   verification export use it (Engine.TextExchange, a nil-safe slot that
 --   UI.lua and RouteEditor.lua call); with it off, nothing changes.
---   Saved imports: each one, deleted after asking and only if it is still
---   the same text.
---   Route choices (Branches.lua): the path picked in each group and the
---   others; a pick is confirmed, checked again, then set. Never by itself.
---   Talent builds (SpecPicker.lua): the specs, yours marked, the class tips;
---   a pick is confirmed and checked again. It only changes which talent the
---   talent window marks; no points are spent, and the talent window is
---   never opened from here.
+--   (The pages for saved imports, route choices and talent builds were
+--   only reached from the retired Concept A window and went with it,
+--   10-110: the import window, Branches.lua and SpecPicker.lua have their own.)
 --   Step notes (StepReport.lua, Feedback.lua): a reason or a rating and an
 --   optional note, saved on this computer only if the step is still the one
 --   shown. Nothing is sent.
@@ -65,7 +59,6 @@ function C:BuildExchange()
     E.ApplyGlassStyle(d, 0.96)
     E.RoundGlass(d, 8)
     self:Paint(d, "root")
-    U.Corners(d)
     d:SetSize(W, H)
     d:SetPoint("CENTER")
     d:SetFrameStrata("FULLSCREEN_DIALOG")
@@ -136,7 +129,6 @@ function C:ShowExchange(mode, title, text)
     d.secondary:SetShown(mode ~= "copy")
     d.secondary:SetText(mode == "import" and L["Open the import window"] or L["Format: AG2"])
     self:Paint(d, "root")
-    U.Corners(d)
     local sw = GetScreenWidth and Finite(Safe(GetScreenWidth)) or 1280
     local sh = GetScreenHeight and Finite(Safe(GetScreenHeight)) or 720
     d:SetScale(math.max(0.5, math.min(1, (sw - 24) / W, (sh - 24) / H)))
@@ -257,222 +249,6 @@ E.TextExchange = function(kind, title, text)
     if kind == "export" then return C:OpenExport() end
     if kind == "copy" then return C:ShowExchange("copy", title or "", text or "") end
     return false
-end
-
----------------------------------------------------------------------------
--- Saved imports
----------------------------------------------------------------------------
-C.EMBED_TITLES["@imports"] = L["Your imported routes"]
-C.EMBED_TITLES["@importdelete"] = L["Your imported routes"]
-C.EMBED_NATIVE["@imports"] = function() C:ExchangeSecondaryImport() end
-C.EMBED_NATIVE["@importdelete"] = C.EMBED_NATIVE["@imports"]
-function C:ExchangeSecondaryImport()
-    if U.Fighting() then return false end
-    self:Hide()
-    self.bypassExchange = true
-    if E.OpenImport then Safe(E.OpenImport) end
-    self.bypassExchange = nil
-    return true
-end
-
-Pages["@imports"] = function(rows)
-    AddRow(rows, L["Import"], function() C:ShowExchange("import", L["Import"], "") end)
-    AddRow(rows, L["Export"], function() C:OpenExport() end)
-    local saved = E.GetSavedImports and Safe(E.GetSavedImports, E)
-    local ids = {}
-    if type(saved) == "table" then
-        for id, v in pairs(saved) do if type(id) == "string" and type(v) == "string" then ids[#ids + 1] = id end end
-    end
-    table.sort(ids)
-    for j = 1, math.min(#ids, C.MAX_RETAINED - 5) do
-        local id = ids[j]
-        local raw = saved[id]
-        local g = Safe(E.GetGuide, E, id)
-        AddRow(rows, Str(type(g) == "table" and g.title or id), function()
-            C.importDelete = { id = id, raw = raw }
-            C:OpenEmbedded("@importdelete")
-        end, L["Click to delete it (you'll be asked)."])
-    end
-    if #ids == 0 then AddRow(rows, L["No imported routes yet."]) end
-    Status(rows)
-end
-
-Pages["@importdelete"] = function(rows)
-    local p = C.importDelete
-    if not p then AddRow(rows, L["This page has nothing to show yet."]); Back(rows, "@imports"); return end
-    local g = Safe(E.GetGuide, E, p.id)
-    AddRow(rows, (L["Delete the imported route %s? It's unloaded too."]):format(Str(type(g) == "table" and g.title or p.id)))
-    AddRow(rows, L["Delete"], function()
-        -- Only if it's still the same saved text.
-        local saved = Safe(E.GetSavedImports, E)
-        if not U.Fighting() and C.importDelete == p and type(saved) == "table" and saved[p.id] == p.raw then
-            Safe(E.DeleteSavedImport, E, p.id)
-            C.importDelete = nil
-            return C:OpenEmbedded("@imports")
-        end
-        C.importDelete = nil
-        C:OpenEmbedded("@imports")
-        C:PageFail(L["That route changed. Pick it again."])
-    end)
-    Back(rows, "@imports")
-end
-
----------------------------------------------------------------------------
--- Route choices
----------------------------------------------------------------------------
-C.EMBED_TITLES["@choices"] = L["Route choices"]
-C.EMBED_TITLES["@choiceconfirm"] = L["Route choices"]
-C.EMBED_NATIVE["@choices"] = function()
-    if U.Fighting() then return end
-    local g = C.choiceGuide or Safe(E.GetActiveGuide, E)
-    C:Hide()
-    if E.Branches and E.Branches.OpenPicker then Safe(E.Branches.OpenPicker, E.Branches, g) end
-end
-C.EMBED_NATIVE["@choiceconfirm"] = C.EMBED_NATIVE["@choices"]
-
-local function OptionLabel(opt) return Str(opt.text or opt.label or opt.id) end
-
-Pages["@choices"] = function(rows)
-    local B = E.Branches
-    local g = Safe(E.GetActiveGuide, E)
-    C.choiceGuide = g
-    if not (B and g and type(g.choices) == "table" and #g.choices > 0) then AddRow(rows, L["this guide has no choices to make."]); return end
-    for i = 1, math.min(#g.choices, 50) do
-        local group = g.choices[i]
-        if type(group) == "table" and type(group.group) == "string" and type(group.options) == "table" then
-            AddRow(rows, Str(group.text or group.question or group.group))
-            local current = Safe(B.GetChoice, B, g, group)
-            for j = 1, math.min(#group.options, 50) do
-                local opt = group.options[j]
-                if type(opt) == "table" and type(opt.id) == "string" then
-                    local label = OptionLabel(opt)
-                    if current == opt.id then
-                        AddRow(rows, "  " .. label .. "  ·  " .. L["your path"])
-                    else
-                        AddRow(rows, "  " .. label, function()
-                            C.pendingChoice = { guide = g, group = group, groupKey = group.group, option = opt, id = opt.id, label = label }
-                            C:OpenEmbedded("@choiceconfirm")
-                        end, label)
-                    end
-                end
-            end
-        end
-    end
-    Status(rows)
-end
-
-Pages["@choiceconfirm"] = function(rows)
-    local p = C.pendingChoice
-    if not p then AddRow(rows, L["This page has nothing to show yet."]); Back(rows, "@choices"); return end
-    AddRow(rows, (L["Take the path %s? Your place on the path you leave is kept."]):format(p.label))
-    AddRow(rows, L["Take this path"], function()
-        local B = E.Branches
-        local g = Safe(E.GetActiveGuide, E)
-        local same = false
-        -- The same guide, group, option and label as shown.
-        if g == p.guide and type(g.choices) == "table" then
-            for _, group in ipairs(g.choices) do
-                if group == p.group and group.group == p.groupKey and type(group.options) == "table" then
-                    for _, opt in ipairs(group.options) do
-                        if opt == p.option and opt.id == p.id and OptionLabel(opt) == p.label then same = true end
-                    end
-                end
-            end
-        end
-        if same and not U.Fighting() and C.pendingChoice == p and B then
-            Safe(B.SetChoice, B, g, p.groupKey, p.id)
-            C.pendingChoice = nil
-            return C:OpenEmbedded("@choices")
-        end
-        C.pendingChoice = nil
-        C:OpenEmbedded("@choices")
-        C:PageFail(L["That choice changed. Pick it again."])
-    end)
-    Back(rows, "@choices")
-end
-
----------------------------------------------------------------------------
--- Talent builds
----------------------------------------------------------------------------
-C.EMBED_TITLES["@specs"] = L["Pick your spec"]
-C.EMBED_TITLES["@specconfirm"] = L["Pick your spec"]
-C.EMBED_NATIVE["@specs"] = function()
-    if U.Fighting() then return end
-    C:Hide()
-    -- AetherGuide's own picker window (not the game's talent window).
-    if E.SpecPicker and E.SpecPicker.Open then Safe(E.SpecPicker.Open, E.SpecPicker) end
-end
-C.EMBED_NATIVE["@specconfirm"] = C.EMBED_NATIVE["@specs"]
-
-local function Specs()
-    local SPK = E.SpecPicker
-    local list = SPK and SPK.Rows and Safe(SPK.Rows, SPK, true)
-    if type(list) ~= "table" then return nil end
-    local yours
-    for _, r in ipairs(list) do if type(r) == "table" and r.yours then yours = r.id end end
-    return list, yours
-end
-
-local function Spec(list, id)
-    for _, r in ipairs(list or {}) do if type(r) == "table" and r.id == id then return r end end
-    return nil
-end
-
-local HINT = L["Your talent window marks the next talent for the spec you pick. It never spends points for you."]
-
-Pages["@specs"] = function(rows)
-    local list, yours = Specs()
-    AddRow(rows, HINT, nil, HINT)
-    if not list or #list == 0 then AddRow(rows, L["the talent builds for your class come with the Dungeons and classes pack."]); return end
-    for j = 1, math.min(#list, 40) do
-        local r = list[j]
-        if type(r) == "table" and type(r.id) == "string" then
-            local name = Str(r.name or r.id)
-            local text = name .. (r.role and ("  ·  " .. Str(r.role)) or "") .. (r.yours and ("  ·  " .. L["yours"]) or "")
-            AddRow(rows, text, function()
-                C.pendingSpec = { id = r.id, name = name, yours = yours }
-                C:OpenEmbedded("@specconfirm")
-            end, Str(r.desc) ~= "" and Str(r.desc) or nil)
-        end
-    end
-    Status(rows)
-end
-
-Pages["@specconfirm"] = function(rows)
-    local SPK = E.SpecPicker
-    local p = C.pendingSpec
-    local list, yours = Specs()
-    local r = p and Spec(list, p.id)
-    if not (p and r and yours == p.yours and Str(r.name or r.id) == p.name) then
-        AddRow(rows, L["That spec changed. Pick it again."])
-        Back(rows, "@specs")
-        return
-    end
-    AddRow(rows, p.name)
-    local advice = SPK.AdviceText and Safe(SPK.AdviceText, SPK, p.id)
-    if type(advice) == "string" then
-        local n = 0
-        for line in advice:gmatch("[^\r\n]+") do
-            n = n + 1
-            if n > 40 then break end
-            AddRow(rows, Str(line), nil, Str(line))
-        end
-    end
-    AddRow(rows, HINT, nil, HINT)
-    AddRow(rows, L["Pick this spec"], function()
-        local nowList, nowYours = Specs()
-        local nowSpec = Spec(nowList, p.id)
-        if nowSpec and nowYours == p.yours and Str(nowSpec.name or nowSpec.id) == p.name and C.pendingSpec == p and not U.Fighting() then
-            -- The talent window only marks the next talent; no points are spent.
-            Safe(SPK.Choose, SPK, p.id, true)
-            C.pendingSpec = nil
-            return C:OpenEmbedded("@specs")
-        end
-        C.pendingSpec = nil
-        C:OpenEmbedded("@specs")
-        C:PageFail(L["That spec changed. Pick it again."])
-    end)
-    Back(rows, "@specs")
 end
 
 ---------------------------------------------------------------------------

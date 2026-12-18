@@ -190,6 +190,36 @@ test("heatmap: squares count each quest once, hottest first", function()
     eq(E.mapLayers and #E.mapLayers >= 1, true, "a world map layer")
 end)
 
+test("objective marks (10.0): at the middle of their objectives, small, off by default", function()
+    local cells = QH.Bin({ { quest = 1, x = 50.2, y = 50.4 }, { quest = 2, x = 52.6, y = 52.0 } }, 16)
+    eq(#cells, 1, "one mark")
+    assert(math.abs(cells[1].mx - 51.4) < 0.01 and math.abs(cells[1].my - 51.2) < 0.01, "at the middle of the points, not the square's")
+    eq(QH.Mode(), "off", "off by default")
+    eq(E.CHOICE_SETTINGS.questHeatmap.key, "questObjectiveMarks", "the old yes/no setting carries over")
+    eq(E.CHOICE_SETTINGS.questHeatmap[true], "all", "on becomes all my quests")
+    -- Drawn: small round marks that keep their size on screen.
+    local QC = E.QuestCombos
+    local places0, active0 = QC.Places, E.GetActiveStep
+    QC.Places = function(_, q)
+        if q == 7 then return { { m = 1429, x = 20, y = 20 }, { m = 1429, x = 21, y = 21 } } end
+        return { { m = 1429, x = 80, y = 80 } }
+    end
+    E.GetActiveStep = function() return { action = "COMPLETE", questId = 7 }, 1 end
+    local parent = CreateFrame("Frame")
+    E:SetSetting("questObjectiveMarks", "current")
+    QH.cache = nil
+    QH.Show(parent, 1429, 1000, 1000)
+    local shown = {}
+    for _, m in ipairs(QH.marks) do if m.shown then shown[#shown + 1] = m end end
+    eq(#shown, 1, "only the current step's quest")
+    assert(shown[1].markSize >= QH.SIZE_MIN and shown[1].markSize <= QH.SIZE_MAX, "small: " .. tostring(shown[1].markSize))
+    eq(shown[1].cell.quests[1], 7, "its quest")
+    E:SetSetting("questObjectiveMarks", "off")
+    QH.Hide()
+    QC.Places, E.GetActiveStep = places0, active0
+    QH.cache = nil
+end)
+
 ---------------------------------------------------------------------------
 -- 7018 zone route
 ---------------------------------------------------------------------------

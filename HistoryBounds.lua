@@ -102,8 +102,12 @@ HB.RULES = {
     -- Account wide
     { scope = "account", path = "deathReports", kind = "list", cap = 10, newest = "first", src = "DeathReport.KEEP" },
     { scope = "account", path = "reports", kind = "list", cap = 200, newest = "last", src = "StepReport.MAX" },
+    -- 10.0 (10-108): the pace log's last steps timed one by one (three small fields each).
+    { scope = "account", path = "paceSteps", kind = "list", cap = 2000, newest = "last", src = "PaceLog.STEPS_MAX" },
     -- 9.0 (9046): escort walks you recorded (Escorts.lua), one per escort quest.
     { scope = "account", path = "escortWalks", kind = "map", cap = 50, age = "at", src = "Escorts.MAX_WALKS" },
+    -- 10.0 (10-307): stack sizes the game told, so the bag warning needn't guess (item -> size).
+    { scope = "account", path = "itemStacks", kind = "map", cap = 300, src = "ZoneBags.STACK_KEEP" },
     { scope = "account", path = "legacy.chars", kind = "map", cap = 60, age = "last", src = "Legacy.KEEP_CHARS" },
     -- 8.0 route intelligence (RouteKnowledge.lua): learned leg times (200 legs) and your own routes
     -- (100), the newest RouteKnowledge.SAMPLES times each, for the account (the feature drops the
@@ -208,13 +212,14 @@ HB.EXEMPT = {
     myCampaign = U,
     dashHidden = S, dashLength = S, dashMoney = S, dashPanels = S, dashSeenVersions = S, dashTags = S,
     -- Account state, look and first-run flags
-    arrowPoint = S, arrowScale = S, autoInteract = S, autoPickReward = S, autoSuggestZone = S, autoWaypoint = S,
+    arrowPoint = S, arrowScale = S, arrowSize = S, autoInteract = S, autoPickReward = S, autoSuggestZone = S, autoWaypoint = S,
     bagSlots = S, bagWarnFree = S, compact = S, developmentSaveSchema = S, favoriteGuides = U, firstRun = S, focusSaved = S,
     focusStep = S, focusUntil = S, gamepadOffered = S, gearAdvisor = S, glass = S, guidance = S, guideLikes = U,
     guideMenuAllFactions = S, hidden = S, keyPreset = S, lastTipDay = S, lastTrim = S, leftHandedApplied = S, liteOff = S,
     locked = S, look363 = S, lookVersion = S, minimapAngle = S, noteLocale = S, panels = S, point = S, rareWatch = S,
     rewardRuleList = U, seenNews = S, sessionOpen = S, showMinimap = S, showStepList = S, size = S, smartOrder = S,
     smartTipShown = S, smartTravel = S, soundChoices = S, soundEnabled = S, stepPreviewCount = S, tourSeen = S, xpToLevel = S,
+    glassTourSeen = S, -- 10.0 (10-201): the Modern Glass tour was shown on this account (one flag)
     communityTipsMuted = U, guildOfficerRanks = U,
     noticeRuleList = U, trackerProfileSets = U, trackerProfileBase = S, onboarding = S,
     -- Your own work: never pruned
@@ -269,10 +274,6 @@ HB.EXEMPT = {
     -- (EndgameActivities.MAX_CONFIRMED 200), reminders (MAX_REMINDERS 20), rewards noted as
     -- waiting (MAX_REWARDS 30), planned activities (MAX_PLAN 12) and the group sizes you want.
     endgameActivities = U,
-    -- Concept A (ConceptA.lua): the order of its nine home cards and one fold flag per card of a
-    -- fixed list (ConceptA.FoldableKey: the home cards and at most ConceptA.MAX_CARDS per view);
-    -- anything else is dropped when it's read. /ag concepta reset clears it.
-    conceptALayout = K,
 }
 
 ---------------------------------------------------------------------------
@@ -297,11 +298,11 @@ HB.CATEGORY_OF = {
     abandonLog = "activity", notices = "activity", adventureLog = "activity", recFeedback = "activity", adventureLearned = "activity",
     productUsage = "activity", powerLog = "activity", portfolio = "activity", gearJournalLog = "activity", repHistory = "activity",
     classAcademy = "activity", encounterStudied = "activity", legacy = "activity", challengeRecords = "activity",
-    timePlanSeen = "activity",
+    timePlanSeen = "activity", paceSteps = "guides",
     recentGuides = "guides", guideTrail = "guides", stepHistory = "guides", slowSteps = "guides", reports = "guides", guideDrafts = "guides",
     recentGuides = "guides", guideTrail = "guides", stepHistory = "guides", dungeonNudges = "guides", slowSteps = "guides", reports = "guides", guideDrafts = "guides",
     recentGuides = "guides", guideTrail = "guides", stepHistory = "guides", zoneShopSeen = "guides", slowSteps = "guides", reports = "guides", guideDrafts = "guides",
-    dataSightings = "data", dataCorrections = "data", dataHistory = "data", perfLive = "data",
+    dataSightings = "data", dataCorrections = "data", dataHistory = "data", perfLive = "data", itemStacks = "data",
     checkpoints = "yours", craftOrders = "yours", hcRetreats = "yours", hcZoneNotes = "yours", challengeRuns = "yours",
     challengeDefs = "yours", tradeDesk = "yours", extensionChoices = "yours", settingsPoints = "yours",
     hcGuideSafety = "guides", campaignCheckpoints = "guides", collectClaims = "data", collectConfirmed = "yours",

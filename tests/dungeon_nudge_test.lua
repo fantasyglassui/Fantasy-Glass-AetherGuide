@@ -149,6 +149,29 @@ test("once per dungeon: another dungeon can still be offered", function()
     eq(card and card.title, "Ready for Wailing Caverns", "the next dungeon")
 end)
 
+test("10-501: before the dungeon pack loads, the catalog's entrance map shows the line at the entrance", function()
+    Reset(); level = 18; log = { 166, 2040 }
+    IsInInstance = function() return false, "none" end
+    local savedBest = C_Map.GetBestMapForUnit
+    local dm
+    for _, d in ipairs(DN.Dungeons()) do if d.iid == 36 then dm = d end end
+    assert(dm and dm.guide == nil, "not loaded: from the catalog")
+    eq(dm.entranceMap, 1436, "the catalog's entrance map")
+    C_Map.GetBestMapForUnit = function() return 1436 end
+    DN.ClearLine()
+    eq(DN:TrackerLine(), "2 quests in your log are for The Deadmines.", "at the entrance, pack not loaded")
+    C_Map.GetBestMapForUnit = function() return 1429 end
+    DN.ClearLine()
+    eq(DN:TrackerLine(), nil, "another zone")
+    -- Every walkthrough in the catalog with an instance has its entrance map.
+    local missing = {}
+    for id, g in pairs(E.AdaptiveCatalog) do
+        if g.kind == "walkthrough" and g.instanceId and not tonumber(g.entranceMap) then missing[#missing + 1] = id end
+    end
+    eq(#missing, 0, "catalog walkthroughs without an entrance map: " .. table.concat(missing, ", "))
+    C_Map.GetBestMapForUnit = savedBest
+end)
+
 test("the tracker: one quiet line only in the dungeon's zone or inside it, not after Not now", function()
     Reset(); level = 18; log = { 166, 2040 }
     local where = { inside = false, iid = nil }

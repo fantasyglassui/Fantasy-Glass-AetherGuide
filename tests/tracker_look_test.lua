@@ -6,6 +6,8 @@ dofile("tests/harness.lua")
 local UI = dofile("tests/uistub.lua")
 UI.installFull()
 local Engine = UI.loadAddon(UI.tocFiles())
+-- 10.0 (10-701): the classic tracker is made the first time it is used; these tests use it.
+Engine.BuildClassicTracker()
 
 local passed, failed = 0, 0
 local function test(name, fn)
@@ -165,6 +167,8 @@ test("a quest the game hasn't seen still shows its name, not its number", functi
 end)
 
 test("a new player gets the welcome; an updated one gets what's new, once", function()
+    -- The classic windows (with Modern Glass on, GlassWelcome.lua's cards: tests/glass_newplayer_test.lua).
+    UI.classicLook()
     AetherGuideDB.firstRun, AetherGuideDB.seenNews = true, nil
     Engine.Welcome:Check()
     eq(AetherGuideWelcomeFrame:IsShown(), true, "welcome")
@@ -177,6 +181,9 @@ test("a new player gets the welcome; an updated one gets what's new, once", func
     AetherGuideNewsFrame:Hide()
     Engine.Welcome:Check()
     eq(AetherGuideNewsFrame:IsShown(), false, "only once")
+    Engine:SetSetting("conceptADashboard", true)
+    Engine:SetSetting("conceptATracker", true)
+    UI.runTimers(2)
 end)
 
 test("a step's quest item gets a button by the arrow", function()

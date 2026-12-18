@@ -18,15 +18,15 @@
 
 Locales.lua
 Locales/enUS.lua
-Locales/deDE.lua
-Locales/frFR.lua
-Locales/esES.lua
-Locales/esMX.lua
-Locales/ptBR.lua
-Locales/ruRU.lua
-Locales/koKR.lua
-Locales/zhCN.lua
-Locales/zhTW.lua
+Locales/deDE.lua [AllowLoadTextLocale deDE]
+Locales/frFR.lua [AllowLoadTextLocale frFR]
+Locales/esES.lua [AllowLoadTextLocale esES]
+Locales/esMX.lua [AllowLoadTextLocale esMX]
+Locales/ptBR.lua [AllowLoadTextLocale ptBR]
+Locales/ruRU.lua [AllowLoadTextLocale ruRU]
+Locales/koKR.lua [AllowLoadTextLocale koKR]
+Locales/zhCN.lua [AllowLoadTextLocale zhCN]
+Locales/zhTW.lua [AllowLoadTextLocale zhTW]
 Registry.lua
 Foundation.lua
 Modules.lua
@@ -530,8 +530,6 @@ CommunityContent.lua
 ConceptA.lua
 ConceptACards.lua
 ConceptAWindow.lua
-ConceptARoles.lua
-ConceptATracker.lua
 ConceptATrackerBody.lua
 ConceptAWorkspaces.lua
 ConceptAEditor.lua
@@ -539,7 +537,6 @@ ConceptAFactory.lua
 ConceptAExchange.lua
 ConceptAGuides.lua
 ConceptAGold.lua
-ConceptAGuided.lua
 GlassFrame.lua
 GlassDashboard.lua
 GlassTracker.lua
@@ -550,6 +547,12 @@ BugReport.lua
 DungeonNudge.lua
 DuoSync.lua
 ZoneShop.lua
+GroupPlay.lua
+ServicePins.lua
+VendorItems.lua
+GlassWelcome.lua
+GlassHelp.lua
+GlassSettings.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua
@@ -579,4 +582,5 @@ Modules/AetherGuide_Terrain07.lua
 Modules/AetherGuide_Terrain08.lua
 Modules/AetherGuide_TerrainEvidence.lua
 Modules/AetherGuide_Transport.lua
+Modules/AetherGuide_VendorItems.lua
 # End of modules

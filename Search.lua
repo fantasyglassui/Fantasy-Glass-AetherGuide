@@ -227,6 +227,8 @@ local function AttachToStepList()
 end
 
 Engine:RegisterCallback("ENGINE_READY", function() AttachToStepList() end)
+-- The classic tracker is made the first time it is used (UI.lua, 10.0).
+Engine:RegisterCallback("CLASSIC_TRACKER_BUILT", function() AttachToStepList() end)
 
 Engine:RegisterSlash("find", function(rest)
     rest = (rest or ""):gsub("^%s+", ""):gsub("%s+$", "")
@@ -234,6 +236,10 @@ Engine:RegisterSlash("find", function(rest)
         if not Search:Open() then AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["type /ag find and what to look for."]) end
         return
     end
+    -- Vendors and trainers it names, on the map (ServicePins.lua).
+    if Engine.ServicePins then pcall(Engine.ServicePins.FromSearch, Engine.ServicePins, rest) end
+    -- 10.0: the nearest vendors that sell what you named (VendorItems.lua).
+    if Engine.VendorItems then pcall(Engine.VendorItems.Say, Engine.VendorItems, rest) end
     local results = Search:Find(rest)
     if #results == 0 then
         AetherGuide.Out((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r nothing found for \"%s\"."])):format(rest))

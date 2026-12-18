@@ -124,8 +124,13 @@ test("the next zone: vendor rows with the vendor's place, bound items counted, n
     assert(card and card.name == "Redridge Mountains", "the Redridge list")
     local view = ZS:Card()
     eq(view.groups[1].kind, "vendor", "vendor first")
+    -- 10.0: vendor rows come under the town (or zone) of their vendor.
     local vendorNames = {}
-    for _, r in ipairs(view.groups[1].rows) do vendorNames[#vendorNames + 1] = r.name end
+    for _, g in ipairs(view.groups) do
+        if g.kind == "vendor" then
+            for _, r in ipairs(g.rows) do vendorNames[#vendorNames + 1] = r.name end
+        end
+    end
     table.sort(vendorNames)
     eq(table.concat(vendorNames, ","), "Refreshing Spring Water,Stormwind Seasoning Herbs", "the vendor items")
     has(view.groups[1].rows[1].place, "Sold by", "where to buy it")
@@ -162,7 +167,8 @@ test("Glass tracker: a card between the objective and Up next, Dismiss and Full 
     eq(T.shop.title, "Shopping for Westfall", "its heading")
     eq(#T.shop.rows, 2, "two rows")
     eq(T.shop.buttons[1].label, "Full list", "Full list")
-    eq(T.shop.buttons[2].label, "Dismiss", "Dismiss")
+    eq(T.shop.buttons[2].label, "Next town", "Next town (10.0)")
+    eq(T.shop.buttons[3].label, "Dismiss", "Dismiss")
     eq(C.GLASS_TRACKER_W, 340, "the tracker's width")
     local labels = {}
     for _, b in ipairs(T.buttons) do labels[#labels + 1] = b.label end
@@ -178,7 +184,7 @@ test("Glass tracker: a card between the objective and Up next, Dismiss and Full 
     C:Hide()
     -- Dismiss: gone until /ag shoplist zone.
     T = Layout()
-    T.shop.buttons[2].button.run()
+    T.shop.buttons[3].button.run()
     UI.runTimers(1)
     T = Layout()
     eq(T.shop, nil, "dismissed")

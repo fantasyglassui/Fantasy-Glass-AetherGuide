@@ -519,7 +519,7 @@ test("a new player has no update; someone who played an older version sees what 
     PX:Activities().dungeons = true
     local list = PX:Changes("6.0")
     assert(#list > 0, "7.0's lines")
-    for _, c in ipairs(list) do eq(c.version == "7.0" or c.version == "8.0" or c.version == "9.0", true, "only newer versions") end
+    for _, c in ipairs(list) do eq(c.version == "7.0" or c.version == "8.0" or c.version == "9.0" or c.version == "10.0", true, "only newer versions") end
     eq(list[1].mine, true, "your activities first")
     local inst
     for i, c in ipairs(list) do if c.word == "instance" then inst = i end end
@@ -547,7 +547,14 @@ end)
 
 test("the What's new window gets a button for what changed for you", function()
     local f = E.Welcome:ShowNews()
-    assert(f.pxButton, "button")
+    if E.GlassWelcome and E.GlassWelcome:GlassOn() then
+        -- Modern Glass: the What's new card (GlassWelcome.lua) has it as an action.
+        local found = false
+        for _, a in ipairs(E.GlassWelcome.last.actions) do if a.label == "What changed for you" then found = true end end
+        assert(found, "action")
+    else
+        assert(f.pxButton, "button")
+    end
     f:Hide()
 end)
 

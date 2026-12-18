@@ -10,9 +10,10 @@
 --   objectName = "Wanted Poster" (shown to the player)
 -- The step's own zoneMapId/x/y say where to get the item or find the object.
 --
--- The next such steps on the route (not yet taken or done) get a gold marker
--- with a label on the world map, and the tracker says how the current one
--- starts.
+-- The next such steps on the route (not yet taken or done) get a small gold
+-- marker on the world map, beside the step's own mark, the same size on
+-- screen however far the map is zoomed; its tooltip says what to look for.
+-- The tracker says how the current one starts.
 local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
@@ -158,22 +159,27 @@ end
 
 local function MakeMarker(i)
     local m = CreateFrame("Button", nil, holder)
-    m:SetSize(14, 14)
+    m:SetSize(10, 10)
     local edge = m:CreateTexture(nil, "BACKGROUND")
     edge:SetAllPoints()
     Engine:Tint(edge, "SetColorTexture", "pinInterior", 0.95)
     if edge.SetRotation then edge:SetRotation(math.pi / 4) end
     local fill = m:CreateTexture(nil, "ARTWORK")
-    fill:SetPoint("TOPLEFT", 2, -2)
-    fill:SetPoint("BOTTOMRIGHT", -2, 2)
+    fill:SetPoint("TOPLEFT", 1.5, -1.5)
+    fill:SetPoint("BOTTOMRIGHT", -1.5, 1.5)
     Engine:Tint(fill, "SetColorTexture", "itemGold", 1)
     if fill.SetRotation then fill:SetRotation(math.pi / 4) end
     m.fill = fill
-    local mark = m:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    local mark = m:CreateFontString(nil, "OVERLAY")
+    local font = (GameFontNormalSmall and GameFontNormalSmall.GetFont and GameFontNormalSmall:GetFont()) or STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF"
+    mark:SetFont(font, 7, "")
     mark:SetPoint("CENTER", 0, 0)
     mark:SetText(AetherGuide:ThemeText("|cff101820!|r"))
-    m.label = m:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    m.label:SetPoint("LEFT", m, "RIGHT", 3, 0)
+    -- What to look for: in the tooltip, and beside the marker only with
+    -- "Step numbers on map marks" on, so the map stays clear.
+    m.label = m:CreateFontString(nil, "OVERLAY")
+    m.label:SetFont(font, 9, "OUTLINE")
+    m.label:SetPoint("LEFT", m, "RIGHT", 2, 0)
     Engine:Tint(m.label, "SetTextColor", "itemText")
     m:SetScript("OnEnter", function(self)
         if not self.entry then return end
@@ -204,13 +210,17 @@ function ItemStarts:RefreshWorldMap()
     if not viewedMap or not Ensure() then return end
     local w, h = holder:GetWidth(), holder:GetHeight()
     if not w or w <= 0 or not h or h <= 0 then return end
+    local s = Engine.MapMarkScale and Engine.MapMarkScale() or 1
+    local labels = Engine:GetSetting("mapPinNumbers") == true
     for i, entry in ipairs(self:MapMarkers(viewedMap)) do
         local m = markers[i] or MakeMarker(i)
         m.entry = entry
+        m:SetScale(s)
         m:ClearAllPoints()
-        -- Up and to the right of the step's own pin, so both can be seen.
-        m:SetPoint("CENTER", holder, "TOPLEFT", entry.x * w + 10, -entry.y * h + 10)
+        -- Up and to the right of the step's own mark, so both can be seen.
+        m:SetPoint("CENTER", holder, "TOPLEFT", entry.x * w / s + 8, -entry.y * h / s + 8)
         m.label:SetText(entry.source.label)
+        m.label:SetShown(labels)
         m:Show()
     end
 end
@@ -227,6 +237,9 @@ local function HookWorldMap()
         if WorldMapFrame.SetMapID then
             hooksecurefunc(WorldMapFrame, "SetMapID", function() ItemStarts:RefreshWorldMap() end)
         end
+        if WorldMapFrame.OnCanvasScaleChanged then
+            hooksecurefunc(WorldMapFrame, "OnCanvasScaleChanged", function() ItemStarts:RefreshWorldMap() end)
+        end
         if WorldMapFrame.OnMapChanged then
             hooksecurefunc(WorldMapFrame, "OnMapChanged", function() ItemStarts:RefreshWorldMap() end)
         end
@@ -238,6 +251,10 @@ Engine:RegisterCallback("ENGINE_READY", function()
     ItemStarts:RefreshWorldMap()
 end)
 Engine:RegisterCallback("STEP_CHANGED", function() ItemStarts:RefreshWorldMap() end)
+-- Redrawn with the other map marks too (a map setting changed, say).
+if Engine.AddMapLayer then
+    Engine:AddMapLayer({ id = "itemStarts", show = function() ItemStarts:RefreshWorldMap() end })
+end
 
 -- Taking a quest removes its marker; an item's name can arrive a moment late.
 local events = AetherGuide:EventFrame("ItemStarts")

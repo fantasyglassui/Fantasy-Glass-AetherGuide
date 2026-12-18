@@ -333,29 +333,19 @@ end
 ---------------------------------------------------------------------------
 -- Map pins: wrap the pin refresh and restyle the pins it placed.
 ---------------------------------------------------------------------------
-local maskPath = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
-
-local function SetCircle(pin, on)
-    if on and not pin.agMask and pin.CreateMaskTexture then
-        local m = pin:CreateMaskTexture()
-        m:SetTexture(maskPath, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-        m:SetAllPoints(pin)
-        pin.agMask = m
-    end
-    if not pin.agMask then return end
-    for _, t in ipairs({ pin.ring, pin.inner }) do
-        if t and t.AddMaskTexture then
-            if on and not t.agMasked then t:AddMaskTexture(pin.agMask); t.agMasked = true
-            elseif not on and t.agMasked then t:RemoveMaskTexture(pin.agMask); t.agMasked = false end
-        end
-    end
-end
+-- Map marks (MapPins.lua) are small round marks. With shapes on, each kind
+-- of step gets its own shape at the same small size: a diamond for a quest
+-- to take, a circle for one to hand in, a square for the rest. The label
+-- (a symbol and the step number) sits beside the mark when step numbers
+-- are shown, so the mark never grows to fit it.
+local ROUND = "Interface\\AddOns\\AetherGuide\\Art\\RoundFill"
+local SQUARE = "Interface\\Buttons\\WHITE8x8"
 
 function Access:StylePin(pin, isActive)
     local step, idx = pin.stepData, pin.stepIdx
     if not (step and idx) then return end
     if not pin.inner then
-        -- The pin's second texture is its dark middle.
+        -- The pin's second texture is its middle.
         for _, r in ipairs({ pin:GetRegions() }) do
             if r ~= pin.ring and r.GetObjectType and r:GetObjectType() == "Texture" then pin.inner = r end
         end
@@ -365,21 +355,21 @@ function Access:StylePin(pin, isActive)
         pin.num:SetText(self:PinLabel(step, idx))
     end
     local shapes = self:Shapes()
-    local shape = shapes and self:PinShape(step) or "square"
-    if pin.ring and pin.ring.SetRotation then pin.ring:SetRotation(shape == "diamond" and math.pi / 4 or 0) end
-    SetCircle(pin, shape == "circle")
-    if shapes or self:LargeText() then
-        local w = pin.num and pin.num.GetStringWidth and pin.num:GetStringWidth() or 0
-        local h = (isActive and 22 or 18) + (self:LargeText() and 4 or 0)
-        local wide = math.max(h, w + 8)
-        -- Diamonds and circles stay round; square pins can widen for the label.
-        pin:SetSize(wide, shape == "square" and h or wide)
+    local shape = shapes and self:PinShape(step) or "circle"
+    for _, t in ipairs({ pin.ring, pin.inner }) do
+        if t then
+            if t.SetTexture then t:SetTexture(shape == "circle" and ROUND or SQUARE) end
+            if t.SetRotation then t:SetRotation(shape == "diamond" and math.pi / 4 or 0) end
+        end
     end
+    local size = pin.markSize or (isActive and 13 or 9)
+    if self:LargeText() then size = size + 2 end
+    -- A turned square reaches further than its sides: draw it a little smaller.
+    if shape == "diamond" then size = math.floor(size * 0.85 + 0.5) end
+    pin:SetSize(size, size)
     if self:HighContrast() then
-        if pin.inner then Engine:Tint(pin.inner, "SetColorTexture", "black", 1) end
-        if isActive and pin.ring then Engine:Tint(pin.ring, "SetColorTexture", "contrastArrow", 1) end
-    elseif pin.inner then
-        Engine:Tint(pin.inner, "SetColorTexture", "pinInterior", 0.90)
+        if pin.ring then pin.ring:SetVertexColor(1, 1, 1, 1) end
+        if isActive and pin.inner then Engine:Tint(pin.inner, "SetVertexColor", "contrastArrow", 1) end
     end
 end
 

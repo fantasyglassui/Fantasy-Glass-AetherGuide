@@ -57,8 +57,8 @@ end
 -- same as a number; both change together (tools/version_check.py). The exact
 -- build a player has installed (a test build: 8.0.0-test13) is what the
 -- packager writes into the TOC: AetherGuide:BuildId() (Foundation.lua).
-AetherGuide.ENGINE_VERSION = 90000
-AetherGuide.PRODUCT_VERSION = "9.0.0"
+AetherGuide.ENGINE_VERSION = 100000
+AetherGuide.PRODUCT_VERSION = "10.0.0"
 AetherGuide.ROUTE_SCHEMA_VERSION = 2
 AetherGuide.SAVE_SCHEMA_VERSION = 2
 AetherGuide.registryRevision = 0
@@ -460,8 +460,37 @@ AetherGuide.MERGED_SETTINGS = {
 AetherGuide.INVERTED_SETTINGS = {
     quietChat = "chatHelpers",
 }
+-- A yes/no setting that became a choice (9.0): the old saved answer picks
+-- the new choice once, then the old key goes.
+AetherGuide.CHOICE_SETTINGS = {
+    referenceServicePins = { key = "servicePins", [true] = "always", [false] = "off" }, -- ServicePins.lua
+    questHeatmap = { key = "questObjectiveMarks", [true] = "all", [false] = "off" },  -- QuestHeat.lua (10.0)
+}
+-- Settings of retired features, and their saved values, dropped quietly
+-- (10-110: the Concept A window that Modern Glass replaced, with its
+-- layouts, fade, see-through, guided mode and tracker extras).
+AetherGuide.RETIRED_SETTINGS = {
+    conceptALayoutPreset = true, conceptAMotion = true, conceptAAlpha = true,
+    conceptAUXMode = true, conceptAUXUpcoming = true, conceptAWelcomeSeen = true,
+    conceptARoutePreview = true, conceptATrackerContext = true,
+}
+-- Saved tables of the same: the Concept A window's card order and folds,
+-- and its place on the screen (panels.conceptA).
+local function DropRetired(db)
+    if type(db) ~= "table" then return end
+    db.conceptALayout = nil
+    if type(db.panels) == "table" then db.panels.conceptA = nil end
+end
 local function MergeInto(t)
     if type(t) ~= "table" then return end
+    for old in pairs(AetherGuide.RETIRED_SETTINGS) do t[old] = nil end
+    for old, to in pairs(AetherGuide.CHOICE_SETTINGS) do
+        if t[old] ~= nil then
+            -- The old key is only there until this has run once, so it wins.
+            if to[t[old]] ~= nil then t[to.key] = to[t[old]] end
+            t[old] = nil
+        end
+    end
     for old, new in pairs(AetherGuide.MERGED_SETTINGS) do
         if t[old] ~= nil then
             if t[old] == false then t[new] = false end
@@ -494,6 +523,7 @@ local function OptInOnce(db, t)
 end
 function AetherGuide:MigrateMergedSettings(db, charDB)
     MergeInto(db)
+    DropRetired(db)
     if type(charDB) == "table" then MergeInto(charDB.ownSettings) end
     OptInOnce(db, db)
     if type(charDB) == "table" then OptInOnce(charDB, charDB.ownSettings) end

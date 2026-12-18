@@ -26,7 +26,13 @@ local Queue
 
 local function Click(part)
     local button = E.trackerParts[part]
-    if button and button:IsEnabled() then button:Click() end
+    if button then
+        if button:IsEnabled() then button:Click() end
+        return
+    end
+    -- The classic tracker isn't made while this one is used (UI.lua, 10.0): the same action.
+    local act = E.TrackerActions and E.TrackerActions[part]
+    if act then act() end
 end
 
 local function Travel()
@@ -157,8 +163,11 @@ end
 -- 9.0: the zone's shopping list (ZoneShop.lua), a small card under the
 -- objective: "Shopping for <zone>", the vendor items (each vendor's place
 -- once) then the Auction House ones, how many each, a count of the items
--- that can't be bought, "and N more", Full list and Dismiss. Returns the y
--- under it. Never drawn in combat (the caller asks ZoneShop, which says no).
+-- that can't be bought, "and N more", Full list, Next town and Dismiss.
+-- 10.0: vendor rows come under their town ("on the way" first), the vendor
+-- is a button that sets a waypoint there, and "Have 3 (2 in the bank)" shows
+-- under an item the bank holds some of. Returns the y under it. Never drawn
+-- in combat (the caller asks ZoneShop, which says no).
 C.GLASS_SHOP_PAD = 10
 local function ShopText(value, x, y, w, size, tone, weight, justify)
     local text = G.Take(shopCard, "text")
@@ -183,6 +192,20 @@ local function ShopButton(label, run, x, y, w)
     G.FitLabel(button)
     return button
 end
+-- A vendor's name as a quiet button: a waypoint to that vendor.
+local function ShopVendor(label, spot, x, y, w)
+    local button = G.Take(shopCard, "button")
+    local BL = E.BuyList
+    local run = spot and BL and BL.GoTo and function() BL.GoTo(spot) end or nil
+    G.Style(button, label, run, "plain", run and L["Set a waypoint to this vendor."] or label)
+    G.SetFont(button.label, 11)
+    button.label:ClearAllPoints()
+    button.label:SetPoint("LEFT", 0, 0)
+    button.label:SetPoint("RIGHT", 0, 0)
+    G.Place(button, shopCard, x, y, w, 16)
+    G.FitLabel(button)
+    return y + 16, button
+end
 local function DrawShop(view, width, top, record)
     local ZS = E.ZoneShop
     local pad = C.GLASS_SHOP_PAD
@@ -197,12 +220,21 @@ local function DrawShop(view, width, top, record)
         y = ShopText(G.Caps(group.label), pad, y, inner, 10, "label", "bold") + 3
         for _, row in ipairs(group.rows) do
             if row.place and group.kind == "vendor" then
-                y = ShopText(row.place, pad, y, inner, 11, "muted") + 2
+                local vendorButton
+                if row.spot then
+                    y, vendorButton = ShopVendor(row.place, row.spot, pad, y, inner)
+                    y = y + 2
+                    shown.vendorButtons = shown.vendorButtons or {}
+                    shown.vendorButtons[#shown.vendorButtons + 1] = vendorButton
+                else
+                    y = ShopText(row.place, pad, y, inner, 11, "muted") + 2
+                end
                 shown.places[#shown.places + 1] = row.place
             end
             ShopText(row.quantity, pad + inner - countW, y, countW, 11, "accent", "bold", "RIGHT")
             y = ShopText(row.name, pad, y, inner - countW - 4, 12, "white") + 2
-            shown.rows[#shown.rows + 1] = { name = row.name, quantity = row.quantity, kind = group.kind }
+            if row.have then y = ShopText(row.have, pad, y, inner, 11, "muted") + 2 end
+            shown.rows[#shown.rows + 1] = { name = row.name, quantity = row.quantity, kind = group.kind, have = row.have }
             if row.place and group.kind ~= "vendor" then
                 y = ShopText(row.place, pad, y, inner, 11, "muted") + 2
                 shown.places[#shown.places + 1] = row.place
@@ -214,16 +246,19 @@ local function DrawShop(view, width, top, record)
         y = ShopText(note, pad, y, inner, 11, "quiet") + 4
         shown.notes[#shown.notes + 1] = note
     end
-    -- The footer: "and N more" on the left, Full list and Dismiss on the right.
-    local dismissW, fullW = 64, 66
+    -- The footer: "and N more" over it; Full list, Next town and Dismiss.
+    local dismissW, fullW, laterW = 64, 66, 72
     y = y + 2
     if view.more > 0 then
         shown.moreText = (L["and %d more"]):format(view.more)
-        ShopText(shown.moreText, pad, y + 4, inner - dismissW - fullW - 12, 11, "muted")
+        y = ShopText(shown.moreText, pad, y, inner, 11, "muted") + 4
     end
-    local full = ShopButton(L["Full list"], function() ZS:OpenFull() end, pad + inner - dismissW - fullW - 6, y, fullW)
+    local full = ShopButton(L["Full list"], function() ZS:OpenFull() end, pad + inner - dismissW - laterW - fullW - 12, y, fullW)
+    local later = ShopButton(L["Next town"], function() ZS:RemindLater() end, pad + inner - dismissW - laterW - 6, y, laterW)
+    later.tip = L["Remind me at the next town: the list comes back when you walk into a town with a vendor."]
     local dismiss = ShopButton(L["Dismiss"], function() ZS:Dismiss() end, pad + inner - dismissW, y, dismissW)
-    shown.buttons = { { label = L["Full list"], button = full }, { label = L["Dismiss"], button = dismiss } }
+    shown.buttons = { { label = L["Full list"], button = full }, { label = L["Next town"], button = later },
+        { label = L["Dismiss"], button = dismiss } }
     y = y + 22 + pad
     G.Place(shopCard, body, 0, top, width, y)
     shown.height = y
@@ -386,6 +421,32 @@ function C.GlassTrackerMeasures()
     return m
 end
 C.glassTrackerTop, C.glassTrackerFoot = C.GLASS_TRACKER_TOP, C.GLASS_TRACKER_FOOT
+
+-- How wide a button must be for its label at full size (the text and its insets).
+function C.LabelNeed(label)
+    if not (label and label.GetStringWidth) then return 0 end
+    if label.SetWidth then label:SetWidth(0) end
+    local w = label:GetStringWidth()
+    w = w and tonumber(w) or 0
+    return math.ceil(w + 24) -- G.Button keeps 22 beside its label
+end
+
+-- The footer's widths (10-705): each button at least as wide as its label
+-- needs, Next the rest; when they can't all fit, the room is shared by what
+-- each needs (the label then shrinks a little, Theme.lua FitLabel). Pure.
+function C.FooterWidths(base, need, room)
+    local n = #base
+    local out, used = {}, 0
+    for i = 1, n - 1 do out[i] = math.max(base[i], need[i] or 0); used = used + out[i] end
+    out[n] = room - used
+    if out[n] >= (need[n] or 0) then return out end
+    local total = 0
+    for i = 1, n do total = total + math.max(base[i], need[i] or 0) end
+    used = 0
+    for i = 1, n - 1 do out[i] = math.floor(room * math.max(base[i], need[i] or 0) / total); used = used + out[i] end
+    out[n] = room - used
+    return out
+end
 local laidOut
 function C:GlassTrackerLayout(force)
     if not tracker then return end
@@ -396,25 +457,39 @@ function C:GlassTrackerLayout(force)
     C.glassTrackerTop, C.glassTrackerFoot, C.glassTrackerMeasures = m.top, m.foot, m
     tracker:SetWidth(m.width)
     local settings = tracker.settings
+    -- 10.0 (10-705): longer words (German, Russian) get the room they need.
+    G.SetFont(settings.label, 11, "bold")
+    m.settingsW = math.max(m.settingsW, math.min(140, C.LabelNeed(settings.label)))
     settings:ClearAllPoints()
     settings:SetSize(m.settingsW, m.settingsH)
     settings:SetPoint("TOPRIGHT", -10, -math.floor((m.top - m.settingsH) / 2))
     G.SetFont(settings.label, 11, "bold")
     G.FitLabel(settings)
+    local help = tracker.help
+    help:ClearAllPoints()
+    help:SetSize(m.settingsH, m.settingsH)
+    help:SetPoint("RIGHT", settings, "LEFT", -4, 0)
+    G.SetFont(help.label, 12, "bold")
     local mid = -math.floor(m.top / 2)
     headerText:ClearAllPoints()
     headerText:SetPoint("LEFT", tracker, "TOPLEFT", m.pad, mid)
-    headerText:SetPoint("RIGHT", tracker, "TOPRIGHT", -(m.settingsW + 18), mid)
+    headerText:SetPoint("RIGHT", tracker, "TOPRIGHT", -(m.settingsW + m.settingsH + 22), mid)
     G.SetFont(headerText, 12, "bold", true)
     local hint = tracker.moveHint
     hint:ClearAllPoints()
     hint:SetPoint("LEFT", tracker, "TOPLEFT", m.pad - 12, mid)
-    hint:SetPoint("RIGHT", tracker, "TOPRIGHT", -(m.settingsW + 14), mid)
+    hint:SetPoint("RIGHT", tracker, "TOPRIGHT", -(m.settingsW + m.settingsH + 18), mid)
     hint:SetHeight(m.settingsH)
     G.SetFont(hint.label, 11, "bold", true)
     scroll:ClearAllPoints()
     scroll:SetPoint("TOPLEFT", m.pad, -m.top)
     scroll:SetPoint("BOTTOMRIGHT", -m.pad, m.foot)
+    local need = {}
+    for i, b in ipairs(C.glassTrackerButtons or {}) do
+        G.SetFont(b.button.label, 12, "bold")
+        need[i] = C.LabelNeed(b.button.label)
+    end
+    if #need == #m.widths then m.widths = C.FooterWidths(m.widths, need, m.width - m.pad * 2 - m.gap * (#need - 1)) end
     local x = m.pad
     for i, b in ipairs(C.glassTrackerButtons or {}) do
         local button = b.button
@@ -569,6 +644,7 @@ local function MenuRows()
         { key = "reset", label = L["Reset position"], run = function() if C:ResetTrackerPosition() then C.glassMenu:Hide() end end },
         { key = "size", label = (L["%s: %s"]):format(L["Tracker size"], C:TrackerSizeLabel()) },
         { key = "all", label = L["All tracker settings"], run = function() C.glassMenu:Hide(); E:ShowSettingsSection("display") end },
+        { key = "help", label = L["Help"], run = function() C.glassMenu:Hide(); if E.GlassHelp then E.GlassHelp:Open("trackermenu") end end },
     }
 end
 
@@ -581,7 +657,7 @@ function C:GlassTrackerMenuDraw()
     menu:SetWidth(w)
     G.Reset(menu.body)
     local y = pad
-    local record = {}
+    local record, focus = {}, {}
     for _, row in ipairs(MenuRows()) do
         if row.text then
             y = G.Line(menu.body, row.text, 12, y + 2, w - 24, 11, "muted", "bold", true, 6)
@@ -600,6 +676,8 @@ function C:GlassTrackerMenuDraw()
                 b.label:ClearAllPoints(); b.label:SetPoint("CENTER", 0, 0); b.label:SetJustifyH("CENTER")
                 G.SetFont(b.label, 14, "bold", true)
             end
+            focus[#focus + 1] = { key = "smaller", region = smaller, label = L["Smaller"] }
+            focus[#focus + 1] = { key = "larger", region = larger, label = L["Larger"] }
             y = math.max(label, y + rowH) + 4
         else
             local button = G.Take(menu.body, "button")
@@ -609,12 +687,131 @@ function C:GlassTrackerMenuDraw()
             button.label:SetPoint("LEFT", 10, 0); button.label:SetPoint("RIGHT", -8, 0); button.label:SetJustifyH("LEFT")
             G.Place(button, menu.body, pad, y, w - pad * 2, rowH)
             G.FitLabel(button)
+            focus[#focus + 1] = { key = row.key, region = button, label = row.label }
             y = y + rowH + 4
         end
         record[#record + 1] = row.text or row.label
     end
     menu:SetHeight(y + pad - 4)
     C.glassTrackerMenuRows = record
+    menu.focusItems = focus
+    -- Drawn again (a size step, the snap toggle): the ring stays on the
+    -- same row, or the nearest one that can still be used.
+    if menu.focusKey then C:GlassTrackerMenuFocus(menu.focusKey) end
+end
+
+---------------------------------------------------------------------------
+-- The menu without the mouse (10-104): Tab and Shift-Tab, or the arrows,
+-- walk its rows; Enter or Space uses the one in focus; Escape closes it.
+-- The ring is the dashboard's (2 px, the accent; yellow with high
+-- contrast). In a fight, or while another text box has the keys, every
+-- key goes on to the game.
+---------------------------------------------------------------------------
+local function Usable(r)
+    return r ~= nil and r.run ~= nil and r:IsShown() == true and (not r.IsEnabled or r:IsEnabled() ~= false)
+end
+
+function C:GlassTrackerMenuFocusList()
+    local out, menu = {}, self.glassMenu
+    if not (menu and menu:IsShown()) then return out end
+    for _, item in ipairs(menu.focusItems or {}) do
+        if Usable(item.region) then out[#out + 1] = item end
+    end
+    return out
+end
+
+local function MenuRing(menu)
+    local ring = menu.focusRing
+    if ring then return ring end
+    ring = CreateFrame("Frame", nil, menu)
+    ring:SetFrameStrata("TOOLTIP")
+    ring:EnableMouse(false)
+    ring.lines = {}
+    for _, side in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
+        local t = ring:CreateTexture(nil, "OVERLAY")
+        if side == "TOP" or side == "BOTTOM" then
+            t:SetPoint(side .. "LEFT", 0, 0); t:SetPoint(side .. "RIGHT", 0, 0); t:SetHeight(2)
+        else
+            t:SetPoint("TOP" .. side, 0, 0); t:SetPoint("BOTTOM" .. side, 0, 0); t:SetWidth(2)
+        end
+        ring.lines[#ring.lines + 1] = t
+    end
+    menu.focusRing = ring
+    return ring
+end
+
+-- Puts the ring on the row with this key (or, if it can't be used now, the
+-- row after it, else the one before); nil takes it away.
+function C:GlassTrackerMenuFocus(key)
+    local menu = self.glassMenu
+    if not menu then return nil end
+    local item
+    if key then
+        local all, at = menu.focusItems or {}, nil
+        for i, it in ipairs(all) do if it.key == key then at = i end end
+        if at then
+            for i = at, #all do if Usable(all[i].region) then item = all[i]; break end end
+            if not item then for i = at - 1, 1, -1 do if Usable(all[i].region) then item = all[i]; break end end end
+        end
+    end
+    if not item then
+        if menu.focusRing then menu.focusRing:Hide() end
+        menu.focusKey, self.glassMenuFocus = nil, nil
+        return nil
+    end
+    local ring = MenuRing(menu)
+    local c = self:Contrast() and G.CONTRAST_TONES.accent or G.TONES.accent
+    for _, t in ipairs(ring.lines) do t:SetColorTexture(c[1], c[2], c[3], 1) end
+    ring:ClearAllPoints()
+    ring:SetPoint("TOPLEFT", item.region, "TOPLEFT", -3, 3)
+    ring:SetPoint("BOTTOMRIGHT", item.region, "BOTTOMRIGHT", 3, -3)
+    ring:Show()
+    menu.focusKey, self.glassMenuFocus = item.key, item
+    local enter = item.region.GetScript and item.region:GetScript("OnEnter")
+    if enter then pcall(enter, item.region) end
+    return item
+end
+
+function C:GlassTrackerMenuMove(delta)
+    local list = self:GlassTrackerMenuFocusList()
+    if #list == 0 then self:GlassTrackerMenuFocus(nil); return nil end
+    local at = 0
+    local key = self.glassMenu and self.glassMenu.focusKey
+    for i, item in ipairs(list) do if item.key == key then at = i end end
+    local i
+    if at == 0 then i = (delta or 1) >= 0 and 1 or #list
+    else i = (at - 1 + (delta or 1)) % #list + 1 end
+    return self:GlassTrackerMenuFocus(list[i].key)
+end
+
+local function TypingElsewhere()
+    return GetCurrentKeyBoardFocus ~= nil and GetCurrentKeyBoardFocus() ~= nil
+end
+
+-- true when the key was the menu's; false sends it on to the game.
+function C:GlassTrackerMenuKey(key)
+    key = tostring(key or "")
+    local menu = self.glassMenu
+    if not (menu and menu:IsShown()) or Fighting() or TypingElsewhere() then return false end
+    if key == "ESCAPE" then menu:Hide(); return true end
+    if key == "TAB" then
+        self:GlassTrackerMenuMove((IsShiftKeyDown and IsShiftKeyDown()) and -1 or 1)
+        return true
+    end
+    if not menu.focusKey then return false end
+    if key == "DOWN" or key == "RIGHT" then self:GlassTrackerMenuMove(1); return true end
+    if key == "UP" or key == "LEFT" then self:GlassTrackerMenuMove(-1); return true end
+    if key == "ENTER" or key == "SPACE" then
+        local item = self.glassMenuFocus
+        if not (item and Usable(item.region)) then return false end
+        local run = item.region.run
+        if run then
+            local ok, err = pcall(run)
+            if not ok and C.U and C.U.Report then C.U.Report("key", err) end
+        end
+        return true
+    end
+    return false
 end
 
 function C:GlassTrackerMenu(show)
@@ -628,6 +825,16 @@ function C:GlassTrackerMenu(show)
         menu.body = G.Canvas(menu)
         menu.body:SetAllPoints()
         if UISpecialFrames then table.insert(UISpecialFrames, "AetherGuideGlassTrackerMenu") end
+        if menu.EnableKeyboard then menu:EnableKeyboard(true) end
+        menu:SetScript("OnKeyDown", function(f, key)
+            local used = C:GlassTrackerMenuKey(key)
+            if f.SetPropagateKeyboardInput and not Fighting() then f:SetPropagateKeyboardInput(not used) end
+        end)
+        menu:HookScript("OnHide", function()
+            local had = menu.focusKey ~= nil
+            C:GlassTrackerMenuFocus(nil)
+            if had and GameTooltip and GameTooltip.Hide then GameTooltip:Hide() end
+        end)
         menu:Hide()
         self.glassMenu = menu
     end
@@ -647,18 +854,11 @@ Queue = function()
     C_Timer.After(0, function() updateQueued = false; Draw() end)
 end
 
--- While Modern Glass draws the tracker, the Concept A styling of the
--- classic frame stands aside; with it off, that code runs as before (it
--- puts the theme's look back).
--- (Also before the Glass tracker is built at ENGINE_READY: the Concept A
--- body would otherwise be built once at login for nothing.)
-local base = { StyleTracker = C.StyleTracker, LayoutTracker = C.LayoutTracker,
-    ReflowTracker = C.ReflowTracker, TrackerPreview = C.TrackerPreview }
+-- A redraw of the Glass tracker, queued (one per frame), while it is the
+-- tracker on screen or about to be; with the classic tracker nothing.
 local function GlassOwns() return active or C.TrackerEnabled() == true end
-C.StyleTracker = function(self, ...) if GlassOwns() then return end; if base.StyleTracker then return base.StyleTracker(self, ...) end end
-C.LayoutTracker = function(self, ...) if GlassOwns() then return end; if base.LayoutTracker then return base.LayoutTracker(self, ...) end end
-C.ReflowTracker = function(self, ...) if GlassOwns() then return Queue() end; if base.ReflowTracker then return base.ReflowTracker(self, ...) end end
-C.TrackerPreview = function(self, ...) if GlassOwns() then return Queue() end; if base.TrackerPreview then return base.TrackerPreview(self, ...) end end
+function C:ReflowTracker() if GlassOwns() then return Queue() end end
+function C:TrackerPreview() if GlassOwns() then return Queue() end end
 
 -- Is the Modern Glass tracker the one on screen?
 function C:GlassTrackerActive() return active == true end
@@ -709,6 +909,13 @@ E:RegisterCallback("ENGINE_READY", function()
     local settings = G.Button(tracker)
     G.Style(settings, L["Settings"], function() C:GlassTrackerMenu() end, "button", L["Move, lock or resize the tracker"])
     tracker.settings = settings
+    -- 10.0 (10-204): "?" beside Settings opens the tracker's help (GlassHelp.lua).
+    local help = G.Button(tracker)
+    G.Style(help, "?", function() if E.GlassHelp then E.GlassHelp:Open("tracker") end end, "button", L["Help"])
+    help.label:ClearAllPoints()
+    help.label:SetPoint("CENTER", 0, 0)
+    help.label:SetJustifyH("CENTER")
+    tracker.help = help
     headerText = G.Text(tracker, 12, "muted", "bold")
     headerText:SetJustifyV("MIDDLE")
     headerText:SetWordWrap(false)
@@ -750,7 +957,10 @@ end)
 -- the shopping card goes.
 E:OnGameEvent("PLAYER_REGEN_DISABLED", "GlassTracker", function()
     if tracker and tracker.glassMoving then C:GlassTrackerDragStop() end
-    if C.glassMenu then C.glassMenu:Hide() end
+    if C.glassMenu then
+        if C.glassMenu.SetPropagateKeyboardInput then C.glassMenu:SetPropagateKeyboardInput(true) end
+        C.glassMenu:Hide()
+    end
     Queue()
 end)
 

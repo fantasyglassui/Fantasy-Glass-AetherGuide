@@ -100,6 +100,8 @@ test("expanded detail: on demand at standard, by itself for beginners, a click t
 end)
 
 test("the tracker click opens the detail only over the note, not after a drag", function()
+    -- 10.0: the classic tracker is made when it's used; the hook follows it.
+    E.BuildClassicTracker()
     local parts = E.trackerParts
     eq(SX.hooked, true, "hooked into the tracker")
     local step = { action = "COMPLETE", questId = 309, note = "Protect Miran.", detail = "More." }

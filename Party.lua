@@ -39,8 +39,8 @@ end
 
 Engine:RegisterSetting({
     key = "partySteps", section = "party",
-    label = "Level together",
-    tooltip = "Show your group members' steps under yours and share your step with them (only with group members who use AetherGuide)",
+    label = L["Level together"],
+    tooltip = L["Show your group members' steps under yours and share your step with them (only with group members who use AetherGuide)"],
     default = true,
     onChange = function(on)
         if on then Party:Hello() else Party:Clear() end

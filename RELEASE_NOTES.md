@@ -1,3 +1,21 @@
+# AetherGuide 10.0.0
+
+Smaller map marks, objective steps that point where you do them, a gentler start for new players, smarter shopping and better group play. `/ag help` lists every command by topic.
+
+Highlights:
+
+* **Map marks:** small round marks that keep their size on screen at any zoom. Vendors and trainers only when you search for one, or always (`/ag map`); the guide's next 15 steps with overlapping marks merged; quest objective marks instead of the green squares (Off, Current step or All my quests); smaller item-start markers.
+* **Objective spots:** 250 "do the objectives" steps that pointed at the quest giver now point where the objective is done, from Murkdeep in Darkshore to Riverglades, Mount Hyjal and Shen'dralas, with notes that say what to do.
+* **New players:** a short tour of the Glass look, a start-here choice, picking up where your character already is, help on every Glass page, settings in Basic and Advanced, and a "What's new" card.
+* **Shopping:** what each vendor sells, bank items counted in every list, "remind me at the next town", vendors grouped by town (click one for a waypoint), the zone list when you arrive, and food and ammo top-ups that can just suggest.
+* **Map and travel:** dungeon entrance maps, a route preview over the zone's art, an arrow size option, and flight tips and "time left" that count the wait and the walk.
+* **Group play:** shared progress on kill and collect steps, a catch-up tip, a group shopping list for the next zone, and "Level together" with duo sync.
+* **Quicker and easier to read:** faster logins (each client loads only its own language), German and Russian checked to fit at 1280x720, and the current step read aloud (`/ag speak`).
+
+Saved variables from 7.0, 8.0 and 9.0 upgrade with your progress and settings kept.
+
+---
+
 # AetherGuide 9.0.0
 
 260 items: 60 corrections to the 8.0 Legacy features and 200 new ones. Anything that records your play or shares it is off until you turn it on, stays on your computer and is capped in size. `/ag help` lists every command by topic.

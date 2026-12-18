@@ -4,11 +4,14 @@
 -- Time (Guides detail card, Today's banner): how long the rest of a guide
 -- takes you, in this order:
 --   1. your pace: the steps left times your median time a step of the same
---      kind (travel, preparation, objective), from the pace log
---      (PaceLog.lua) once it has timed TP.MIN_STEPS steps;
---   2. your experience an hour (Pace.lua) against the experience the rest of
---      the chapter's hand-ins forecast (QuestXP.lua), when every hand-in has
---      a forecast;
+--      action (else kind: travel, preparation, objective), from the steps
+--      the pace log (PaceLog.lua) timed one by one, else its totals, once
+--      it has timed TP.MIN_STEPS steps; a travel step's walk measured by the
+--      terrain data (only when that data is already loaded, never in combat)
+--      replaces the median for it;
+--   2. your quest experience an hour (Pace.lua, hand-ins only) against the
+--      experience the rest of the chapter's hand-ins forecast (QuestXP.lua),
+--      when every hand-in has a forecast;
 --   3. the route's own estimate (RouteData.lua's paceEstimates), labelled
 --      "typical";
 --   4. else "not enough data yet".
@@ -19,7 +22,11 @@
 --   a. you're in an inn town the route comes back to later in the chapter,
 --      and your hearthstone is set elsewhere: set it here now (once);
 --   b. the next long trip between two route steps is quicker on a flight
---      path you know: fly from X to Y, about N min faster;
+--      path you know: fly from X to Y, about N min faster. 10.0: the
+--      saving counts the wait at the flight master (TP.FLIGHT_WAIT, fixed,
+--      and the tip says so), the flight time (the travel planner's flight
+--      data) and the walk at the end; no tip unless the saving holds after
+--      all three;
 --   c. Hearthstone cooldown: HearthWait.lua's advice for the step you're on,
 --      and a warning when it will still be cooling down at the return.
 local ADDON_NAME, NS = ...
@@ -43,6 +50,7 @@ TP.SHOW_FOR = 15 * 60   -- the hearth suggestion shows this long, once
 TP.LONG = 1000          -- yards: a trip between steps this long is "long"
 TP.LOOKAHEAD = 12       -- steps ahead to look for the next long trip
 TP.MIN_FLY_SAVING = 120 -- seconds a flight must save to be mentioned
+TP.FLIGHT_WAIT = 30     -- seconds at the flight master each time you board (fixed; the tip says so)
 TP.SEEN_MAX = 60
 
 E:RegisterSetting({
@@ -107,19 +115,50 @@ function TP.PaceFrom(log)
     return out
 end
 
--- Seconds one step takes at a pace from TP.PaceFrom. Pure.
+-- 10-108: your pace from the steps timed one by one (PaceLog's paceSteps,
+-- { { t = seconds, k = kind, a = action } }): the median of every step, of
+-- each kind and of each action (the "similar steps"), once TP.MIN_STEPS
+-- were timed; a kind or action needs TP.MIN_KIND of its own. nil when too
+-- few. Pure.
+function TP.PaceFromSteps(steps)
+    local all, kinds, actions = {}, {}, {}
+    for _, e in ipairs(type(steps) == "table" and steps or {}) do
+        local t = type(e) == "table" and Num(e.t) or nil
+        if t and t >= 0 and e.k ~= "away" then
+            all[#all + 1] = t
+            local k = type(e.k) == "string" and e.k or "other"
+            kinds[k] = kinds[k] or {}
+            table.insert(kinds[k], t)
+            if type(e.a) == "string" then
+                actions[e.a] = actions[e.a] or {}
+                table.insert(actions[e.a], t)
+            end
+        end
+    end
+    if #all < TP.MIN_STEPS then return nil end
+    local out = { step = Median(all), kinds = {}, actions = {}, steps = #all, real = true }
+    for k, list in pairs(kinds) do if #list >= TP.MIN_KIND then out.kinds[k] = Median(list) end end
+    for a, list in pairs(actions) do if #list >= TP.MIN_KIND then out.actions[a] = Median(list) end end
+    return out
+end
+
+-- Seconds one step takes at a pace from TP.PaceFrom: the median of the
+-- same action, else of the same kind, else of every step. Pure.
 function TP.StepSeconds(pace, step)
     if not pace then return nil end
     local PL = E.PaceLog
     local kind = PL and PL.Category and PL.Category(step) or "other"
-    return pace.kinds[kind] or pace.step
+    local action = type(step) == "table" and step.action or nil
+    return (pace.actions and action and pace.actions[action]) or pace.kinds[kind] or pace.step
 end
 
 ---------------------------------------------------------------------------
 -- The estimate (pure with `look`)
 ---------------------------------------------------------------------------
 -- look = { pace, steps = { remaining step tables }, xpRate = xp an hour or nil,
--- xpForecast = forecast xp for the rest or nil, typical = minutes or nil }.
+-- xpForecast = forecast xp for the rest or nil, typical = minutes or nil,
+-- legSeconds = function(fromStep, toStep) -> seconds on foot or nil (the
+-- terrain data's measured walk, TP.TerrainLegs) }.
 -- Returns { seconds, source = "yours" | "xp" | "typical", steps } or
 -- { source = "none" } when nothing reliable says, or nil when nothing is left.
 function TP.Estimate(look)
@@ -127,9 +166,19 @@ function TP.Estimate(look)
     local list = look.steps or {}
     if #list == 0 then return nil end
     if look.pace then
-        local sec = 0
-        for _, s in ipairs(list) do sec = sec + (TP.StepSeconds(look.pace, s) or 0) end
-        if sec > 0 then return { seconds = sec, source = "yours", steps = #list } end
+        -- 10.0: a travel step whose leg the terrain data measures takes
+        -- that walk's time instead of your median travel step.
+        local sec, legs = 0, 0
+        local PL = E.PaceLog
+        for i, s in ipairs(list) do
+            local t
+            if look.legSeconds and i > 1 and PL and PL.Category and PL.Category(s) == "travel" then
+                t = Num(look.legSeconds(list[i - 1], s))
+                if t and t >= 0 then legs = legs + 1 else t = nil end
+            end
+            sec = sec + (t or TP.StepSeconds(look.pace, s) or 0)
+        end
+        if sec > 0 then return { seconds = sec, source = "yours", steps = #list, terrainLegs = legs > 0 and legs or nil } end
     end
     local rate, xp = Num(look.xpRate), Num(look.xpForecast)
     if rate and rate > 0 and xp and xp > 0 then
@@ -172,6 +221,9 @@ end
 ---------------------------------------------------------------------------
 function TP:Pace()
     local PL = E.PaceLog
+    -- The steps timed one by one first; the older totals until there are enough.
+    local real = PL and PL.Steps and TP.PaceFromSteps(PL.Steps())
+    if real then return real end
     local log = PL and PL.Log and PL.Log()
     return TP.PaceFrom(log)
 end
@@ -198,14 +250,18 @@ function TP.Remaining(g, idx)
     return out
 end
 
--- Your experience an hour, when enough play backs it.
+-- Your quest experience an hour (10-109: hand-ins only, not monsters, as
+-- the chapter's forecast counts only hand-ins), when enough play backs it;
+-- nil sends the estimate on to the route's typical time, as before.
 local function XPRate()
     local P = E.Pace
-    if not (P and P.EstimateRate and P.SessionSeconds) then return nil end
+    if not (P and P.EstimateQuestRate and P.SessionSeconds) then return nil end
     local seconds = P:SessionSeconds() or 0
-    for _, e in ipairs(P.Log and P.Log() or {}) do seconds = seconds + (Num(e.seconds) or 0) end
+    for _, e in ipairs(P.Log and P.Log() or {}) do
+        if type(e) == "table" and Num(e.qxp) then seconds = seconds + (Num(e.seconds) or 0) end
+    end
     if seconds < TP.MIN_XP_SECONDS then return nil end
-    local ok, rate = pcall(P.EstimateRate, P)
+    local ok, rate = pcall(P.EstimateQuestRate, P)
     return ok and Num(rate) or nil
 end
 
@@ -224,6 +280,29 @@ local function XPForecast(g, idx)
     end)
     if not ok or type(f) ~= "table" or f.unknown > 0 or (f.capped or 0) > 0 then return nil end
     return f.total
+end
+
+-- 10.0: the walk between two route steps from the terrain data
+-- (TerrainNavigation.lua's measured costs between the route's own points),
+-- as function(fromStep, toStep) -> seconds or nil. Only when that data is
+-- already loaded (this never loads it) and never in combat; nil otherwise,
+-- and the estimate stays as it was.
+function TP.TerrainLegs()
+    local N = E.TerrainNavigation
+    if Fighting() or not (N and N.EvidenceLoaded and N.DirectedCampaignCost) then return nil end
+    local ok, loaded = pcall(N.EvidenceLoaded, N)
+    if not ok or loaded ~= true then return nil end
+    local T = E.Travel
+    local speed = (T and T.constants and Num(T.constants.RUN_SPEED)) or 7
+    return function(a, b)
+        local ok1, ma, xa, ya = pcall(E.GetStepPoint, E, a)
+        local ok2, mb, xb, yb = pcall(E.GetStepPoint, E, b)
+        if not (ok1 and ok2 and ma and ma == mb and Num(xa) and Num(ya) and Num(xb) and Num(yb)) then return nil end
+        local ok3, yards = pcall(N.DirectedCampaignCost, N, ma, xa, ya, xb, yb, true)
+        yards = ok3 and Num(yards)
+        if not yards or yards < 0 then return nil end
+        return yards / speed
+    end
 end
 
 local cache = {}
@@ -247,6 +326,7 @@ function TP:For(entry)
         local idx = Anchor(g)
         local steps = TP.Remaining(g, idx)
         local look = { pace = self:Pace(), steps = steps, typical = typical }
+        if look.pace then look.legSeconds = TP.TerrainLegs() end
         if not look.pace and #steps > 0 then
             look.xpRate = XPRate()
             if look.xpRate then look.xpForecast = XPForecast(g, idx) end
@@ -373,8 +453,37 @@ end
 ---------------------------------------------------------------------------
 -- b. The next long trip, by a flight path you know (pure with `pos`, `plan`)
 ---------------------------------------------------------------------------
+-- What a flight plan really takes: the walk to the flight master, the
+-- wait there (TP.FLIGHT_WAIT each time you board), the flight and the walk
+-- at the end. plan = Travel:Plan's plan (its cost has the walks and the
+-- flight, not the wait). Returns { total, wait, fly, walkEnd, saved } or
+-- nil. Pure.
+function TP.FlightTrip(route)
+    if type(route) ~= "table" or not Num(route.cost) or not Num(route.walkCost) then return nil end
+    local wait, fly, walkEnd, flying = 0, 0, 0, false
+    local flyKnown, endKnown, lastFly = true, true, 0
+    for i, leg in ipairs(route.legs or {}) do if leg.kind == "fly" then lastFly = i end end
+    if lastFly == 0 then return nil end
+    for i, leg in ipairs(route.legs or {}) do
+        local secs = Num(leg.seconds)
+        if leg.kind == "fly" then
+            if not flying then wait = wait + TP.FLIGHT_WAIT end
+            flying = true
+            if secs then fly = fly + secs else flyKnown = false end
+        else
+            flying = false
+            if i > lastFly and leg.kind == "walk" then
+                if secs then walkEnd = walkEnd + secs else endKnown = false end
+            end
+        end
+    end
+    local total = route.cost + wait
+    return { total = total, wait = wait, fly = flyKnown and fly or nil, walkEnd = endKnown and walkEnd or nil,
+        saved = route.walkCost - total }
+end
+
 -- pos(step) -> { cont, x, y } or nil; plan(a, b) -> Travel:Plan's plan or nil.
--- Returns { after = step index, from, to, saved } or nil.
+-- Returns { after = step index, from, to, saved, wait, fly, walkEnd } or nil.
 function TP.NextFlight(steps, idx, pos, plan)
     local prev, prevIdx
     for i = idx or 1, math.min(#(steps or {}), (idx or 1) + TP.LOOKAHEAD) do
@@ -387,15 +496,37 @@ function TP.NextFlight(steps, idx, pos, plan)
                     if not route then return nil end
                     local fly
                     for _, leg in ipairs(route.legs or {}) do if leg.kind == "fly" then fly = leg; break end end
-                    local saved = Num(route.walkCost) and Num(route.cost) and route.walkCost - route.cost
-                    if not fly or not saved or saved < TP.MIN_FLY_SAVING then return nil end
-                    return { after = prevIdx, from = fly.fromName, to = fly.toName, saved = saved }
+                    local trip = fly and TP.FlightTrip(route)
+                    if not trip or trip.saved < TP.MIN_FLY_SAVING then return nil end
+                    return { after = prevIdx, from = fly.fromName, to = fly.toName, saved = trip.saved,
+                        wait = trip.wait, fly = trip.fly, walkEnd = trip.walkEnd }
                 end
             end
             prev, prevIdx = p, i
         end
     end
     return nil
+end
+
+-- A short time: "30 sec" under a minute, else TP.Format's words.
+function TP.Short(seconds)
+    seconds = Num(seconds) or 0
+    if seconds < 60 then return (L["%d sec"]):format(math.floor(seconds + 0.5)) end
+    return TP.Format(seconds)
+end
+
+-- The flight tip's words. Pure.
+function TP.FlightText(trip, short)
+    short = short or function(n) return n end
+    local text = (L["After step %d, fly from %s to %s: it saves about %s over going by land (estimate)."]):format(
+        trip.after, short(trip.from), short(trip.to), TP.Format(trip.saved))
+    if trip.fly and trip.walkEnd then
+        text = text .. " " .. (L["Counted: %s at the flight master (a fixed allowance), %s in the air and %s on foot at the end."]):format(
+            TP.Short(trip.wait), TP.Short(trip.fly), TP.Short(trip.walkEnd))
+    else
+        text = text .. " " .. (L["Counted: %s at the flight master (a fixed allowance)."]):format(TP.Short(trip.wait))
+    end
+    return text
 end
 
 function TP:FlightAdvice(g, idx)
@@ -416,9 +547,7 @@ function TP:FlightAdvice(g, idx)
     local key = ("fly|%s|%d"):format(tostring(g.id), trip.after)
     local seen = CharDB()
     if seen and seen[key] then return nil end
-    local short = T.ShortName or function(n) return n end
-    return { key = key, text = (L["After step %d, fly from %s to %s: it saves about %s over going by land (estimate)."]):format(
-        trip.after, short(trip.from), short(trip.to), TP.Format(trip.saved)) }
+    return { key = key, text = TP.FlightText(trip, T.ShortName) }
 end
 
 ---------------------------------------------------------------------------

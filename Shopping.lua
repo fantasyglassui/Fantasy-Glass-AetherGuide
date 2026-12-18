@@ -24,7 +24,17 @@ Engine:RegisterSetting({
         .. "you set with /ag shop. Spends your money, so it starts off.",
 })
 
+-- 10.0 (10-308): buy the top-ups for you (as before), or only say what to buy.
+Engine:RegisterSetting({
+    key = "shoppingTopUpMode", section = "gear", default = "buy",
+    label = L["Food and ammo top-ups"],
+    tooltip = L["At a shopping stop: buy the food, water, ammo and reagents for you, or only say in chat what to buy and what it costs."],
+    choices = { { value = "buy", label = L["Buy for me"] }, { value = "suggest", label = L["Suggest only"] } },
+})
+
 local function On() return Engine:GetSetting("shoppingStops") == true end
+local function SuggestOnly() return Engine:GetSetting("shoppingTopUpMode") == "suggest" end
+Shop.SuggestOnly = SuggestOnly
 
 -- Target counts, per character (a hunter wants arrows, a mage doesn't).
 function Shop:Targets()
@@ -303,6 +313,20 @@ function Shop:Buy(plan)
     return spent
 end
 
+-- Suggest only: what the plan would buy, in chat; nothing is bought.
+function Shop:Suggest(plan)
+    local parts, cost = {}, 0
+    for _, p in ipairs(plan or {}) do
+        local it = p.item
+        cost = cost + (p.cost or 0)
+        parts[#parts + 1] = ("%d x %s"):format(p.count, it.link or Info(it.itemID) or ("item " .. tostring(it.itemID)))
+    end
+    if #parts == 0 then return 0 end
+    local money = Engine.Bags and Engine.Bags.Money or tostring
+    AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. (L["Shopping stop: you could buy %s for %s. Nothing was bought."]):format(table.concat(parts, ", "), money(cost)))
+    return #parts
+end
+
 function Shop:Run()
     if not On() then return end
     if InCombatLockdown and InCombatLockdown() then return end
@@ -312,6 +336,7 @@ function Shop:Run()
         return
     end
     local step = Engine:GetActiveStep()
+    if SuggestOnly() then self:Suggest(self:Plan(step)); return end
     self:Buy(self:Plan(step))
 end
 
@@ -328,6 +353,7 @@ Engine:RegisterNoteLine("shopping", function(step)
     end
     if #list == 0 then return nil end
     local what = #list == 1 and list[1] or (table.concat(list, ", ", 1, #list - 1) .. " and " .. list[#list])
+    if On() and SuggestOnly() then return L["Shopping stop: "] .. what .. L[" (suggested in chat, not bought)."] end
     if On() then return L["Shopping stop: "] .. what .. L[" (bought for you)."] end
     return L["Shopping stop: "] .. what .. L[". (/ag shop to buy it for you)"]
 end, 45)
@@ -336,6 +362,8 @@ Engine:RegisterSlash("shop", function(rest)
     rest = (rest or ""):lower()
     if rest == "on" or rest == "off" then
         Engine:SetSetting("shoppingStops", rest == "on")
+    elseif rest == "suggest" or rest == "buy" then
+        Engine:SetSetting("shoppingTopUpMode", rest)
     else
         local kind, n = rest:match("^(%a+)%s+(%d+)$")
         if kind == "reagent" then kind = "reagents" end
@@ -350,6 +378,7 @@ Engine:RegisterSlash("shop", function(rest)
     end
     local t = Shop:Targets()
     AetherGuide.Out(AetherGuide:ThemeText(L["|cff66d9ffAetherGuide shopping stops:|r "]) .. (On() and AetherGuide:ThemeText("|cff66ff99on|r") or AetherGuide:ThemeText(L["|cffff5555off|r (nothing is bought)"])))
+    if On() and SuggestOnly() then AetherGuide.Out("  " .. L["Suggest only: what to buy is said in chat; nothing is bought (/ag shop buy to buy it)."]) end
     for _, k in ipairs(KINDS) do
         local note = ""
         if not Shop:Wants(k) then note = L[" (not needed by this character)"] end
@@ -357,6 +386,7 @@ Engine:RegisterSlash("shop", function(rest)
         AetherGuide.Out(("  %s: %d%s"):format(k, tonumber(t[k]) or 0, note))
     end
     AetherGuide.Out(L["  /ag shop on||off, /ag shop <food||water||ammo||reagents> <amount> (0 = never buy)"])
+    AetherGuide.Out("  " .. L["/ag shop suggest: only say what to buy; /ag shop buy: buy it for you"])
 end, "shopping stops: top up food, water, ammo, reagents")
 
 local open = false

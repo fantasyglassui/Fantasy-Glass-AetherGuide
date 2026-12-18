@@ -112,9 +112,9 @@ test("in the game: no step times yet, your experience an hour against the chapte
     AetherGuideDB.paceLog = nil; TP:Forget()
     E:SelectGuide(guide.id, 5)
     local P, Q = E.Pace, E.QuestXP
-    local secs, rate, turnins, forecast = P.SessionSeconds, P.EstimateRate, Q.RouteTurnIns, Q.Forecast
+    local secs, rate, turnins, forecast = P.SessionSeconds, P.EstimateQuestRate, Q.RouteTurnIns, Q.Forecast
     P.SessionSeconds = function() return 1200 end
-    P.EstimateRate = function() return 6000 end
+    P.EstimateQuestRate = function() return 6000 end
     Q.RouteTurnIns = function() return { 870005, 870007 } end
     local unknown = 0
     Q.Forecast = function() return { total = 1500, unknown = unknown } end
@@ -124,7 +124,43 @@ test("in the game: no step times yet, your experience an hour against the chapte
     eq(TP:For(guide).source, "typical", "a hand-in without a forecast: typical")
     P.SessionSeconds = function() return 60 end; unknown = 0; TP:Forget()
     eq(TP:For(guide).source, "typical", "a minute of play is too little")
-    P.SessionSeconds, P.EstimateRate, Q.RouteTurnIns, Q.Forecast = secs, rate, turnins, forecast
+    P.SessionSeconds, P.EstimateQuestRate, Q.RouteTurnIns, Q.Forecast = secs, rate, turnins, forecast
+    TP:Forget()
+end)
+
+test("10-109: the chapter's experience an hour counts quest hand-ins only", function()
+    AetherGuideDB.paceLog, AetherGuideDB.paceSteps = nil, nil; TP:Forget()
+    E:SelectGuide(guide.id, 5)
+    local P, Q = E.Pace, E.QuestXP
+    local clock, turnins, forecast = P.clock, Q.RouteTurnIns, Q.Forecast
+    AetherGuideCharDB.paceLog = {}
+    local t = 0
+    P.clock = function() return t end
+    P:Start()
+    t = 1800 -- half an hour: 9000 experience from monsters, 3000 from two hand-ins
+    local s = P:Session()
+    s.xp = 12000
+    UI.fire("QUEST_TURNED_IN", 870005, 1000, 0)
+    P:AddQuestXP(2000)
+    eq(s.qxp, 3000, "hand-in experience counted")
+    eq(P:EstimateRate(), 24000, "all experience: 24000 an hour")
+    eq(P:EstimateQuestRate(), 6000, "hand-ins only: 6000 an hour")
+    Q.RouteTurnIns = function() return { 870005, 870007 } end
+    Q.Forecast = function() return { total = 1500, unknown = 0 } end
+    local e = TP:For(guide)
+    eq(e.source, "xp"); eq(e.seconds, 900, "1500 at 6000 an hour, not at 24000")
+    -- No hand-in seen this session, and older sessions that didn't count them: as before, typical.
+    P:Start(); t = t + 1800; P:Session().xp = 9000
+    AetherGuideCharDB.paceLog = { { id = 1, seconds = 3600, xp = 20000 } }
+    TP:Forget()
+    eq(P:EstimateQuestRate(), nil, "nothing to go on")
+    eq(TP:For(guide).source, "typical", "falls back as before")
+    -- A saved session keeps its hand-in experience.
+    P:AddQuestXP(500); P:SaveSession()
+    eq(AetherGuideCharDB.paceLog[1].qxp, 500, "kept with the session")
+    P.clock, Q.RouteTurnIns, Q.Forecast = clock, turnins, forecast
+    AetherGuideCharDB.paceLog = {}
+    P:Start()
     TP:Forget()
 end)
 
@@ -142,6 +178,74 @@ test("the pace log counts steps by kind", function()
     local z = AetherGuideDB.paceLog[guide.id]["1436"]
     eq(z.kinds.travel, 1, "one travel step"); eq(z.kinds.objective, 1, "one objective")
     eq(z.cat.travel, 60, "its seconds")
+end)
+
+test("10-108: each step's seconds and kind are kept, the newest 2000", function()
+    local PL = E.PaceLog
+    AetherGuideDB.paceLog, AetherGuideDB.paceSteps = nil, nil
+    local clock = 100
+    PL.clock = function() return clock end
+    PL.current = nil
+    PL:Begin(guide, steps[3], 3)
+    clock = 160
+    PL:Begin(guide, steps[4], 4)
+    clock = 200 + PL.AFK_SECONDS + 1
+    PL:Begin(guide, steps[5], 5) -- step 4 was left alone too long: away, not kept
+    clock = clock + 45
+    PL:Close()
+    local list = AetherGuideDB.paceSteps
+    eq(#list, 2, "two timed steps")
+    eq(list[1].t, 60); eq(list[1].k, "travel"); eq(list[1].a, "TRAVEL")
+    eq(list[2].t, 45); eq(list[2].k, "objective"); eq(list[2].a, "ACCEPT")
+    for i = 1, PL.STEPS_MAX + 5 do PL.AddStep(i, "objective", "ACCEPT") end
+    eq(#AetherGuideDB.paceSteps, PL.STEPS_MAX, "capped")
+    eq(AetherGuideDB.paceSteps[1].t, 6, "the oldest went first")
+    local rule
+    for _, r in ipairs(E.HistoryBounds.RULES) do if r.path == "paceSteps" then rule = r end end
+    assert(rule and rule.cap == PL.STEPS_MAX and rule.scope == "account", "a HistoryBounds rule")
+    AetherGuideDB.paceSteps = nil
+end)
+
+test("10-108: the medians of similar steps come from the real step times", function()
+    local list = {}
+    -- 12 ACCEPT steps of 30 s, 8 TRAVEL of 200 s, 4 COMPLETE of 600 s (objective).
+    for _ = 1, 12 do list[#list + 1] = { t = 30, k = "objective", a = "ACCEPT" } end
+    for _ = 1, 8 do list[#list + 1] = { t = 200, k = "travel", a = "TRAVEL" } end
+    for _ = 1, 4 do list[#list + 1] = { t = 600, k = "objective", a = "COMPLETE" } end
+    list[#list + 1] = { t = 5000, k = "away" }
+    local p = TP.PaceFromSteps(list)
+    assert(p and p.real, "24 timed steps are enough")
+    eq(p.actions.ACCEPT, 30, "accepts"); eq(p.actions.TRAVEL, 200, "travel")
+    eq(p.actions.COMPLETE, nil, "4 completes are too few for their own median")
+    eq(p.kinds.objective, 30, "objective: 12 of 30 and 4 of 600")
+    eq(TP.StepSeconds(p, { action = "COMPLETE" }), 30, "a COMPLETE: its kind's median")
+    eq(TP.StepSeconds(p, { action = "TRAVEL" }), 200)
+    eq(TP.PaceFromSteps({ { t = 30, k = "objective" } }), nil, "too few")
+    -- In the game the real step times come first, the older totals after.
+    Recorded()
+    AetherGuideDB.paceSteps = list
+    E.PaceLog.stepsChecked = nil
+    E:SelectGuide(guide.id, 5)
+    local e = TP:For(guide)
+    eq(e.source, "yours"); eq(e.seconds, 4 * 30 + 2 * 200, "steps 5-10: four accepts, two trips")
+    AetherGuideDB.paceSteps = nil; TP:Forget()
+    eq(TP:For(guide).seconds, 4 * 120 + 2 * 65, "no step times yet: the totals as before")
+end)
+
+test("10-108: old or damaged step lists are put right quietly", function()
+    local PL = E.PaceLog
+    AetherGuideDB.paceSteps = { { t = 12.4, k = "travel", a = "TRAVEL" }, "junk", { t = "x", k = "travel" },
+        { t = 3, k = 7 }, { t = 9, k = "prep", a = string.rep("A", 80) } }
+    PL.stepsChecked = nil
+    local list = PL.Steps()
+    eq(#list, 2, "two good entries kept")
+    eq(list[1].t, 12); eq(#list[2].a, PL.ACTION_MAX, "a long action cut")
+    AetherGuideDB.paceSteps = "broken"
+    PL.stepsChecked = nil
+    eq(#PL.Steps(), 0, "not a list: a new one")
+    eq(type(AetherGuideDB.paceSteps), "table")
+    AetherGuideDB.paceSteps = nil
+    TP:Forget()
 end)
 
 test("Today's banner and the Guides card say it", function()
@@ -197,13 +301,70 @@ test("flight: the next long trip, when a known flight path saves time", function
         { kind = "fly", fromName = "Sentinel Hill, Westfall", toName = "Lakeshire, Redridge" } } } end
     local trip = TP.NextFlight(Line({ 0, 100, 3000, 3100 }), 1, pos, plan)
     assert(trip, "a flight")
-    eq(trip.after, 2, "after step 2"); eq(trip.saved, 400, "seconds saved")
+    eq(trip.after, 2, "after step 2"); eq(trip.saved, 400 - TP.FLIGHT_WAIT, "seconds saved, the wait at the flight master counted")
     eq(trip.from, "Sentinel Hill, Westfall", "from")
     -- Running is quicker (no plan) or the flight saves too little.
     eq(TP.NextFlight(Line({ 0, 3000 }), 1, pos, function() return nil end), nil, "no plan")
     eq(TP.NextFlight(Line({ 0, 3000 }), 1, pos, function() return { cost = 550, walkCost = 600, legs = { { kind = "fly" } } } end),
         nil, "saves too little")
     eq(TP.NextFlight(Line({ 0, 100, 200 }), 1, pos, plan), nil, "no long trip")
+end)
+
+test("10-505: a flight tip counts the wait at the flight master, the flight and the walk at the end", function()
+    local function pos(s) return s and { cont = 0, x = s.x, y = 0 } end
+    local legs = { { kind = "walk", seconds = 60 },
+        { kind = "fly", seconds = 240, fromName = "Sentinel Hill, Westfall", toName = "Lakeshire, Redridge" },
+        { kind = "walk", seconds = 150 } }
+    -- The plan's cost: 60 + 240 + 150 = 450 against 600 on foot: 150 saved
+    -- before the wait, 120 after it: just enough.
+    local trip = TP.NextFlight(Line({ 0, 100, 3000 }), 1, pos, function() return { cost = 450, walkCost = 600 - 30 + TP.FLIGHT_WAIT, legs = legs } end)
+    assert(trip, "the saving holds after the wait")
+    eq(trip.wait, TP.FLIGHT_WAIT, "the wait"); eq(trip.fly, 240, "the flight"); eq(trip.walkEnd, 150, "the walk at the end")
+    eq(trip.saved, 120, "saved after all three")
+    -- 20 seconds less on foot: the wait eats the saving, no tip.
+    eq(TP.NextFlight(Line({ 0, 100, 3000 }), 1, pos, function() return { cost = 450, walkCost = 580, legs = legs } end), nil,
+        "no tip when the wait at the flight master eats the saving")
+    -- Two flights with a change of flight master between: two waits; a
+    -- connecting flight without landing: one.
+    local two = TP.FlightTrip({ cost = 600, walkCost = 2000, legs = { { kind = "fly", seconds = 200 }, { kind = "walk", seconds = 30 }, { kind = "fly", seconds = 300 } } })
+    eq(two.wait, 2 * TP.FLIGHT_WAIT, "two boardings")
+    local chained = TP.FlightTrip({ cost = 500, walkCost = 2000, legs = { { kind = "fly", seconds = 200 }, { kind = "fly", seconds = 300 } } })
+    eq(chained.wait, TP.FLIGHT_WAIT, "one boarding"); eq(chained.walkEnd, 0, "no walk at the end")
+    -- The words name each part, the wait as a fixed allowance.
+    local text = TP.FlightText({ after = 2, from = "Sentinel Hill", to = "Lakeshire", saved = 600, wait = 30, fly = 240, walkEnd = 150 })
+    eq(text, "After step 2, fly from Sentinel Hill to Lakeshire: it saves about 10 min over going by land (estimate). Counted: 30 sec at the flight master (a fixed allowance), 4 min in the air and 3 min on foot at the end.", "the words")
+end)
+
+test("10-506: time left takes a travel step's walk from the terrain data when it is loaded, else as before", function()
+    local list = { { action = "ACCEPT", zoneMapId = 1436, x = 10, y = 10 }, { action = "TRAVEL", zoneMapId = 1436, x = 60, y = 60 },
+        { action = "ACCEPT", zoneMapId = 1436, x = 61, y = 60 } }
+    local pace = { step = 100, kinds = { objective = 120, travel = 65 } }
+    local e = TP.Estimate({ pace = pace, steps = list, legSeconds = function(a, b) if b == list[2] then return 700 / 7 end end })
+    eq(e.seconds, 120 + 100 + 120, "the measured walk (700 yards) instead of the median travel step")
+    eq(e.terrainLegs, 1, "one leg from the terrain")
+    e = TP.Estimate({ pace = pace, steps = list, legSeconds = function() return nil end })
+    eq(e.seconds, 305, "no measure: as before"); eq(e.terrainLegs, nil)
+    -- In the game: only when the terrain data is already loaded, never loading it, never in combat.
+    local N = E.TerrainNavigation
+    local loaded0, cost0, load0 = N.EvidenceLoaded, N.DirectedCampaignCost, N.LoadEvidence
+    local loads, peeks = 0, {}
+    N.LoadEvidence = function() loads = loads + 1; return false end
+    N.DirectedCampaignCost = function(_, m, ax, ay, bx, by, peek) peeks[#peeks + 1] = peek; return 1400 end
+    local isLoaded = false
+    N.EvidenceLoaded = function() return isLoaded end
+    eq(TP.TerrainLegs(), nil, "not loaded: not used")
+    isLoaded = true
+    local fn = TP.TerrainLegs()
+    assert(fn, "loaded: used")
+    eq(fn(list[1], list[2]), 1400 / E.Travel.constants.RUN_SPEED, "yards on foot at running speed")
+    eq(fn(list[1], { action = "TRAVEL", zoneMapId = 1429, x = 1, y = 1 }), nil, "another map: unknown")
+    eq(peeks[1], true, "a peek: the lookup never loads the data")
+    local fight = InCombatLockdown
+    InCombatLockdown = function() return true end
+    eq(TP.TerrainLegs(), nil, "never in combat")
+    InCombatLockdown = fight
+    eq(loads, 0, "never loaded by the time plan")
+    N.EvidenceLoaded, N.DirectedCampaignCost, N.LoadEvidence = loaded0, cost0, load0
 end)
 
 -- The town you're in, with an inn: Sentinel Hill on map 1436.
@@ -307,7 +468,7 @@ test("flight advice in the game uses the flight paths you know", function()
     local a = TP:FlightAdvice(hg, 1)
     E.GetStepWorldPos, T.Context, T.Plan, T.Enabled = wp, ctx, plan, enabled
     assert(a, "advice")
-    eq(a.text, "After step 2, fly from Sentinel Hill to Lakeshire: it saves about 10 min over going by land (estimate).", "the words")
+    eq(a.text, "After step 2, fly from Sentinel Hill to Lakeshire: it saves about 10 min over going by land (estimate). Counted: 30 sec at the flight master (a fixed allowance).", "the words")
     eq(seenCtx.hearth, nil, "the flight is weighed without the hearthstone")
 end)
 

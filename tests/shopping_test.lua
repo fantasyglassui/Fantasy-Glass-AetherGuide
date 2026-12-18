@@ -197,5 +197,33 @@ test("/ag shop sets a target", function()
     eq(Engine:GetSetting("shoppingStops"), false, "off")
 end)
 
+test("10.0: Suggest only says what to buy in chat and buys nothing; Buy for me buys", function()
+    eq(Engine:GetSetting("shoppingTopUpMode"), "buy", "Buy for me is the default")
+    Engine:SetSetting("shoppingStops", true)
+    Engine.slashCommands.shop.fn("suggest", "shop suggest")
+    eq(Engine:GetSetting("shoppingTopUpMode"), "suggest", "/ag shop suggest")
+    Shop:Targets().food, Shop:Targets().water = 20, 0
+    carried = { { 4540, 5 } }
+    stock = { { 4541, 100 } }
+    Engine:SelectGuide(guide.id, 1)
+    bought, printed = {}, {}
+    fire("MERCHANT_SHOW")
+    eq(#bought, 0, "nothing bought")
+    local said
+    for _, l in ipairs(printed) do if l:find("you could buy 15 x item:4541 for 15s", 1, true) and l:find("Nothing was bought", 1, true) then said = true end end
+    eq(said, true, "the suggestion in chat: " .. table.concat(printed, " / "))
+    fire("MERCHANT_CLOSED")
+    local lines = Engine:GetNoteLines(guide.steps[2], guide, 2)
+    local note
+    for _, l in ipairs(lines) do if l:find("suggested in chat, not bought", 1, true) then note = true end end
+    eq(note, true, "the step note says so")
+    Engine.slashCommands.shop.fn("buy", "shop buy")
+    bought = {}
+    fire("MERCHANT_SHOW")
+    eq(#bought, 1, "Buy for me buys again")
+    fire("MERCHANT_CLOSED")
+    Engine:SetSetting("shoppingStops", false)
+end)
+
 print = realPrint
 H.done()

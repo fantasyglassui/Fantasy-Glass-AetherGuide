@@ -37,6 +37,15 @@ C.GLASS_GROW = 1.1
 -- The design's measures (the window is at most 1000 x 670).
 C.GLASS_PAD = 18
 C.GLASS_BANNER = { hero = 124, ["guide-banner"] = 112, ["tools-banner"] = 136 }
+-- 10-105: at large text (C.COMPACT_TEXT and up) Today tightens so it fits
+-- the window on a 1920x1080 screen: three sections instead of five, one
+-- step under Up next, and a lower banner with a smaller title. Nothing is
+-- cut: text still wraps, and a smaller screen still scrolls.
+C.COMPACT_TEXT = 1.25
+C.COMPACT_SECTIONS, C.COMPACT_NEXT = 3, 1
+C.COMPACT_BANNER_TITLE = 30
+C.COMPACT_NEXT_TITLE_W = 110
+function C.TodayCompact() return G.TextScale() >= C.COMPACT_TEXT end
 C.GLASS_BUTTON_H = 38
 -- The library's tabs and the pinned tools: taller, wider pills.
 C.GLASS_TAB_H, C.GLASS_TAB_MIN = 42, 140
@@ -94,6 +103,15 @@ local function Build()
     close.label:SetJustifyH("CENTER")
     G.SetFont(close.label, 18)
     panel.close = close
+    -- 10.0 (10-204): "?" opens the help for the page you're on (GlassHelp.lua).
+    local help = G.Button(panel)
+    help:SetSize(32, 32)
+    G.Style(help, "?", function() if E.GlassHelp then E.GlassHelp:OpenForDashboard() end end, "plain", L["Help"])
+    help.label:ClearAllPoints()
+    help.label:SetPoint("CENTER", 0, 0)
+    help.label:SetJustifyH("CENTER")
+    G.SetFont(help.label, 16, "bold")
+    panel.help = help
     local search = CreateFrame("EditBox", nil, panel)
     search:SetPoint("TOPRIGHT", -54, -15)
     search:SetSize(300, 32)
@@ -274,7 +292,7 @@ local function CardAt(slot, data, x, y, width, style)
     -- line) over it; the tabs (Guides) or the pinned tools (Tools) under it.
     if bannerStyle then
         local bh = C.GLASS_BANNER[style]
-        local picture = data.banner == C.ART_PROFESSION and style == "hero" and "GlassTailoring"
+        local picture = data.banner == "profession" and style == "hero" and "GlassTailoring"
             or data.glassArtwork or banners[style == "guide-banner" and "guides" or style == "tools-banner" and "tools" or ""] or "GlassForest"
         local textW = math.floor(width * .62)
         local lines = {}
@@ -282,7 +300,12 @@ local function CardAt(slot, data, x, y, width, style)
             if type(line) == "string" and line ~= "" then lines[#lines + 1] = line end
         end
         local top = #lines > 0 and math.floor(bh / 2 - 36) or math.floor(bh / 2 - 23)
-        at = G.Line(body, data.title, C.GLASS_PAD + 6, top, textW, 38, "white", "bold", nil, 4)
+        local titleSize = 38
+        if style == "hero" and C.TodayCompact() then
+            -- Large text: the words set the banner's height, from a smaller title.
+            titleSize, top, bh = C.COMPACT_BANNER_TITLE, 14, 0
+        end
+        at = G.Line(body, data.title, C.GLASS_PAD + 6, top, textW, titleSize, "white", "bold", nil, 4)
         for _, line in ipairs(lines) do at = G.Line(body, line, C.GLASS_PAD + 6, at, textW, 17, "white") end
         -- Larger text: the banner grows to hold its words.
         bh = math.max(bh, math.floor(at + 12))
@@ -383,13 +406,33 @@ local function CardAt(slot, data, x, y, width, style)
         for i, action in ipairs(small) do
             SmallButton(body, rec, action, pad + inner - (#small - i + 1) * (G.Grow(34) + 4) + 4, at - 4)
         end
-        at = G.Line(body, data.title, pad, at, titleW, titleSize, "white", "bold", nil, style == "focus" and 10 or style == "group" and 24 or 12)
+        if style == "next" and data.presentation == "inline" and C.TodayCompact() then
+            -- Large text (10-105): the next steps beside the title, not under it.
+            local col = G.Grow(C.COMPACT_NEXT_TITLE_W)
+            local words = {}
+            for _, value in ipairs(data.lines or {}) do
+                local label = type(value) == "table" and (value.label or value.text) or value
+                if type(label) == "string" and label ~= "" then words[#words + 1] = label end
+            end
+            local a = G.Line(body, data.title, pad, at, col - 12, titleSize, "white", "bold", nil, 12)
+            local b = G.Line(body, table.concat(words, "   •   "), pad + col, at, inner - col, 18, "white", nil, nil, 12)
+            at = math.max(a, b)
+            data = setmetatable({ lines = {}, presentation = "inline-done" }, { __index = data })
+        else
+            at = G.Line(body, data.title, pad, at, titleW, titleSize, "white", "bold", nil, style == "focus" and 10 or style == "group" and 24 or 12)
+        end
     end
     if data.destination and data.destination ~= "" then
         at = G.Line(body, data.destination, pad, at, inner, 13, "accent")
     end
     local lines = data.lines or {}
-    if data.presentation == "inline" then
+    if data.presentation == "inline-done" then
+        for _, a in ipairs(data.advice or {}) do
+            at = G.Hint(body, a.text, pad, at, inner, 14, a.tone or "muted", a.tipTitle, a.tip)
+            rec.advice = rec.advice or {}
+            rec.advice[#rec.advice + 1] = a.text
+        end
+    elseif data.presentation == "inline" then
         -- The next steps on one line, as the design has them.
         local words = {}
         for _, value in ipairs(lines) do
@@ -487,9 +530,26 @@ local function CardAt(slot, data, x, y, width, style)
             map.glassArea = true
         end
         local height = style == "route" and math.max(G.Grow(110), (data.minHeight or 0) - at - buttonsH - pad - 18) or G.Grow(150)
+        -- No zone art: a one-line note under the map, taken out of its height
+        -- (never over the pins).
+        local noteH = data.map.note and (G.Grow(11) + 6) or 0
+        height = math.max(G.Grow(80), height - noteH)
         G.Place(map, frame, pad, at, inner, height)
         C:DrawRoute(map, data.map, inner, height)
         if map.label then map.label:Hide() end
+        -- No zone art: the note on one line under the map.
+        if data.map.note then
+            map.glassNote = map.glassNote or G.Text(frame, 11, "muted")
+            map.glassNote:ClearAllPoints()
+            map.glassNote:SetPoint("TOPLEFT", map, "BOTTOMLEFT", 0, -4)
+            map.glassNote:SetPoint("TOPRIGHT", map, "BOTTOMRIGHT", 0, -4)
+            map.glassNote:SetJustifyH("LEFT")
+            map.glassNote:SetWordWrap(false)
+            map.glassNote:SetText(data.map.note)
+            map.glassNote:Show()
+        elseif map.glassNote then
+            map.glassNote:Hide()
+        end
         -- Its tags ("You", "Destination") as small dark pills over the map.
         for _, key in ipairs({ "destTag", "youTag" }) do
             local tag = map[key]
@@ -572,6 +632,10 @@ local function Draw(self)
     panel.close:SetSize(closeW, closeW)
     panel.close:ClearAllPoints()
     panel.close:SetPoint("TOPRIGHT", -14, -(13 + math.floor((tabH - closeW) / 2)))
+    panel.help:SetSize(closeW, closeW)
+    panel.help:ClearAllPoints()
+    panel.help:SetPoint("RIGHT", panel.close, "LEFT", -4, 0)
+    local helpW = closeW + 4
     local tabX = C.GLASS_PAD + 2 + math.floor(tonumber((panel.brand:GetStringWidth())) or 120) + 16
     for _, info in ipairs(pages) do
         local key, label = info[1], info[2]
@@ -585,6 +649,7 @@ local function Draw(self)
         tabX = tabX + w + 8
     end
     layout.header = { search = panel.search:IsShown() and true or false, close = panel.close:IsShown() and true or false,
+        help = panel.help:IsShown() and true or false,
         tabs = { L["Today"], L["Guides"], L["Tools"] } }
     local sub = self.embedded ~= nil or tab ~= current
     panel.back:SetShown(sub)
@@ -625,12 +690,18 @@ local function Draw(self)
     local search, searchH = panel.search, G.Grow(32)
     local hint = panel.searchHint
     local need = math.floor((tonumber(hint.GetUnboundedStringWidth and hint:GetUnboundedStringWidth() or hint:GetStringWidth()) or 0) + 24)
-    local room = panel:GetWidth() - tabX - 16 - (14 + closeW + 8)
+    local room = panel:GetWidth() - tabX - 16 - (14 + closeW + helpW + 8)
     local searchW = math.max(160, math.min(G.Grow(300), room, width - 470 + math.max(0, G.Grow(300) - 300)))
     search:ClearAllPoints()
     search:SetHeight(searchH)
+    -- Large text: a short hint ("Search") keeps the box on the header row
+    -- when the long one wouldn't fit beside the tabs, "?" and ×.
+    if G.TextScale() > 1 and searchW < need then
+        hint:SetText(L["Search"])
+        need = math.floor((tonumber(hint.GetUnboundedStringWidth and hint:GetUnboundedStringWidth() or hint:GetStringWidth()) or 0) + 24)
+    end
     if G.TextScale() <= 1 or searchW >= need then
-        search:SetPoint("TOPRIGHT", -(14 + closeW + 8), -(13 + math.floor((tabH - searchH) / 2)))
+        search:SetPoint("TOPRIGHT", -(14 + closeW + helpW + 8), -(13 + math.floor((tabH - searchH) / 2)))
         search:SetWidth(searchW)
         layout.header.searchRow = 1
     else
@@ -808,6 +879,8 @@ function C:Show()
     if U.Fighting() then return self:Notify(L["Not in a fight. Try again after it."]) end
     self:Build()
     self:Fit()
+    -- Opened again: the Leveling list starts on the chapter you're on (10-106).
+    if not panel:IsShown() then self.guidePageOpen = true end
     panel:Show()
     self:Render()
     return true
@@ -837,6 +910,7 @@ function C:FocusList()
     end
     for _, info in ipairs(pages) do Add(panel.tabs[info[1]], { header = true, page = info[1], label = info[2] }) end
     Add(panel.search, { edit = true, label = L["Search"] })
+    Add(panel.help, { label = L["Help"] })
     Add(panel.close, { label = L["Close"] })
     Add(panel.back, { label = L["Back"] })
     Add(panel.input, { edit = true, label = L["Apply"] })
