@@ -647,18 +647,11 @@ Queue = function()
     C_Timer.After(0, function() updateQueued = false; Draw() end)
 end
 
--- While Modern Glass draws the tracker, the Concept A styling of the
--- classic frame stands aside; with it off, that code runs as before (it
--- puts the theme's look back).
--- (Also before the Glass tracker is built at ENGINE_READY: the Concept A
--- body would otherwise be built once at login for nothing.)
-local base = { StyleTracker = C.StyleTracker, LayoutTracker = C.LayoutTracker,
-    ReflowTracker = C.ReflowTracker, TrackerPreview = C.TrackerPreview }
+-- A redraw of the Glass tracker, queued (one per frame), while it is the
+-- tracker on screen or about to be; with the classic tracker nothing.
 local function GlassOwns() return active or C.TrackerEnabled() == true end
-C.StyleTracker = function(self, ...) if GlassOwns() then return end; if base.StyleTracker then return base.StyleTracker(self, ...) end end
-C.LayoutTracker = function(self, ...) if GlassOwns() then return end; if base.LayoutTracker then return base.LayoutTracker(self, ...) end end
-C.ReflowTracker = function(self, ...) if GlassOwns() then return Queue() end; if base.ReflowTracker then return base.ReflowTracker(self, ...) end end
-C.TrackerPreview = function(self, ...) if GlassOwns() then return Queue() end; if base.TrackerPreview then return base.TrackerPreview(self, ...) end end
+function C:ReflowTracker() if GlassOwns() then return Queue() end end
+function C:TrackerPreview() if GlassOwns() then return Queue() end end
 
 -- Is the Modern Glass tracker the one on screen?
 function C:GlassTrackerActive() return active == true end

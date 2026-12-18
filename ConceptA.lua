@@ -1,85 +1,52 @@
 -- AetherGuide/ConceptA.lua
--- Concept A (development overlay 2): an opt-in dashboard and tracker look in
--- midnight, indigo, violet and gold. Off by default; nothing changes until
--- the player turns it on.
---   /ag concepta            open the Concept A dashboard (a preview, no setting changes)
---   /ag concepta on | off   use it for /ag dashboard and the tracker's gear, and style the tracker
---   /ag concepta classic    the usual dashboard
---   /ag concepta route      the guide points under the tracker's step list, on or off
---   /ag concepta context    the progress line under the tracker's step list, on or off
---   /ag concepta reset      the home cards back in their first order, none folded
---   /ag concepta layout     layout, tracker detail, art and motion (the Tracker layout page)
---   /ag concepta tools | professions   open on that view
---   /ag concepta <view>     open on one view (home, guides, routes, quests, ...)
+-- The Concept A files: what the Modern Glass dashboard and tracker
+-- (GlassDashboard.lua, GlassTracker.lua, drawn with GlassFrame.lua) show.
+-- The Concept A window, its guided mode, layouts, art and tracker look were
+-- replaced by Modern Glass and retired (10-110); these files now build the
+-- cards and pages Glass draws, and keep the ways in.
+--   /ag glass               open or close the Modern Glass dashboard
+--   /ag glass on | off      Modern Glass or the classic dashboard and tracker
+--   /ag glass layout        the Settings view
+--   /ag glass <view>        open on one view (home, guides, routes, quests, ...)
+--   /ag concepta ...        the same (old macros keep working; classic means off)
 --
--- Thirteen files:
+-- The files:
 --   ConceptA.lua         this one: shared helpers, opening the existing tools,
---                        pages shown inside the window, the home card layout,
---                        settings and the ways in
+--                        pages shown inside the window, settings and the ways in
 --   ConceptACards.lua    what each view and each inside page shows
---   ConceptAWindow.lua   the window: rail, cards, the shared map, keys
---   ConceptARoles.lua    how each card is presented (its role) and where it goes
---   ConceptATracker.lua  the tracker's look and order, guide points and progress line
---   ConceptATrackerBody.lua  the tracker's body in sections: instructions,
---                        warnings, next steps and folding groups of notes
+--   ConceptAWindow.lua   the icon atlas, the route preview map, switching
+--                        views, and moving through the controls with keys
+--   ConceptATrackerBody.lua  the tracker's notes in sections and a step's
+--                        objectives (for GlassTracker.lua)
 --   ConceptAWorkspaces.lua  the Studio and Trading desk pages, the look on the
 --                        shared specialist windows and AetherGuide's own dialogs,
 --                        and the result viewer for the list windows
 --   ConceptAEditor.lua   the route editor inside the window (RouteEditor.lua's own logic)
 --   ConceptAFactory.lua  Guide Factory, Studio rules and checks, recipe trees, crafting
 --                        projects, instances and collection goals inside the window
---   ConceptAExchange.lua the text window (import, export, copy), saved imports,
---                        route choices, talent builds and step notes
---   ConceptAGuides.lua   the guide browser (recommended, all, favorites, filters,
---                        a preview, then a separate Select)
+--   ConceptAExchange.lua the text window (import, export, copy) and step notes
+--   ConceptAGuides.lua   the guide browser (the Guides view, filters, a preview,
+--                        then a separate Select)
 --   ConceptAGold.lua     the Gold view, read from the gold modules, and the gold goal
---   ConceptAGuided.lua   guided mode: goals, the guide wizard, welcome, back, help,
---                        search results and the guided pages
 --
 -- Never opens a Blizzard window (no ShowUIPanel, Toggle*, or Show on a
 -- Blizzard frame): on WoW: Forever that runs the game's panel layout
 -- tainted and blocks the action bars in the next fight.
 --
--- The existing engines stay in charge: Concept A only shows what other
+-- The existing engines stay in charge: these files only show what other
 -- modules already know (the active guide, observed profession skill, the
 -- Adventure Director, collections, the activity log, Hardcore risk, the
--- activity center's own rows) and opens the existing tools for the rest. It
--- never makes up data: the map draws the next few guide points, says that
+-- activity center's own rows) and open the existing tools for the rest. They
+-- never make up data: the map draws the next few guide points, says that
 -- they are not a checked walking path, and draws no dotted line between
 -- them in Hardcore.
---
--- Works beside the 9.0 dashboard: opening one hides the other, the ? opens
--- the help center for the view (9270, with a way back), Tab moves through
--- the controls (9261), pinned commands (9263) are on the home view, the
--- Settings view links to the Commands and Dashboard panels sections (9265),
--- and the window fits the screen after the game's UI scale (9051). Its
--- place is kept with the other windows (AetherGuideDB.panels.conceptA), so
--- /ag reset layout covers it. The home card order and folded cards are in
--- AetherGuideDB.conceptALayout (a fixed list of card names, HistoryBounds).
---
--- Development overlay 8: softer gradients behind Concept A's own panels and
--- buttons (C:Gradient, never on the glass style's own textures), an icon
--- atlas with the game's icons as the fallback, the fold and move buttons
--- only while you customize, the map zoomed to the guide points, the
--- profession milestones from the profession guides, and the tracker's body
--- in sections (ConceptATrackerBody.lua).
---
--- Development overlay 9: the Gold view after Professions, the guide browser
--- (also from the tracker's guide name while the dashboard is on), a new
--- header, panel and icon atlas, tooltips kept on the screen, the same
--- warning shown once in the tracker, and ways to load installed content.
---
--- Development overlay 10: each card drawn in its role (a guide hero, numbered
--- steps, rings for collections, pictures for guides, gold and professions),
--- placed per view; the home view made tighter, then scrolling, when it
--- doesn't fit; carved edges and new art; the tracker's chapter header.
 local ADDON_NAME, NS = ...
 
 local E = AetherGuide
 if not E then return end
 local L = E.L or setmetatable({}, { __index = function(_, k) return k end })
 
-local C = { modernGlass = true, singleTracker = true, version = 12, tab = "home", profTab = "overview", widgets = {}, tabs = {}, embedPage = 1, craftCount = 1 }
+local C = { tab = "home", profTab = "overview", embedPage = 1, craftCount = 1 }
 E.ConceptA = C
 
 local P = {
@@ -101,37 +68,11 @@ C.PAGE_SIZE = 24
 C.MAX_RETAINED = 2000
 C.MAX_TILES = 16
 C.MAX_DOTS = 64
-C.MAX_CARDS, C.MAX_ROWS, C.MAX_ACTIONS = 9, 6, 4
+C.MAX_ROWS, C.MAX_ACTIONS = 6, 4
 C.MAX_CRAFTS = 100
-C.ART_HEADER = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Header"
-C.ART_RAIL = "Interface\\AddOns\\AetherGuide\\Art\\ConceptARail"
 C.ART_ORNAMENT = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Ornament"
-C.ART_CORNER = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Corner"
 C.ART_SHEEN = "Interface\\AddOns\\AetherGuide\\Art\\ConceptASheen"
-C.ART_PROGRESS = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Progress"
-C.ART_GUIDE = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Guide"
-C.ART_CREST = "Interface\\AddOns\\AetherGuide\\Art\\ConceptACrest"
-C.ART_GLOW = "Interface\\AddOns\\AetherGuide\\Art\\ConceptATitleGlow"
--- The soft gradients behind Concept A's own panels and buttons, the icon
--- atlas (8 x 4 icons) and the profession picture.
-C.ART_ROOT = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Root"
-C.ART_PANEL = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Panel"
-C.ART_BUTTON = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Button"
-C.ART_SELECTED = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Selected"
 C.ART_ICONS = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Icons"
--- The window's header band (development overlay 9).
-C.ART_HEAD = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Header"
-C.ART_PROFESSION = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Professions"
--- Development overlay 10: the frame edges, row plates, progress rings and
--- the pictures for gold and the world (dungeons, exploring, collections).
-C.ART_EDGE_H = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10EdgeH"
-C.ART_EDGE_V = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10EdgeV"
-C.ART_ROW = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Row"
-C.ART_RINGS = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Rings"
-C.ART_GOLD = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Gold"
-C.ART_WORLD = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10World"
--- Development overlay 11: the tile behind each goal.
-C.ART_GOAL_TILE = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA11GoalTile"
 
 -- The one switch for the main look: the Modern Glass dashboard and tracker
 -- settings take this as their default. On since DEV14: Modern Glass is the
@@ -188,10 +129,6 @@ local function OnOff(v) return v and L["On"] or L["Off"] end
 
 function C.Enabled() return Setting("conceptADashboard") == true end
 function C.TrackerEnabled() return Setting("conceptATracker") == true end
--- The Modern Glass tracker has one layout: no route preview or progress
--- line under the step list (those belonged to the retired Concept A look).
-function C.RouteEnabled() return false end
-function C.ContextEnabled() return false end
 
 function C:Contrast()
     return E.Access and E.Access.HighContrast and E.Access:HighContrast() and true or false
@@ -203,23 +140,10 @@ function C:ArtOn()
     return not self:Contrast() and Setting("conceptAArt") ~= false
 end
 
--- The short opening fade: only when asked for, never with high contrast.
-function C:MotionOn()
-    return Setting("conceptAMotion") == true and not self:Contrast()
-end
-
 C.DENSITIES = { standard = true, minimal = true, detailed = true }
 function C.Density()
     local d = Setting("conceptATrackerDensity")
     return C.DENSITIES[d] and d or "standard"
-end
-
--- Guided mode (overlay 11) was retired with Modern Glass: its Today, Guides
--- and Tools pages take the place of the goal wizard.
-function C.Guided() return false end
-
-function C:LargeText()
-    return E.Access and E.Access.LargeText and E.Access:LargeText() and true or false
 end
 
 -- Hardcore: the realm's rules or a Hardcore-safe guide. No dotted lines then.
@@ -229,40 +153,13 @@ function C:Hardcore()
     return Safe(E.IsHardcoreProfile, E) == true
 end
 
--- One soft gradient texture behind a frame Concept A made (or the
--- tracker while Concept A styles it), made once and reused. The glass
--- style's own textures are never changed, so turning Concept A off leaves
--- the plain look. Hidden with high contrast or with the art off.
-function C:Gradient(f, role, selected, enabled)
-    if not (f and f.CreateTexture) then return end
-    local t = f.conceptAGradient
-    if self.modernGlass or not enabled or not self:ArtOn() then
-        if t then t:Hide() end
-        return
-    end
-    if not t then
-        local inset = role == "button" and 3 or 5
-        t = f:CreateTexture(nil, "BACKGROUND", nil, -6)
-        t:SetPoint("TOPLEFT", inset, -inset)
-        t:SetPoint("BOTTOMRIGHT", -inset, inset)
-        f.conceptAGradient = t
-    end
-    local path = role == "root" and C.ART_ROOT or role == "button" and (selected and C.ART_SELECTED or C.ART_BUTTON) or C.ART_PANEL
-    if f.conceptAGradientPath ~= path then
-        t:SetTexture(path)
-        f.conceptAGradientPath = path
-    end
-    t:SetAlpha(0.96)
-    t:Show()
-end
-
 function C:Paint(f, role, selected, alpha)
     if not (f and f.SetBackdropColor) then return end
     if f.conceptAShine then
         f.conceptAShine:SetShown(self:ArtOn())
         f.conceptAShine:SetAlpha(selected and 0.18 or 0.08)
     end
-    if self.modernGlass and (f.conceptAOwned or f.modernTrackerSurface) and f.SetBackdrop and not f.modernBackdrop then
+    if (f.conceptAOwned or f.modernTrackerSurface) and f.SetBackdrop and not f.modernBackdrop then
         f:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8",
             edgeSize = 1, insets = { left = 1, right = 1, top = 1, bottom = 1 } })
         f.modernBackdrop = true
@@ -274,18 +171,9 @@ function C:Paint(f, role, selected, alpha)
     if contrast then
         b, e, alpha = { 0, 0, 0 }, { 1, 1, 1 }, 1
     end
-    if self.modernGlass and role == "root" and f == self.frame and not contrast then
-        alpha = Clamp(Setting("conceptAAlpha") or 0.96, 0.70, 1)
-    end
     f:SetBackdropColor(b[1], b[2], b[3], alpha or 0.96)
     -- Softer trim than before: the gold edge is a hint, the glow marks the selected one.
     f:SetBackdropBorderColor(e[1], e[2], e[3], contrast and 1 or selected and 0.88 or role == "button" and 0.48 or 0.53)
-    if f.conceptAOwned then
-        f.conceptARole = role
-        self:Gradient(f, role, selected, true)
-        -- With the carved edges drawn, the plain border would double them.
-        if role ~= "button" and f.conceptAEdges and not self.modernGlass and self:ArtOn() then f:SetBackdropBorderColor(0, 0, 0, 0) end
-    end
 end
 
 local function Panel(parent, role)
@@ -391,52 +279,9 @@ local function FitLabel(b)
     if E.FitButtonLabel and b and b.label then Safe(E.FitButtonLabel, b, b.label) end
 end
 
--- The carved frame on a panel: four corners and four edges, made once and
--- shown with the art. The window itself (role root) gets bigger ones.
-local CORNERS = { "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }
-local function Corners(f)
-    if not (f and f.CreateTexture) then return end
-    local on = not C.modernGlass and C:ArtOn()
-    -- 9.0 memory: made the first time they show (never with Modern Glass).
-    if not f.conceptACorners and not on then return end
-    if not f.conceptACorners then
-        f.conceptACorners = {}
-        for j, point in ipairs(CORNERS) do
-            local t = f:CreateTexture(nil, "ARTWORK", nil, 4)
-            t:SetPoint(point, f, point, 0, 0)
-            t:SetTexture(C.ART_CORNER)
-            -- One picture, mirrored for each corner.
-            local right, bottom = j % 2 == 0, j > 2
-            t:SetTexCoord(right and 1 or 0, right and 0 or 1, bottom and 1 or 0, bottom and 0 or 1)
-            f.conceptACorners[j] = t
-        end
-        f.conceptAEdges = {}
-        for j = 1, 4 do
-            local t = f:CreateTexture(nil, "ARTWORK", nil, 3)
-            t:SetTexture(j < 3 and C.ART_EDGE_H or C.ART_EDGE_V)
-            f.conceptAEdges[j] = t
-        end
-    end
-    local big = f.conceptARole == "root"
-    local size, width = big and 38 or 20, big and 7 or 3
-    for _, t in ipairs(f.conceptACorners) do t:SetSize(size, size); t:SetAlpha(big and 0.95 or 0.52); t:SetShown(on) end
-    local e, pad = f.conceptAEdges, size - 2
-    for _, t in ipairs(e) do t:ClearAllPoints(); t:SetAlpha(big and 0.95 or 0.44); t:SetShown(on) end
-    e[1]:SetPoint("TOPLEFT", pad, 0); e[1]:SetPoint("TOPRIGHT", -pad, 0); e[1]:SetHeight(width); e[1]:SetTexCoord(0, 1, 0, 1)
-    e[2]:SetPoint("BOTTOMLEFT", pad, 0); e[2]:SetPoint("BOTTOMRIGHT", -pad, 0); e[2]:SetHeight(width); e[2]:SetTexCoord(0, 1, 1, 0)
-    e[3]:SetPoint("TOPLEFT", 0, -pad); e[3]:SetPoint("BOTTOMLEFT", 0, pad); e[3]:SetWidth(width); e[3]:SetTexCoord(0, 1, 0, 1)
-    e[4]:SetPoint("TOPRIGHT", 0, -pad); e[4]:SetPoint("BOTTOMRIGHT", 0, pad); e[4]:SetWidth(width); e[4]:SetTexCoord(1, 0, 0, 1)
-end
-
-local function HideCorners(f)
-    for _, t in ipairs(f and f.conceptACorners or {}) do t:Hide() end
-    for _, t in ipairs(f and f.conceptAEdges or {}) do t:Hide() end
-end
-
 C.U = { Report = Report, Safe = Safe, Plain = Plain, Str = Str, Finite = Finite, Clamp = Clamp, Setting = Setting,
     Say = Say, Fighting = Fighting, OnOff = OnOff, Panel = Panel, Text = Text, Button = Button,
-    Tooltip = Tooltip, HideTooltip = HideTooltip, Truncated = Truncated, ButtonText = ButtonText, FitLabel = FitLabel,
-    Corners = Corners, HideCorners = HideCorners }
+    Tooltip = Tooltip, HideTooltip = HideTooltip, Truncated = Truncated, ButtonText = ButtonText, FitLabel = FitLabel }
 
 function C:Notify(s)
     if self.status then self.status:SetText(s or "") end
@@ -445,7 +290,7 @@ end
 function C:Hide()
     if self.frame then self.frame:Hide() end
     -- A comparison isn't kept once the window closes.
-    self.compareResult, self.dragKey = nil, nil
+    self.compareResult = nil
 end
 
 function C:IsShown()
@@ -632,146 +477,6 @@ end
 -- The home cards: your order and the cards you folded. Only names from the
 -- fixed lists below are kept; anything else in the saved table is dropped.
 ---------------------------------------------------------------------------
-C.HOME_KEYS = { "guide", "director", "route", "quest", "profession", "risk", "collection", "activity", "pinned" }
-C.CRITICAL = { risk = true } -- the danger card can't be folded
-
-local function HomeKey(k)
-    for _, h in ipairs(C.HOME_KEYS) do if h == k then return true end end
-    return false
-end
-
--- A card name another view may fold: "<view>:<n>" or "professions:<sub>:<n>".
-function C.FoldableKey(k)
-    if type(k) ~= "string" or #k > 40 then return false end
-    if HomeKey(k) then return not C.CRITICAL[k] end
-    local tab, n = k:match("^(%l+):(%d)$")
-    if tab and tab ~= "home" and tab ~= "professions" and tonumber(n) >= 1 and tonumber(n) <= C.MAX_CARDS then
-        for _, t in ipairs(C.TABS or {}) do if t[1] == tab then return true end end
-        return false
-    end
-    local sub, m = k:match("^professions:(%l+):(%d)$")
-    if sub and tonumber(m) >= 1 and tonumber(m) <= C.MAX_CARDS then
-        for _, t in ipairs(C.PROF_TABS or {}) do if t[1] == sub then return true end end
-    end
-    return false
-end
-
--- The window's saved place: a known anchor on both sides and finite
--- offsets within a screen of the middle; anything else is nil. Pure.
-C.ANCHORS = { TOPLEFT = true, TOP = true, TOPRIGHT = true, LEFT = true, CENTER = true, RIGHT = true,
-    BOTTOMLEFT = true, BOTTOM = true, BOTTOMRIGHT = true }
-function C.SafePosition(pos, screenW, screenH)
-    if type(pos) ~= "table" or not C.ANCHORS[pos[1]] then return nil end
-    local rel = pos[2] == nil and pos[1] or pos[2]
-    if not C.ANCHORS[rel] then return nil end
-    local x, y = Finite(pos[3]), Finite(pos[4])
-    if not (x and y) then return nil end
-    local w, h = Finite(screenW) or 4096, Finite(screenH) or 4096
-    return { pos[1], rel, Clamp(x, -w, w), Clamp(y, -h, h) }
-end
-
-C.LAYOUT_SCHEMA = 2
-
--- The saved layout, cleaned. create: make the table when there's none.
-function C:LayoutState(create)
-    if type(AetherGuideDB) ~= "table" then return { order = {}, collapsed = {} } end
-    local d = AetherGuideDB.conceptALayout
-    if type(d) ~= "table" then
-        if not create then return { order = {}, collapsed = {} } end
-        d = { schema = C.LAYOUT_SCHEMA }
-        AetherGuideDB.conceptALayout = d
-    end
-    if d.schema ~= C.LAYOUT_SCHEMA then d.schema = C.LAYOUT_SCHEMA end
-    if type(d.order) ~= "table" then d.order = {} end
-    if type(d.collapsed) ~= "table" then d.collapsed = {} end
-    local order, seen = {}, {}
-    for j = 1, #C.HOME_KEYS do
-        local k = d.order[j]
-        if HomeKey(k) and not seen[k] then seen[k] = true; order[#order + 1] = k end
-    end
-    d.order = order
-    for k, v in pairs(d.collapsed) do
-        if v ~= true or not C.FoldableKey(k) then d.collapsed[k] = nil end
-    end
-    return d
-end
-
-function C:HomeOrder()
-    local d = self:LayoutState()
-    local out, seen = {}, {}
-    for _, k in ipairs(d.order) do seen[k] = true; out[#out + 1] = k end
-    for _, k in ipairs(C.HOME_KEYS) do if not seen[k] then out[#out + 1] = k end end
-    return out
-end
-
-function C:IsCollapsed(key)
-    if not C.FoldableKey(key) then return false end
-    return self:LayoutState().collapsed[key] == true
-end
-
--- A home card one place up (-1) or down (+1).
-function C:MoveCard(key, dir)
-    if not HomeKey(key) then return false end
-    local order = self:HomeOrder()
-    for j, k in ipairs(order) do
-        if k == key then
-            local to = j + (dir or -1)
-            if to < 1 or to > #order then return false end
-            order[j], order[to] = order[to], order[j]
-            break
-        end
-    end
-    self:LayoutState(true).order = order
-    if self:IsShown() then self:Render(true) end
-    return true
-end
-
--- A home card dropped on another: it takes that card's place.
-function C:MoveCardTo(key, target)
-    if key == target or not HomeKey(key) or not HomeKey(target) or Fighting() then return false end
-    local order = self:HomeOrder()
-    local from, to
-    for j, k in ipairs(order) do
-        if k == key then from = j end
-        if k == target then to = j end
-    end
-    table.remove(order, from)
-    table.insert(order, to, key)
-    self:LayoutState(true).order = order
-    if self:IsShown() then self:Render(true) end
-    return true
-end
-
-function C:ToggleCard(key)
-    if not C.FoldableKey(key) then return false end
-    local d = self:LayoutState(true)
-    d.collapsed[key] = (not d.collapsed[key]) or nil
-    if self:IsShown() then self:Render(true) end
-    return true
-end
-
-function C:ResetLayout()
-    if type(AetherGuideDB) == "table" then AetherGuideDB.conceptALayout = nil end
-    if self:IsShown() then self:Render() end
-end
-
--- Names the cards of the view (home: by what they are; others: by place)
--- and puts the home ones in your order.
-function C:Arrange(cards)
-    if self.embedded or (self.modernGlass and self.tab == "home") then return cards end
-    local prefix = self.tab .. ":" .. (self.tab == "professions" and (self.profTab .. ":") or "")
-    for j, c in ipairs(cards) do
-        if self.tab ~= "home" or not c.key then c.key = prefix .. j end
-        c.critical = C.CRITICAL[c.key] or false
-        c.collapsed = not c.critical and self:IsCollapsed(c.key)
-    end
-    if self.tab ~= "home" then return cards end
-    local by, out = {}, {}
-    for _, c in ipairs(cards) do by[c.key] = c end
-    for _, k in ipairs(self:HomeOrder()) do if by[k] then out[#out + 1] = by[k]; by[k] = nil end end
-    for _, c in ipairs(cards) do if by[c.key] then out[#out + 1] = c end end
-    return out
-end
 
 ---------------------------------------------------------------------------
 -- Size and see-through
@@ -791,15 +496,6 @@ function C.ScaleFor(screenW, screenH, wanted)
     return math.max(C.MIN_SCALE, s)
 end
 
-function C:Fit()
-    if not self.frame then return end
-    if self.ApplyLayout then self:ApplyLayout() end
-    local w = GetScreenWidth and Safe(GetScreenWidth)
-    local h = GetScreenHeight and Safe(GetScreenHeight)
-    self.frame:SetScale(C.ScaleFor(w, h, Setting("conceptAScale")))
-    self.frame:SetAlpha((self.modernGlass or self:Contrast()) and 1 or Clamp(Setting("conceptAAlpha") or 0.96, 0.65, 1))
-end
-
 -- The next value in a list after v (back to the first after the last).
 local function NextIn(list, v)
     v = Finite(v)
@@ -812,12 +508,6 @@ C.NextIn = NextIn
 
 function C:CycleScale()
     E:SetSetting("conceptAScale", NextIn(C.SCALES, Setting("conceptAScale") or 1))
-    self:Fit()
-    self:Render()
-end
-
-function C:CycleAlpha()
-    E:SetSetting("conceptAAlpha", NextIn(C.ALPHAS, Setting("conceptAAlpha") or 0.96))
     self:Fit()
     self:Render()
 end
@@ -835,7 +525,14 @@ for _, v in ipairs(scaleChoices) do trackerScales[#trackerScales + 1] = v end
 for _, v in ipairs(alphaChoices) do trackerAlphas[#trackerAlphas + 1] = v end
 C.TRACKER_SCALES, C.TRACKER_ALPHAS = trackerScales, trackerAlphas
 
-local function TrackerChanged() if C.TrackerRefresh then C:TrackerRefresh() end end
+-- The theme drawn again: the classic tracker gets its own look back, and
+-- the Glass tracker follows SETTING_CHANGED (GlassTracker.lua). In a fight
+-- it waits for the fight's end (one refresh, PLAYER_REGEN_ENABLED below).
+function C:TrackerRefresh()
+    if Fighting() then C.trackerDeferred = true; return end
+    if E.ApplyLiveGlassTheme then Safe(E.ApplyLiveGlassTheme) end
+end
+local function TrackerChanged() C:TrackerRefresh() end
 local function TrackerExtras() if C.TrackerPreview then C:TrackerPreview() end end
 
 E:RegisterSetting({ key = "conceptADashboard", section = "display", default = C.PRIMARY,
@@ -859,11 +556,6 @@ E:RegisterSetting({ key = "conceptATrackerAlpha", section = "display", default =
     label = L["Tracker opacity"],
     tooltip = L["Adjust the tracker opacity."],
     onChange = TrackerChanged })
-E:RegisterSetting({ key = "conceptALayoutPreset", section = "display", default = "auto",
-    choices = { { value = "auto", label = L["Automatic"] }, { value = "compact", label = L["Compact"] }, { value = "wide", label = L["Wide"] } },
-    label = L["Window layout"],
-    tooltip = L["Automatic fits the window to your screen; Compact keeps it small; Wide uses a large screen."],
-    onChange = function() C:Fit(); if C:IsShown() then C:Render(true) end end })
 E:RegisterSetting({ key = "conceptATrackerDensity", section = "display", default = "standard",
     choices = { { value = "standard", label = L["Standard"] }, { value = "minimal", label = L["Minimal"] }, { value = "detailed", label = L["Detailed"] } },
     label = L["Tracker detail"],
@@ -876,16 +568,9 @@ E:RegisterSetting({ key = "conceptAArt", section = "display", default = true,
 E:RegisterSetting({ key = "conceptAAutoRefresh", section = "display", default = false,
     label = L["Auto-refresh Today"],
     tooltip = L["When your step changes, the Today view refreshes a moment later (only while it's open, never in a fight). Other views wait for Refresh."] })
-E:RegisterSetting({ key = "conceptAMotion", section = "display", default = false,
-    label = L["Dashboard opening fade"],
-    tooltip = L["A short fade when the dashboard opens. Off by default."] })
 E:RegisterSetting({ key = "conceptAScale", section = "display", default = 1, choices = scaleChoices,
     label = L["Window size"],
     tooltip = L["The dashboard scales down when the screen has less room."],
-    onChange = function() C:Fit() end })
-E:RegisterSetting({ key = "conceptAAlpha", section = "display", default = 0.96, choices = alphaChoices,
-    label = L["Window opacity"],
-    tooltip = L["Adjust the dashboard opacity."],
     onChange = function() C:Fit() end })
 
 ---------------------------------------------------------------------------
@@ -985,20 +670,13 @@ end, nil, true)
 -- Keeping it current
 ---------------------------------------------------------------------------
 E:RegisterCallback("GLASS_THEME_APPLIED", function()
-    if C.StyleTracker then C:StyleTracker() end
     if C:IsShown() then C:Fit(); C:Render(true) end
 end)
 
-E:RegisterCallback("ENGINE_READY", function()
-    if C.HookTracker then C:HookTracker() end
-    if C.StyleTracker then C:StyleTracker() end
-end)
-
--- Only the cheap tracker extras follow each step; the open dashboard says
--- so and waits for Refresh, so no provider runs on every step.
+-- The open dashboard says the step changed and waits for Refresh (or the
+-- auto-refresh of Today), so no provider runs on every step.
 E:RegisterCallback("STEP_CHANGED", function()
     C.cardCache = nil
-    if C.TrackerPreview then C:TrackerPreview() end
     if not C:IsShown() then return end
     C:Notify(L["Your step changed. Refresh shows it."])
     C:QueueHomeRefresh()

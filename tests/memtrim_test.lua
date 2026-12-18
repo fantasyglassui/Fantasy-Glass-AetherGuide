@@ -72,20 +72,10 @@ test("the tracker's move outline is made the first time you unlock it", function
     eq(tracker.outline[1]:IsShown(), false, "hidden")
 end)
 
-test("Concept A's carved corners are not made under Modern Glass", function()
-    local f = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
-    C.U.Corners(f)
-    eq(f.conceptACorners, nil, "none with Modern Glass")
-    local glass = C.modernGlass
-    C.modernGlass = false
-    local artOn = C.ArtOn
-    C.ArtOn = function() return true end
-    C.U.Corners(f)
-    eq(#f.conceptACorners, 4, "made once the art shows")
-    eq(f.conceptACorners[1].shown, true, "and shown")
-    C.modernGlass, C.ArtOn = glass, artOn
-    C.U.Corners(f)
-    eq(f.conceptACorners[1].shown, false, "hidden again")
+test("Concept A's carved corners are retired: no maker, no art (10-110)", function()
+    eq(C.U.Corners, nil, "no corner maker")
+    eq(C.U.HideCorners, nil, "nothing to hide")
+    eq(io.open("Art/ConceptA10Corner.tga", "rb"), nil, "the corner art is gone")
 end)
 
 test("the classic chips wait while the Glass tracker lists the next steps, and come back with the classic tracker", function()

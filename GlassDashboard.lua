@@ -274,7 +274,7 @@ local function CardAt(slot, data, x, y, width, style)
     -- line) over it; the tabs (Guides) or the pinned tools (Tools) under it.
     if bannerStyle then
         local bh = C.GLASS_BANNER[style]
-        local picture = data.banner == C.ART_PROFESSION and style == "hero" and "GlassTailoring"
+        local picture = data.banner == "profession" and style == "hero" and "GlassTailoring"
             or data.glassArtwork or banners[style == "guide-banner" and "guides" or style == "tools-banner" and "tools" or ""] or "GlassForest"
         local textW = math.floor(width * .62)
         local lines = {}

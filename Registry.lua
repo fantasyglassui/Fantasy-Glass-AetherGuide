@@ -465,8 +465,24 @@ AetherGuide.INVERTED_SETTINGS = {
 AetherGuide.CHOICE_SETTINGS = {
     referenceServicePins = { key = "servicePins", [true] = "always", [false] = "off" }, -- ServicePins.lua
 }
+-- Settings of retired features, and their saved values, dropped quietly
+-- (10-110: the Concept A window that Modern Glass replaced, with its
+-- layouts, fade, see-through, guided mode and tracker extras).
+AetherGuide.RETIRED_SETTINGS = {
+    conceptALayoutPreset = true, conceptAMotion = true, conceptAAlpha = true,
+    conceptAUXMode = true, conceptAUXUpcoming = true, conceptAWelcomeSeen = true,
+    conceptARoutePreview = true, conceptATrackerContext = true,
+}
+-- Saved tables of the same: the Concept A window's card order and folds,
+-- and its place on the screen (panels.conceptA).
+local function DropRetired(db)
+    if type(db) ~= "table" then return end
+    db.conceptALayout = nil
+    if type(db.panels) == "table" then db.panels.conceptA = nil end
+end
 local function MergeInto(t)
     if type(t) ~= "table" then return end
+    for old in pairs(AetherGuide.RETIRED_SETTINGS) do t[old] = nil end
     for old, to in pairs(AetherGuide.CHOICE_SETTINGS) do
         if t[old] ~= nil then
             -- The old key is only there until this has run once, so it wins.
@@ -506,6 +522,7 @@ local function OptInOnce(db, t)
 end
 function AetherGuide:MigrateMergedSettings(db, charDB)
     MergeInto(db)
+    DropRetired(db)
     if type(charDB) == "table" then MergeInto(charDB.ownSettings) end
     OptInOnce(db, db)
     if type(charDB) == "table" then OptInOnce(charDB, charDB.ownSettings) end

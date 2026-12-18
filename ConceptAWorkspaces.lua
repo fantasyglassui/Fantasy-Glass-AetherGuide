@@ -225,7 +225,6 @@ function C:SkinSpecialist(w)
     if not self.Enabled() then
         if w.conceptAOrnament then
             w.conceptAOrnament:Hide()
-            U.HideCorners(w)
             if w.conceptAStrip then w.conceptAStrip:Hide() end
             if w.conceptAView then w.conceptAView:Hide() end
             Unpaint(w)
@@ -250,7 +249,6 @@ function C:SkinSpecialist(w)
     local art = self:ArtOn()
     w.conceptAOrnament:SetShown(art)
     w.conceptAStrip:SetShown(art)
-    U.Corners(w)
     if w.conceptAView then w.conceptAView:Show() end
     self:Paint(w, "root", false, 0.97)
     for _, b in ipairs(buttons) do self:Paint(b, "button") end
@@ -368,7 +366,6 @@ function C:WindowAudit()
         if type(w) == "table" then
             local styled = (self.Enabled() and self.specialistWindows[w] and not Protected(w))
                 or w == self.frame or w == self.exchange
-                or (self.stackActive and E.trackerParts and w == E.trackerParts.frame)
             state = styled and "styled" or "own"
         end
         out[#out + 1] = { name = name, state = state }

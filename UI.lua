@@ -648,17 +648,6 @@ local function ChipText(step)
 end
 Engine.TrackerChipText = ChipText -- for tests
 
--- Another tracker look can show the next steps in its own place: while
--- Engine.TrackerChipsReplaced() says true, the chips stay hidden (nil-safe;
--- an error in it counts as false and is reported).
-local function ChipsReplaced()
-    local fn = Engine.TrackerChipsReplaced
-    if type(fn) ~= "function" then return false end
-    local ok, v = pcall(fn)
-    if not ok then Engine:ReportError("tracker chips", v); return false end
-    return v == true
-end
-
 -- The Modern Glass tracker on screen (or about to be): this frame is parked
 -- out of sight and the Glass tracker lists the next steps itself.
 local function GlassTrackerOwns()
@@ -674,7 +663,7 @@ end
 
 local function ChipsWanted()
     return Engine:GetSetting("trackerChips") ~= false and not (AetherGuideDB and AetherGuideDB.compact)
-        and not ChipsReplaced() and not GlassTrackerOwns()
+        and not GlassTrackerOwns()
 end
 
 RefreshChips = function()
