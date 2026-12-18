@@ -26,6 +26,7 @@ local function test(name, fn)
 end
 local function eq(a, b, what) if a ~= b then error(("%s: expected %s, got %s"):format(what or "", tostring(b), tostring(a)), 2) end end
 print("AetherGuide: Concept A")
+local CA_FILES = { "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptATrackerBody.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua", "ConceptAExchange.lua", "ConceptAGuides.lua", "ConceptAGold.lua" }
 
 function UnitFactionGroup() return "Alliance" end
 UIParent.GetBottom = function() return 0 end
@@ -34,9 +35,6 @@ UI.login()
 
 local C = E.ConceptA
 local D = E.Dashboard
--- The tests up to overlay 10 check the full workspace (Advanced mode, as
--- it was); the overlay 11 tests at the end check Guided mode.
-E:SetSetting("conceptAUXMode", "advanced")
 
 -- Every frame made from here on is counted (for the no-growth check).
 local made = 0
@@ -89,7 +87,7 @@ E:SelectGuide("ca_test", 1)
 
 
 test("chat goes through AetherGuide.Out, and every shown string through L", function()
-    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptARoles.lua", "ConceptATracker.lua", "ConceptATrackerBody.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua", "ConceptAExchange.lua", "ConceptAGuides.lua", "ConceptAGold.lua", "ConceptAGuided.lua" }) do
+    for _, name in ipairs(CA_FILES) do
         local f = io.open(name)
         local src = f:read("*a")
         f:close()
@@ -188,8 +186,10 @@ end)
 
 
 
-test("the art: power-of-two TGA files that decode", function()
-    for _, name in ipairs({ "Art/ConceptA10Header.tga", "Art/ConceptARail.tga", "Art/ConceptA10Ornament.tga", "Art/ConceptA10Corner.tga", "Art/ConceptA10Guide.tga", "Art/ConceptA10Progress.tga", "Art/ConceptASheen.tga", "Art/ConceptACrest.tga", "Art/ConceptATitleGlow.tga" }) do
+test("the art: power-of-two TGA files that decode, only the three still drawn (10-110)", function()
+    local want = { ConceptA10Icons = { 512, 512 }, ConceptA10Ornament = { 256, 32 }, ConceptASheen = true }
+    for base, size in pairs(want) do
+        local name = "Art/" .. base .. ".tga"
         local f = assert(io.open(name, "rb"), name)
         local b = f:read("*a")
         f:close()
@@ -202,8 +202,24 @@ test("the art: power-of-two TGA files that decode", function()
         assert(bpp == 24 or bpp == 32, name .. " bits")
         local function Pow2(n) return n > 0 and n <= 2048 and math.floor(math.log(n) / math.log(2) + 0.5) == math.log(n) / math.log(2) end
         assert(Pow2(w) and Pow2(h), name .. " " .. w .. "x" .. h)
+        if type(size) == "table" then eq(w, size[1], name .. " width"); eq(h, size[2], name .. " height") end
         assert(#b >= 18 + idLen + w * h * bpp / 8, name .. " has all its pixels")
     end
+    for _, k in ipairs({ "ART_ICONS", "ART_ORNAMENT", "ART_SHEEN" }) do assert(C[k]:find("ConceptA", 1, true), k) end
+    -- The retired window's art is gone, and nothing names it any more.
+    for _, old in ipairs({ "ConceptA10Header", "ConceptARail", "ConceptA10Corner", "ConceptA10Guide", "ConceptA10Progress",
+        "ConceptACrest", "ConceptATitleGlow", "ConceptA10Button", "ConceptA10Panel", "ConceptA10Root", "ConceptA10Selected",
+        "ConceptA10EdgeH", "ConceptA10EdgeV", "ConceptA10Row", "ConceptA10Rings", "ConceptA10Gold", "ConceptA10World",
+        "ConceptA10Professions", "ConceptA11GoalTile", "ConceptANavigation" }) do
+        assert(not io.open("Art/" .. old .. ".tga", "rb"), old .. " removed")
+    end
+    local names = {}
+    for _, name in ipairs(CA_FILES) do
+        local code = io.open(name):read("*a")
+        for art in code:gmatch("Art\\\\(ConceptA%w+)") do names[art] = true end
+    end
+    for art in pairs(names) do assert(want[art], art .. " is named in the code") end
+    for art in pairs(want) do assert(names[art], art .. " is still used") end
 end)
 
 ---------------------------------------------------------------------------
@@ -245,8 +261,8 @@ end)
 ---------------------------------------------------------------------------
 -- Development overlay 4
 ---------------------------------------------------------------------------
-test("its new settings: layout, tracker detail, decorations, fade; in Tracker and display", function()
-    local want = { conceptALayoutPreset = "auto", conceptATrackerDensity = "standard", conceptAArt = true, conceptAMotion = false }
+test("its settings: tracker detail, decorations, auto-refresh, size; the retired ones gone (10-110)", function()
+    local want = { conceptATrackerDensity = "standard", conceptAArt = true, conceptAAutoRefresh = false, conceptAScale = 1 }
     local found = {}
     for _, d in ipairs(E.settingDefs) do
         if want[d.key] ~= nil then
@@ -255,13 +271,14 @@ test("its new settings: layout, tracker detail, decorations, fade; in Tracker an
             eq(d.section, "display", d.key)
             assert(d.label ~= "" and d.tooltip ~= "", d.key)
         end
+        assert(not E.RETIRED_SETTINGS[d.key], d.key .. " is retired")
     end
     for k in pairs(want) do assert(found[k], k) end
+    for _, k in ipairs({ "conceptALayoutPreset", "conceptAMotion", "conceptAAlpha" }) do
+        eq(E:GetSettingDef(k), nil, k .. " is no longer a setting")
+        assert(E.RETIRED_SETTINGS[k], k .. " is dropped from saved files")
+    end
 end)
-
-
-
-
 
 test("list windows: their results in the dashboard, their own actions handed back", function()
     E:SetSetting("conceptADashboard", true)
@@ -306,7 +323,7 @@ end)
 
 
 test("Concept A never opens a Blizzard window", function()
-    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptARoles.lua", "ConceptATracker.lua", "ConceptATrackerBody.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua", "ConceptAExchange.lua", "ConceptAGuides.lua", "ConceptAGold.lua", "ConceptAGuided.lua" }) do
+    for _, name in ipairs(CA_FILES) do
         local code = io.open(name):read("*a"):gsub("%-%-[^\n]*", "")
         assert(not code:find("ShowUIPanel") and not code:find("HideUIPanel"), name .. ": no ShowUIPanel")
         assert(not code:find("[^:%.%w_]Toggle%u"), name .. ": no Toggle* openers")
@@ -588,24 +605,6 @@ test("export: AG2 or Lua; a protected route isn't exported, as /ag export says",
     C:Hide()
 end)
 
-test("your imported routes: deleted after asking, only if still the same", function()
-    C:Show()
-    C:OpenEmbedded("@imports")
-    local row = RowWith("Import one", true)
-    assert(row, "listed")
-    C:EmbeddedAction(row.onClick)
-    eq(C.embedded, "@importdelete", "asks first")
-    assert(AetherGuideDB.importedGuides.ca_imp_1, "still there")
-    AetherGuideDB.importedGuides.ca_imp_1 = AetherGuideDB.importedGuides.ca_imp_1 .. " "
-    C:EmbeddedAction(RowWith("Delete", true).onClick)
-    assert(AetherGuideDB.importedGuides.ca_imp_1, "changed meanwhile: kept")
-    eq(C.pageStatus, "That route changed. Pick it again.", "says so")
-    C:EmbeddedAction(RowWith("Import one", true).onClick)
-    C:EmbeddedAction(RowWith("Delete", true).onClick)
-    assert(not AetherGuideDB.importedGuides.ca_imp_1 and not E:GetGuide("ca_imp_1"), "deleted and unloaded")
-    C:Hide()
-end)
-
 test("one text window for copy text; the usual windows when Concept A is off", function()
     local before = made
     E.OpenCopyText("Copy me", "exact text")
@@ -643,39 +642,6 @@ test("one text window for copy text; the usual windows when Concept A is off", f
     E.slashCommands.share.fn("")
     assert(not d.shown and _G.AetherGuideShareText and _G.AetherGuideShareText.shown, "off: the route editor's own share window")
     _G.AetherGuideShareText:Hide()
-end)
-
-
-test("talent builds: confirmed and checked again; no points spent, no talent window", function()
-    local SPK = E.SpecPicker
-    local rows, choose, advice = SPK.Rows, SPK.Choose, SPK.AdviceText
-    local yours = "fire"
-    SPK.Rows = function() return { { id = "fire", name = "Fire", role = "Damage", yours = yours == "fire" }, { id = "frost", name = "Frost", role = "Damage", yours = yours == "frost" } } end
-    SPK.AdviceText = function(_, id) return "Tip for " .. id end
-    local chosen
-    SPK.Choose = function(_, id, force) chosen = { id, force }; yours = id; return true end
-    local panels = 0
-    local show = ShowUIPanel
-    ShowUIPanel = function() panels = panels + 1 end
-    C:Show()
-    C:OpenEmbedded("@specs")
-    assert(RowWith("Fire  ·  Damage  ·  yours", true), "yours marked")
-    C:EmbeddedAction(RowWith("Frost  ·  Damage", true).onClick)
-    eq(C.embedded, "@specconfirm", "asks first")
-    assert(RowWith("Tip for frost", true), "the class tips")
-    yours = "frost" -- picked elsewhere meanwhile
-    C:EmbeddedAction(RowWith("Pick this spec", true).onClick)
-    eq(chosen, nil, "stale: refused")
-    eq(C.pageStatus, "That spec changed. Pick it again.", "says so")
-    yours = "fire"
-    C:OpenEmbedded("@specs")
-    C:EmbeddedAction(RowWith("Frost  ·  Damage", true).onClick)
-    C:EmbeddedAction(RowWith("Pick this spec", true).onClick)
-    assert(chosen and chosen[1] == "frost" and chosen[2] == true, "picked through the picker")
-    eq(panels, 0, "no game window opened")
-    SPK.Rows, SPK.Choose, SPK.AdviceText = rows, choose, advice
-    ShowUIPanel = show
-    C:Hide()
 end)
 
 
@@ -750,25 +716,6 @@ local function Lines()
 end
 
 
-
-test("the new art: TGA headers, the old corner and ornament gone", function()
-    local want = { ConceptA10Button = { 256, 64 }, ConceptA10Panel = { 512, 256 }, ConceptA10Root = { 512, 256 },
-        ConceptA10Selected = { 256, 64 }, ConceptA10Professions = { 512, 256 }, ConceptA10Corner = { 128, 128 },
-        ConceptA10Icons = { 512, 512 }, ConceptA10Ornament = { 256, 32 } }
-    for name, size in pairs(want) do
-        local f = assert(io.open("Art/" .. name .. ".tga", "rb"), name)
-        local b = f:read(18)
-        f:close()
-        eq(b:byte(3), 2, name .. " uncompressed true colour")
-        eq(b:byte(13) + b:byte(14) * 256, size[1], name .. " width")
-        eq(b:byte(15) + b:byte(16) * 256, size[2], name .. " height")
-        eq(b:byte(17), 32, name .. " 32 bits")
-    end
-    assert(not io.open("Art/ConceptACorner.tga", "rb") and not io.open("Art/ConceptAOrnament.tga", "rb"), "replaced, not kept beside")
-    for _, k in ipairs({ "ART_ROOT", "ART_PANEL", "ART_BUTTON", "ART_SELECTED", "ART_ICONS", "ART_PROFESSION", "ART_CORNER", "ART_ORNAMENT" }) do
-        assert(C[k]:find("ConceptA10", 1, true), k)
-    end
-end)
 
 
 ---------------------------------------------------------------------------
@@ -984,22 +931,6 @@ test("dungeons with no walkthroughs: load the installed pack on a click, or find
     E:SetSetting("conceptADashboard", false)
 end)
 
-test("the overlay 9 art: TGA headers, the replaced textures gone", function()
-    local want = { ConceptA10Header = { 1024, 128 }, ConceptA10Icons = { 512, 512 }, ConceptA10Panel = { 512, 256 }, ConceptA10Selected = { 256, 64 } }
-    for name, size in pairs(want) do
-        local f = assert(io.open("Art/" .. name .. ".tga", "rb"), name)
-        local b = f:read(18)
-        f:close()
-        eq(b:byte(3), 2, name .. " uncompressed true colour")
-        eq(b:byte(13) + b:byte(14) * 256, size[1], name .. " width")
-        eq(b:byte(15) + b:byte(16) * 256, size[2], name .. " height")
-        eq(b:byte(17), 32, name .. " 32 bits")
-    end
-    for _, old in ipairs({ "ConceptA8Icons", "ConceptA8Panel", "ConceptA8Selected", "ConceptA9Icons", "ConceptA9Panel", "ConceptA9Selected", "ConceptA9Header" }) do
-        assert(not io.open("Art/" .. old .. ".tga", "rb"), old .. " replaced, not kept beside")
-    end
-    eq(C.ART_HEAD, "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Header", "the window's header")
-end)
 
 ---------------------------------------------------------------------------
 -- Development overlay 10
@@ -1007,19 +938,6 @@ end)
 Recording(E.trackerParts.countText)
 Recording(E.trackerParts.progressBg)
 Recording(E.trackerParts.progressFill)
-
--- One card drawn in a role into the first card frame.
-local function Draw1(d, w)
-    local f = C.widgets[1]
-    local spec = C:PanelMeasure(d, w or 420)
-    C.RenderPresentation(f, d, { x = 0, y = 0, w = w or 420, h = spec.h, measure = spec, index = 1 })
-    return f, spec
-end
-local function Card10(role, lines, extra)
-    local d = { title = "T", lines = lines or {}, actions = {}, presentation = role }
-    for k, v in pairs(extra or {}) do d[k] = v end
-    return d
-end
 
 test("no new frames across every view, page and refresh", function()
     E:SetSetting("conceptADashboard", true)
@@ -1042,78 +960,10 @@ test("no new frames across every view, page and refresh", function()
 end)
 
 
-test("the overlay 10 art: 17 TGA files, the replaced ones gone, nothing unused left", function()
-    local want = { Button = { 256, 64 }, Corner = { 128, 128 }, EdgeH = { 256, 16 }, EdgeV = { 16, 256 }, Gold = { 512, 256 },
-        Guide = { 512, 256 }, Header = { 1024, 128 }, Icons = { 512, 512 }, Ornament = { 256, 32 }, Panel = { 512, 256 },
-        Professions = { 512, 256 }, Progress = { 256, 16 }, Rings = { 512, 256 }, Root = { 512, 256 }, Row = { 256, 64 },
-        Selected = { 256, 64 }, World = { 512, 256 } }
-    local n = 0
-    for name, size in pairs(want) do
-        n = n + 1
-        local f = assert(io.open("Art/ConceptA10" .. name .. ".tga", "rb"), name)
-        local b = f:read(18)
-        f:close()
-        eq(b:byte(3), 2, name .. " uncompressed true colour")
-        eq(b:byte(13) + b:byte(14) * 256, size[1], name .. " width")
-        eq(b:byte(15) + b:byte(16) * 256, size[2], name .. " height")
-        eq(b:byte(17), 32, name .. " 32 bits")
-    end
-    eq(n, 17, "seventeen")
-    for _, old in ipairs({ "ConceptA8Corner", "ConceptA8Button", "ConceptA8Root", "ConceptA8Ornament", "ConceptA8ProfessionArt",
-        "ConceptAProgress", "ConceptAGuideArt", "ConceptAHeader" }) do
-        assert(not io.open("Art/" .. old .. ".tga", "rb"), old .. " replaced")
-    end
-    local code = ""
-    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptARoles.lua", "ConceptATracker.lua", "ConceptATrackerBody.lua", "ConceptAWorkspaces.lua" }) do
-        code = code .. io.open(name):read("*a")
-    end
-    for _, k in ipairs({ "ConceptA10Button", "ConceptA10Corner", "ConceptA10EdgeH", "ConceptA10EdgeV", "ConceptA10Gold", "ConceptA10Guide",
-        "ConceptA10Header", "ConceptA10Icons", "ConceptA10Ornament", "ConceptA10Panel", "ConceptA10Professions", "ConceptA10Progress",
-        "ConceptA10Rings", "ConceptA10Root", "ConceptA10Row", "ConceptA10Selected", "ConceptA10World",
-        "ConceptACrest", "ConceptARail", "ConceptASheen", "ConceptATitleGlow" }) do
-        assert(code:find(k .. '"', 1, true), k .. " is used")
-    end
-end)
 
 ---------------------------------------------------------------------------
 -- Development overlay 11: guided mode
 ---------------------------------------------------------------------------
-
-test("wizard: catalog suggestions, a preview that changes nothing, Select keeps your place", function()
-    E:RegisterGuide({ id = "ca_wiz", title = "Wizard leveling", faction = "Alliance", category = "Complete Campaign (12-60)", minLevel = 1, maxLevel = 70, steps = {
-        { action = "ACCEPT", questId = 9301 }, { action = "ACCEPT", questId = 9302 }, { action = "ACCEPT", questId = 9303 } } })
-    C.guideCatalog = nil
-    AetherGuideCharDB.guideProgress.ca_wiz = 2
-    E:SelectGuide("ca_test", 1)
-    C:Show()
-    C:OpenGoalWizard("leveling")
-    local found
-    for _, r in ipairs(C:GoalResults()) do
-        assert(r.entry.owned ~= false, "only guides you have")
-        if r.entry.id == "ca_wiz" then found = r end
-    end
-    assert(found, "a leveling guide for your level")
-    local cards = C:EmbeddedCards()
-    eq(LineText(cards[1].lines[2]), L["Suggested from the guide catalog (kind, level, faction and class), not a promise of a safe or fast route."], "labelled as catalog facts")
-    local preview
-    for _, c in ipairs(cards) do if c.title == "Wizard leveling" then preview = c.actions[1] end end
-    assert(preview, "suggested")
-    preview.run()
-    eq(C.embedded, "@guidepreview", "the preview")
-    eq(AetherGuideCharDB.activeGuideId, "ca_test", "nothing activated")
-    local p = C:EmbeddedCards()[1]
-    local back
-    for _, a in ipairs(p.actions) do if a.label == L["Back"] then back = a end end
-    back.run()
-    eq(C.embedded, "@uxresults", "Back goes to the suggestions")
-    C:GuidePreview("ca_wiz")
-    C:EmbeddedCards()[1].actions[1].run()
-    eq(AetherGuideCharDB.activeGuideId, "ca_wiz", "selected")
-    eq(AetherGuideCharDB.stepIndex, 2, "where you left off")
-    E:SelectGuide("ca_test", 1)
-end)
-
-
 
 test("no made-up numbers: empty data stays empty in guided views", function()
     E:SetSetting("recordSpending", false)
@@ -1137,6 +987,31 @@ end)
 ---------------------------------------------------------------------------
 
 
+
+test("10-110: saved values of the retired settings and the old window are dropped quietly", function()
+    local db = { conceptALayoutPreset = "wide", conceptAMotion = true, conceptAAlpha = 0.8, conceptAUXMode = "guided",
+        conceptAUXUpcoming = 3, conceptAWelcomeSeen = true, conceptARoutePreview = true, conceptATrackerContext = true,
+        conceptAScale = 1.1, conceptAArt = false, conceptATrackerDensity = "minimal",
+        conceptALayout = { schema = 2, order = { "risk" }, collapsed = {} },
+        panels = { conceptA = { "CENTER", "CENTER", 0, 0 }, other = { "TOP", "TOP", 1, 2 } } }
+    local cdb = { ownSettings = { conceptAAlpha = 0.9, conceptAMotion = false, conceptAScale = 0.9 } }
+    local said = #UI.errors
+    E:MigrateMergedSettings(db, cdb)
+    for k in pairs(E.RETIRED_SETTINGS) do
+        eq(db[k], nil, k)
+        eq(cdb.ownSettings[k], nil, "per character: " .. k)
+    end
+    eq(db.conceptALayout, nil, "the card order and folds")
+    eq(db.panels.conceptA, nil, "the window's place")
+    eq(db.panels.other[1], "TOP", "other windows keep theirs")
+    eq(db.conceptAScale, 1.1, "a setting still in use is kept")
+    eq(db.conceptAArt, false, "kept")
+    eq(db.conceptATrackerDensity, "minimal", "kept")
+    eq(cdb.ownSettings.conceptAScale, 0.9, "kept per character")
+    eq(#UI.errors, said, "quietly")
+    E:MigrateMergedSettings(db, cdb) -- again: nothing left to do, nothing breaks
+    eq(db.conceptAScale, 1.1, "still kept")
+end)
 
 test("no Lua errors", function() assert(#UI.errors == 0, table.concat(UI.errors, "\n")) end)
 

@@ -530,8 +530,6 @@ CommunityContent.lua
 ConceptA.lua
 ConceptACards.lua
 ConceptAWindow.lua
-ConceptARoles.lua
-ConceptATracker.lua
 ConceptATrackerBody.lua
 ConceptAWorkspaces.lua
 ConceptAEditor.lua
@@ -539,7 +537,6 @@ ConceptAFactory.lua
 ConceptAExchange.lua
 ConceptAGuides.lua
 ConceptAGold.lua
-ConceptAGuided.lua
 GlassFrame.lua
 GlassDashboard.lua
 GlassTracker.lua

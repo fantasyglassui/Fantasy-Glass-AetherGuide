@@ -274,10 +274,6 @@ HB.EXEMPT = {
     -- (EndgameActivities.MAX_CONFIRMED 200), reminders (MAX_REMINDERS 20), rewards noted as
     -- waiting (MAX_REWARDS 30), planned activities (MAX_PLAN 12) and the group sizes you want.
     endgameActivities = U,
-    -- Concept A (ConceptA.lua): the order of its nine home cards and one fold flag per card of a
-    -- fixed list (ConceptA.FoldableKey: the home cards and at most ConceptA.MAX_CARDS per view);
-    -- anything else is dropped when it's read. /ag concepta reset clears it.
-    conceptALayout = K,
 }
 
 ---------------------------------------------------------------------------
