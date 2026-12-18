@@ -14015,7 +14015,6 @@ eac2d54076,"Map marks for ""%s"": click to clear",Marcas para «%s»: clic para 
 5f0bd8a20d,Set vendors and trainers on the map to Only when I search first (map settings).,Primero pon Comerciantes e instructores en el mapa en Solo al buscar (ajustes del mapa).,machine,
 61aa624ea2,"Type /ag map and a trainer, vendor, flight master, innkeeper or name.","Escribe /ag map y un instructor, comerciante, maestro de vuelo, posadero o un nombre.",machine,
 69b45ae168,"vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)","los comerciantes e instructores que nombres, en el mapa (/ag map mining trainer, /ag map clear)",machine,
-<<<<<<< HEAD
 85d1c0a740,Share my zone shopping list with my group,Compartir mi lista de compras de la zona con mi grupo,machine,
 8ea2824d1b,"With your guide step shared, sends the items your zone shopping list needs to group members who use AetherGuide, and shows one list of who needs what. Only to your group, never in combat.","Con tu paso de guía compartido, envía los objetos que necesita tu lista de compras de la zona a los miembros del grupo que usan AetherGuide y muestra una lista de quién necesita qué. Solo a tu grupo, nunca en combate.",machine,
 a270c463a8,"Kills: a party kill near you usually counts for each of you, but each of you needs your own count.","Muertes: una muerte del grupo cerca de ti suele contar para cada uno, pero cada uno necesita su propio conteo.",machine,
@@ -14128,9 +14127,7 @@ f4f33eb021,%d chapters behind,%d capítulos atrás,machine,
 e05f613772,"Counted: %s at the flight master (a fixed allowance), %s in the air and %s on foot at the end.","Contado: %s con el maestro de vuelo (margen fijo), %s en el aire y %s a pie al final.",machine,
 183abf3a36,Counted: %s at the flight master (a fixed allowance).,Contado: %s con el maestro de vuelo (margen fijo).,machine,
 4d06472695,Advanced,Avanzado,machine,
-=======
 2b5ee88cf8,NPC: %s,PNJ: %s,machine,
 83d32da21f,In %s at %s,"En %s, en %s",machine,
 3503546820,At %s,En %s,machine,
 cfee5957d8,Read the step aloud,Leer el paso en voz alta,machine,
->>>>>>> agent10/t7perf

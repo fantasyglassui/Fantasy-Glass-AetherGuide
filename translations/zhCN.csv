@@ -14015,7 +14015,6 @@ eac2d54076,"Map marks for ""%s"": click to clear",“%s”的地图标记：点�
 5f0bd8a20d,Set vendors and trainers on the map to Only when I search first (map settings).,请先将“地图上的商人和训练师”设为“仅在搜索时”（地图设置）。,machine,
 61aa624ea2,"Type /ag map and a trainer, vendor, flight master, innkeeper or name.",输入 /ag map 加上训练师、商人、飞行管理员、旅店老板或名字。,machine,
 69b45ae168,"vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)",在地图上显示你指定的商人和训练师（/ag map mining trainer、/ag map clear）,machine,
-<<<<<<< HEAD
 85d1c0a740,Share my zone shopping list with my group,与队伍共享我的区域购物清单,machine,
 8ea2824d1b,"With your guide step shared, sends the items your zone shopping list needs to group members who use AetherGuide, and shows one list of who needs what. Only to your group, never in combat.",在共享指南步骤时，将你的区域购物清单所需物品发送给使用 AetherGuide 的队友，并显示一份谁需要什么的清单。只发给你的队伍，战斗中从不发送。,machine,
 a270c463a8,"Kills: a party kill near you usually counts for each of you, but each of you needs your own count.",击杀：你附近的队伍击杀通常对每个人都算数，但每个人都需要自己的计数。,machine,
@@ -14128,9 +14127,7 @@ f4f33eb021,%d chapters behind,落后%d章,machine,
 e05f613772,"Counted: %s at the flight master (a fixed allowance), %s in the air and %s on foot at the end.",已计入：飞行管理员处%s（固定预留）、飞行%s、最后步行%s。,machine,
 183abf3a36,Counted: %s at the flight master (a fixed allowance).,已计入：飞行管理员处%s（固定预留）。,machine,
 4d06472695,Advanced,高级,machine,
-=======
 2b5ee88cf8,NPC: %s,NPC：%s,machine,
 83d32da21f,In %s at %s,位于%s，坐标%s,machine,
 3503546820,At %s,坐标%s,machine,
 cfee5957d8,Read the step aloud,朗读当前步骤,machine,
->>>>>>> agent10/t7perf

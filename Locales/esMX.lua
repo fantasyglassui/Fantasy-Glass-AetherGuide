@@ -14769,7 +14769,6 @@ AetherGuide:RegisterLocale("esMX", {
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "los comerciantes e instructores que nombres, en el mapa (/ag map mining trainer, /ag map clear)",
 })
 
-<<<<<<< HEAD
 -- 10.0 group play (GroupPlay.lua)
 AetherGuide:RegisterLocale("esMX", {
     ["Share my zone shopping list with my group"] = "Compartir mi lista de compras de la zona con mi grupo",
@@ -14900,12 +14899,12 @@ AetherGuide:RegisterLocale("esMX", {
     ["Counted: %s at the flight master (a fixed allowance), %s in the air and %s on foot at the end."] = "Contado: %s con el maestro de vuelo (margen fijo), %s en el aire y %s a pie al final.",
     ["Counted: %s at the flight master (a fixed allowance)."] = "Contado: %s con el maestro de vuelo (margen fijo).",
     ["Advanced"] = "Avanzado",
-=======
+})
+
 -- 10.0 (10-706): the step read aloud as one plain line
 AetherGuide:RegisterLocale("esMX", {
     ["NPC: %s"] = "PNJ: %s",
     ["In %s at %s"] = "En %s, en %s",
     ["At %s"] = "En %s",
     ["Read the step aloud"] = "Leer el paso en voz alta",
->>>>>>> agent10/t7perf
 })

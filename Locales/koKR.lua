@@ -14769,7 +14769,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "이름을 댄 상인과 기술 전문가를 지도에 표시 (/ag map mining trainer, /ag map clear)",
 })
 
-<<<<<<< HEAD
 -- 10.0 group play (GroupPlay.lua)
 AetherGuide:RegisterLocale("koKR", {
     ["Share my zone shopping list with my group"] = "지역 쇼핑 목록을 파티와 공유",
@@ -14900,12 +14899,12 @@ AetherGuide:RegisterLocale("koKR", {
     ["Counted: %s at the flight master (a fixed allowance), %s in the air and %s on foot at the end."] = "포함됨: 비행 조련사에서 %s(고정 여유 시간), 비행 %s, 마지막 도보 %s.",
     ["Counted: %s at the flight master (a fixed allowance)."] = "포함됨: 비행 조련사에서 %s(고정 여유 시간).",
     ["Advanced"] = "고급",
-=======
+})
+
 -- 10.0 (10-706): the step read aloud as one plain line
 AetherGuide:RegisterLocale("koKR", {
     ["NPC: %s"] = "NPC: %s",
     ["In %s at %s"] = "%s, 좌표 %s",
     ["At %s"] = "좌표 %s",
     ["Read the step aloud"] = "단계 소리 내어 읽기",
->>>>>>> agent10/t7perf
 })
