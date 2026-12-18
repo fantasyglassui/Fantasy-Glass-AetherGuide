@@ -1,0 +1,53 @@
+name: Release dry run
+
+# The release job's steps (release.yml) on every push to a dev/ branch and every
+# pull request to main, without uploading anything (10.0, 10-801): the release
+# gate with the tag this version would get, and the packager in dry-run mode
+# (-d). A release that would fail, fails here first. tools/workflow_tools.py
+# (run by tests/check.sh) checks that this job sets up the same tools as the
+# release job: change both together.
+on:
+  push:
+    branches:
+      - "dev/**"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Lua 5.1 (the version WoW uses)
+        run: sudo apt-get update -q && sudo apt-get install -y -q lua5.1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Set up Node (download service tests)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # The tag this version would be released as: v + PRODUCT_VERSION in Registry.lua.
+      - name: The release tag for this version
+        run: echo "RELEASE_TAG=v$(sed -n 's/.*PRODUCT_VERSION = "\([^"]*\)".*/\1/p' Registry.lua)" >> "$GITHUB_ENV"
+
+      - name: Release gate
+        run: bash tools/release_gate.sh -v
+
+      # -d: build the zip, upload nothing.
+      - name: Package (no upload)
+        uses: BigWigsMods/packager@v2
+        with:
+          args: -d

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Refuses a commit that would add merge-conflict markers (10.0, 10-802).
+#
+# Install once per clone (every worktree of the clone shares it):
+#     git config core.hooksPath tools/hooks
+# Undo with: git config --unset core.hooksPath
+# The same check runs in CI (tests/check.sh), so a commit made without the hook
+# is still caught there. tools/check_conflict_markers.sh explains the rules.
+root="$(git rev-parse --show-toplevel)" || exit 1
+exec bash "$root/tools/check_conflict_markers.sh" --staged
