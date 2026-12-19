@@ -273,5 +273,8 @@
   "pace": "de jogo no seu ritmo até agora ({rate} de experiência por hora).",
   "bar": "{share}% do caminho até o 60",
   "perDay": "{share}% do caminho até o 60 em experiência. Com 2 horas por dia, são uns {two} dias; com 4 horas por dia, uns {four}."
- }
+ },
+ "An arrow and distance in yards, a waypoint on your map, and small marks for your next steps that stay the same size at any zoom.": "Uma seta e a distância em metros, um ponto no seu mapa e pequenas marcas para as próximas etapas que mantêm o tamanho em qualquer zoom.",
+ "Shops on your way": "Compras no caminho",
+ "What each vendor sells for your shopping, with bank items counted, the vendors on your way marked, and a reminder at the next town.": "O que cada vendedor vende para as suas compras, com itens do banco contados, os vendedores no seu caminho marcados e um lembrete na próxima cidade."
 }

@@ -273,5 +273,8 @@
   "pace": "遊戲時間（按你目前每小時 {rate} 經驗的速度）。",
   "bar": "到 60 級已完成 {share}%",
   "perDay": "按經驗計算，到 60 級已完成 {share}%。每天玩 2 小時約需 {two} 天；每天 4 小時約需 {four} 天。"
- }
+ },
+ "An arrow and distance in yards, a waypoint on your map, and small marks for your next steps that stay the same size at any zoom.": "箭頭和以碼為單位的距離、地圖上的路徑點，以及後續步驟的小標記，任何縮放下大小不變。",
+ "Shops on your way": "沿途購物",
+ "What each vendor sells for your shopping, with bank items counted, the vendors on your way marked, and a reminder at the next town.": "每個商人能為你的購物清單賣什麼，計入銀行物品，標出沿途的商人，並在下個城鎮提醒你。"
 }

@@ -273,5 +273,8 @@
   "pace": "игры в вашем текущем темпе ({rate} опыта в час).",
   "bar": "{share}% пути до 60",
   "perDay": "{share}% пути до 60 по опыту. При 2 часах в день это около {two} дней; при 4 часах — около {four}."
- }
+ },
+ "An arrow and distance in yards, a waypoint on your map, and small marks for your next steps that stay the same size at any zoom.": "Стрелка и расстояние в ярдах, точка на карте и маленькие метки следующих шагов, одного размера при любом масштабе.",
+ "Shops on your way": "Покупки по пути",
+ "What each vendor sells for your shopping, with bank items counted, the vendors on your way marked, and a reminder at the next town.": "Что продаёт каждый торговец для ваших покупок, с учётом предметов в банке, отмеченные торговцы на вашем пути и напоминание в следующем городе."
 }

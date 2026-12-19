@@ -3114,20 +3114,20 @@
   },
   {
    "topic": "travel",
-   "name": "Quest objective heatmap",
+   "name": "Quest objective marks",
    "styles": [
     "relaxed",
     "group"
    ],
-   "text": "On the world map, the places where most of your quests' objectives meet glow brighter. Hover a square for its quests.",
+   "text": "Small marks where your quests' objectives are, bigger and redder where more of them meet: for the current step or all your quests.",
    "settings": [
-    "questHeatmap"
+    "questObjectiveMarks"
    ],
    "commands": [
     "combos"
    ],
    "preview": "Where your quests' objectives meet in Westfall: (45, 35): Harvest Watchers, Fresh Meat.",
-   "version": "7.0"
+   "version": "10.0"
   },
   {
    "topic": "planning",
@@ -3314,6 +3314,100 @@
    ],
    "commands": [
     "calendar"
+   ]
+  },
+  {
+   "topic": "travel",
+   "name": "Vendor and trainer marks",
+   "version": "10.0",
+   "styles": [
+    "relaxed",
+    "speed",
+    "sixty"
+   ],
+   "text": "Small marks on the world map for vendors and trainers, the same size at any zoom. Only when you search for one, or always.",
+   "settings": [
+    "servicePins"
+   ],
+   "commands": [
+    "map"
+   ]
+  },
+  {
+   "topic": "tracker",
+   "name": "Your next steps on the map",
+   "version": "10.0",
+   "styles": [
+    "relaxed",
+    "speed",
+    "sixty"
+   ],
+   "text": "Small marks for the next steps of your route; marks on top of each other merge with a count, and the tooltip gives each step.",
+   "settings": [
+    "mapPinsAhead",
+    "mapPinNumbers"
+   ]
+  },
+  {
+   "topic": "tracker",
+   "name": "Read the step aloud",
+   "version": "10.0",
+   "styles": [
+    "relaxed"
+   ],
+   "text": "The current step as one plain line for text-to-speech and screen readers.",
+   "settings": [
+    "speakSteps"
+   ],
+   "commands": [
+    "speak"
+   ]
+  },
+  {
+   "topic": "tracker",
+   "name": "A short tour",
+   "version": "10.0",
+   "styles": [
+    "relaxed"
+   ],
+   "text": "A quick tour of the Glass look, and a start-here choice for a new character.",
+   "commands": [
+    "tour"
+   ]
+  },
+  {
+   "topic": "questing",
+   "name": "Shop by town",
+   "version": "10.0",
+   "styles": [
+    "relaxed",
+    "speed",
+    "sixty"
+   ],
+   "text": "What each vendor sells for your shopping, bank items counted, vendors on your way marked, and a reminder at the next town.",
+   "settings": [
+    "shoppingTopUpMode",
+    "zoneShopList"
+   ],
+   "commands": [
+    "shop"
+   ]
+  },
+  {
+   "topic": "together",
+   "name": "Level together",
+   "version": "10.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Shared kill and collect progress for the group, a catch-up tip, a group shopping list and duo sync.",
+   "settings": [
+    "duoSyncShare",
+    "duoSyncShop"
+   ],
+   "commands": [
+    "duo"
    ]
   }
  ]
