@@ -273,5 +273,8 @@
   "pace": "지금까지의 속도로 플레이(시간당 경험치 {rate}).",
   "bar": "60까지 {share}%",
   "perDay": "경험치로 60까지 {share}%. 하루 2시간이면 약 {two}일, 하루 4시간이면 약 {four}일."
- }
+ },
+ "An arrow and distance in yards, a waypoint on your map, and small marks for your next steps that stay the same size at any zoom.": "화살표와 야드 단위 거리, 지도의 웨이포인트, 그리고 어떤 확대 수준에서도 크기가 같은 다음 단계의 작은 표시.",
+ "Shops on your way": "가는 길의 상점",
+ "What each vendor sells for your shopping, with bank items counted, the vendors on your way marked, and a reminder at the next town.": "구매 목록에 맞춰 상인별 판매 품목을 보여주고, 은행 아이템을 포함하며, 가는 길의 상인을 표시하고, 다음 마을에서 알려줍니다."
 }
