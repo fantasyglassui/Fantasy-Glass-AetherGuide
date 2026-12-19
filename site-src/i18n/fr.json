@@ -276,5 +276,9 @@
  },
  "An arrow and distance in yards, a waypoint on your map, and small marks for your next steps that stay the same size at any zoom.": "Une flèche et la distance en mètres, un point de passage sur votre carte et de petites marques pour vos prochaines étapes, de la même taille à tous les zooms.",
  "Shops on your way": "Des achats sur votre chemin",
- "What each vendor sells for your shopping, with bank items counted, the vendors on your way marked, and a reminder at the next town.": "Ce que vend chaque marchand pour vos achats, les objets de la banque comptés, les marchands sur votre chemin marqués et un rappel à la prochaine ville."
+ "What each vendor sells for your shopping, with bank items counted, the vendors on your way marked, and a reminder at the next town.": "Ce que vend chaque marchand pour vos achats, les objets de la banque comptés, les marchands sur votre chemin marqués et un rappel à la prochaine ville.",
+ "Back": "Retour",
+ "Skip": "Passer",
+ "Undo Skip": "Annuler",
+ "Next": "Suivant"
 }
