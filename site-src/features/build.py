@@ -106,7 +106,7 @@ def main():
             how.append("Type " + ", ".join(f"<code>/ag {e(w)}</code>" for w in f["commands"]))
         cards.append(
             f'<article class="feat card filled" data-topic="{e(f["topic"])}" data-styles="{e(" ".join(f["styles"]))}">'
-            + (f'<span class="paid">Needs {e(f["pack"])}</span>' if f.get("pack") else "")
+            + (f'<span class="paid">With {e(f["pack"])}</span>' if f.get("pack") else "")
             + f'<h3>{e(f["name"])}</h3><p>{e(f["text"])}</p>'
             + (f'<div class="preview" aria-label="How it looks in the tracker">{e(f["preview"])}</div>' if f.get("preview") else "")
             + f'<p class="how">{" · ".join(how)}</p></article>')

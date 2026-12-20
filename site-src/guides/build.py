@@ -114,7 +114,7 @@ BODY = """
   var q = $("q"), source = $("source"), product = $("product"), faction = $("faction"), level = $("level");
   var list = $("list"), count = $("count"), more = $("more");
   var checks = Array.prototype.slice.call(document.querySelectorAll(".checks input"));
-  var WHERE = { free: "Free add-on", campaign: "12-60 campaign", pack: "Guide pack" };
+  var WHERE = { free: "Starting zones", campaign: "12-60 campaign", pack: "Guide pack" };
 
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function norm(s) { return String(s).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, ""); }
@@ -199,7 +199,7 @@ def main():
         title="Every guide", description="Search every AetherGuide guide: the free starting zones, the 12-60 campaign's routes and every guide pack, with levels, steps and how each was checked.",
         source="site-src/guides/build.py", current="guides", eyebrow="Guide catalog", h1="Every guide",
         lede=f"All {counts} guides in AetherGuide: the free starting zones, every route of the 12-60 campaign and every guide pack. "
-             "Search by name, zone or level to see what you'd get before you download or buy. "
+             "Search by name, zone or level to see what's in the free download. "
              "Routes made by other players are in <a href=\"../community/\">Community guides</a>.",
         body=BODY.replace("%LINKS%", json.dumps(LINKS)), css=CSS)
     write_or_check(OUT, page, ROOT, "Guide catalog", "python3 site-src/guides/build.py")

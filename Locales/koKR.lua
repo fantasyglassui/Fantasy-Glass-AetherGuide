@@ -1188,7 +1188,6 @@ Engine:RegisterLocale("koKR", {
     ["How do I go back to a step?"] = "단계로 어떻게 돌아가나요?",
     ["How do I hide the tracker?"] = "추적기를 어떻게 숨기나요?",
     ["How do I see all commands?"] = "모든 명령어를 어떻게 보나요?",
-    ["I lost my download link."] = "다운로드 링크를 잃어버렸어요.",
     ["If you've been on the same step for ten minutes without getting closer, say what you can do next."] = "10분 동안 같은 단계에서 가까워지지 않으면 다음에 할 수 있는 일을 알려 줍니다.",
     ["Import a guide"] = "가이드 가져오기",
     ["In a group, your tracker goes to the step your group leader is on whenever you're both on the same guide."] = "파티에서 파티장과 같은 가이드를 쓰면 추적기가 파티장의 단계로 이동합니다.",
@@ -1223,7 +1222,6 @@ Engine:RegisterLocale("koKR", {
     ["Not done yet."] = "아직 완료하지 않았습니다.",
     ["Not on the route from here (/ag tidy can help you drop them):"] = "여기서부터 경로에 없음 (/ag tidy 로 정리할 수 있습니다):",
     ["Older versions: /ag changes 3.0, /ag changes 2.0. The full notes are on the website."] = "이전 버전: /ag changes 3.0, /ag changes 2.0. 전체 내용은 웹사이트에 있습니다.",
-    ["On the website. Your download link always gives the newest version."] = "웹사이트에 있습니다. 다운로드 링크는 항상 최신 버전을 줍니다.",
     ["One short AetherGuide tip on your first login of the day."] = "그날 처음 접속할 때 AetherGuide 팁 하나를 보여 줍니다.",
     ["Pace, split and session timers stop while the game marks you away (AFK)."] = "자리 비움(AFK) 상태일 때는 속도, 구간, 세션 타이머가 멈춥니다.",
     ["Passed on their own just before it:"] = "바로 앞에서 저절로 넘어간 단계:",
@@ -1259,7 +1257,6 @@ Engine:RegisterLocale("koKR", {
     ["Step %d: %s"] = "%d단계: %s",
     ["Step checks: %d runs, %.2f ms on average, %.2f ms at most."] = "단계 확인: %d회 실행, 평균 %.2f ms, 최대 %.2f ms.",
     ["Stop timers while away"] = "자리 비움 중 타이머 멈춤",
-    ["Support and news: /ag discord. Guide packs: aetherguide.fantasyglassui.com"] = "지원과 소식: /ag discord. 가이드 팩: aetherguide.fantasyglassui.com",
     ["Take a screenshot when you reach a new level."] = "새 레벨에 도달하면 스크린샷을 찍습니다.",
     ["Target a quest monster"] = "퀘스트 몬스터 대상 지정",
     ["Thanks to everyone who tests new versions, reports bugs and helps translate."] = "새 버전을 시험하고, 버그를 보고하고, 번역을 도와주신 모든 분께 감사드립니다.",
@@ -1284,14 +1281,12 @@ Engine:RegisterLocale("koKR", {
     ["Under the step, how much experience your finished quests will give once you hand them in."] = "완료한 퀘스트를 보고하면 얻을 경험치를 단계 아래에 보여 줍니다.",
     ["Under the step, how much rested experience you have left while leveling."] = "레벨업 중 남은 휴식 경험치를 단계 아래에 보여 줍니다.",
     ["Under the step, say when you're close to a flight path you haven't learned yet."] = "아직 배우지 않은 비행 경로 근처에 오면 단계 아래에 알려 줍니다.",
-    ["Use the \"find my purchases\" page on the website with the email you paid with."] = "웹사이트의 \"구매 내역 찾기\" 페이지에서 결제한 이메일을 입력하세요.",
     ["Version %s"] = "버전 %s",
     ["Warn when a timed quest runs low"] = "시간 제한 퀘스트 시간이 얼마 안 남으면 경고",
     ["Warn when supplies run low"] = "보급품이 떨어져 가면 경고",
     ["When you land: %s"] = "도착하면: %s",
     ["When you let go of the tracker near an edge of the screen, it lines up with that edge."] = "추적기를 화면 가장자리 근처에서 놓으면 그 가장자리에 맞춰 붙습니다.",
     ["When you're at an inn the route binds your hearthstone at later, say so, so you can bind it now."] = "경로에서 나중에 귀환석을 귀속할 여관에 있으면 알려 주어 지금 귀속할 수 있게 합니다.",
-    ["Where do I get the paid guides?"] = "유료 가이드는 어디서 받나요?",
     ["While you're dead, show how far your body is, how long the run back takes, and what the spirit healer would cost."] = "죽어 있는 동안 시체까지의 거리, 달려가는 시간, 영혼의 치유사 비용을 보여 줍니다.",
     ["Why did this step skip?"] = "이 단계는 왜 건너뛰었나요?",
     ["XP waiting to be handed in"] = "보고 대기 중인 경험치",
@@ -1563,7 +1558,6 @@ Engine:RegisterLocale("koKR", {
     ["|cffffd966%s (%s):|r "] = "|cffffd966%s (%s):|r ",
     ["|cffffd966Wishlist here:|r "] = "|cffffd966여기서 나오는 위시리스트:|r ",
     ["%d-%d of %d guides. Scroll for more."] = "가이드 %d-%d / %d. 스크롤하면 더 있습니다.",
-    ["%s comes with the %s. Get guide packs at %s; once a pack is installed, its guides show here like the others."] = "%s 가이드는 %s에 들어 있습니다. 가이드 팩은 %s에서 받으세요. 팩을 설치하면 다른 가이드처럼 여기에 나옵니다.",
     ["%s pack"] = "%s 팩",
     ["Any level"] = "모든 레벨",
     ["Battlegrounds pack"] = "전장 팩",
@@ -2396,7 +2390,6 @@ Engine:RegisterLocale("koKR", {
     ["Next for them"] = "이 캐릭터의 다음",
     ["Picks for %s. Log in on that character to start one."] = "%s의 추천. 시작하려면 그 캐릭터로 접속하세요.",
     ["Nothing in your guides fits their level right now."] = "지금은 그 레벨에 맞는 가이드가 없습니다.",
-    ["Get guide packs at %s; once a pack is installed, its guides show here like the others."] = "가이드 팩은 %s에서 받으세요. 팩을 설치하면 다른 가이드처럼 여기에 나옵니다.",
     ["Hidden on the left until you have a guide for them: %s."] = "가이드가 생길 때까지 왼쪽에서 숨김: %s.",
 })
 
@@ -14936,4 +14929,19 @@ AetherGuide:RegisterLocale("koKR", {
 -- 10.0.1: gathering dots
 AetherGuide:RegisterLocale("koKR", {
     ["Small dots on the world map where you've gathered herbs and ore most often."] = "약초와 광석을 가장 자주 채집한 곳을 세계 지도에 작은 점으로 표시합니다.",
+})
+
+-- 10.1: free
+AetherGuide:RegisterLocale("koKR", {
+    ["%s comes with the %s, which is free in the AetherGuide download. Update AetherGuide from %s and its guides show here like the others."] = "%s은(는) %s에 포함되어 있으며, AetherGuide 다운로드에 무료로 들어 있습니다. %s에서 AetherGuide를 업데이트하면 가이드가 다른 가이드처럼 여기에 표시됩니다.",
+    ["Every guide pack is free and comes in the AetherGuide download from %s. Update AetherGuide and their guides show here like the others."] = "모든 가이드 팩은 무료이며 %s의 AetherGuide 다운로드에 포함되어 있습니다. AetherGuide를 업데이트하면 가이드가 다른 가이드처럼 여기에 표시됩니다.",
+    ["Are the guides free?"] = "가이드는 무료인가요?",
+    ["Yes. The campaign and every guide pack come in the AetherGuide download on CurseForge."] = "네. 캠페인과 모든 가이드 팩이 CurseForge의 AetherGuide 다운로드에 포함되어 있습니다.",
+    ["Support and news: /ag discord. Website: aetherguide.fantasyglassui.com"] = "지원 및 소식: /ag discord. 웹사이트: aetherguide.fantasyglassui.com",
+})
+
+-- 10.1: free
+AetherGuide:RegisterLocale("koKR", {
+    ["AetherGuide is free: the 12–60 campaign and every guide pack now come in the same download."] = "AetherGuide가 무료가 되었습니다. 12–60 캠페인과 모든 가이드 팩이 이제 같은 다운로드에 포함됩니다.",
+    ["A new logo, cut like a Fantasy Glass gem."] = "Fantasy Glass 보석처럼 깎은 새 로고.",
 })

@@ -1395,7 +1395,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["AetherGuide %s, part of Fantasy Glass UI."] = true,
     ["Thanks to everyone who tests new versions, reports bugs and helps translate."] = true,
     ["Quest data from QuestieDB and AllTheThings; see THIRD_PARTY_NOTICES.txt in each folder."] = true,
-    ["Support and news: /ag discord. Guide packs: aetherguide.fantasyglassui.com"] = true,
     ["who made AetherGuide, and where to get help"] = true,
     ["The tracker skipped a step. Why?"] = true,
     ["Type /ag why, or right-click the step in the step list."] = true,
@@ -1407,10 +1406,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["Type /ag, or press the key you set in Key Bindings, AddOns, AetherGuide."] = true,
     ["Can I keep my own settings on one character?"] = true,
     ["Yes: /ag settings own. /ag settings shared goes back."] = true,
-    ["Where do I get the paid guides?"] = true,
-    ["On the website. Your download link always gives the newest version."] = true,
-    ["I lost my download link."] = true,
-    ["Use the \"find my purchases\" page on the website with the email you paid with."] = true,
     ["Quests are taken and handed in for me. Can I stop it?"] = true,
     ["Hold Shift while talking, or turn it off with /ag auto."] = true,
     ["How do I see all commands?"] = true,
@@ -1914,7 +1909,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["Finished"] = true,
     ["Step %d of %d"] = true,
     ["Any level"] = true,
-    ["%s comes with the %s. Get guide packs at %s; once a pack is installed, its guides show here like the others."] = true,
     ["That guide could not be loaded."] = true,
     ["Next: %s"] = true,
     ["Take and hand in quests"] = true,
@@ -2524,7 +2518,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["Next for them"] = true,
     ["Picks for %s. Log in on that character to start one."] = true,
     ["Nothing in your guides fits their level right now."] = true,
-    ["Get guide packs at %s; once a pack is installed, its guides show here like the others."] = true,
     ["Hidden on the left until you have a guide for them: %s."] = true,
 })
 
@@ -15087,4 +15080,19 @@ AetherGuide:RegisterLocale("enUS", {
 -- 10.0.1: gathering dots
 AetherGuide:RegisterLocale("enUS", {
     ["Small dots on the world map where you've gathered herbs and ore most often."] = true,
+})
+
+-- 10.1: free
+AetherGuide:RegisterLocale("enUS", {
+    ["%s comes with the %s, which is free in the AetherGuide download. Update AetherGuide from %s and its guides show here like the others."] = true,
+    ["Every guide pack is free and comes in the AetherGuide download from %s. Update AetherGuide and their guides show here like the others."] = true,
+    ["Are the guides free?"] = true,
+    ["Yes. The campaign and every guide pack come in the AetherGuide download on CurseForge."] = true,
+    ["Support and news: /ag discord. Website: aetherguide.fantasyglassui.com"] = true,
+})
+
+-- 10.1: free
+AetherGuide:RegisterLocale("enUS", {
+    ["AetherGuide is free: the 12–60 campaign and every guide pack now come in the same download."] = true,
+    ["A new logo, cut like a Fantasy Glass gem."] = true,
 })

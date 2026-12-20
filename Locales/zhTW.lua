@@ -1188,7 +1188,6 @@ Engine:RegisterLocale("zhTW", {
     ["How do I go back to a step?"] = "怎麼回到某個步驟？",
     ["How do I hide the tracker?"] = "怎麼隱藏追蹤器？",
     ["How do I see all commands?"] = "怎麼查看所有指令？",
-    ["I lost my download link."] = "我弄丟了下載連結。",
     ["If you've been on the same step for ten minutes without getting closer, say what you can do next."] = "如果你在同一步驟停留十分鐘都沒有更接近，提示你接下來可以做什麼。",
     ["Import a guide"] = "匯入指南",
     ["In a group, your tracker goes to the step your group leader is on whenever you're both on the same guide."] = "在隊伍中，只要你和隊長使用同一份指南，你的追蹤器就會跳到隊長所在的步驟。",
@@ -1223,7 +1222,6 @@ Engine:RegisterLocale("zhTW", {
     ["Not done yet."] = "尚未完成。",
     ["Not on the route from here (/ag tidy can help you drop them):"] = "不在從這裡出發的路線上（/ag tidy 可以幫你放棄它們）：",
     ["Older versions: /ag changes 3.0, /ag changes 2.0. The full notes are on the website."] = "舊版本：/ag changes 3.0、/ag changes 2.0。完整說明在網站上。",
-    ["On the website. Your download link always gives the newest version."] = "在網站上。你的下載連結永遠提供最新版本。",
     ["One short AetherGuide tip on your first login of the day."] = "每天第一次登入時顯示一則 AetherGuide 小提示。",
     ["Pace, split and session timers stop while the game marks you away (AFK)."] = "遊戲將你標記為暫離（AFK）時，速度、分段和遊戲時段計時會暫停。",
     ["Passed on their own just before it:"] = "在它之前被自動跳過的步驟：",
@@ -1259,7 +1257,6 @@ Engine:RegisterLocale("zhTW", {
     ["Step %d: %s"] = "第%d步：%s",
     ["Step checks: %d runs, %.2f ms on average, %.2f ms at most."] = "步驟檢查：執行%d次，平均 %.2f 毫秒，最長 %.2f 毫秒。",
     ["Stop timers while away"] = "暫離時停止計時",
-    ["Support and news: /ag discord. Guide packs: aetherguide.fantasyglassui.com"] = "支援與最新消息：/ag discord。指南包：aetherguide.fantasyglassui.com",
     ["Take a screenshot when you reach a new level."] = "升到新等級時截圖。",
     ["Target a quest monster"] = "選取任務怪物",
     ["Thanks to everyone who tests new versions, reports bugs and helps translate."] = "感謝每一位測試新版本、回報錯誤和協助翻譯的人。",
@@ -1284,14 +1281,12 @@ Engine:RegisterLocale("zhTW", {
     ["Under the step, how much experience your finished quests will give once you hand them in."] = "在步驟下方顯示已完成任務交付後可得到多少經驗值。",
     ["Under the step, how much rested experience you have left while leveling."] = "升級期間，在步驟下方顯示你還剩多少休息經驗。",
     ["Under the step, say when you're close to a flight path you haven't learned yet."] = "靠近尚未學會的飛行點時，在步驟下方提示。",
-    ["Use the \"find my purchases\" page on the website with the email you paid with."] = "用你付款時的電子郵件，到網站的「find my purchases」頁面查詢。",
     ["Version %s"] = "版本 %s",
     ["Warn when a timed quest runs low"] = "限時任務快到時警告",
     ["Warn when supplies run low"] = "補給不足時警告",
     ["When you land: %s"] = "降落時：%s",
     ["When you let go of the tracker near an edge of the screen, it lines up with that edge."] = "在螢幕邊緣附近放開追蹤器時，它會對齊該邊緣。",
     ["When you're at an inn the route binds your hearthstone at later, say so, so you can bind it now."] = "當你在路線稍後會綁定爐石的旅店時提示你，讓你現在就能綁定。",
-    ["Where do I get the paid guides?"] = "付費指南要去哪裡取得？",
     ["While you're dead, show how far your body is, how long the run back takes, and what the spirit healer would cost."] = "死亡時，顯示屍體有多遠、跑回去要多久，以及找靈魂醫者的代價。",
     ["Why did this step skip?"] = "這個步驟為什麼被跳過？",
     ["XP waiting to be handed in"] = "待交付的經驗值",
@@ -1563,7 +1558,6 @@ Engine:RegisterLocale("zhTW", {
     ["|cffffd966%s (%s):|r "] = "|cffffd966%s（%s）：|r ",
     ["|cffffd966Wishlist here:|r "] = "|cffffd966這裡的願望清單物品：|r ",
     ["%d-%d of %d guides. Scroll for more."] = "第%d-%d份指南，共%d份。捲動查看更多。",
-    ["%s comes with the %s. Get guide packs at %s; once a pack is installed, its guides show here like the others."] = "%s 包含在%s中。到 %s 取得指南包；安裝指南包後，它的指南會和其他指南一樣顯示在這裡。",
     ["%s pack"] = "%s包",
     ["Any level"] = "任何等級",
     ["Battlegrounds pack"] = "戰場包",
@@ -2396,7 +2390,6 @@ Engine:RegisterLocale("zhTW", {
     ["Next for them"] = "該角色的下一個",
     ["Picks for %s. Log in on that character to start one."] = "%s 的推薦。登入該角色即可開始。",
     ["Nothing in your guides fits their level right now."] = "你的指南中暫時沒有適合該角色等級的。",
-    ["Get guide packs at %s; once a pack is installed, its guides show here like the others."] = "到 %s 取得指南包；安裝指南包後，它的指南會和其他指南一樣顯示在這裡。",
     ["Hidden on the left until you have a guide for them: %s."] = "在你擁有相應指南前，左側會隱藏：%s。",
 })
 
@@ -14936,4 +14929,19 @@ AetherGuide:RegisterLocale("zhTW", {
 -- 10.0.1: gathering dots
 AetherGuide:RegisterLocale("zhTW", {
     ["Small dots on the world map where you've gathered herbs and ore most often."] = "在世界地圖上用小圓點標出你最常採集草藥和礦石的地方。",
+})
+
+-- 10.1: free
+AetherGuide:RegisterLocale("zhTW", {
+    ["%s comes with the %s, which is free in the AetherGuide download. Update AetherGuide from %s and its guides show here like the others."] = "%s 屬於%s，已免費包含在 AetherGuide 下載中。從 %s 更新 AetherGuide 後，其指南會像其他指南一樣顯示在這裡。",
+    ["Every guide pack is free and comes in the AetherGuide download from %s. Update AetherGuide and their guides show here like the others."] = "所有指南包均免費，包含在 %s 上的 AetherGuide 下載中。更新 AetherGuide 後，它們的指南會像其他指南一樣顯示在這裡。",
+    ["Are the guides free?"] = "指南是免費的嗎？",
+    ["Yes. The campaign and every guide pack come in the AetherGuide download on CurseForge."] = "是的。戰役和所有指南包都包含在 CurseForge 上的 AetherGuide 下載中。",
+    ["Support and news: /ag discord. Website: aetherguide.fantasyglassui.com"] = "支援與新聞：/ag discord。網站：aetherguide.fantasyglassui.com",
+})
+
+-- 10.1: free
+AetherGuide:RegisterLocale("zhTW", {
+    ["AetherGuide is free: the 12–60 campaign and every guide pack now come in the same download."] = "AetherGuide 現已免費：12–60 戰役和所有指南包現在都包含在同一個下載中。",
+    ["A new logo, cut like a Fantasy Glass gem."] = "新標誌，切割如 Fantasy Glass 寶石。",
 })

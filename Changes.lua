@@ -13,6 +13,10 @@ Engine.Changes = CH
 
 -- Newest first. Short lines, in a player's words.
 CH.VERSIONS = {
+    { "10.1", {
+        "AetherGuide is free: the 12–60 campaign and every guide pack now come in the same download.",
+        "A new logo, cut like a Fantasy Glass gem.",
+    } },
     { "10.0", {
         "Map marks: small marks that keep their size at any zoom, for vendors and trainers (/ag map), the guide's next steps and your quest objectives.",
         "250 objective steps now point where the objective is done instead of at the quest giver, with notes that say what to do.",

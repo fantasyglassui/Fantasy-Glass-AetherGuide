@@ -1188,7 +1188,6 @@ Engine:RegisterLocale("ruRU", {
     ["How do I go back to a step?"] = "Как вернуться к шагу?",
     ["How do I hide the tracker?"] = "Как скрыть трекер?",
     ["How do I see all commands?"] = "Как увидеть все команды?",
-    ["I lost my download link."] = "Я потерял ссылку на скачивание.",
     ["If you've been on the same step for ten minutes without getting closer, say what you can do next."] = "Если вы десять минут на одном шаге и не приближаетесь к цели, подсказывает, что можно сделать дальше.",
     ["Import a guide"] = "Импорт гида",
     ["In a group, your tracker goes to the step your group leader is on whenever you're both on the same guide."] = "В группе ваш трекер переходит к шагу лидера группы, когда вы оба идете по одному гиду.",
@@ -1223,7 +1222,6 @@ Engine:RegisterLocale("ruRU", {
     ["Not done yet."] = "Еще не сделано.",
     ["Not on the route from here (/ag tidy can help you drop them):"] = "Не по маршруту отсюда (/ag tidy поможет от них избавиться):",
     ["Older versions: /ag changes 3.0, /ag changes 2.0. The full notes are on the website."] = "Старые версии: /ag changes 3.0, /ag changes 2.0. Полные заметки на сайте.",
-    ["On the website. Your download link always gives the newest version."] = "На сайте. Ваша ссылка на скачивание всегда дает новейшую версию.",
     ["One short AetherGuide tip on your first login of the day."] = "Один короткий совет AetherGuide при первом входе за день.",
     ["Pace, split and session timers stop while the game marks you away (AFK)."] = "Таймеры темпа, уровней и сессии останавливаются, пока игра считает вас отошедшим (AFK).",
     ["Passed on their own just before it:"] = "Сами собой пропущены прямо перед ним:",
@@ -1259,7 +1257,6 @@ Engine:RegisterLocale("ruRU", {
     ["Step %d: %s"] = "Шаг %d: %s",
     ["Step checks: %d runs, %.2f ms on average, %.2f ms at most."] = "Проверки шагов: запусков %d, в среднем %.2f мс, максимум %.2f мс.",
     ["Stop timers while away"] = "Останавливать таймеры, пока вы отошли",
-    ["Support and news: /ag discord. Guide packs: aetherguide.fantasyglassui.com"] = "Поддержка и новости: /ag discord. Наборы гидов: aetherguide.fantasyglassui.com",
     ["Take a screenshot when you reach a new level."] = "Делать снимок экрана при получении нового уровня.",
     ["Target a quest monster"] = "Выбрать цель задания",
     ["Thanks to everyone who tests new versions, reports bugs and helps translate."] = "Спасибо всем, кто тестирует новые версии, сообщает об ошибках и помогает с переводом.",
@@ -1284,14 +1281,12 @@ Engine:RegisterLocale("ruRU", {
     ["Under the step, how much experience your finished quests will give once you hand them in."] = "Под шагом сколько опыта дадут выполненные задания, когда вы их сдадите.",
     ["Under the step, how much rested experience you have left while leveling."] = "Под шагом сколько опыта отдыха у вас осталось во время прокачки.",
     ["Under the step, say when you're close to a flight path you haven't learned yet."] = "Под шагом сообщает, когда вы рядом с неизученной точкой полета.",
-    ["Use the \"find my purchases\" page on the website with the email you paid with."] = "Откройте на сайте страницу «найти мои покупки» и укажите почту, с которой платили.",
     ["Version %s"] = "Версия %s",
     ["Warn when a timed quest runs low"] = "Предупреждать, когда у задания на время кончается время",
     ["Warn when supplies run low"] = "Предупреждать, когда кончаются припасы",
     ["When you land: %s"] = "По прилете: %s",
     ["When you let go of the tracker near an edge of the screen, it lines up with that edge."] = "Если отпустить трекер у края экрана, он выровняется по этому краю.",
     ["When you're at an inn the route binds your hearthstone at later, say so, so you can bind it now."] = "Когда вы в таверне, к которой маршрут позже привяжет камень возвращения, сообщает об этом, чтобы привязать его сейчас.",
-    ["Where do I get the paid guides?"] = "Где взять платные гиды?",
     ["While you're dead, show how far your body is, how long the run back takes, and what the spirit healer would cost."] = "Пока вы мертвы, показывает, как далеко тело, сколько до него бежать и чем обойдется целитель душ.",
     ["Why did this step skip?"] = "Почему этот шаг пропущен?",
     ["XP waiting to be handed in"] = "Опыт, ожидающий сдачи",
@@ -1563,7 +1558,6 @@ Engine:RegisterLocale("ruRU", {
     ["|cffffd966%s (%s):|r "] = "|cffffd966%s (%s):|r ",
     ["|cffffd966Wishlist here:|r "] = "|cffffd966Желаемое здесь:|r ",
     ["%d-%d of %d guides. Scroll for more."] = "Гиды %d-%d из %d. Прокрутите, чтобы увидеть больше.",
-    ["%s comes with the %s. Get guide packs at %s; once a pack is installed, its guides show here like the others."] = "«%s» входит в %s. Пакеты гидов можно получить на %s; после установки пакета его гиды появятся здесь вместе с остальными.",
     ["%s pack"] = "пакет «%s»",
     ["Any level"] = "Любой уровень",
     ["Battlegrounds pack"] = "Пакет «Поля боя»",
@@ -2396,7 +2390,6 @@ Engine:RegisterLocale("ruRU", {
     ["Next for them"] = "Далее для него",
     ["Picks for %s. Log in on that character to start one."] = "Советы для %s. Войдите этим персонажем, чтобы начать одно из них.",
     ["Nothing in your guides fits their level right now."] = "Сейчас ни одно из ваших руководств не подходит его уровню.",
-    ["Get guide packs at %s; once a pack is installed, its guides show here like the others."] = "Пакеты гидов можно получить на %s; после установки пакета его гиды появятся здесь вместе с остальными.",
     ["Hidden on the left until you have a guide for them: %s."] = "Скрыты слева, пока у вас нет для них руководства: %s.",
 })
 
@@ -14936,4 +14929,19 @@ AetherGuide:RegisterLocale("ruRU", {
 -- 10.0.1: gathering dots
 AetherGuide:RegisterLocale("ruRU", {
     ["Small dots on the world map where you've gathered herbs and ore most often."] = "Маленькие точки на карте мира там, где вы чаще всего собирали травы и руду.",
+})
+
+-- 10.1: free
+AetherGuide:RegisterLocale("ruRU", {
+    ["%s comes with the %s, which is free in the AetherGuide download. Update AetherGuide from %s and its guides show here like the others."] = "%s входит в %s, который бесплатно входит в загрузку AetherGuide. Обновите AetherGuide через %s, и его руководства появятся здесь, как остальные.",
+    ["Every guide pack is free and comes in the AetherGuide download from %s. Update AetherGuide and their guides show here like the others."] = "Все наборы руководств бесплатны и входят в загрузку AetherGuide с %s. Обновите AetherGuide, и их руководства появятся здесь, как остальные.",
+    ["Are the guides free?"] = "Руководства бесплатные?",
+    ["Yes. The campaign and every guide pack come in the AetherGuide download on CurseForge."] = "Да. Кампания и все наборы руководств входят в загрузку AetherGuide на CurseForge.",
+    ["Support and news: /ag discord. Website: aetherguide.fantasyglassui.com"] = "Поддержка и новости: /ag discord. Сайт: aetherguide.fantasyglassui.com",
+})
+
+-- 10.1: free
+AetherGuide:RegisterLocale("ruRU", {
+    ["AetherGuide is free: the 12–60 campaign and every guide pack now come in the same download."] = "AetherGuide бесплатен: кампания 12–60 и все наборы руководств теперь входят в ту же загрузку.",
+    ["A new logo, cut like a Fantasy Glass gem."] = "Новый логотип, огранённый как самоцвет Fantasy Glass.",
 })

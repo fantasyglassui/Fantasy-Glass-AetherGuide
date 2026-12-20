@@ -2,7 +2,9 @@
 
 [![AetherGuide: the questing guide for WoW: Forever, level 1 to 60. Visit the website.](media/banner.png)](https://aetherguide.fantasyglassui.com/)
 
-AetherGuide is a questing and leveling guide for **World of Warcraft: Forever**. It shows your next step, points the way, and moves on by itself when you accept, finish or turn in a quest. It's free, with routes for every starting zone, including Zephras Isle and the Skyborne journey after it.
+AetherGuide is a questing and leveling guide for **World of Warcraft: Forever**. It shows your next step, points the way, and moves on by itself when you accept, finish or turn in a quest. It's free, with routes for every starting zone (Zephras Isle and the Skyborne journey too), the 12–60 campaign and every guide pack, all in one download.
+
+**New in 10.1:** AetherGuide is free: the 12–60 campaign and every guide pack come in the same download.
 
 **New in 10.0:** small map marks that keep their size at any zoom (vendors and trainers, the next steps, your quest objectives), 250 objective steps that now point where the objective is done, a short tour and help for new players, shopping by vendor and town, shared progress for groups, quicker logins and a step read aloud (`/ag speak`).
 
@@ -14,7 +16,7 @@ AetherGuide is a questing and leveling guide for **World of Warcraft: Forever**.
 
 **New in 6.0 "Odyssey":** 80 new features. Turn-by-turn directions with landmarks, the journey ahead and the way back to your route. Quests near you right now, reward forecasts and quests to do together. A discovery journal, zone mastery, treasure expeditions and the lore of each zone. A Hardcore readiness score, hazards on the map and the safest way back after a death. A profession workshop with recipe trees, crafting projects and make or buy. Your wealth, gold goals and farming routes compared. A dungeon atlas, briefings and group guide sync. Your activity, records and year in review. A guide studio to design, test and compare routes. A login briefing, a notebook and focus mode. `/ag review` reviews the whole guide you're on. Anything that records your play is off until you turn it on and stays on your computer. `/ag help` lists every command by topic.
 
-## What the free add-on does
+## What AetherGuide does
 
 - **Moves on by itself.** Steps finish when you accept, complete or turn in the quest, so you rarely touch the tracker.
 - **Points the way.** An arrow with the distance in yards, a waypoint on your map, and numbered pins for the next stops.
@@ -35,7 +37,7 @@ AetherGuide is a questing and leveling guide for **World of Warcraft: Forever**.
 
 Zephras Isle, Elwynn Forest, Dun Morogh, Teldrassil, Durotar, Mulgore and Tirisfal Glades, with your class quests along the way.
 
-## The 12-60 campaign (paid)
+## The 12-60 campaign (free)
 
 When your starting zone route ends, the campaign takes you zone by zone to 60, for Alliance and Horde, through Forever's new zones: Shen'dralas, the Riverglades and Mount Hyjal. It runs in the same tracker.
 
@@ -53,9 +55,9 @@ Pick the way you like to level:
 - **No-grind:** quests only, with no "reach level N" stops.
 - **Mining** and **Herbalism:** your gathering profession worked into the route.
 
-**Guide packs** add guides for everything besides leveling: Professions, Endgame, Dungeons and classes, Gold maker, Battlegrounds, Mounts and pets, Explorer and achievements, Treasure and rare hunter, World events, and Forever extras. The **Complete bundle** has the campaign and every pack, including packs added later.
+**Guide packs** add guides for everything besides leveling: Professions, Endgame, Dungeons and classes, Gold maker, Battlegrounds, Mounts and pets, Explorer and achievements, Treasure and rare hunter, World events, and Forever extras. Every pack is free and in the same download, including packs added later.
 
-See the campaign, try a route before you buy, and get the packs at [aetherguide.fantasyglassui.com](https://aetherguide.fantasyglassui.com/).
+See the campaign and try a route in your browser at [aetherguide.fantasyglassui.com](https://aetherguide.fantasyglassui.com/).
 
 ## Getting started
 

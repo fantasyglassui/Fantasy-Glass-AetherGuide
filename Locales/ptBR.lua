@@ -1188,7 +1188,6 @@ Engine:RegisterLocale("ptBR", {
     ["How do I go back to a step?"] = "Como volto para uma etapa?",
     ["How do I hide the tracker?"] = "Como escondo o rastreador?",
     ["How do I see all commands?"] = "Como vejo todos os comandos?",
-    ["I lost my download link."] = "Perdi meu link de download.",
     ["If you've been on the same step for ten minutes without getting closer, say what you can do next."] = "Se você está na mesma etapa há dez minutos sem chegar mais perto, diz o que você pode fazer em seguida.",
     ["Import a guide"] = "Importar um guia",
     ["In a group, your tracker goes to the step your group leader is on whenever you're both on the same guide."] = "Em grupo, seu rastreador vai para a etapa do líder do grupo sempre que vocês dois estão no mesmo guia.",
@@ -1223,7 +1222,6 @@ Engine:RegisterLocale("ptBR", {
     ["Not done yet."] = "Ainda não feito.",
     ["Not on the route from here (/ag tidy can help you drop them):"] = "Fora da rota daqui em diante (/ag tidy ajuda você a abandoná-las):",
     ["Older versions: /ag changes 3.0, /ag changes 2.0. The full notes are on the website."] = "Versões anteriores: /ag changes 3.0, /ag changes 2.0. As notas completas estão no site.",
-    ["On the website. Your download link always gives the newest version."] = "No site. Seu link de download sempre dá a versão mais nova.",
     ["One short AetherGuide tip on your first login of the day."] = "Uma dica curta do AetherGuide no primeiro login do dia.",
     ["Pace, split and session timers stop while the game marks you away (AFK)."] = "Os cronômetros de ritmo, parciais e sessão param enquanto o jogo marca você como ausente (LDT).",
     ["Passed on their own just before it:"] = "Passadas sozinhas logo antes dela:",
@@ -1259,7 +1257,6 @@ Engine:RegisterLocale("ptBR", {
     ["Step %d: %s"] = "Etapa %d: %s",
     ["Step checks: %d runs, %.2f ms on average, %.2f ms at most."] = "Verificações de etapa: %d execuções, %.2f ms em média, %.2f ms no máximo.",
     ["Stop timers while away"] = "Parar cronômetros quando ausente",
-    ["Support and news: /ag discord. Guide packs: aetherguide.fantasyglassui.com"] = "Suporte e novidades: /ag discord. Pacotes de guias: aetherguide.fantasyglassui.com",
     ["Take a screenshot when you reach a new level."] = "Tira uma captura de tela quando você atinge um novo nível.",
     ["Target a quest monster"] = "Mirar um monstro de missão",
     ["Thanks to everyone who tests new versions, reports bugs and helps translate."] = "Obrigado a todos que testam novas versões, relatam erros e ajudam a traduzir.",
@@ -1284,14 +1281,12 @@ Engine:RegisterLocale("ptBR", {
     ["Under the step, how much experience your finished quests will give once you hand them in."] = "Sob a etapa, quanta experiência suas missões concluídas vão dar quando você entregá-las.",
     ["Under the step, how much rested experience you have left while leveling."] = "Sob a etapa, quanta experiência de descanso você ainda tem enquanto sobe de nível.",
     ["Under the step, say when you're close to a flight path you haven't learned yet."] = "Sob a etapa, avisa quando você está perto de uma rota de voo que ainda não aprendeu.",
-    ["Use the \"find my purchases\" page on the website with the email you paid with."] = "Use a página \"find my purchases\" no site com o e-mail que você usou para pagar.",
     ["Version %s"] = "Versão %s",
     ["Warn when a timed quest runs low"] = "Avisar quando uma missão com tempo estiver acabando",
     ["Warn when supplies run low"] = "Avisar quando os suprimentos estiverem acabando",
     ["When you land: %s"] = "Quando você pousar: %s",
     ["When you let go of the tracker near an edge of the screen, it lines up with that edge."] = "Quando você solta o rastreador perto de uma borda da tela, ele se alinha com essa borda.",
     ["When you're at an inn the route binds your hearthstone at later, say so, so you can bind it now."] = "Quando você está em uma estalagem onde a rota vai vincular sua Pedra de Regresso mais tarde, avisa para você vincular agora.",
-    ["Where do I get the paid guides?"] = "Onde consigo os guias pagos?",
     ["While you're dead, show how far your body is, how long the run back takes, and what the spirit healer would cost."] = "Enquanto você está morto, mostra a que distância está seu corpo, quanto tempo leva para voltar correndo e quanto custaria o curandeiro espiritual.",
     ["Why did this step skip?"] = "Por que esta etapa foi pulada?",
     ["XP waiting to be handed in"] = "XP esperando para ser entregue",
@@ -1563,7 +1558,6 @@ Engine:RegisterLocale("ptBR", {
     ["|cffffd966%s (%s):|r "] = "|cffffd966%s (%s):|r ",
     ["|cffffd966Wishlist here:|r "] = "|cffffd966Na lista de desejos aqui:|r ",
     ["%d-%d of %d guides. Scroll for more."] = "%d-%d de %d guias. Role para ver mais.",
-    ["%s comes with the %s. Get guide packs at %s; once a pack is installed, its guides show here like the others."] = "%s vem com o %s. Consiga pacotes de guias em %s; quando um pacote estiver instalado, os guias dele aparecem aqui como os outros.",
     ["%s pack"] = "pacote %s",
     ["Any level"] = "Qualquer nível",
     ["Battlegrounds pack"] = "Pacote Campos de batalha",
@@ -2396,7 +2390,6 @@ Engine:RegisterLocale("ptBR", {
     ["Next for them"] = "Próximo para este personagem",
     ["Picks for %s. Log in on that character to start one."] = "Sugestões para %s. Entre com esse personagem para começar uma.",
     ["Nothing in your guides fits their level right now."] = "Nenhum dos seus guias serve para o nível dele agora.",
-    ["Get guide packs at %s; once a pack is installed, its guides show here like the others."] = "Consiga pacotes de guias em %s; quando um pacote estiver instalado, os guias dele aparecem aqui como os outros.",
     ["Hidden on the left until you have a guide for them: %s."] = "Escondidos à esquerda até você ter um guia para eles: %s.",
 })
 
@@ -14936,4 +14929,19 @@ AetherGuide:RegisterLocale("ptBR", {
 -- 10.0.1: gathering dots
 AetherGuide:RegisterLocale("ptBR", {
     ["Small dots on the world map where you've gathered herbs and ore most often."] = "Pequenos pontos no mapa-múndi onde você mais coletou ervas e minério.",
+})
+
+-- 10.1: free
+AetherGuide:RegisterLocale("ptBR", {
+    ["%s comes with the %s, which is free in the AetherGuide download. Update AetherGuide from %s and its guides show here like the others."] = "%s vem com o %s, grátis no download do AetherGuide. Atualize o AetherGuide pelo %s e os guias aparecem aqui como os outros.",
+    ["Every guide pack is free and comes in the AetherGuide download from %s. Update AetherGuide and their guides show here like the others."] = "Todos os pacotes de guias são grátis e vêm no download do AetherGuide pelo %s. Atualize o AetherGuide e os guias aparecem aqui como os outros.",
+    ["Are the guides free?"] = "Os guias são grátis?",
+    ["Yes. The campaign and every guide pack come in the AetherGuide download on CurseForge."] = "Sim. A campanha e todos os pacotes de guias vêm no download do AetherGuide no CurseForge.",
+    ["Support and news: /ag discord. Website: aetherguide.fantasyglassui.com"] = "Suporte e novidades: /ag discord. Site: aetherguide.fantasyglassui.com",
+})
+
+-- 10.1: free
+AetherGuide:RegisterLocale("ptBR", {
+    ["AetherGuide is free: the 12–60 campaign and every guide pack now come in the same download."] = "O AetherGuide é grátis: a campanha 12–60 e todos os pacotes de guias agora vêm no mesmo download.",
+    ["A new logo, cut like a Fantasy Glass gem."] = "Um novo logo, lapidado como uma gema do Fantasy Glass.",
 })

@@ -1,17 +1,55 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="AetherGuide">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#73D1FF" stop-opacity="0.55"/>
-      <stop offset="0.55" stop-color="#1B3A5C" stop-opacity="0.55"/>
-      <stop offset="1" stop-color="#0A1A2E" stop-opacity="0.8"/>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F6C25A"/>
+      <stop offset="0.45" stop-color="#E9B04E"/>
+      <stop offset="0.55" stop-color="#5FB0F0"/>
+      <stop offset="1" stop-color="#4C9EE6"/>
     </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4E2F4A"/>
+      <stop offset="0.5" stop-color="#3A2A4C"/>
+      <stop offset="0.5" stop-color="#2C3A6A"/>
+      <stop offset="1" stop-color="#1E2A52"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFD877"/>
+      <stop offset="1" stop-color="#D99A3A"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7CC6FF"/>
+      <stop offset="1" stop-color="#3B86D9"/>
+    </linearGradient>
+    <linearGradient id="white" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#D9DCEB"/>
+    </linearGradient>
+    <clipPath id="tile"><rect x="8" y="8" width="184" height="184" rx="40"/></clipPath>
   </defs>
-  <circle cx="100" cy="100" r="90" fill="none" stroke="#73D1FF" stroke-opacity="0.35" stroke-width="3"/>
-  <line x1="100" y1="3" x2="100" y2="16" stroke="#73D1FF" stroke-opacity="0.8" stroke-width="4" stroke-linecap="round"/>
-  <polygon points="100,24 150,100 100,176 50,100" fill="url(#g)" stroke="#73D1FF" stroke-width="4" stroke-linejoin="round"/>
-  <polygon points="100,24 68,72 86,80" fill="#F2FAFF" fill-opacity="0.22"/>
-  <polygon points="100,40 108,100 92,100" fill="#F2FAFF"/>
-  <polygon points="92,100 108,100 100,160" fill="#73D1FF" fill-opacity="0.6"/>
-  <circle cx="100" cy="100" r="7" fill="#0A0F1C" stroke="#73D1FF" stroke-width="3"/>
-  <path d="M154 34 L157 43 L166 46 L157 49 L154 58 L151 49 L142 46 L151 43 Z" fill="#F2FAFF" fill-opacity="0.9"/>
+  <!-- the tile: plum and night sky split on the diagonal, as in the Fantasy Glass icon -->
+  <rect x="8" y="8" width="184" height="184" rx="40" fill="url(#sky)"/>
+  <g clip-path="url(#tile)" fill="#FFFFFF">
+    <circle cx="150" cy="128" r="1.8" opacity=".55"/><circle cx="164" cy="150" r="1.4" opacity=".45"/>
+    <circle cx="138" cy="164" r="1.6" opacity=".5"/><circle cx="170" cy="104" r="1.2" opacity=".4"/>
+    <circle cx="44" cy="148" r="1.2" opacity=".3"/><circle cx="58" cy="40" r="1.2" opacity=".35"/>
+    <path d="M150 128 L164 150 L138 164" stroke="#FFFFFF" stroke-opacity=".18" stroke-width="1" fill="none"/>
+  </g>
+  <!-- the route: a dotted trail from the corner to the needle -->
+  <path d="M40 166 C 54 158, 52 140, 68 130" fill="none" stroke="#F6C25A" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 11" opacity=".9"/>
+  <!-- the gem needle: three facets, gold, white and blue, pointing the way -->
+  <g transform="translate(96 108) rotate(38) scale(1.18) translate(-100 -92)">
+    <polygon points="100,34 76,92 100,82" fill="url(#gold)"/>
+    <polygon points="100,34 124,92 100,82" fill="url(#blue)"/>
+    <polygon points="76,92 100,82 124,92 100,150" fill="url(#white)"/>
+    <polygon points="76,92 100,150 88,104" fill="#E8B04C" opacity=".85"/>
+    <polygon points="124,92 100,150 112,104" fill="#4C9EE6" opacity=".85"/>
+    <polyline points="100,34 100,82" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="1.5" fill="none"/>
+    <polygon points="100,34 76,92 100,82 124,92" fill="none" stroke="#FFF6DD" stroke-opacity=".5" stroke-width="1.5" stroke-linejoin="round"/>
+  </g>
+  <!-- the sparkle -->
+  <path d="M158 30 L161 39 L170 42 L161 45 L158 54 L155 45 L146 42 L155 39 Z" fill="#FFFFFF"/>
+  <!-- the gold corner bracket -->
+  <path d="M30 56 V32 H56" fill="none" stroke="#F6C25A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- the rim: gold to sky blue -->
+  <rect x="8" y="8" width="184" height="184" rx="40" fill="none" stroke="url(#rim)" stroke-width="8"/>
 </svg>
