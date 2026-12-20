@@ -154,8 +154,7 @@ X.FAQ = {
     { "The arrow points the wrong way.", "Type /ag bug and send us the report from Discord (/ag discord)." },
     { "How do I hide the tracker?", "Type /ag, or press the key you set in Key Bindings, AddOns, AetherGuide." },
     { "Can I keep my own settings on one character?", "Yes: /ag settings own. /ag settings shared goes back." },
-    { "Where do I get the paid guides?", "On the website. Your download link always gives the newest version." },
-    { "I lost my download link.", "Use the \"find my purchases\" page on the website with the email you paid with." },
+    { "Are the guides free?", "Yes. The campaign and every guide pack come in the AetherGuide download on CurseForge." },
     { "Quests are taken and handed in for me. Can I stop it?", "Hold Shift while talking, or turn it off with /ag auto." },
     { "How do I see all commands?", "/ag help lists them by topic; /ag help all says what each one does." },
     { "Hard to read or see?", "/ag see, or Tracker and display in settings: colours for colour blindness, an easier font, short step text, reduced motion and a left-handed layout." },
@@ -175,5 +174,5 @@ Engine:RegisterSlash("credits", function()
     Say((L["AetherGuide %s, part of Fantasy Glass UI."]):format(tostring(Engine.PRODUCT_VERSION or "")))
     AetherGuide.Out("  " .. L["Thanks to everyone who tests new versions, reports bugs and helps translate."])
     AetherGuide.Out("  " .. L["Quest data from QuestieDB and AllTheThings; see THIRD_PARTY_NOTICES.txt in each folder."])
-    AetherGuide.Out("  " .. L["Support and news: /ag discord. Guide packs: aetherguide.fantasyglassui.com"])
+    AetherGuide.Out("  " .. L["Support and news: /ag discord. Website: aetherguide.fantasyglassui.com"])
 end, L["who made AetherGuide, and where to get help"])

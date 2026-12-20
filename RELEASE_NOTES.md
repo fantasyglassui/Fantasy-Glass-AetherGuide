@@ -1,3 +1,14 @@
+# AetherGuide 10.1.0
+
+AetherGuide is free. The add-on, the 12–60 campaign and every guide pack now come in this one download.
+
+* **Free:** the campaign (levels 12 to 60, Alliance and Horde) and every guide pack (professions, endgame, dungeons and classes, Forever extras, gold, battlegrounds, mounts and pets, explorer, treasure and world events) are in the `AetherGuide_Content` folder of this download. Nothing to buy, no account.
+* **New logo:** cut like a Fantasy Glass gem.
+
+Updating by hand? Replace both folders, `AetherGuide` and `AetherGuide_Content`. Your progress and settings are kept.
+
+---
+
 # AetherGuide 10.0.1
 
 Every mark on the world map is small again, at any zoom.

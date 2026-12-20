@@ -12,7 +12,7 @@ local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end }
 
 local W = {}
 Engine.Welcome = W
-W.NEWS_VERSION = "10.0"
+W.NEWS_VERSION = "10.1"
 
 local function Window(name, width)
     local f = CreateFrame("Frame", name, UIParent, "BackdropTemplate")
@@ -110,12 +110,8 @@ end
 ---------------------------------------------------------------------------
 local news
 W.NEWS = {
-    L["Map marks: small marks that keep their size at any zoom, for vendors and trainers (/ag map), the guide's next steps and your quest objectives."],
-    L["250 objective steps now point where the objective is done instead of at the quest giver, with notes that say what to do."],
-    L["New to the add-on? A short tour, a start-here choice, help on every Glass page and settings in Basic and Advanced."],
-    L["Shopping: what each vendor sells, bank items counted, a reminder at the next town and vendors grouped by town."],
-    L["Group play: shared kill and collect progress, a catch-up tip and a group shopping list for the next zone."],
-    L["Quicker logins, German and Russian checked to fit, and a step you can have read aloud (/ag speak)."],
+    L["AetherGuide is free: the 12–60 campaign and every guide pack now come in the same download."],
+    L["A new logo, cut like a Fantasy Glass gem."],
 }
 function W:ShowNews()
     if not news then

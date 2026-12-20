@@ -14,7 +14,7 @@ e004a53291,Flight path,Trajet aérien,machine,,UI.lua:1908 Accessibility.lua:36 
 7ceca51fca,Buy,Acheter,machine,,UI.lua:1908 Accessibility.lua:40 Party.lua:242,11,1
 dc416e1088,Step,Étape,machine,,TrackerCards.lua:140 UI.lua:681 Journey.lua:73,12,1
 a7ee660802,Quest #%s,Quête n°%s,machine,,UI.lua:1135 DungeonBriefing.lua:184 DungeonNudge.lua:245,17,1
-e457149073,Not now,Plus tard,machine,,GlassWelcome.lua:254 Dashboard.lua:2446 DungeonNudge.lua:290,11,1
+e457149073,Not now,Plus tard,machine,,GlassWelcome.lua:254 Dashboard.lua:2447 DungeonNudge.lua:290,11,1
 514158e803,ACCEPT,ACCEPTER,machine,,UI.lua:1861 RouteEditor.lua:24,14,1
 2c85a73cd1,COMPLETE,FAIRE,machine,,UI.lua:1862 RouteEditor.lua:24,16,1
 aff1c420c6,TURN IN,RENDRE,machine,,UI.lua:1863 RouteEditor.lua:24,15,1
@@ -34,8 +34,8 @@ bbfa773e5a,Close,Fermer,machine,,ConceptAExchange.lua:99 GlassDashboard.lua:100 
 9c06eac091,Route editor,Éditeur de parcours,machine,,ConceptACards.lua:1403 ConceptAEditor.lua:45 ConceptAWorkspaces.lua:54,22,1
 71dd2eff9b,Name:,Nom :,machine,,ConceptAEditor.lua:37 RouteEditor.lua:584,13,1
 2a4b94451a,Add step,Ajouter,machine,,ConceptAEditor.lua:232 RouteEditor.lua:653,16,1
-2038bdec92,Up,Haut,machine,,ConceptAEditor.lua:274 Dashboard.lua:3131 RouteEditor.lua:655,10,1
-bf93e5ce8b,Down,Bas,machine,,ConceptAEditor.lua:275 Dashboard.lua:3129 RouteEditor.lua:657,12,1
+2038bdec92,Up,Haut,machine,,ConceptAEditor.lua:274 Dashboard.lua:3132 RouteEditor.lua:655,10,1
+bf93e5ce8b,Down,Bas,machine,,ConceptAEditor.lua:275 Dashboard.lua:3130 RouteEditor.lua:657,12,1
 f6fdbe48dc,Delete,Supprimer,machine,,ConceptAEditor.lua:276 ConceptAFactory.lua:712 RouteEditor.lua:659,14,1
 9c089f8912,Step type:,Type d'étape :,machine,,ConceptAEditor.lua:266 RouteEditor.lua:670,19,1
 2f28a3e2ba,Quest ID:,ID de quête :,machine,,ConceptAEditor.lua:37 RouteEditor.lua:673,17,1
@@ -56,7 +56,7 @@ abcd3023d7,Level filter: near level %d,Filtre de niveau : autour du niv. %d,mach
 63a0966af8, in %s, sur %s,machine,,UI.lua:848,14,1
 d5d081eb9d,|cffffd966Travel to %s%s|r%s. The arrow points the way once you're on the same continent.,|cffffd966Rendez-vous à %s%s|r%s. La flèche indique le chemin une fois sur le même continent.,machine,,UI.lua:849,,1
 929da322c4,%.1fk yds,%.1f km,machine,,TrackerOptions.lua:74 UI.lua:958,17,1
-9c91841471,Pin,Pin,machine,,UI.lua:1066 Dashboard.lua:3088,6,1
+9c91841471,Pin,Pin,machine,,UI.lua:1066 Dashboard.lua:3089,6,1
 5073a5bb67,SKIPPED,SAUTÉE,machine,,UI.lua:1137,15,1
 cdde4f20ba,Steps,Liste,machine,,ConceptACards.lua:647 UI.lua:1149 StudioPro.lua:1242,18,1
 3da474537a,Skip,Passer,machine,,GlassTracker.lua:934 UI.lua:1162,18,1
@@ -157,7 +157,7 @@ c3970da8d1,"no glass theme called ""%s"". Type /ag theme to see them all.",aucun
 50d8b4a941,unknown,inconnu,machine,,ConceptAGold.lua:36 Completionist.lua:817 FishingIntel.lua:223,15,1
 a09e83b218,Type /ag help all for every command.,Tapez /ag help all pour toutes les commandes.,machine,,UI.lua:2371,,1
 c7f73bb54d,Settings,Réglages,machine,,ConceptACards.lua:1010 GlassDashboard.lua:738 GlassSettings.lua:162,16,1
-5d72d71651,"Look, map and arrow, quests, gear, party and more.","Apparence, carte et flèche, quêtes, équipement, groupe et plus.",machine,,UI.lua:168 Dashboard.lua:4730,,1
+5d72d71651,"Look, map and arrow, quests, gear, party and more.","Apparence, carte et flèche, quêtes, équipement, groupe et plus.",machine,,UI.lua:168 Dashboard.lua:4731,,1
 af00a40adc,Show the full tracker,Afficher le suivi complet,machine,,UI.lua:2188,39,1
 f8edfb3af9,Make the tracker smaller,Réduire le suivi,machine,,UI.lua:2188,45,1
 bc981983e7,Next,Suite,machine,,ArrowWindow.lua:173 ConceptAGuides.lua:937 GlassTracker.lua:936,9,1
@@ -201,12 +201,12 @@ b3d3911e62,Full tracker,Suivi complet,machine,,Welcome.lua:79,22,1
 7f3c74f70c,"Where to start: AetherGuide offers the best route for your level above the tracker. Click Go there, or pick a route yourself.","Par où commencer : AetherGuide propose au-dessus du suivi le meilleur parcours pour votre niveau. Cliquez sur Y aller, ou choisissez vous-même.",machine,,Welcome.lua:90,,1
 3f36ba38c7,Pick a route,Choisir un parcours,machine,,Welcome.lua:92,22,1
 e9b450d14b,Done,Terminé,machine,,GlassWelcome.lua:563 Welcome.lua:95 Tour.lua:96,12,1
-b8f9f96eac,What's new in AetherGuide %s,Nouveautés d'AetherGuide %s,machine,,GlassWelcome.lua:424 Welcome.lua:123,,1
-5b8027fa0e,Got it,Compris,machine,,GlassWelcome.lua:413 Welcome.lua:125,14,1
+b8f9f96eac,What's new in AetherGuide %s,Nouveautés d'AetherGuide %s,machine,,GlassWelcome.lua:424 Welcome.lua:119,,1
+5b8027fa0e,Got it,Compris,machine,,GlassWelcome.lua:413 Welcome.lua:121,14,1
 71f8e7976e,none,aucune,machine,,ConceptAGuides.lua:565 Gathering.lua:20 StudioPro.lua:1470,12,1
 e0049a6651,On,Activé,machine,,ConceptA.lua:128 GlassSettings.lua:77 GlassTracker.lua:642,10,1
 e3de5ab0ca,Off,Désactivé,machine,,ConceptA.lua:128 GlassSettings.lua:77 GlassTracker.lua:642,11,1
-fa87e53195,Mounts and pets,Montures et mascottes,machine,,ConceptACards.lua:912 Dashboard.lua:73,27,1
+fa87e53195,Mounts and pets,Montures et mascottes,machine,,ConceptACards.lua:912 Dashboard.lua:74,27,1
 d96159ff30,Vendor,Marchand,machine,,ZoneShop.lua:116 ServicePins.lua:32,14,1
 c7a40c7904,Skill-up planner,Planificateur de compétence,machine,,ConceptACards.lua:1185,30,1
 819f0bd656,No guide is active.,Aucun guide actif.,machine,,StepTips.lua:208 DangerEvidence.lua:818 GuildRoutes.lua:52,36,1
@@ -248,16 +248,16 @@ c74fd9714e,Small,Petit,machine,,ArrowWindow.lua:412 Fonts.lua:73,13,1
 bd846adf34,Great,Excellente,machine,,ConceptAExchange.lua:315 Feedback.lua:113,16,1
 be7e10d1c5,Bad,Mauvaise,machine,,ConceptAExchange.lua:316 Feedback.lua:116,16,1
 5a7ee5acc8,Bug report,Rapport de bug,machine,,UI.lua:1484 DashboardSettings.lua:463 BugReport.lua:207,18,1
-15f0f44b73,Leveling,Montée de niveau,machine,,ConceptAGuides.lua:1003 Dashboard.lua:66,27,1
-89eabb1765,Dungeons,Donjons,machine,,ConceptACards.lua:1009 Dashboard.lua:68 SelfTest.lua:229,27,1
+15f0f44b73,Leveling,Montée de niveau,machine,,ConceptAGuides.lua:1003 Dashboard.lua:67,27,1
+89eabb1765,Dungeons,Donjons,machine,,ConceptACards.lua:1009 Dashboard.lua:69 SelfTest.lua:229,27,1
 85fb53e4bc,Professions,Métiers,machine,,ConceptACards.lua:1009 GlassDashboard.lua:746 ProductSystems.lua:97,27,1
-a311e0f546,Exploring,Exploration,machine,,ConceptACards.lua:1798 Dashboard.lua:71 ExploreHome.lua:128,27,1
-c57604db58,Gold,Or,machine,,ConceptACards.lua:1009 Dashboard.lua:72 GearLab.lua:162,27,1
-4bab2d8fe1,More,Plus,machine,,ConceptACards.lua:1746 SlashHelp.lua:87 Dashboard.lua:76,27,1
-cb33d8dadc,Any level,Tous niveaux,machine,,ConceptAGuides.lua:333 Dashboard.lua:420,17,1
-be45ed41fe,That guide could not be loaded.,Ce guide n'a pas pu être chargé.,machine,,ConceptAGuides.lua:293 Dashboard.lua:444 FinishedGuides.lua:104,,1
-56dce7473c,No guide yet,Pas encore de guide,machine,,ConceptACards.lua:1531 Dashboard.lua:966,22,1
-a776b46960,Show the arrow,Afficher la flèche,machine,,ArrowWindow.lua:330 Dashboard.lua:977,26,1
+a311e0f546,Exploring,Exploration,machine,,ConceptACards.lua:1798 Dashboard.lua:72 ExploreHome.lua:128,27,1
+c57604db58,Gold,Or,machine,,ConceptACards.lua:1009 Dashboard.lua:73 GearLab.lua:162,27,1
+4bab2d8fe1,More,Plus,machine,,ConceptACards.lua:1746 SlashHelp.lua:87 Dashboard.lua:77,27,1
+cb33d8dadc,Any level,Tous niveaux,machine,,ConceptAGuides.lua:333 Dashboard.lua:421,17,1
+be45ed41fe,That guide could not be loaded.,Ce guide n'a pas pu être chargé.,machine,,ConceptAGuides.lua:293 Dashboard.lua:445 FinishedGuides.lua:104,,1
+56dce7473c,No guide yet,Pas encore de guide,machine,,ConceptACards.lua:1531 Dashboard.lua:967,22,1
+a776b46960,Show the arrow,Afficher la flèche,machine,,ArrowWindow.lua:330 Dashboard.lua:978,26,1
 ea40ca5b09,The arrow window with the distance to the next stop. Turn it off to go by the tracker and the map alone. Arrow only keeps it shown.,La fenêtre de la flèche avec la distance jusqu'au prochain arrêt. Désactivez-la pour vous fier seulement au suivi et à la carte. Flèche seule la garde affichée.,machine,,ArrowWindow.lua:331,,1
 c10880d34e,Levels %s,Niveaux %s,machine,,ConceptAGuides.lua:678 RouteCompare.lua:57 RoutePreview.lua:64,17,1
 d9cd377026,%s: %s,%s : %s,machine,,GlassTracker.lua:642 AdventureDirector.lua:502 AdventurePlanning.lua:522,14,1
@@ -276,9 +276,9 @@ cfe4ce6d45,no tips on this step yet. Leave one with /ag tip <text>.,pas encore d
 0db0f14e20,"Show tips guildmates and group members left on a step under its note, and share yours with /ag tip. Stays inside the game.","Afficher sous la note d'une étape les astuces laissées par les membres de la guilde et du groupe, et partager les vôtres avec /ag tip. Reste dans le jeu.",machine,,StepTips.lua:32,,1
 fccf9baa68,%s and %d more,%s et %d de plus,machine,,ConceptAGuides.lua:758 ZoneShop.lua:487 BuyList.lua:684,26,1
 44f44c815f,Shopping list,Liste de courses,machine,,ConceptACards.lua:1275 ProfessionAlts.lua:297 QuickActions.lua:78,24,1
-fb649a9c47,and %d more,et %d de plus,machine,,GlassTracker.lua:253 Chronicle.lua:389 Dashboard.lua:3906,20,1
-bce0641417,Search,Recherche,machine,,ConceptAGuides.lua:522 GlassDashboard.lua:700 Dashboard.lua:4266,14,1
-897b1036a5,Get more guides,Obtenir plus de guides,machine,,ConceptACards.lua:1878 ConceptAGuides.lua:692 Dashboard.lua:2218,28,1
+fb649a9c47,and %d more,et %d de plus,machine,,GlassTracker.lua:253 Chronicle.lua:389 Dashboard.lua:3907,20,1
+bce0641417,Search,Recherche,machine,,ConceptAGuides.lua:522 GlassDashboard.lua:700 Dashboard.lua:4267,14,1
+897b1036a5,Get more guides,Obtenir plus de guides,machine,,ConceptACards.lua:1878 ConceptAGuides.lua:692 Dashboard.lua:2219,28,1
 03e6c8ba43,there's no step to report. Pick a guide first.,aucune étape à signaler. Choisissez d'abord un guide.,machine,,ConceptAExchange.lua:280 GuideReliability.lua:1280 StepReport.lua:250,,1
 3dd40b35fa,Report this step,Signaler cette étape,machine,,ConceptACards.lua:1824 ConceptAExchange.lua:257 StepReport.lua:275,30,1
 db247fbb73,What's wrong? Saved on this computer. Nothing is sent.,Qu'est-ce qui ne va pas ? Enregistré sur cet ordinateur. Rien n'est envoyé.,machine,,ConceptACards.lua:1824 ConceptAExchange.lua:308 StepReport.lua:280,,1
@@ -319,10 +319,10 @@ ecccab3a11,Zone intro card,Carte d'introduction de zone,machine,,TrackerCards.lu
 f341a38ddc,"When you hand in a quest, a small card shows the next step and where it is for two seconds.","Quand vous rendez une quête, une petite carte montre l'étape suivante et où elle se trouve pendant deux secondes.",machine,,TrackerCards.lua:31,,1
 d067e2b801,"Entering a zone on your route shows its level range, how many quests the route does there and, once you've played it before, about how long it takes.","En entrant dans une zone de votre itinéraire, vous voyez sa tranche de niveaux, le nombre de quêtes que l'itinéraire y fait et, si vous l'avez déjà jouée, la durée approximative.",machine,,TrackerCards.lua:36,,1
 c47ae15370,Help,Aide,machine,,GlassDashboard.lua:109 GlassHelp.lua:31 GlassTracker.lua:647,12,1
-b6f59f08fd,Characters,Personnages,machine,,ConceptACards.lua:1879 Dashboard.lua:2103,19,1
-6b90b6a112,Favorite,Favori,machine,,ConceptAGuides.lua:600 Dashboard.lua:1993,16,1
-6eef664840,None,Aucun,machine,,TrackerLayout.lua:110 Dashboard.lua:1691,12,1
-d53e37e540,For %s,Pour %s,machine,,ConceptAGuides.lua:771 Dashboard.lua:1317,14,1
+b6f59f08fd,Characters,Personnages,machine,,ConceptACards.lua:1879 Dashboard.lua:2104,19,1
+6b90b6a112,Favorite,Favori,machine,,ConceptAGuides.lua:600 Dashboard.lua:1994,16,1
+6eef664840,None,Aucun,machine,,TrackerLayout.lua:110 Dashboard.lua:1692,12,1
+d53e37e540,For %s,Pour %s,machine,,ConceptAGuides.lua:771 Dashboard.lua:1318,14,1
 6a395abee1,The Hardcore-safe routes: no risky elites or deadly quests.,Les itinéraires sûrs en Hardcore : pas d'élites risqués ni de quêtes mortelles.,machine,,GlassWelcome.lua:251 GuideTags.lua:27,,1
 af987dca8c,Hardcore,Hardcore,machine,,GlassWelcome.lua:251 GuideGeneratorMore.lua:596 HardcoreReadiness.lua:450,16,1
 a543e926b4,guide could not be loaded.,le guide n'a pas pu être chargé.,machine,,UI.lua:432,,1
@@ -432,7 +432,7 @@ eccbcdceae,The guide generator isn't loaded.,Le générateur de guides n'est pas
 5acbacb561,Rares,Rares,machine,,ConceptACards.lua:1867,13,1
 4b5e84be0e,Check,Vérifier,machine,,ConceptAExchange.lua:95 GuideGenerator.lua:470,13,1
 958fc6b331,What a bug report sends,Ce qu'envoie un rapport de bug,machine,,UI.lua:2325,43,1
-fff44d9a0e,Find a setting,Trouver un réglage,machine,,GlassSettings.lua:228 Dashboard.lua:3593,26,1
+fff44d9a0e,Find a setting,Trouver un réglage,machine,,GlassSettings.lua:228 Dashboard.lua:3594,26,1
 f9312169ef,Pinned,Épinglé,machine,,GlassDashboard.lua:332 DashboardSettings.lua:353 SidePanel.lua:272,14,1
 6d45206bb0,Pinned commands,Commandes épinglées,machine,,ConceptACards.lua:723 DashboardSettings.lua:432,28,1
 1df39aa58a,Compact,Compact,machine,,ConceptACards.lua:1431 DashboardPanels.lua:125,15,1
@@ -1054,12 +1054,8 @@ d05fe17c01,"Everything else, by section.","Tout le reste, par section.",machine,
 593a16dcc8,Arrow size,Taille de la flèche,machine,,ArrowWindow.lua:410,19,1
 838ab33003,"Small, normal or large: the arrow and its distance, above the tracker or in their own window.","Petite, normale ou grande : la flèche et sa distance, au-dessus du suivi ou dans leur propre fenêtre.",machine,,ArrowWindow.lua:411,,1
 4d06472695,Advanced,Avancé,machine,,GlassSettings.lua:178,16,1
-60095df671,"Map marks: small marks that keep their size at any zoom, for vendors and trainers (/ag map), the guide's next steps and your quest objectives.","Marques sur la carte : de petites marques qui gardent leur taille à tous les zooms, pour les marchands et les maîtres (/ag map), les prochaines étapes du guide et vos objectifs de quête.",machine,,Welcome.lua:113,,1
-311b42fffe,"250 objective steps now point where the objective is done instead of at the quest giver, with notes that say what to do.","250 étapes d'objectif indiquent désormais l'endroit où l'objectif se fait plutôt que le donneur de quête, avec des notes qui disent quoi faire.",machine,,Welcome.lua:114,,1
-e4d3463da4,"New to the add-on? A short tour, a start-here choice, help on every Glass page and settings in Basic and Advanced.","Nouveau dans l'add-on ? Une courte visite, un choix de départ, de l'aide sur chaque page Glass et des réglages en Simple et Avancé.",machine,,Welcome.lua:115,,1
-d6a385086f,"Shopping: what each vendor sells, bank items counted, a reminder at the next town and vendors grouped by town.","Achats : ce que vend chaque marchand, les objets de la banque comptés, un rappel à la prochaine ville et les marchands regroupés par ville.",machine,,Welcome.lua:116,,1
-abf02b5ffa,"Group play: shared kill and collect progress, a catch-up tip and a group shopping list for the next zone.","Jeu en groupe : progression partagée des éliminations et collectes, un conseil pour rattraper et une liste d'achats de groupe pour la prochaine zone.",machine,,Welcome.lua:117,,1
-e63fa4ba28,"Quicker logins, German and Russian checked to fit, and a step you can have read aloud (/ag speak).","Connexions plus rapides, allemand et russe vérifiés pour tenir, et une étape que vous pouvez faire lire à voix haute (/ag speak).",machine,,Welcome.lua:118,,1
+89150b173f,AetherGuide is free: the 12–60 campaign and every guide pack now come in the same download.,AetherGuide est gratuit : la campagne 12–60 et chaque pack de guides sont maintenant dans le même téléchargement.,machine,,Welcome.lua:113,,1
+73166b507b,"A new logo, cut like a Fantasy Glass gem.","Un nouveau logo, taillé comme une gemme Fantasy Glass.",machine,,Welcome.lua:114,,1
 50312f791e,Offer to share quests,Proposer de partager les quêtes,machine,,Party.lua:51,39,2
 3b4def8ba8,"When someone in your group doesn't have the quest you're on, show a button to share it with them","Quand quelqu'un de votre groupe n'a pas la quête en cours, afficher un bouton pour la lui partager",machine,,Party.lua:52,,2
 003396a81e,Route offers from other players,Parcours proposés par d'autres joueurs,machine,,RouteEditor.lua:34,,2
@@ -1147,7 +1143,7 @@ a9dd6fb250,"On steps that need a group, show /ag lfg, which puts a ready-made me
 56570fde48,"When you enter a zone, name rare monsters near you or your next step at a level you can take on. /ag rares lists them.","En entrant dans une zone, nomme les monstres rares près de vous ou de votre prochaine étape, d'un niveau que vous pouvez affronter. /ag rares les liste.",machine,,Rares.lua:25,,2
 884a137bd5,Help when you die,Aide quand vous mourez,machine,,Death.lua:20,32,2
 e10301fa9f,"While you're dead, show how far your body is, how long the run back takes, and what the spirit healer would cost.","Quand vous êtes mort, afficher la distance de votre corps, la durée du retour en courant et le coût du soigneur spirituel.",machine,,Death.lua:21,,2
-89d3f08bcd,Your characters,Vos personnages,machine,,SlashHelp.lua:76 Alts.lua:158 Dashboard.lua:2106,28,2
+89d3f08bcd,Your characters,Vos personnages,machine,,SlashHelp.lua:76 Alts.lua:158 Dashboard.lua:2107,28,2
 3380e65259,Show rested XP,Afficher l'XP de repos,machine,,Reminders.lua:26,26,2
 cad9a4c544,"Under the step, how much rested experience you have left while leveling.","Sous l'étape, l'expérience de repos qu'il vous reste pendant la montée de niveau.",machine,,Reminders.lua:27,,2
 d1c43301d6,Remind me to repair,Me rappeler de réparer,machine,,Reminders.lua:31,36,2
@@ -1230,7 +1226,7 @@ de7da0488f,Pictures of tricky spots,Images des endroits difficiles,machine,,Spot
 a20e7d942d,"Opens a small picture beside the tracker when a step's spot is hard to find (a cave mouth, a door, a small quest object), when your guide pack has one.","Ouvre une petite image à côté du suivi quand l'endroit d'une étape est difficile à trouver (entrée de grotte, porte, petit objet de quête), si votre pack de guides en a une.",machine,,SpotPictures.lua:29,,2
 85035caa2e,Plan rewards across the route,Planifier les récompenses sur le parcours,machine,,RewardPlanner.lua:34,,2
 44fe8f42b3,"Picks each quest reward knowing what the route gives you later, so a choice isn't spent on a slot you'll soon replace. /ag rewards plan shows the plan.","Choisit chaque récompense de quête en sachant ce que le parcours vous donnera ensuite, pour ne pas gâcher un choix sur un emplacement bientôt remplacé. /ag rewards plan montre le plan.",machine,,RewardPlanner.lua:35,,2
-59be7373b1,Gear button opens settings,L'engrenage ouvre les réglages,machine,,Dashboard.lua:57,,2
+59be7373b1,Gear button opens settings,L'engrenage ouvre les réglages,machine,,Dashboard.lua:58,,2
 ed74124df6,Safe way out (Hardcore),Échappatoire sûre (hardcore),machine,,HardcoreSafeWay.lua:41,43,2
 697521308e,"On a hardcore character, when a fight goes badly, say where to run: back the way you came, or the zone's town. /ag safe asks any time.","Sur un personnage hardcore, quand un combat tourne mal, indiquer où fuir : par où vous êtes venu, ou la ville de la zone. /ag safe le demande à tout moment.",machine,,HardcoreSafeWay.lua:42,,2
 8775df341a,Training gold forecast,Prévision d'or pour l'entraînement,machine,,TrainingCost.lua:18,41,2
@@ -1296,7 +1292,7 @@ d12717b4f7,Show every recipe vendor for your professions on the world map (needs
 1aea15283d,Already done / can't do,Déjà fait / impossible,machine,,StepReport.lua:34,43,2
 187084cb94,Wrong order,Mauvais ordre,machine,,StepReport.lua:35,20,2
 ba31b11302,Text is wrong,Texte erroné,machine,,StepReport.lua:36,24,2
-45453b0e0e,Trainer visits,Visites au maître,machine,,TrainerVisits.lua:42 Dashboard.lua:988,26,2
+45453b0e0e,Trainer visits,Visites au maître,machine,,TrainerVisits.lua:42 Dashboard.lua:989,26,2
 54a99bfd7f,"Adds steps that send you to your class trainer for new spells. Off, the route goes past them and you train when it suits you.","Ajoute des étapes qui vous envoient chez votre maître de classe pour vos nouveaux sorts. Désactivé, l'itinéraire les passe et vous vous entraînez quand cela vous arrange.",machine,,TrainerVisits.lua:43,,2
 d8d68f9ffb,Learn when zones are busy,Apprendre quand les zones sont fréquentées,machine,,ZoneCrowds.lua:31,,2
 4c6815121c,"Count the other players you see on nameplates in each zone, by hour, and say under the step when that zone has been busy at this hour before.","Compte les autres joueurs que vous voyez sur les barres de nom dans chaque zone, par heure, et l'indique sous l'étape quand cette zone a déjà été fréquentée à cette heure.",machine,,ZoneCrowds.lua:32,,2
@@ -1474,7 +1470,7 @@ ec8137aab7,Skip quests you've outleveled,Passer les quêtes devenues trop facile
 62e6e17c1a,"Leveled faster than the route? Quests that have turned grey for you are skipped, with the steps that follow them. Quests already in your quest log stay.","Vous montez plus vite que l'itinéraire ? Les quêtes devenues grises sont passées, avec leurs étapes suivantes. Les quêtes déjà dans votre journal restent.",machine,,GuideEngine.lua:71,,2
 ae73b21fd7,Help with quests you didn't take,Aide pour les quêtes non prises,machine,,GuideEngine.lua:340,,2
 9a7a2d7437,"When a step is for a quest that isn't in your log, say which step gives it and offer a quest nearby to do instead.","Quand une étape concerne une quête absente de votre journal, indique l'étape qui la donne et propose une quête proche à faire à la place.",machine,,GuideEngine.lua:341,,2
-b2eb8192f5,On: the gear on the tracker opens the dashboard on its settings. Off: it opens the dashboard's home. /ag dashboard always opens the home.,Activé : l'engrenage du suivi ouvre le tableau de bord sur ses paramètres. Désactivé : il ouvre l'accueil. /ag dashboard ouvre toujours l'accueil.,machine,,Dashboard.lua:58,,2
+b2eb8192f5,On: the gear on the tracker opens the dashboard on its settings. Off: it opens the dashboard's home. /ag dashboard always opens the home.,Activé : l'engrenage du suivi ouvre le tableau de bord sur ses paramètres. Désactivé : il ouvre l'accueil. /ag dashboard ouvre toujours l'accueil.,machine,,Dashboard.lua:59,,2
 fbcdbe0492,"The step you're on in detail: its quest, NPC, map and spot.","L'étape en cours en détail : quête, PNJ, carte et lieu.",machine,,DashboardSettings.lua:458,,2
 4926cb1fcc,Checks every guide you have for steps with a missing spot or quest.,Vérifie tous vos guides pour les étapes sans lieu ou sans quête.,machine,,DashboardSettings.lua:461,,2
 ad0915a032,"What to copy into a bug report: your version, guide and step.","À copier dans un rapport de bug : version, guide et étape.",machine,,DashboardSettings.lua:464,,2
@@ -1683,7 +1679,7 @@ d8726c4de5,Reset theme,Réinit. thème,machine,,DashboardSettings.lua:161,20,3
 dc8e0782c4,Show your group members' steps under yours and share your step with them (only with group members who use AetherGuide),Afficher les étapes des membres de votre groupe sous la vôtre et leur partager la vôtre (seulement avec ceux qui utilisent AetherGuide),machine,,Party.lua:43,,3
 bd9ac401d1,one step ahead,une étape d'avance,machine,,Party.lua:266,26,3
 d235846da1,one step behind,une étape de retard,machine,,Party.lua:267,28,3
-d7cf54fada,Scroll for more (%d of %d),Faites défiler pour en voir plus (%d sur %d),machine,,Dashboard.lua:4505,,3
+d7cf54fada,Scroll for more (%d of %d),Faites défiler pour en voir plus (%d sur %d),machine,,Dashboard.lua:4506,,3
 591bc31e08,|cff66d9ffComing up|r,|cff66d9ffÀ venir|r,machine,,StepPreview.lua:123,39,3
 b97ef5ffbe,|cff66d9ffAetherGuide:|r showing the next %d steps.,|cff66d9ffAetherGuide :|r affichage des %d prochaines étapes.,machine,,StepPreview.lua:190,,3
 99359a6f7e,next steps list ,liste des prochaines étapes ,machine,,StepPreview.lua:193,30,3
@@ -1804,7 +1800,7 @@ f49748a5cc,"|cff66d9ffAetherGuide:|r nothing found for ""%s"".",|cff66d9ffAether
 4f1b870cf2,"|cff66d9ffAetherGuide:|r %d found for ""%s""%s",|cff66d9ffAetherGuide :|r %d trouvés pour « %s »%s,machine,,Search.lua:247,,3
 f57308d0d8,", the first 5:",", les 5 premiers :",machine,,Search.lua:248,26,3
 e5f3fc4f4c,Starter zones (1-12),Zones de départ (1-12),machine,,Packs.lua:18,38,3
-7d85c6ed02,Complete campaign (12-60),Campagne complète (12-60),machine,,CampaignLoader.lua:157 Dashboard.lua:115 Packs.lua:19,,3
+7d85c6ed02,Complete campaign (12-60),Campagne complète (12-60),machine,,CampaignLoader.lua:157 Dashboard.lua:116 Packs.lua:19,,3
 f65f3f149f,"%s, step %d of %d","%s, étape %d sur %d",machine,,Alts.lua:69 Packs.lua:191,32,3
 10a8318ffd,no guide picked,aucun guide choisi,machine,,Alts.lua:71 DuoSync.lua:371 Packs.lua:193,28,3
 2913b00d6b,"|cffff9f66installed, not loaded|r","|cffff9f66installé, non chargé|r",machine,,Packs.lua:211,,3
@@ -1833,7 +1829,7 @@ f36a383602,|cff66d9ffChoose your path|r  ,|cff66d9ffChoisissez votre chemin|r  ,
 a1b2fcfe0d,This route has %s. %s,Cet itinéraire a %s. %s,machine,,Branches.lua:565,39,3
 ce12ec5474,a choice,un choix,machine,,Branches.lua:565,16,3
 466fc49274,Keep,Garder,machine,,Branches.lua:568,12,3
-64fbd995d3,Change,Changer,machine,,Branches.lua:569 Dashboard.lua:2590,14,3
+64fbd995d3,Change,Changer,machine,,Branches.lua:569 Dashboard.lua:2591,14,3
 519e39132b,Path,Chemin,machine,,GuideStudio.lua:906,12,3
 53fc0b1143,path changed.,chemin changé.,machine,,Branches.lua:593,24,3
 44977e71db,no such choice. Type /ag path to see them.,ce choix n'existe pas. Tapez /ag path pour les voir.,machine,,Branches.lua:595,,3
@@ -2057,8 +2053,8 @@ ce3a084051,On the calendar today: check its start and end times,Au calendrier au
 a374f4f087,Pick a guide first.,Choisissez d'abord un guide.,machine,,AdventureGPS.lua:223 AdventureStats.lua:396 CommunityContent.lua:1028,36,3
 fb360f9c09,yes,oui,machine,,StudioPro.lua:1277 StudioWorkshop.lua:250,11,3
 fd12863535,no,non,machine,,StudioWorkshop.lua:250,10,3
-2de13efe04,Battlegrounds,Champs de bataille,machine,,Dashboard.lua:74,27,3
-be912bccfd,World events,Événements mondiaux,machine,,AdventureDirector.lua:195 AdventureIntelligence.lua:76 Dashboard.lua:75,27,3
+2de13efe04,Battlegrounds,Champs de bataille,machine,,Dashboard.lua:75,27,3
+be912bccfd,World events,Événements mondiaux,machine,,AdventureDirector.lua:195 AdventureIntelligence.lua:76 Dashboard.lua:76,27,3
 5f5f8758f5,failed,échec,machine,,AdventureDirector.lua:411 CommunityContent.lua:575,14,3
 63deca910c,Trainer,Maître,machine,,DataSources.lua:923 ServicePins.lua:32,15,3
 05adaf921e,Flight master,Maître de vol,machine,,DataSources.lua:923 ServicePins.lua:32 Settlements.lua:99,24,3
@@ -2122,7 +2118,7 @@ a68d38dd80,It's waiting for you to reach level %d.,Elle attend que vous atteigni
 fc386d90ad,It's waiting for your profession skill to go up.,Elle attend que votre compétence de métier augmente.,machine,,Why.lua:156,,3
 bfbe758d27,It's waiting for a quest that comes first.,Elle attend une quête qui vient avant.,machine,,Why.lua:158,,3
 5387f7d662,Closest task first is pointing at a nearer step for now; this one is still to do.,La tâche la plus proche d'abord indique une étape plus proche pour l'instant ; celle-ci reste à faire.,machine,,Why.lua:163,,3
-f55f0df99a,Step %d: %s,Étape %d : %s,machine,,Dashboard.lua:355 Extras.lua:72 GuideReliability.lua:668,20,3
+f55f0df99a,Step %d: %s,Étape %d : %s,machine,,Dashboard.lua:356 Extras.lua:72 GuideReliability.lua:668,20,3
 ea43fee1ad,"AetherGuide, why:","AetherGuide, pourquoi :",machine,,Why.lua:211,32,3
 9a75511ab7,Passed on their own just before it:,Passées d'elles-mêmes juste avant :,machine,,Why.lua:225,,3
 928af1a0d4,No steps were passed on their own just before this one.,Aucune étape n'a été passée d'elle-même juste avant celle-ci.,machine,,Why.lua:232,,3
@@ -2219,7 +2215,7 @@ fd22b00e59,your milestones:,vos étapes marquantes :,machine,,Session.lua:152,30
 739652c566,None yet. They come as you play.,Aucune pour l'instant. Elles viennent en jouant.,machine,,Session.lua:156,,3
 10e48f7c5b,the milestones this character has reached,les étapes marquantes atteintes par ce personnage,machine,,Session.lua:157,,3
 1bcb1b65c1,tip: %s,astuce : %s,machine,,Session.lua:186,15,3
-d1a63777bb,Level 60,Niveau 60,machine,,CharacterGrowth.lua:132 Dashboard.lua:936,16,3
+d1a63777bb,Level 60,Niveau 60,machine,,CharacterGrowth.lua:132 Dashboard.lua:937,16,3
 08ebd4ff9c,no setting changes to undo.,aucun changement de réglage à annuler.,machine,,Extras.lua:58,,3
 7cdc39c835,"put back ""%s"".",« %s » rétabli.,machine,,Extras.lua:59,26,3
 51072e6163,put back the last setting you changed,rétablir le dernier réglage modifié,machine,,Extras.lua:60,,3
@@ -2228,13 +2224,12 @@ b3e0d46bad,no steps were passed on their own this session.,aucune étape n'a ét
 9d35a69057,Click a step in the step list to go back to it.,Cliquez sur une étape dans la liste des étapes pour y revenir.,machine,,Extras.lua:75,,3
 372fc229bf,"the steps the route passed on its own lately, and why","les étapes que le parcours a passées de lui-même récemment, et pourquoi",machine,,Extras.lua:76,,3
 442dd17e49,%s has AetherGuide %s; you have %s. Update on CurseForge to get the newest.,%s a AetherGuide %s ; vous avez %s. Mettez à jour sur CurseForge pour avoir la dernière version.,machine,,Extras.lua:126,,3
-b46ed58893,common questions:,questions fréquentes :,machine,,Extras.lua:168,32,3
-3c547b1e66,answers to the most common questions,réponses aux questions les plus fréquentes,machine,,Extras.lua:172,,3
-43f05fe844,"AetherGuide %s, part of Fantasy Glass UI.","AetherGuide %s, fait partie de Fantasy Glass UI.",machine,,Extras.lua:175,,3
-763bf59951,"Thanks to everyone who tests new versions, reports bugs and helps translate.","Merci à toutes celles et ceux qui testent les nouvelles versions, signalent les bugs et aident à traduire.",machine,,Extras.lua:176,,3
-9ba69dab53,Quest data from QuestieDB and AllTheThings; see THIRD_PARTY_NOTICES.txt in each folder.,Données de quêtes issues de QuestieDB et AllTheThings ; voir THIRD_PARTY_NOTICES.txt dans chaque dossier.,machine,,Extras.lua:177,,3
-274a525f13,Support and news: /ag discord. Guide packs: aetherguide.fantasyglassui.com,Aide et nouveautés : /ag discord. Packs de guides : aetherguide.fantasyglassui.com,machine,,Extras.lua:178,,3
-5af595a925,"who made AetherGuide, and where to get help","qui a créé AetherGuide, et où trouver de l'aide",machine,,Extras.lua:179,,3
+b46ed58893,common questions:,questions fréquentes :,machine,,Extras.lua:167,32,3
+3c547b1e66,answers to the most common questions,réponses aux questions les plus fréquentes,machine,,Extras.lua:171,,3
+43f05fe844,"AetherGuide %s, part of Fantasy Glass UI.","AetherGuide %s, fait partie de Fantasy Glass UI.",machine,,Extras.lua:174,,3
+763bf59951,"Thanks to everyone who tests new versions, reports bugs and helps translate.","Merci à toutes celles et ceux qui testent les nouvelles versions, signalent les bugs et aident à traduire.",machine,,Extras.lua:175,,3
+9ba69dab53,Quest data from QuestieDB and AllTheThings; see THIRD_PARTY_NOTICES.txt in each folder.,Données de quêtes issues de QuestieDB et AllTheThings ; voir THIRD_PARTY_NOTICES.txt dans chaque dossier.,machine,,Extras.lua:176,,3
+5af595a925,"who made AetherGuide, and where to get help","qui a créé AetherGuide, et où trouver de l'aide",machine,,Extras.lua:178,,3
 c29a3d6721,tracker moved back and set to its normal size.,suivi replacé et remis à sa taille normale.,machine,,Windows.lua:23,,3
 03299a1179,arrow moved back to the middle of the screen at its normal size.,"flèche replacée au milieu de l'écran, à sa taille normale.",machine,,Windows.lua:28,,3
 40c1cb1010,minimap button put back and shown.,bouton de la minicarte replacé et affiché.,machine,,Windows.lua:32,,3
@@ -2277,11 +2272,11 @@ e26ed187cb,"list your pins, point the arrow at one (/ag pins <number>), or clear
 92afa7f98b,"About %d steps at your pace, to step %d: %s","Environ %d étapes à votre rythme, jusqu'à l'étape %d : %s",machine,,Together.lua:130,,3
 d2c1ff6446,Hand in your %d finished quests first; it's quick experience.,Rendez d'abord vos quêtes terminées (%d) : c'est de l'expérience rapide.,machine,,Together.lua:134,,3
 f04f6eaf6f,what fits in the time you have (/ag now 30),ce qui tient dans le temps dont vous disposez (/ag now 30),machine,,Together.lua:142,,3
-519cef6ab7,Version %s,Version %s,machine,,Changes.lua:119,19,3
-733eba3286,no notes for version %s here; the website has the full changelog.,pas de notes pour la version %s ici ; le site contient l'historique complet.,machine,,Changes.lua:130,,3
-2e9e5fec83,"what each version brought, newest first (/ag changes <version> for one):","ce qu'a apporté chaque version, la plus récente d'abord (/ag changes <version> pour une seule) :",machine,,Changes.lua:133,,3
-fd17979110,"Older versions: /ag changes 3.0, /ag changes 2.0. The full notes are on the website.","Versions précédentes : /ag changes 3.0, /ag changes 2.0. Les notes complètes sont sur le site.",machine,,Changes.lua:135,,3
-b856b53b3e,what each version of AetherGuide brought,ce qu'a apporté chaque version d'AetherGuide,machine,,Changes.lua:136,,3
+519cef6ab7,Version %s,Version %s,machine,,Changes.lua:123,19,3
+733eba3286,no notes for version %s here; the website has the full changelog.,pas de notes pour la version %s ici ; le site contient l'historique complet.,machine,,Changes.lua:134,,3
+2e9e5fec83,"what each version brought, newest first (/ag changes <version> for one):","ce qu'a apporté chaque version, la plus récente d'abord (/ag changes <version> pour une seule) :",machine,,Changes.lua:137,,3
+fd17979110,"Older versions: /ag changes 3.0, /ag changes 2.0. The full notes are on the website.","Versions précédentes : /ag changes 3.0, /ag changes 2.0. Les notes complètes sont sur le site.",machine,,Changes.lua:139,,3
+b856b53b3e,what each version of AetherGuide brought,ce qu'a apporté chaque version d'AetherGuide,machine,,Changes.lua:140,,3
 3862c4d898,"sounds you can pick: %s, or off.","sons disponibles : %s, ou off.",machine,,Sounds.lua:68,,3
 86e7cfe7ca,sound for %s: %s.,son pour %s : %s.,machine,,Sounds.lua:73,32,3
 1749893eb2,sounds now (change one with /ag sound <step||guide||warn> <name||off>):,sons actuels (changez-en un avec /ag sound <step||guide||warn> <nom||off>) :,machine,,Sounds.lua:75,,3
@@ -2363,8 +2358,8 @@ ae22d424d8,hit a problem with %s but is still running. Type |cffffd966/ag bug|r 
 0248904000,Faction: all,Faction : toutes,machine,,GuideMenuSearch.lua:81,22,3
 267897466a,Faction: yours,Faction : la vôtre,machine,,GuideMenuSearch.lua:81,26,3
 3e5e7c8c48,"Show guides for your faction, or for every faction (to plan an alt).","Afficher les guides de votre faction, ou de toutes les factions (pour préparer un reroll).",machine,,GuideMenuSearch.lua:94,,3
-a21193c4a5,Alliance,Alliance,machine,,Dashboard.lua:1315 GuideStudio.lua:55 QuestIntel.lua:212,16,3
-cf9229c9c2,Horde,Horde,machine,,Dashboard.lua:1315 GuideStudio.lua:55 QuestIntel.lua:212,13,3
+a21193c4a5,Alliance,Alliance,machine,,Dashboard.lua:1316 GuideStudio.lua:55 QuestIntel.lua:212,16,3
+cf9229c9c2,Horde,Horde,machine,,Dashboard.lua:1316 GuideStudio.lua:55 QuestIntel.lua:212,13,3
 3d7de29997,saved data is tidied each time you log out. Nothing has been tidied yet.,les données enregistrées sont nettoyées à chaque déconnexion. Rien n'a encore été nettoyé.,machine,,SavedData.lua:200,,3
 46e22bb341,"last tidy (%s): %d empty leftovers, %d old guides' progress, %d characters not seen for a year.","dernier nettoyage (%s) : restes vides : %d, progression d'anciens guides : %d, personnages absents depuis un an : %d.",machine,,SavedData.lua:203,,3
 64c09e3da0,Use the step's quest item,Utiliser l'objet de quête de l'étape,machine,,Keybinds.lua:32,,3
@@ -2379,7 +2374,7 @@ c3288c9b64,your spec is now %s.,votre spécialisation est maintenant %s.,machine
 8251681a7e,Talent spec,Spécialisation,machine,,TalentMarks.lua:89,20,3
 afcaf96eb1,Click for the next build. The ringed talent is the next one to take; the numbers show the order after it.,Cliquez pour le build suivant. Le talent entouré est le prochain à prendre ; les numéros indiquent l'ordre ensuite.,machine,,TalentMarks.lua:90,,3
 fefcdd6751,Also: /ag spec <name>.,Aussi : /ag spec <nom>.,machine,,TalentMarks.lua:92,41,3
-3b9a9ba8c3,your build is complete.,votre build est terminé.,machine,,Dashboard.lua:1106 TalentMarks.lua:333,43,3
+3b9a9ba8c3,your build is complete.,votre build est terminé.,machine,,Dashboard.lua:1107 TalentMarks.lua:333,43,3
 cd90e3450c,Spec: %s,Spécialisation : %s,machine,,TalentMarks.lua:335,16,3
 cefce37e3f,"not in this game, so skipped: %s.","absent de ce jeu, donc ignoré : %s.",machine,,Talents.lua:63,,3
 f04875b067,Talent points to spend (press N). %s,Points de talent à dépenser (touche N). %s,machine,,AdaptiveProgress.lua:207,,3
@@ -2530,46 +2525,45 @@ f6569a84f6,catching up:,pour rattraper :,machine,,BackFromBreak.lua:209,22,3
 4f50b4988a,"where you are on your route, your gear and a plan to catch up","où vous en êtes sur votre parcours, votre équipement et un plan pour rattraper",machine,,BackFromBreak.lua:211,,3
 aa560c2ae1,Back from a break,De retour après une pause,machine,,BackFromBreak.lua:31,32,3
 b8f4725d5d,"When you log in after a week or more away, a short card: where you are on your route, your gear, and a plan to catch up. /ag back shows it any time.","Quand vous vous connectez après au moins une semaine d'absence, une courte fiche : où vous en êtes sur votre parcours, votre équipement et un plan pour rattraper. /ag back l'affiche à tout moment.",machine,,BackFromBreak.lua:32,,3
-7e13d94a5a,For you,Pour vous,machine,,Dashboard.lua:65,27,3
-41ff354b2b,Class,Classe,machine,,Dashboard.lua:67,27,3
-d9fdc72b59,Endgame,Haut niveau,machine,,Dashboard.lua:70,27,3
-bcdb793015,Battlegrounds pack,Pack Champs de bataille,machine,,Dashboard.lua:116,34,3
-5686ce1f47,Dungeons and classes pack,Pack Donjons et classes,machine,,Dashboard.lua:117 DungeonLoot.lua:122,,3
-2509a4988c,Explorer pack,Pack Explorateur,machine,,Dashboard.lua:118,24,3
-9c48c2ccb4,Forever extras pack,Pack Extras Forever,machine,,Dashboard.lua:119,36,3
-180f9b194a,Gold pack,Pack Or,machine,,Dashboard.lua:120,17,3
-4c0b0c37bf,Mounts and pets pack,Pack Montures et mascottes,machine,,Dashboard.lua:121,38,3
-cbb3a97149,Professions pack,Pack Métiers,machine,,Dashboard.lua:122,30,3
-9f04c31448,Treasure pack,Pack Trésors,machine,,Dashboard.lua:123,24,3
-2e139efdde,World events pack,Pack Événements mondiaux,machine,,Dashboard.lua:124,32,3
-ba2a9cb5c3,Endgame pack,Pack Haut niveau,machine,,Dashboard.lua:125,22,3
-0f326f458c,%s pack,Pack %s,machine,,Dashboard.lua:130,15,3
-db2c45d557,Not started,Pas commencé,machine,,Dashboard.lua:213,20,3
-faa9e7e7ef,Started,Commencé,machine,,Dashboard.lua:214,15,3
-355bcc577d,Finished,Terminé,machine,,Dashboard.lua:216,16,3
-4304531975,Step %d of %d,Étape %d sur %d,machine,,Dashboard.lua:219 GuideStudio.lua:823 LoginBriefing.lua:182,24,3
-4ca3b6be4a,"%s comes with the %s. Get guide packs at %s; once a pack is installed, its guides show here like the others.","%s est fourni avec le %s. Obtenez des packs de guides sur %s ; une fois un pack installé, ses guides apparaissent ici comme les autres.",machine,,Dashboard.lua:432,,3
-021f6fec2f,Next: %s,Suivant : %s,machine,,AdventureDirector.lua:522 AdventureGPS.lua:187 Dashboard.lua:871,16,3
-feed1495ad,Take and hand in quests,Accepter et rendre les quêtes,machine,,Dashboard.lua:980,43,3
-c5c413732e,"Theme, see-through, size and layouts.","Thème, transparence, taille et dispositions.",machine,,Dashboard.lua:995,,3
-662ec730ad,"Flights, boats, Hearthstone and Hardcore paths.","Vols, bateaux, pierre de foyer et chemins Hardcore.",machine,,Dashboard.lua:996,,3
-000e3168b1,"Taking and handing in quests, rewards, smart order.","Accepter et rendre les quêtes, récompenses, ordre intelligent.",machine,,Dashboard.lua:997,,3
-2c51019cb1,"Upgrade tips, the equip prompt and your bags.","Conseils d'amélioration, la proposition d'équiper et vos sacs.",machine,,Dashboard.lua:999,,3
-9bc76a169d,"The arrow, map pins and waypoints.","La flèche, les repères de carte et les points de passage.",machine,,Dashboard.lua:1001,,3
-7af39748fe,"What the tracker shows, sounds, the minimap button.","Ce qu'affiche le suivi, les sons, le bouton de la minicarte.",machine,,Dashboard.lua:1002,,3
-3ab62a63a8,Group steps and sharing.,Étapes de groupe et partage.,machine,,Dashboard.lua:1003,45,3
-33ce8d3e73,Everything else.,Tout le reste.,machine,,Dashboard.lua:1004,30,3
-00534016a4,The order to spend your talent points in.,L'ordre dans lequel dépenser vos points de talent.,machine,,Dashboard.lua:1066,,3
-755a2f260b,Your spec,Votre spécialisation,machine,,Dashboard.lua:1077,17,3
-35f2d324c8,Level %s,Niveau %s,machine,,Dashboard.lua:1391,16,3
-cf38150b94,No guide picked,Aucun guide choisi,machine,,AdventurePlanning.lua:85 Dashboard.lua:1392,28,3
-853b93bfc5,Escape closes it too.,Échap la ferme aussi.,machine,,Dashboard.lua:2090,39,3
-89a58a1b57,Carry on,Continuer,machine,,Dashboard.lua:525,16,3
-ad190e3f7c,Log in on a character to see it here.,Connectez-vous sur un personnage pour le voir ici.,machine,,CharacterGrowth.lua:615 Dashboard.lua:2921,,3
-571c7374e2,%d-%d of %d guides. Scroll for more.,Guides %d-%d sur %d. Faites défiler pour en voir plus.,machine,,Dashboard.lua:4356,,3
-d87f47b47e,Dashboard,Tableau de bord,machine,,Dashboard.lua:4732 Windows.lua:58,17,3
-1a17b17b1b,"Your guides, characters and settings.","Vos guides, personnages et réglages.",machine,,Dashboard.lua:4732,,3
-cda155de44,"the dashboard: what you're on, every guide, your characters and settings","le tableau de bord : votre guide en cours, tous les guides, vos personnages et réglages",machine,,Dashboard.lua:4737,,3
+7e13d94a5a,For you,Pour vous,machine,,Dashboard.lua:66,27,3
+41ff354b2b,Class,Classe,machine,,Dashboard.lua:68,27,3
+d9fdc72b59,Endgame,Haut niveau,machine,,Dashboard.lua:71,27,3
+bcdb793015,Battlegrounds pack,Pack Champs de bataille,machine,,Dashboard.lua:117,34,3
+5686ce1f47,Dungeons and classes pack,Pack Donjons et classes,machine,,Dashboard.lua:118 DungeonLoot.lua:122,,3
+2509a4988c,Explorer pack,Pack Explorateur,machine,,Dashboard.lua:119,24,3
+9c48c2ccb4,Forever extras pack,Pack Extras Forever,machine,,Dashboard.lua:120,36,3
+180f9b194a,Gold pack,Pack Or,machine,,Dashboard.lua:121,17,3
+4c0b0c37bf,Mounts and pets pack,Pack Montures et mascottes,machine,,Dashboard.lua:122,38,3
+cbb3a97149,Professions pack,Pack Métiers,machine,,Dashboard.lua:123,30,3
+9f04c31448,Treasure pack,Pack Trésors,machine,,Dashboard.lua:124,24,3
+2e139efdde,World events pack,Pack Événements mondiaux,machine,,Dashboard.lua:125,32,3
+ba2a9cb5c3,Endgame pack,Pack Haut niveau,machine,,Dashboard.lua:126,22,3
+0f326f458c,%s pack,Pack %s,machine,,Dashboard.lua:131,15,3
+db2c45d557,Not started,Pas commencé,machine,,Dashboard.lua:214,20,3
+faa9e7e7ef,Started,Commencé,machine,,Dashboard.lua:215,15,3
+355bcc577d,Finished,Terminé,machine,,Dashboard.lua:217,16,3
+4304531975,Step %d of %d,Étape %d sur %d,machine,,Dashboard.lua:220 GuideStudio.lua:823 LoginBriefing.lua:182,24,3
+021f6fec2f,Next: %s,Suivant : %s,machine,,AdventureDirector.lua:522 AdventureGPS.lua:187 Dashboard.lua:872,16,3
+feed1495ad,Take and hand in quests,Accepter et rendre les quêtes,machine,,Dashboard.lua:981,43,3
+c5c413732e,"Theme, see-through, size and layouts.","Thème, transparence, taille et dispositions.",machine,,Dashboard.lua:996,,3
+662ec730ad,"Flights, boats, Hearthstone and Hardcore paths.","Vols, bateaux, pierre de foyer et chemins Hardcore.",machine,,Dashboard.lua:997,,3
+000e3168b1,"Taking and handing in quests, rewards, smart order.","Accepter et rendre les quêtes, récompenses, ordre intelligent.",machine,,Dashboard.lua:998,,3
+2c51019cb1,"Upgrade tips, the equip prompt and your bags.","Conseils d'amélioration, la proposition d'équiper et vos sacs.",machine,,Dashboard.lua:1000,,3
+9bc76a169d,"The arrow, map pins and waypoints.","La flèche, les repères de carte et les points de passage.",machine,,Dashboard.lua:1002,,3
+7af39748fe,"What the tracker shows, sounds, the minimap button.","Ce qu'affiche le suivi, les sons, le bouton de la minicarte.",machine,,Dashboard.lua:1003,,3
+3ab62a63a8,Group steps and sharing.,Étapes de groupe et partage.,machine,,Dashboard.lua:1004,45,3
+33ce8d3e73,Everything else.,Tout le reste.,machine,,Dashboard.lua:1005,30,3
+00534016a4,The order to spend your talent points in.,L'ordre dans lequel dépenser vos points de talent.,machine,,Dashboard.lua:1067,,3
+755a2f260b,Your spec,Votre spécialisation,machine,,Dashboard.lua:1078,17,3
+35f2d324c8,Level %s,Niveau %s,machine,,Dashboard.lua:1392,16,3
+cf38150b94,No guide picked,Aucun guide choisi,machine,,AdventurePlanning.lua:85 Dashboard.lua:1393,28,3
+853b93bfc5,Escape closes it too.,Échap la ferme aussi.,machine,,Dashboard.lua:2091,39,3
+89a58a1b57,Carry on,Continuer,machine,,Dashboard.lua:526,16,3
+ad190e3f7c,Log in on a character to see it here.,Connectez-vous sur un personnage pour le voir ici.,machine,,CharacterGrowth.lua:615 Dashboard.lua:2922,,3
+571c7374e2,%d-%d of %d guides. Scroll for more.,Guides %d-%d sur %d. Faites défiler pour en voir plus.,machine,,Dashboard.lua:4357,,3
+d87f47b47e,Dashboard,Tableau de bord,machine,,Dashboard.lua:4733 Windows.lua:58,17,3
+1a17b17b1b,"Your guides, characters and settings.","Vos guides, personnages et réglages.",machine,,Dashboard.lua:4733,,3
+cda155de44,"the dashboard: what you're on, every guide, your characters and settings","le tableau de bord : votre guide en cours, tous les guides, vos personnages et réglages",machine,,Dashboard.lua:4738,,3
 eec27b8ce6,"back the way you came, about %d yards %s","par où vous êtes venu, à environ %d mètres %s",machine,,HardcoreSafeWay.lua:158,,3
 56b88b8071,"back the way you came, about %d yards","par où vous êtes venu, à environ %d mètres",machine,,HardcoreSafeWay.lua:159,,3
 afc336b909,the inn (%s),l'auberge (%s),machine,,HardcoreSafeWay.lua:164 Landmarks.lua:41 SafeSpot.lua:81,22,3
@@ -2649,8 +2643,8 @@ d5bbd8ff2f,"Rewards (from our data, may differ): %s","Récompenses (d'après nos
 a5b561f587,%s shared a route: %s. Click it to look before you add it.,%s a partagé un parcours : %s. Cliquez dessus pour le regarder avant de l'ajouter.,machine,,RoutePreview.lua:31,,3
 61a78977f8,that shared route isn't here any more. Ask them to send it again.,ce parcours partagé n'est plus disponible. Demandez qu'on vous le renvoie.,machine,,RoutePreview.lua:43,,3
 048a4d60ac,From %s,De %s,machine,,QuestObjectives.lua:410 RoutePreview.lua:63,15,3
-b87050efce,"%d steps, %d quests","Étapes : %d, quêtes : %d",machine,,Dashboard.lua:1181 GuideGeneratorMore.lua:801 RouteCompare.lua:58,36,3
-91a2cf2ac6,Zones: %s,Zones : %s,machine,,Dashboard.lua:1179 RoutePreview.lua:68,17,3
+b87050efce,"%d steps, %d quests","Étapes : %d, quêtes : %d",machine,,Dashboard.lua:1182 GuideGeneratorMore.lua:801 RouteCompare.lua:58,36,3
+91a2cf2ac6,Zones: %s,Zones : %s,machine,,Dashboard.lua:1180 RoutePreview.lua:68,17,3
 477ec49c75,Shared route,Parcours partagé,machine,,RoutePreview.lua:80,22,3
 a5240e5f5c,"%d zones, %d steps of quest work","Zones : %d, étapes de quête : %d",machine,,RouteCompare.lua:59,,3
 ec5f23592f,Walking: about %s (%d yards),À pied : environ %s (%d mètres),machine,,RouteCompare.lua:60,,3
@@ -2970,55 +2964,54 @@ c965b90669,World-drop recipes for your professions,Recettes de butin du monde po
 1bef6f7f71,  none (or learn a crafting profession first).,  aucun (ou apprenez d'abord un métier d'artisanat).,machine,,RecipeVendors.lua:165,,3
 7531752e0b,Recipes: vendors and world drops,Recettes : marchands et butins du monde,machine,,RecipeVendors.lua:171,,3
 155d6e5d2e,recipe vendors in this zone and world-drop recipes for your professions,marchands de recettes de cette zone et recettes de butin du monde pour vos métiers,machine,,RecipeVendors.lua:172,,3
-03801612e2,In a pack,Dans un pack,machine,,Dashboard.lua:521,17,3
-3a37873ffa,On it,En cours,machine,,Dashboard.lua:523,13,3
-952f375412,Start,Commencer,machine,,Dashboard.lua:526,13,3
-419e79c08a,Dungeon for your level,Donjon pour votre niveau,machine,,Dashboard.lua:620,41,3
-e6565a6198,Good for your level,Adapté à votre niveau,machine,,Dashboard.lua:809,36,3
-b778cc40ad,You've started this one,Vous l'avez déjà commencé,machine,,Dashboard.lua:813,43,3
-8c8c945aa8,Leveling at your level,Montée de niveau à votre niveau,machine,,Dashboard.lua:816,41,3
-cf1fae2119,Show Coming up,Afficher « À venir »,machine,,Dashboard.lua:984,26,3
-9af1a42816,You're on this guide. Click to go back to it.,Vous suivez ce guide. Cliquez pour y revenir.,machine,,Dashboard.lua:2037,,3
-ae59077f78,One click starts it. The tracker switches over.,Un clic le lance. Le suivi bascule dessus.,machine,,Dashboard.lua:2039,,3
-99b11a915e,Click again to go back.,Cliquez à nouveau pour revenir.,machine,,Dashboard.lua:2101,43,3
-83878a125a,Nothing in your guides fits your level right now. Pick a kind on the left to see them all.,Aucun de vos guides ne correspond à votre niveau pour l'instant. Choisissez un type à gauche pour tous les voir.,machine,,Dashboard.lua:2767,,3
-a598be4f13,Show all levels,Tous les niveaux,machine,,Dashboard.lua:2804,28,3
-fb0ae44eb1,%d found,%d trouvés,machine,,Dashboard.lua:3761,16,3
-57f514e2c5,At your level,À votre niveau,machine,,Dashboard.lua:3798,24,3
-1155675b7b,Other levels and finished,Autres niveaux et terminés,machine,,Dashboard.lua:3802,,3
-ac8cf3deb4,Nothing at your level here. Show all levels to see the rest.,Rien à votre niveau ici. Affichez tous les niveaux pour voir le reste.,machine,,Dashboard.lua:3806,,3
-4a34c87e96,No guides of this kind in your packs yet.,Pas encore de guides de ce type dans vos packs.,machine,,Dashboard.lua:3807,,3
-4537307dc1,"Pick one below, or a kind on the left.","Choisissez-en un ci-dessous, ou un type à gauche.",machine,,Dashboard.lua:4007,,3
-ad403b5beb,Only my level,Mon niveau seulement,machine,,Dashboard.lua:4276,24,3
-270d53651b,1 of its quests is in your quest log,1 de ses quêtes est dans votre journal de quêtes,machine,,Dashboard.lua:616,,3
-42b374b485,%d of its quests are in your quest log,%d de ses quêtes sont dans votre journal de quêtes,machine,,Dashboard.lua:617,,3
-c32bd9d596,1 of its quests is on your route,1 de ses quêtes est sur votre route,machine,,Dashboard.lua:618,,3
-2277a85b14,%d of its quests are on your route,%d de ses quêtes sont sur votre route,machine,,Dashboard.lua:619,,3
-e1a47e8e7a,Next in the campaign after %s,Suite de la campagne après %s,machine,,Dashboard.lua:727,,3
-2f7aa2a4dc,Next on your route after %s,Suite de votre route après %s,machine,,Dashboard.lua:727,,3
-26863d28df,Class guide for your level,Guide de classe pour votre niveau,machine,,Dashboard.lua:738,,3
-d849afd662,1 class quest you can take now,1 quête de classe à prendre maintenant,machine,,Dashboard.lua:741,,3
-edbf3d350d,%d class quests you can take now,%d quêtes de classe à prendre maintenant,machine,,Dashboard.lua:742,,3
-22b0042af8,Started: step %d of %d,Commencé : étape %d sur %d,machine,,Dashboard.lua:813,41,3
-2a8842dc02,Time: about %s,Durée : environ %s,machine,,Dashboard.lua:1193,26,3
-4c55548451,Your progress: %s,Votre progression : %s,machine,,Dashboard.lua:1196,32,3
-a004bb9b42,Your next steps:,Vos prochaines étapes :,machine,,Dashboard.lua:1208,30,3
-2dddcb9518,First steps:,Premières étapes :,machine,,Dashboard.lua:1208,22,3
-b9e15f3969,Zones and steps show once the guide loads. Start loads it.,Les zones et les étapes s'affichent une fois le guide chargé. Commencer le charge.,machine,,Dashboard.lua:1213,,3
-dfa0616cde,1 guide for you: %s,1 guide pour vous : %s,machine,,Dashboard.lua:1260,36,3
-8fd44d4d4b,%d guides for you: %s,%d guides pour vous : %s,machine,,Dashboard.lua:1260,39,3
-e4ae90875d,Nothing fits yet,Rien ne convient encore,machine,,Dashboard.lua:1393,30,3
-f10ff39054,"The guide packs you don't have yet, and how to get them.","Les packs de guides que vous n'avez pas encore, et comment les obtenir.",machine,,Dashboard.lua:2220,,3
-af7cf00235,That's you. Click for your picks.,C'est vous. Cliquez pour vos suggestions.,machine,,Dashboard.lua:2899,,3
-d8a1f8b5cb,Click to hide their picks.,Cliquez pour masquer ses suggestions.,machine,,Dashboard.lua:2900,,3
-75774b3b70,Click to see their picks.,Cliquez pour voir ses suggestions.,machine,,Dashboard.lua:2900,,3
-a0cb60fac0,You have every guide pack.,Vous avez tous les packs de guides.,machine,,Dashboard.lua:2948,,3
-e6d90def52,Next for you,Ensuite pour vous,machine,,Dashboard.lua:4387,22,3
-85c26f52f9,Next for them,Ensuite pour ce personnage,machine,,Dashboard.lua:4387,24,3
-3559087f48,Picks for %s. Log in on that character to start one.,Suggestions pour %s. Connectez-vous avec ce personnage pour en commencer une.,machine,,Dashboard.lua:4408,,3
-392ef644f2,Nothing in your guides fits their level right now.,Aucun de vos guides ne convient à son niveau pour l'instant.,machine,,Dashboard.lua:4412,,3
-864da75c30,"Get guide packs at %s; once a pack is installed, its guides show here like the others.","Obtenez des packs de guides sur %s ; une fois un pack installé, ses guides apparaissent ici comme les autres.",machine,,Dashboard.lua:4428,,3
-bcf7935506,Hidden on the left until you have a guide for them: %s.,Masqués à gauche tant que vous n'avez pas de guide pour eux : %s.,machine,,Dashboard.lua:4445,,3
+03801612e2,In a pack,Dans un pack,machine,,Dashboard.lua:522,17,3
+3a37873ffa,On it,En cours,machine,,Dashboard.lua:524,13,3
+952f375412,Start,Commencer,machine,,Dashboard.lua:527,13,3
+419e79c08a,Dungeon for your level,Donjon pour votre niveau,machine,,Dashboard.lua:621,41,3
+e6565a6198,Good for your level,Adapté à votre niveau,machine,,Dashboard.lua:810,36,3
+b778cc40ad,You've started this one,Vous l'avez déjà commencé,machine,,Dashboard.lua:814,43,3
+8c8c945aa8,Leveling at your level,Montée de niveau à votre niveau,machine,,Dashboard.lua:817,41,3
+cf1fae2119,Show Coming up,Afficher « À venir »,machine,,Dashboard.lua:985,26,3
+9af1a42816,You're on this guide. Click to go back to it.,Vous suivez ce guide. Cliquez pour y revenir.,machine,,Dashboard.lua:2038,,3
+ae59077f78,One click starts it. The tracker switches over.,Un clic le lance. Le suivi bascule dessus.,machine,,Dashboard.lua:2040,,3
+99b11a915e,Click again to go back.,Cliquez à nouveau pour revenir.,machine,,Dashboard.lua:2102,43,3
+83878a125a,Nothing in your guides fits your level right now. Pick a kind on the left to see them all.,Aucun de vos guides ne correspond à votre niveau pour l'instant. Choisissez un type à gauche pour tous les voir.,machine,,Dashboard.lua:2768,,3
+a598be4f13,Show all levels,Tous les niveaux,machine,,Dashboard.lua:2805,28,3
+fb0ae44eb1,%d found,%d trouvés,machine,,Dashboard.lua:3762,16,3
+57f514e2c5,At your level,À votre niveau,machine,,Dashboard.lua:3799,24,3
+1155675b7b,Other levels and finished,Autres niveaux et terminés,machine,,Dashboard.lua:3803,,3
+ac8cf3deb4,Nothing at your level here. Show all levels to see the rest.,Rien à votre niveau ici. Affichez tous les niveaux pour voir le reste.,machine,,Dashboard.lua:3807,,3
+4a34c87e96,No guides of this kind in your packs yet.,Pas encore de guides de ce type dans vos packs.,machine,,Dashboard.lua:3808,,3
+4537307dc1,"Pick one below, or a kind on the left.","Choisissez-en un ci-dessous, ou un type à gauche.",machine,,Dashboard.lua:4008,,3
+ad403b5beb,Only my level,Mon niveau seulement,machine,,Dashboard.lua:4277,24,3
+270d53651b,1 of its quests is in your quest log,1 de ses quêtes est dans votre journal de quêtes,machine,,Dashboard.lua:617,,3
+42b374b485,%d of its quests are in your quest log,%d de ses quêtes sont dans votre journal de quêtes,machine,,Dashboard.lua:618,,3
+c32bd9d596,1 of its quests is on your route,1 de ses quêtes est sur votre route,machine,,Dashboard.lua:619,,3
+2277a85b14,%d of its quests are on your route,%d de ses quêtes sont sur votre route,machine,,Dashboard.lua:620,,3
+e1a47e8e7a,Next in the campaign after %s,Suite de la campagne après %s,machine,,Dashboard.lua:728,,3
+2f7aa2a4dc,Next on your route after %s,Suite de votre route après %s,machine,,Dashboard.lua:728,,3
+26863d28df,Class guide for your level,Guide de classe pour votre niveau,machine,,Dashboard.lua:739,,3
+d849afd662,1 class quest you can take now,1 quête de classe à prendre maintenant,machine,,Dashboard.lua:742,,3
+edbf3d350d,%d class quests you can take now,%d quêtes de classe à prendre maintenant,machine,,Dashboard.lua:743,,3
+22b0042af8,Started: step %d of %d,Commencé : étape %d sur %d,machine,,Dashboard.lua:814,41,3
+2a8842dc02,Time: about %s,Durée : environ %s,machine,,Dashboard.lua:1194,26,3
+4c55548451,Your progress: %s,Votre progression : %s,machine,,Dashboard.lua:1197,32,3
+a004bb9b42,Your next steps:,Vos prochaines étapes :,machine,,Dashboard.lua:1209,30,3
+2dddcb9518,First steps:,Premières étapes :,machine,,Dashboard.lua:1209,22,3
+b9e15f3969,Zones and steps show once the guide loads. Start loads it.,Les zones et les étapes s'affichent une fois le guide chargé. Commencer le charge.,machine,,Dashboard.lua:1214,,3
+dfa0616cde,1 guide for you: %s,1 guide pour vous : %s,machine,,Dashboard.lua:1261,36,3
+8fd44d4d4b,%d guides for you: %s,%d guides pour vous : %s,machine,,Dashboard.lua:1261,39,3
+e4ae90875d,Nothing fits yet,Rien ne convient encore,machine,,Dashboard.lua:1394,30,3
+f10ff39054,"The guide packs you don't have yet, and how to get them.","Les packs de guides que vous n'avez pas encore, et comment les obtenir.",machine,,Dashboard.lua:2221,,3
+af7cf00235,That's you. Click for your picks.,C'est vous. Cliquez pour vos suggestions.,machine,,Dashboard.lua:2900,,3
+d8a1f8b5cb,Click to hide their picks.,Cliquez pour masquer ses suggestions.,machine,,Dashboard.lua:2901,,3
+75774b3b70,Click to see their picks.,Cliquez pour voir ses suggestions.,machine,,Dashboard.lua:2901,,3
+a0cb60fac0,You have every guide pack.,Vous avez tous les packs de guides.,machine,,Dashboard.lua:2949,,3
+e6d90def52,Next for you,Ensuite pour vous,machine,,Dashboard.lua:4388,22,3
+85c26f52f9,Next for them,Ensuite pour ce personnage,machine,,Dashboard.lua:4388,24,3
+3559087f48,Picks for %s. Log in on that character to start one.,Suggestions pour %s. Connectez-vous avec ce personnage pour en commencer une.,machine,,Dashboard.lua:4409,,3
+392ef644f2,Nothing in your guides fits their level right now.,Aucun de vos guides ne convient à son niveau pour l'instant.,machine,,Dashboard.lua:4413,,3
+bcf7935506,Hidden on the left until you have a guide for them: %s.,Masqués à gauche tant que vous n'avez pas de guide pour eux : %s.,machine,,Dashboard.lua:4446,,3
 3c180754cf,pick a reason first.,choisissez d'abord une raison.,machine,,StepReport.lua:250,38,3
 5a56bd2714,step reported (%d saved). Type /ag report show to copy them for us. Nothing is sent by itself.,étape signalée (%d enregistrées). Tapez /ag report show pour les copier pour nous. Rien n'est envoyé tout seul.,machine,,StepReport.lua:253,,3
 54313abb20,Something wrong with this step? Pick a reason; it's saved for you to send us.,Un problème avec cette étape ? Choisissez une raison ; elle est enregistrée pour que vous nous l'envoyiez.,machine,,StepReport.lua:374,,3
@@ -3231,7 +3224,7 @@ e7e63f1ec5,Ranked for %s: the item's stats from the game times that role's stat 
 b1acf49eb5,(worn),(porté),machine,,GearPaths.lua:617 PreRaid.lua:200,14,3
 3e6900a29f,Best per slot:,Le meilleur par emplacement :,machine,,PreRaid.lua:202,26,3
 c69d7fb95f,No candidates: is the Endgame pack installed?,Aucun candidat : le pack Endgame est-il installé ?,machine,,Consumables.lua:153 PreRaid.lua:212,,3
-f56b826bc7,Pre-raid gear,Équipement pré-raid,machine,,Dashboard.lua:945 PreRaid.lua:220,24,3
+f56b826bc7,Pre-raid gear,Équipement pré-raid,machine,,Dashboard.lua:946 PreRaid.lua:220,24,3
 5c1954faf7,pre-raid gear plan for your role (/ag preraid [tank||healer||melee||caster]),plan d'équipement pré-raid pour votre rôle (/ag preraid [tank||healer||melee||caster]),machine,,PreRaid.lua:228,,3
 1ac9fdfa53,quest,quête,machine,,Collections.lua:354 StudioPro.lua:1264,13,3
 26b2a66d3f,reputation,réputation,machine,,Collections.lua:354 StudioWorkshop.lua:272,19,3
@@ -3429,68 +3422,68 @@ f3a6e2cf72,against your usual pace,par rapport à votre rythme habituel,machine,
 5fde384c5c,"start a route first, or name a guide: /ag review <guide id>.","lancez d'abord une route, ou nommez un guide : /ag review <id du guide>.",machine,,RouteReview.lua:339,,3
 14af3217ea,this guide has no time estimates to compare with.,ce guide n'a pas d'estimation de temps à comparer.,machine,,RouteReview.lua:342,,3
 8110e47bf0,"Split: %s took %s, route estimate %s (%s%s).","Temps intermédiaire : %s a pris %s, estimation de la route %s (%s%s).",machine,,RouteReview.lua:370,,3
-51ed6831ac,Level %d %s,Niveau %d %s,machine,,Dashboard.lua:1404,20,3
-6cfb38914e,Your way to 60,Votre chemin vers le 60,machine,,Dashboard.lua:2085,26,3
-afc65daa8f,Right now,En ce moment,machine,,Dashboard.lua:2109,17,3
-65f79992fd,"Rest, bags, gear, gold and your Hearthstone, and a few quick switches. The window is too narrow to show them beside your guides.","Repos, sacs, équipement, or et pierre de foyer, plus quelques interrupteurs rapides. La fenêtre est trop étroite pour les afficher à côté de vos guides.",machine,,Dashboard.lua:2112,,3
-0b4332d1cb,"Search guides, quests or NPCs","Chercher un guide, une quête ou un PNJ",machine,,Dashboard.lua:2118,,3
-091639f855,Enter starts the top result,Entrée lance le premier résultat,machine,,Dashboard.lua:2122,,3
-75aa225167,Quick switches,Interrupteurs rapides,machine,,Dashboard.lua:2277,26,3
-28c8db7910,New since you last played,Nouveau depuis votre dernière partie,machine,,Dashboard.lua:2303,,3
-1fc175f664,Picks for this session,Suggestions pour cette session,machine,,AdventureDirector.lua:193 Dashboard.lua:2741 DashboardPanels.lua:21,41,3
-d3ddf7a34d,30 min,30 min,machine,,Dashboard.lua:625,14,3
-f030c3d667,1 hour,1 heure,machine,,AdventureChoices.lua:50 Dashboard.lua:626,14,3
-c6d8e9ad31,2 hours+,2 heures et +,machine,,Dashboard.lua:627,16,3
-eb8f0de3b6,How long you have,Le temps que vous avez,machine,,Dashboard.lua:2752,32,3
-335d0acccc,"The picks change with it: short guides and carrying on for a short session, dungeons and the next part of the campaign for a long one.","Les suggestions changent avec : guides courts et suite du guide pour une session courte, donjons et prochaine partie de la campagne pour une longue.",machine,,Dashboard.lua:2752,,3
-7fae3105bb,Carry on: %d steps left,Continuer : encore %d étapes,machine,,Dashboard.lua:830,43,3
-6af07b1112,Carry on: 1 step left,Continuer : encore 1 étape,machine,,Dashboard.lua:830,39,3
-311e1a3c54,Carry on where you left off,Reprendre là où vous en étiez,machine,,Dashboard.lua:831,,3
-29033b6cec,A short one: %d steps,Un court : %d étapes,machine,,Dashboard.lua:815,39,3
-bdec22fd94,Point at a pick and click its x to hide it for today.,Survolez une suggestion et cliquez sur son x pour la masquer aujourd'hui.,machine,,Dashboard.lua:1495,,3
-6fa92db72d,1 pick hidden for today. It comes back tomorrow.,1 suggestion masquée aujourd'hui. Elle revient demain.,machine,,Dashboard.lua:1496,,3
-b08c28e410,%d picks hidden for today. They come back tomorrow.,%d suggestions masquées aujourd'hui. Elles reviennent demain.,machine,,Dashboard.lua:1497,,3
-460229ac79,Hides this pick for today. It comes back tomorrow.,Masque cette suggestion pour aujourd'hui. Elle revient demain.,machine,,Dashboard.lua:2446,,3
-f533c639f4,Favorites and recent,Favoris et récents,machine,,Dashboard.lua:2772 DashboardPanels.lua:23,38,3
-0bf3a7ec17,Click the star on a guide's row to make it a favorite. The guides you used last show here too.,Cliquez sur l'étoile d'une ligne pour mettre le guide en favori. Les derniers guides utilisés s'affichent aussi ici.,machine,,Dashboard.lua:2777,,3
-7411caea28,Make this a favorite,Ajouter aux favoris,machine,,Dashboard.lua:1994,38,3
-7f81183d42,Click to take it off your favorites.,Cliquez pour le retirer de vos favoris.,machine,,Dashboard.lua:1993,,3
-8478cf8e47,"Favorites wait for you on For you, one click to start. The guide menu lists them too.","Vos favoris vous attendent dans Pour vous, un clic pour commencer. Le menu des guides les liste aussi.",machine,,Dashboard.lua:1994,,3
-82bd92d1af,You used this one lately,Vous l'avez utilisé récemment,machine,,Dashboard.lua:2508,45,3
-c9bc849a96,now,maint.,machine,,Dashboard.lua:4000 Personal.lua:186,11,3
-0164bab4bc,%d yd,%d m,machine,,Dashboard.lua:1449,13,3
-70dc6f18bb,"%s: step %d, %s","%s : étape %d, %s",machine,,Dashboard.lua:354,28,3
-524eddfa81,"No guide matches that. Try a zone, quest or NPC name.","Aucun guide ne correspond. Essayez une zone, une quête ou un PNJ.",machine,,Dashboard.lua:3772,,3
-5f03efec51,"Find a setting: arrow, sound, auto accept...","Trouver un réglage : flèche, son, acceptation auto...",machine,,Dashboard.lua:3000,,3
-5e9532e9e0,No setting matches that. Try a shorter word.,Aucun réglage ne correspond. Essayez un mot plus court.,machine,,Dashboard.lua:3023,,3
-9c2a37b4cb,In %s,Dans %s,machine,,Dashboard.lua:927 Speech.lua:109,13,3
-1ec203305d,Rested,Reposé,machine,,Dashboard.lua:1690,14,3
-fd13f30e53,%d%% of a level,%d%% d'un niveau,machine,,Dashboard.lua:1691,28,3
-81cf1fc845,Bags,Sacs,machine,,Dashboard.lua:1695,12,3
-5e4e8cc27e,No free slots,Aucune place libre,machine,,Dashboard.lua:1694,24,3
-fa2f4c5ea4,1 slot free,1 place libre,machine,,Dashboard.lua:1694,20,3
-777c84c670,%d slots free,%d places libres,machine,,Dashboard.lua:1694,24,3
-def2b5f810,Gear,Équipement,machine,,Dashboard.lua:1699,12,3
-a534477875,Repair soon: %d%%,À réparer bientôt : %d%%,machine,,Dashboard.lua:1700,32,3
-bb54c6aea8,Gold this session,Or cette session,machine,,Dashboard.lua:1710,32,3
-f8e2fea112,"%s, %s an hour","%s, %s par heure",machine,,Dashboard.lua:1708,26,3
-748dc92574,Hearthstone,Pierre de foyer,machine,,Dashboard.lua:1717,20,3
-14518d4898,"%s, ready","%s, prête",machine,,Dashboard.lua:1716,17,3
-50820ecc9b,"%s, in %s","%s, dans %s",machine,,Dashboard.lua:1715,17,3
-b8ac9e2b9b,"%s, not in your bags","%s, pas dans vos sacs",machine,,Dashboard.lua:1714,38,3
-c921c15e34,"%s %s, new","%s %s, nouveau",machine,,Dashboard.lua:1753,19,3
-3cf35426fa,"%s, now %s","%s, maintenant %s",machine,,Dashboard.lua:1754,19,3
+51ed6831ac,Level %d %s,Niveau %d %s,machine,,Dashboard.lua:1405,20,3
+6cfb38914e,Your way to 60,Votre chemin vers le 60,machine,,Dashboard.lua:2086,26,3
+afc65daa8f,Right now,En ce moment,machine,,Dashboard.lua:2110,17,3
+65f79992fd,"Rest, bags, gear, gold and your Hearthstone, and a few quick switches. The window is too narrow to show them beside your guides.","Repos, sacs, équipement, or et pierre de foyer, plus quelques interrupteurs rapides. La fenêtre est trop étroite pour les afficher à côté de vos guides.",machine,,Dashboard.lua:2113,,3
+0b4332d1cb,"Search guides, quests or NPCs","Chercher un guide, une quête ou un PNJ",machine,,Dashboard.lua:2119,,3
+091639f855,Enter starts the top result,Entrée lance le premier résultat,machine,,Dashboard.lua:2123,,3
+75aa225167,Quick switches,Interrupteurs rapides,machine,,Dashboard.lua:2278,26,3
+28c8db7910,New since you last played,Nouveau depuis votre dernière partie,machine,,Dashboard.lua:2304,,3
+1fc175f664,Picks for this session,Suggestions pour cette session,machine,,AdventureDirector.lua:193 Dashboard.lua:2742 DashboardPanels.lua:21,41,3
+d3ddf7a34d,30 min,30 min,machine,,Dashboard.lua:626,14,3
+f030c3d667,1 hour,1 heure,machine,,AdventureChoices.lua:50 Dashboard.lua:627,14,3
+c6d8e9ad31,2 hours+,2 heures et +,machine,,Dashboard.lua:628,16,3
+eb8f0de3b6,How long you have,Le temps que vous avez,machine,,Dashboard.lua:2753,32,3
+335d0acccc,"The picks change with it: short guides and carrying on for a short session, dungeons and the next part of the campaign for a long one.","Les suggestions changent avec : guides courts et suite du guide pour une session courte, donjons et prochaine partie de la campagne pour une longue.",machine,,Dashboard.lua:2753,,3
+7fae3105bb,Carry on: %d steps left,Continuer : encore %d étapes,machine,,Dashboard.lua:831,43,3
+6af07b1112,Carry on: 1 step left,Continuer : encore 1 étape,machine,,Dashboard.lua:831,39,3
+311e1a3c54,Carry on where you left off,Reprendre là où vous en étiez,machine,,Dashboard.lua:832,,3
+29033b6cec,A short one: %d steps,Un court : %d étapes,machine,,Dashboard.lua:816,39,3
+bdec22fd94,Point at a pick and click its x to hide it for today.,Survolez une suggestion et cliquez sur son x pour la masquer aujourd'hui.,machine,,Dashboard.lua:1496,,3
+6fa92db72d,1 pick hidden for today. It comes back tomorrow.,1 suggestion masquée aujourd'hui. Elle revient demain.,machine,,Dashboard.lua:1497,,3
+b08c28e410,%d picks hidden for today. They come back tomorrow.,%d suggestions masquées aujourd'hui. Elles reviennent demain.,machine,,Dashboard.lua:1498,,3
+460229ac79,Hides this pick for today. It comes back tomorrow.,Masque cette suggestion pour aujourd'hui. Elle revient demain.,machine,,Dashboard.lua:2447,,3
+f533c639f4,Favorites and recent,Favoris et récents,machine,,Dashboard.lua:2773 DashboardPanels.lua:23,38,3
+0bf3a7ec17,Click the star on a guide's row to make it a favorite. The guides you used last show here too.,Cliquez sur l'étoile d'une ligne pour mettre le guide en favori. Les derniers guides utilisés s'affichent aussi ici.,machine,,Dashboard.lua:2778,,3
+7411caea28,Make this a favorite,Ajouter aux favoris,machine,,Dashboard.lua:1995,38,3
+7f81183d42,Click to take it off your favorites.,Cliquez pour le retirer de vos favoris.,machine,,Dashboard.lua:1994,,3
+8478cf8e47,"Favorites wait for you on For you, one click to start. The guide menu lists them too.","Vos favoris vous attendent dans Pour vous, un clic pour commencer. Le menu des guides les liste aussi.",machine,,Dashboard.lua:1995,,3
+82bd92d1af,You used this one lately,Vous l'avez utilisé récemment,machine,,Dashboard.lua:2509,45,3
+c9bc849a96,now,maint.,machine,,Dashboard.lua:4001 Personal.lua:186,11,3
+0164bab4bc,%d yd,%d m,machine,,Dashboard.lua:1450,13,3
+70dc6f18bb,"%s: step %d, %s","%s : étape %d, %s",machine,,Dashboard.lua:355,28,3
+524eddfa81,"No guide matches that. Try a zone, quest or NPC name.","Aucun guide ne correspond. Essayez une zone, une quête ou un PNJ.",machine,,Dashboard.lua:3773,,3
+5f03efec51,"Find a setting: arrow, sound, auto accept...","Trouver un réglage : flèche, son, acceptation auto...",machine,,Dashboard.lua:3001,,3
+5e9532e9e0,No setting matches that. Try a shorter word.,Aucun réglage ne correspond. Essayez un mot plus court.,machine,,Dashboard.lua:3024,,3
+9c2a37b4cb,In %s,Dans %s,machine,,Dashboard.lua:928 Speech.lua:109,13,3
+1ec203305d,Rested,Reposé,machine,,Dashboard.lua:1691,14,3
+fd13f30e53,%d%% of a level,%d%% d'un niveau,machine,,Dashboard.lua:1692,28,3
+81cf1fc845,Bags,Sacs,machine,,Dashboard.lua:1696,12,3
+5e4e8cc27e,No free slots,Aucune place libre,machine,,Dashboard.lua:1695,24,3
+fa2f4c5ea4,1 slot free,1 place libre,machine,,Dashboard.lua:1695,20,3
+777c84c670,%d slots free,%d places libres,machine,,Dashboard.lua:1695,24,3
+def2b5f810,Gear,Équipement,machine,,Dashboard.lua:1700,12,3
+a534477875,Repair soon: %d%%,À réparer bientôt : %d%%,machine,,Dashboard.lua:1701,32,3
+bb54c6aea8,Gold this session,Or cette session,machine,,Dashboard.lua:1711,32,3
+f8e2fea112,"%s, %s an hour","%s, %s par heure",machine,,Dashboard.lua:1709,26,3
+748dc92574,Hearthstone,Pierre de foyer,machine,,Dashboard.lua:1718,20,3
+14518d4898,"%s, ready","%s, prête",machine,,Dashboard.lua:1717,17,3
+50820ecc9b,"%s, in %s","%s, dans %s",machine,,Dashboard.lua:1716,17,3
+b8ac9e2b9b,"%s, not in your bags","%s, pas dans vos sacs",machine,,Dashboard.lua:1715,38,3
+c921c15e34,"%s %s, new","%s %s, nouveau",machine,,Dashboard.lua:1754,19,3
+3cf35426fa,"%s, now %s","%s, maintenant %s",machine,,Dashboard.lua:1755,19,3
 94e0b387e6,You have %d%% of it.,Vous en avez %d %%.,machine,,GoldPlanner.lua:161,38,3
 c665b2b3ae,You have enough for it.,Vous avez assez.,machine,,GoldPlanner.lua:160,43,3
-d1ecd5d91a,"%s: in your quest log, step %d, %s","%s : dans votre journal de quêtes, étape %d, %s",machine,,Dashboard.lua:346,,3
-77c6038003,Go to step,Aller à l'étape,machine,,Dashboard.lua:522,19,3
-b34bdad22c,You have this quest. One click takes the tracker to the step that covers it.,Vous avez cette quête. Un clic amène le suivi à l'étape qui la couvre.,machine,,Dashboard.lua:2038,,3
-6054f2c837,Not for this character,Pas pour ce personnage,machine,,Dashboard.lua:1317,41,3
-78652ac484,For this character (%d),Pour ce personnage (%d),machine,,Dashboard.lua:3784,43,3
-dae992c294,For other classes or the other faction (%d),Pour d'autres classes ou l'autre faction (%d),machine,,Dashboard.lua:3788,,3
-5ccc35033f,No guides listed for this pack.,Aucun guide listé pour ce pack.,machine,,Dashboard.lua:3792,,3
-d527a04694,Back to packs,Retour aux packs,machine,,Dashboard.lua:4270,24,3
-3414331c57,Click to see every guide in it.,Cliquez pour voir tous ses guides.,machine,,Dashboard.lua:2975,,3
+d1ecd5d91a,"%s: in your quest log, step %d, %s","%s : dans votre journal de quêtes, étape %d, %s",machine,,Dashboard.lua:347,,3
+77c6038003,Go to step,Aller à l'étape,machine,,Dashboard.lua:523,19,3
+b34bdad22c,You have this quest. One click takes the tracker to the step that covers it.,Vous avez cette quête. Un clic amène le suivi à l'étape qui la couvre.,machine,,Dashboard.lua:2039,,3
+6054f2c837,Not for this character,Pas pour ce personnage,machine,,Dashboard.lua:1318,41,3
+78652ac484,For this character (%d),Pour ce personnage (%d),machine,,Dashboard.lua:3785,43,3
+dae992c294,For other classes or the other faction (%d),Pour d'autres classes ou l'autre faction (%d),machine,,Dashboard.lua:3789,,3
+5ccc35033f,No guides listed for this pack.,Aucun guide listé pour ce pack.,machine,,Dashboard.lua:3793,,3
+d527a04694,Back to packs,Retour aux packs,machine,,Dashboard.lua:4271,24,3
+3414331c57,Click to see every guide in it.,Cliquez pour voir tous ses guides.,machine,,Dashboard.lua:2976,,3
 cac01ade53,Recently finished,Terminés récemment,machine,,FinishedGuides.lua:115 GuideRatings.lua:126,32,3
 2dd2bed725,today,aujourd'hui,machine,,FinishedGuides.lua:56 GatheringIntel.lua:242 MarketIntel.lua:1089,13,3
 1aa96b8f44,yesterday,hier,machine,,FinishedGuides.lua:57 MarketIntel.lua:1089 RouteKnowledge.lua:530,17,3
@@ -3514,35 +3507,35 @@ d1084b49b5,From the time its steps took you.,D'après le temps que ses étapes v
 171a0606f7,Group,Groupe,machine,,EndgameActivities.lua:629 GuideTags.lua:26,13,3
 1ee7852997,Hardcore-safe,Sûr en Hardcore,machine,,GuideTags.lua:27,24,3
 0fe7d82f25,Short,Court,machine,,GuideTags.lua:28,13,3
-f073ccaadb,Only:,Seulement :,machine,,Dashboard.lua:2823,13,3
+f073ccaadb,Only:,Seulement :,machine,,Dashboard.lua:2824,13,3
 d1145da887,Tags: %s,Étiquettes : %s,machine,,GuideTags.lua:133,16,3
 12b161349b,"No group quests, dungeons or elite quests. Known once a guide has loaded.","Pas de quêtes de groupe, de donjons ni de quêtes élites. Connu une fois le guide chargé.",machine,,GuideTags.lua:25,,3
 75c93a5ece,"Group, duo and dungeon routes, and guides where a quarter or more of the quests need a group.","Itinéraires de groupe, en duo et de donjon, et guides dont au moins un quart des quêtes demandent un groupe.",machine,,GuideTags.lua:26,,3
 a239c7290f,"40 steps or fewer, or about an hour or less to finish.","40 étapes ou moins, ou environ une heure ou moins pour finir.",machine,,GuideTags.lua:28,,3
-64a9b78b24,No guide here has all the tags you picked. A guide that isn't loaded yet only has the tags its kind gives.,Aucun guide ici n'a toutes les étiquettes choisies. Un guide pas encore chargé n'a que celles de son type.,machine,,Dashboard.lua:3757,,3
+64a9b78b24,No guide here has all the tags you picked. A guide that isn't loaded yet only has the tags its kind gives.,Aucun guide ici n'a toutes les étiquettes choisies. Un guide pas encore chargé n'a que celles de son type.,machine,,Dashboard.lua:3758,,3
 b46dc0e779,Open the dashboard to search,Ouvrir le tableau de bord pour chercher,machine,,Keybinds.lua:22,,3
-8cecb69538,Pick your spec,Choisissez votre spécialisation,machine,,Dashboard.lua:2614 SpecPicker.lua:158,26,3
+8cecb69538,Pick your spec,Choisissez votre spécialisation,machine,,Dashboard.lua:2615 SpecPicker.lua:158,26,3
 3b3286a685,Your talent window marks the next talent for the spec you pick. It never spends points for you.,Votre fenêtre de talents marque le prochain talent de la spécialisation choisie. Elle ne dépense jamais de points pour vous.,machine,,SpecPicker.lua:162,,3
 46980c24e1,You've spent %d points the %s way. From now on your talent window marks the next talent for %s. Your talents stay as they are: add-ons can't change them.,"Vous avez dépensé %d points selon %s. Désormais, votre fenêtre de talents marque le prochain talent pour %s. Vos talents restent tels quels : les add-ons ne peuvent pas les changer.",machine,,SpecPicker.lua:85,,3
 755844bc39,Yours,La tienne,machine,,CombatKnowledge.lua:723 SpecPicker.lua:196,13,3
 8947285f56,Spec: %s (change),Spécialisation : %s (changer),machine,,SpecPicker.lua:328,32,3
-2811441edb,next talent: %s (rank %d),prochain talent : %s (rang %d),machine,,Dashboard.lua:1106,,3
-d39bbcb032,Each spec's talent build,Le build de talents de chaque spécialisation,machine,,Dashboard.lua:1114,45,3
-899bd694d2,Macros,Macros,machine,,Dashboard.lua:2575,14,3
-c93c9a9c2c,"Ready macros for your class, to copy into a new macro.","Des macros prêtes pour votre classe, à copier dans une nouvelle macro.",machine,,Dashboard.lua:2577,,3
-906fe50688,Rotation,Rotation,machine,,Dashboard.lua:2578,16,3
-5089fe9f6d,Talents,Talents,machine,,Dashboard.lua:2581 TalentPlanner.lua:607,15,3
-844543fcd6,"Opens your talent window, with the next talent of your build marked.","Ouvrez votre fenêtre de talents, avec le prochain talent de votre build marqué.",machine,,Dashboard.lua:2588,,3
-67d2250e60,Pick another spec. Your talents stay as they are: the talent window marks from the new build.,Choisissez une autre spécialisation. Vos talents restent tels quels : la fenêtre de talents marque à partir du nouveau build.,machine,,Dashboard.lua:2592,,3
-0ccc22f154,One click. Your talent window then marks the next talent to take.,Un clic. Votre fenêtre de talents marque ensuite le prochain talent à prendre.,machine,,Dashboard.lua:2619,,3
-e4004d5ca6,Click to make this your spec. Your talent window marks the next talent for it; you can change it any time.,Cliquez pour en faire votre spécialisation. Votre fenêtre de talents marque son prochain talent ; vous pouvez la changer à tout moment.,machine,,Dashboard.lua:2644,,3
-cd8b258bad,The rotation card for your spec and level. Click to see it in chat.,La fiche de rotation pour votre spécialisation et votre niveau. Cliquez pour la voir dans le chat.,machine,,Dashboard.lua:2663,,3
-ef9502f0ae,Click to see it in chat.,Cliquez pour la voir dans le chat.,machine,,Dashboard.lua:2668,45,3
+2811441edb,next talent: %s (rank %d),prochain talent : %s (rang %d),machine,,Dashboard.lua:1107,,3
+d39bbcb032,Each spec's talent build,Le build de talents de chaque spécialisation,machine,,Dashboard.lua:1115,45,3
+899bd694d2,Macros,Macros,machine,,Dashboard.lua:2576,14,3
+c93c9a9c2c,"Ready macros for your class, to copy into a new macro.","Des macros prêtes pour votre classe, à copier dans une nouvelle macro.",machine,,Dashboard.lua:2578,,3
+906fe50688,Rotation,Rotation,machine,,Dashboard.lua:2579,16,3
+5089fe9f6d,Talents,Talents,machine,,Dashboard.lua:2582 TalentPlanner.lua:607,15,3
+844543fcd6,"Opens your talent window, with the next talent of your build marked.","Ouvrez votre fenêtre de talents, avec le prochain talent de votre build marqué.",machine,,Dashboard.lua:2589,,3
+67d2250e60,Pick another spec. Your talents stay as they are: the talent window marks from the new build.,Choisissez une autre spécialisation. Vos talents restent tels quels : la fenêtre de talents marque à partir du nouveau build.,machine,,Dashboard.lua:2593,,3
+0ccc22f154,One click. Your talent window then marks the next talent to take.,Un clic. Votre fenêtre de talents marque ensuite le prochain talent à prendre.,machine,,Dashboard.lua:2620,,3
+e4004d5ca6,Click to make this your spec. Your talent window marks the next talent for it; you can change it any time.,Cliquez pour en faire votre spécialisation. Votre fenêtre de talents marque son prochain talent ; vous pouvez la changer à tout moment.,machine,,Dashboard.lua:2645,,3
+cd8b258bad,The rotation card for your spec and level. Click to see it in chat.,La fiche de rotation pour votre spécialisation et votre niveau. Cliquez pour la voir dans le chat.,machine,,Dashboard.lua:2664,,3
+ef9502f0ae,Click to see it in chat.,Cliquez pour la voir dans le chat.,machine,,Dashboard.lua:2669,45,3
 0ba4d1aee6,Tank,Tank,machine,,TalentOrder.lua:121,12,3
 6cad85d7f7,Healer,Soigneur,machine,,TalentOrder.lua:121,14,3
 7bf6d1d3a5,Damage,Dégâts,machine,,TalentOrder.lua:121,14,3
-cc0e71cac9,"Danger warnings, deaths and Hardcore care.","Alertes de danger, morts et prudence hardcore.",machine,,Dashboard.lua:998,,3
-03177f800e,"Gathering, crafting costs and cooldowns.","Récolte, coûts d'artisanat et temps de recharge.",machine,,Dashboard.lua:1000,,3
+cc0e71cac9,"Danger warnings, deaths and Hardcore care.","Alertes de danger, morts et prudence hardcore.",machine,,Dashboard.lua:999,,3
+03177f800e,"Gathering, crafting costs and cooldowns.","Récolte, coûts d'artisanat et temps de recharge.",machine,,Dashboard.lua:1001,,3
 d05d7cb25a,AetherGuide commands,Commandes d'AetherGuide,machine,,SlashHelp.lua:129,38,3
 148d7c45d5,(type /ag and the word; /ag help <topic> says what each does):,(tapez /ag et le mot ; /ag help <sujet> explique chacune) :,machine,,SlashHelp.lua:129,,3
 d4398464e9,"no command or topic called ""%s"".",aucune commande ni sujet nommé « %s ».,machine,,SlashHelp.lua:172,,3
@@ -3623,8 +3616,8 @@ bc6f3eaa64,No guide finished yet: the summary shows when you finish one.,Aucun g
 cef1faa7ea,This guide so far:,Ce guide jusqu'ici :,machine,,GuideSummary.lua:190,34,3
 b2c1bcbd8b,what your last finished guide gave you,ce que votre dernier guide terminé vous a rapporté,machine,,GuideSummary.lua:195,,3
 f32098d2b5,No GitHub account? Paste the reports below on the Corrections page: %s,Pas de compte GitHub ? Collez les signalements ci-dessous sur la page Corrections : %s,machine,,StepReport.lua:236,,3
-91d5082c1d,Played,Joué,machine,,Dashboard.lua:2376,14,3
-b2bc0c005f,Checked,Vérifié,machine,,Dashboard.lua:2377,15,3
+91d5082c1d,Played,Joué,machine,,Dashboard.lua:2377,14,3
+b2bc0c005f,Checked,Vérifié,machine,,Dashboard.lua:2378,15,3
 c1f0354d2c,Say when I'm going the wrong way,Signaler quand je vais dans la mauvaise direction,machine,,Wayfinding.lua:35,,3
 d162d956ef,A line under the step when you've been moving away from it for a while.,Une ligne sous l'étape quand vous vous en éloignez depuis un moment.,machine,,Wayfinding.lua:36,,3
 5724b78a3f,Offer a closer step when I'm off the route,Proposer une étape plus proche quand je quitte l'itinéraire,machine,,Wayfinding.lua:38,,3
@@ -3820,40 +3813,40 @@ e553879173,"several goals at once: level, profession, gold, items (/ag goals lev
 53ac4ae0a6,Step aside for other quest add-ons,Laisser la place aux autres add-ons de quêtes,machine,,Conflicts.lua:103,,3
 8e0d542a12,"While another add-on takes and hands in quests by itself, AetherGuide's own automatic quests stay off.","Tant qu'un autre add-on prend et rend les quêtes tout seul, les quêtes automatiques d'AetherGuide restent coupées.",machine,,Conflicts.lua:104,,3
 1ff2546eb9,Why: %s,Pourquoi : %s,machine,,ClassAcademy.lua:811 TalentOrder.lua:306,15,3
-f6589c83da,"Goal: %s, %d%%. %s","Objectif : %s, %d%%. %s",machine,,Dashboard.lua:915 LoginBriefing.lua:193,34,3
-d15f730073,In a raid,En raid,machine,,Dashboard.lua:927,17,3
-22d638e619,In a dungeon,En donjon,machine,,Dashboard.lua:927,22,3
-f0f6a6cfa9,Guide: %s,Guide : %s,machine,,AdventureDirector.lua:713 Collections.lua:991 Dashboard.lua:928,17,3
-beb9018835,"Its quests, the way through and the gear it has for you.","Ses quêtes, le chemin à suivre et l'équipement pour vous.",machine,,Dashboard.lua:928,,3
-e5ff3fc1f7,Dungeon plan,Plan du donjon,machine,,AdventureIntelligence.lua:73 Dashboard.lua:929 SidePanel.lua:77,22,3
-d5b6955d6e,"Quests to take, the way through and its bosses, and gear for you, in chat.","Quêtes à prendre, chemin à suivre, boss et équipement pour vous, dans le chat.",machine,,Dashboard.lua:929,,3
-97ec1f0dd8,Bosses,Boss,machine,,Dashboard.lua:930,14,3
-143f34df98,"The way through and each boss, in chat.","Le chemin à suivre et chaque boss, dans le chat.",machine,,Dashboard.lua:930,,3
-6b54f2f643,Gear here,Équipement ici,machine,,Dashboard.lua:931,17,3
-608c8cf814,"What this dungeon drops for you, in chat.","Ce que ce donjon laisse tomber pour vous, dans le chat.",machine,,Dashboard.lua:931,,3
-b8d839ba1f,Next at 60: %s,Ensuite au niveau 60 : %s,machine,,Dashboard.lua:940,26,3
-abf69323c5,Your path at 60 is done. /ag ready checks your raid gear.,Votre parcours au niveau 60 est terminé. /ag ready vérifie votre équipement de raid.,machine,,Dashboard.lua:942,,3
-186c092422,Path at 60,Parcours au 60,machine,,Dashboard.lua:943,19,3
-fa4953c169,"What to do at 60, in order, with what's done.","Que faire au niveau 60, dans l'ordre, avec ce qui est fait.",machine,,Dashboard.lua:943,,3
-d98de6c419,Raid ready,Prêt pour le raid,machine,,Dashboard.lua:944,19,3
-8f10281e0d,What's left to fix before you raid.,Ce qu'il reste à régler avant de raider.,machine,,Dashboard.lua:944,,3
-bc2941a2d7,"The best gear you can get before raids, and where.","Le meilleur équipement avant les raids, et où l'obtenir.",machine,,Dashboard.lua:945,,3
-1fa547bde7,Next guide: %s,Guide suivant : %s,machine,,Dashboard.lua:954,26,3
-a20c109a3f,Start the next guide,Lancer le guide suivant,machine,,Dashboard.lua:955,38,3
-48d8c627be,Goals,Objectifs,machine,,Dashboard.lua:960,13,3
-f0dd267eae,"Your goals, the one furthest behind first, in chat.","Vos objectifs, le plus en retard en premier, dans le chat.",machine,,Dashboard.lua:960,,3
-018514a3d5,Timeline,Chronologie,machine,,Dashboard.lua:961,16,3
-2b39310542,"What you've finished, what you're on and what's next, in chat.","Ce que vous avez fini, ce que vous faites et la suite, dans le chat.",machine,,Dashboard.lua:961,,3
-ba1c4c9750,Your character,Votre personnage,machine,,CharacterGrowth.lua:785 Dashboard.lua:962,26,3
-a411dbd8e2,"Your level, gear, talents, training and professions, in chat.","Niveau, équipement, talents, entraînement et métiers, dans le chat.",machine,,Dashboard.lua:962,,3
-444120e636,"Start with the first pick below, or pick a kind on the left.","Commencez par la première suggestion ci-dessous, ou choisissez un type à gauche.",machine,,Dashboard.lua:967,,3
-406515aa78,Start the first pick,Lancer la 1re suggestion,machine,,Dashboard.lua:968,38,3
-200866b0d8,Starts the first of the picks for this session.,Lance la première suggestion de cette session.,machine,,Dashboard.lua:968,,3
-9bbad1c27f,Dashboard panels,Panneaux du tableau de bord,machine,,Dashboard.lua:1047,30,3
-76718cf3f6,"Pick which panels the home shows, and their order.",Choisissez les panneaux de l'accueil et leur ordre.,machine,,Dashboard.lua:1047,,3
-1bce6bb62f,Your goals,Vos objectifs,machine,,AdventureDirector.lua:194 DashWidgets.lua:257 Dashboard.lua:2782,19,3
-239dce6223,Customize,Personnaliser,machine,,Dashboard.lua:2790,17,3
-bccf62d596,Every section of the settings.,Toutes les sections des paramètres.,machine,,Dashboard.lua:2996,,3
+f6589c83da,"Goal: %s, %d%%. %s","Objectif : %s, %d%%. %s",machine,,Dashboard.lua:916 LoginBriefing.lua:193,34,3
+d15f730073,In a raid,En raid,machine,,Dashboard.lua:928,17,3
+22d638e619,In a dungeon,En donjon,machine,,Dashboard.lua:928,22,3
+f0f6a6cfa9,Guide: %s,Guide : %s,machine,,AdventureDirector.lua:713 Collections.lua:991 Dashboard.lua:929,17,3
+beb9018835,"Its quests, the way through and the gear it has for you.","Ses quêtes, le chemin à suivre et l'équipement pour vous.",machine,,Dashboard.lua:929,,3
+e5ff3fc1f7,Dungeon plan,Plan du donjon,machine,,AdventureIntelligence.lua:73 Dashboard.lua:930 SidePanel.lua:77,22,3
+d5b6955d6e,"Quests to take, the way through and its bosses, and gear for you, in chat.","Quêtes à prendre, chemin à suivre, boss et équipement pour vous, dans le chat.",machine,,Dashboard.lua:930,,3
+97ec1f0dd8,Bosses,Boss,machine,,Dashboard.lua:931,14,3
+143f34df98,"The way through and each boss, in chat.","Le chemin à suivre et chaque boss, dans le chat.",machine,,Dashboard.lua:931,,3
+6b54f2f643,Gear here,Équipement ici,machine,,Dashboard.lua:932,17,3
+608c8cf814,"What this dungeon drops for you, in chat.","Ce que ce donjon laisse tomber pour vous, dans le chat.",machine,,Dashboard.lua:932,,3
+b8d839ba1f,Next at 60: %s,Ensuite au niveau 60 : %s,machine,,Dashboard.lua:941,26,3
+abf69323c5,Your path at 60 is done. /ag ready checks your raid gear.,Votre parcours au niveau 60 est terminé. /ag ready vérifie votre équipement de raid.,machine,,Dashboard.lua:943,,3
+186c092422,Path at 60,Parcours au 60,machine,,Dashboard.lua:944,19,3
+fa4953c169,"What to do at 60, in order, with what's done.","Que faire au niveau 60, dans l'ordre, avec ce qui est fait.",machine,,Dashboard.lua:944,,3
+d98de6c419,Raid ready,Prêt pour le raid,machine,,Dashboard.lua:945,19,3
+8f10281e0d,What's left to fix before you raid.,Ce qu'il reste à régler avant de raider.,machine,,Dashboard.lua:945,,3
+bc2941a2d7,"The best gear you can get before raids, and where.","Le meilleur équipement avant les raids, et où l'obtenir.",machine,,Dashboard.lua:946,,3
+1fa547bde7,Next guide: %s,Guide suivant : %s,machine,,Dashboard.lua:955,26,3
+a20c109a3f,Start the next guide,Lancer le guide suivant,machine,,Dashboard.lua:956,38,3
+48d8c627be,Goals,Objectifs,machine,,Dashboard.lua:961,13,3
+f0dd267eae,"Your goals, the one furthest behind first, in chat.","Vos objectifs, le plus en retard en premier, dans le chat.",machine,,Dashboard.lua:961,,3
+018514a3d5,Timeline,Chronologie,machine,,Dashboard.lua:962,16,3
+2b39310542,"What you've finished, what you're on and what's next, in chat.","Ce que vous avez fini, ce que vous faites et la suite, dans le chat.",machine,,Dashboard.lua:962,,3
+ba1c4c9750,Your character,Votre personnage,machine,,CharacterGrowth.lua:785 Dashboard.lua:963,26,3
+a411dbd8e2,"Your level, gear, talents, training and professions, in chat.","Niveau, équipement, talents, entraînement et métiers, dans le chat.",machine,,Dashboard.lua:963,,3
+444120e636,"Start with the first pick below, or pick a kind on the left.","Commencez par la première suggestion ci-dessous, ou choisissez un type à gauche.",machine,,Dashboard.lua:968,,3
+406515aa78,Start the first pick,Lancer la 1re suggestion,machine,,Dashboard.lua:969,38,3
+200866b0d8,Starts the first of the picks for this session.,Lance la première suggestion de cette session.,machine,,Dashboard.lua:969,,3
+9bbad1c27f,Dashboard panels,Panneaux du tableau de bord,machine,,Dashboard.lua:1048,30,3
+76718cf3f6,"Pick which panels the home shows, and their order.",Choisissez les panneaux de l'accueil et leur ordre.,machine,,Dashboard.lua:1048,,3
+1bce6bb62f,Your goals,Vos objectifs,machine,,AdventureDirector.lua:194 DashWidgets.lua:257 Dashboard.lua:2783,19,3
+239dce6223,Customize,Personnaliser,machine,,Dashboard.lua:2791,17,3
+bccf62d596,Every section of the settings.,Toutes les sections des paramètres.,machine,,Dashboard.lua:2997,,3
 0a3c0c5ba7,What you're doing,Ce que vous faites,machine,,DashboardPanels.lua:19,32,3
 1eaec89500,Your build,Votre build,machine,,DashboardPanels.lua:20,19,3
 92be4df1a2,Put the panels back as they were,Remettre les panneaux comme avant,machine,,DashboardPanels.lua:189,,3
@@ -6297,7 +6290,7 @@ d919308c42,"Finishing %s: %d stops (%d to take, %d objectives, %d to hand in).",
 4addbf1673,Recover,Récupérer,machine,,QuestFailure.lua:204,15,3
 aa86e80530,Requirements and links:,Prérequis et liens :,machine,,QuestKnowledge.lua:115,43,3
 a935b8db07,Do with: %s.,À faire avec : %s.,machine,,QuestKnowledge.lua:171,22,3
-2e0b45f2a4,Go,Aller,machine,,Dashboard.lua:2412,10,3
+2e0b45f2a4,Go,Aller,machine,,Dashboard.lua:2413,10,3
 fc17096330,%d days of scans,%d jours de scans,machine,,AuctionPrices.lua:227,30,3
 8f38df680d,What to bring,À emporter,machine,,DungeonBriefing.lua:640 DungeonIntel.lua:846,24,3
 24c03c1de1,"Maps, bosses, quests, loot, tips and preparation in one place.","Cartes, boss, quêtes, butin, conseils et préparation au même endroit.",machine,,DungeonBriefing.lua:711,,3
@@ -6473,7 +6466,7 @@ b729e21e90,%s failed.,%s a échoué.,machine,,QuestFailure.lua:52,19,3
 0221024cd9,No failed quest with that number.,Aucune quête échouée avec ce numéro.,machine,,QuestFailure.lua:213,,3
 bade7da820,Objectives:,Objectifs :,machine,,QuestKnowledge.lua:123 QuestObjectives.lua:259,20,3
 be2be3348d,It failed: /ag recover failed says how to take it again.,Elle a échoué : /ag recover failed explique comment la reprendre.,machine,,QuestKnowledge.lua:175,,3
-1761bbcb84,Also found (%d),Aussi trouvé (%d),machine,,Dashboard.lua:3775,28,3
+1761bbcb84,Also found (%d),Aussi trouvé (%d),machine,,Dashboard.lua:3776,28,3
 e522662a46,newest today,le plus récent aujourd'hui,machine,,AuctionPrices.lua:228,22,3
 baed5a8dec,"Role readiness: tank, healer, damage","Prêt pour le rôle : tank, soigneur, dégâts",machine,,DungeonBriefing.lua:641 DungeonIntel.lua:845,,3
 f43942ef31,Next on your plan: %s,Ensuite dans votre plan : %s,machine,,DungeonBriefing.lua:716,39,3
@@ -10891,7 +10884,7 @@ eb54de73d5,Have every piece of %d matching look,Posséder chaque pièce de %d te
 5f61381f5c,Have every piece of %d matching looks,Posséder chaque pièce de %d tenues assorties,machine,,WorldFeats.lua:64,,3
 337bbeabcb,look for the talent window now (hover a talent first) and say what was found,chercher la fenêtre des talents maintenant (survolez d'abord un talent) et dire ce qui a été trouvé,machine,,TalentMarks.lua:580,,3
 b1b392607d,Run,Lancer,machine,,DashboardSettings.lua:352,11,3
-89396f7207,"Every /ag command, ready to run with a click.","Toutes les commandes /ag, à lancer d'un clic.",machine,,Dashboard.lua:1005,,3
+89396f7207,"Every /ag command, ready to run with a click.","Toutes les commandes /ag, à lancer d'un clic.",machine,,Dashboard.lua:1006,,3
 1bc74b3049,"AetherGuide %s (build %s, engine %d), saved data %s.","AetherGuide %s (build %s, moteur %d), données enregistrées %s.",machine,,Foundation.lua:922,,3
 5af7f67cc2,No problems with add-on providers this session.,Aucun problème avec les sources des add-ons pendant cette session.,machine,,Extensions.lua:521,,3
 6692c9ff53,Problems with providers this session (newest first):,Problèmes avec les sources pendant cette session (les plus récents d'abord) :,machine,,Extensions.lua:522,,3
@@ -11064,13 +11057,13 @@ e8d95f50c0,%s and %s (%d%% of the smaller one),%s et %s (%d%% du plus petit),mac
 afc3df50bb,the windows are back where they were before the reset.,Les fenêtres sont revenues là où elles étaient avant la réinitialisation.,machine,,Windows.lua:209,,3
 9e1e4b32de,there's no layout reset to undo.,Aucune réinitialisation de disposition à annuler.,machine,,Windows.lua:210,,3
 d121cf6be1,"/ag reset tracker, arrow, minimap or windows puts back just that; /ag reset check finds windows that cover each other, /ag reset layout puts them all back and /ag reset undo undoes that; /ag reset alone resets the tracker and minimap button.","/ag reset tracker, arrow, minimap ou windows ne réinitialise que cet élément ; /ag reset check trouve les fenêtres qui se recouvrent, /ag reset layout les replace toutes et /ag reset undo annule cela ; /ag reset seul réinitialise le suivi et le bouton de la minicarte.",machine,,Windows.lua:216,,3
-26b17bd12d,Help about this part of the dashboard. Its first line brings you back here.,Aide sur cette partie du tableau de bord. Sa première ligne vous ramène ici.,machine,,Dashboard.lua:2096,,3
-23d6535d01,"Press 1-4 on For you to start a pick. Tab moves between controls, Enter uses one.","Appuyez sur 1-4 dans « Pour vous » pour lancer une suggestion. Tab passe d'une commande à l'autre, Entrée en active une.",machine,,Dashboard.lua:2226,,3
-d20b5af07e,You can pin %d commands. Unpin one first.,Vous pouvez épingler %d commandes. Désépinglez-en une d'abord.,machine,,Dashboard.lua:3095,,3
-a26474562f,"Pinned commands come first here, in the side panel and on the home, with a word on when they won't do much.","Les commandes épinglées passent en premier ici, dans le panneau latéral et sur l'accueil, avec une note quand elles ne serviront pas à grand-chose.",machine,,Dashboard.lua:3099,,3
-d1983a9f20,Full or compact,Complet ou compact,machine,,Dashboard.lua:3140,28,3
-19aaab0e53,Compact shows only the first few lines of this panel. Each workspace keeps its own.,Le mode compact n'affiche que les premières lignes de ce panneau. Chaque espace de travail garde le sien.,machine,,Dashboard.lua:3140,,3
-2eba6a03b8,Unpin,Désépingler,machine,,Dashboard.lua:3197,13,3
+26b17bd12d,Help about this part of the dashboard. Its first line brings you back here.,Aide sur cette partie du tableau de bord. Sa première ligne vous ramène ici.,machine,,Dashboard.lua:2097,,3
+23d6535d01,"Press 1-4 on For you to start a pick. Tab moves between controls, Enter uses one.","Appuyez sur 1-4 dans « Pour vous » pour lancer une suggestion. Tab passe d'une commande à l'autre, Entrée en active une.",machine,,Dashboard.lua:2227,,3
+d20b5af07e,You can pin %d commands. Unpin one first.,Vous pouvez épingler %d commandes. Désépinglez-en une d'abord.,machine,,Dashboard.lua:3096,,3
+a26474562f,"Pinned commands come first here, in the side panel and on the home, with a word on when they won't do much.","Les commandes épinglées passent en premier ici, dans le panneau latéral et sur l'accueil, avec une note quand elles ne serviront pas à grand-chose.",machine,,Dashboard.lua:3100,,3
+d1983a9f20,Full or compact,Complet ou compact,machine,,Dashboard.lua:3141,28,3
+19aaab0e53,Compact shows only the first few lines of this panel. Each workspace keeps its own.,Le mode compact n'affiche que les premières lignes de ce panneau. Chaque espace de travail garde le sien.,machine,,Dashboard.lua:3141,,3
+2eba6a03b8,Unpin,Désépingler,machine,,Dashboard.lua:3198,13,3
 4b0f911f6c,Times,Durées,machine,,GatheringHeat.lua:234,13,3
 df6428aae1,Most often,Le plus souvent,machine,,GatheringHeat.lua:234,19,3
 efd1ceea68,How sure,Fiabilité,machine,,GatheringHeat.lua:234,16,3
@@ -12666,7 +12659,7 @@ b9d26db3ba,Revision history,Historique des révisions,machine,,CommunityContent.
 c39ad5f642,%s is back at revision %s. The copy it replaced is in /ag versions.,%s est revenu à la révision %s. La copie remplacée se trouve dans /ag versions.,machine,,CommunityContent.lua:1000,,3
 f0b580bc57,"/ag studio community preview <text>, rubric, history, rollback <n>, credit, sharing, terms: check, review and credit shared routes","/ag studio community preview <text>, rubric, history, rollback <n>, credit, sharing, terms : vérifier, évaluer et créditer les parcours partagés",machine,,CommunityContent.lua:1015,,3
 bbc3918f79,Guide feedback to send,Retour sur le guide à envoyer,machine,,CommunityContent.lua:1029,41,3
-c715ad6c88,Press N to open your talent window; the next talent of your build is marked there.,Appuyez sur N pour ouvrir votre fenêtre des talents ; le prochain talent de votre build y est marqué.,machine,,Dashboard.lua:2586 TalentOrder.lua:350,,3
+c715ad6c88,Press N to open your talent window; the next talent of your build is marked there.,Appuyez sur N pour ouvrir votre fenêtre des talents ; le prochain talent de votre build y est marqué.,machine,,Dashboard.lua:2587 TalentOrder.lua:350,,3
 0c51e23c08,"The next chapter starts at level %d. When ready, use /ag campaign resume.",Le chapitre suivant commence au niveau %d. Quand vous êtes prêt : /ag campaign resume.,machine,,CampaignLoader.lua:263 Core.lua:597,,3
 85660cb601,Campaign stopped. Check the next guide: %s,Campagne arrêtée. Vérifiez le guide suivant : %s,machine,,CampaignLoader.lua:265 Core.lua:599,,3
 db9b587294,No pending campaign handoff.,Aucun passage de campagne en attente.,machine,,CampaignLoader.lua:266,,3
@@ -12917,6 +12910,9 @@ e50304fb64,%d steps here,%d étapes ici,machine,,MapPins.lua:133,24,3
 3f0eda6302,All my quests,Toutes mes quêtes,machine,,QuestHeat.lua:37,24,3
 3aaa3d9a8e,Quest objective marks are on: open the world map to see them.,Les marques des objectifs de quête sont activées : ouvrez la carte du monde pour les voir.,machine,,QuestHeat.lua:247,,3
 09f6a0de1a,Quest objective marks are off.,Les marques des objectifs de quête sont désactivées.,machine,,QuestHeat.lua:248,,3
+55aaf54a03,"%s comes with the %s, which is free in the AetherGuide download. Update AetherGuide from %s and its guides show here like the others.","%s fait partie du %s, gratuit dans le téléchargement d'AetherGuide. Mettez AetherGuide à jour depuis %s et ses guides apparaîtront ici comme les autres.",machine,,Dashboard.lua:433,,3
+f4438d0b6f,Every guide pack is free and comes in the AetherGuide download from %s. Update AetherGuide and their guides show here like the others.,Chaque pack de guides est gratuit et inclus dans le téléchargement d'AetherGuide sur %s. Mettez AetherGuide à jour et leurs guides apparaîtront ici comme les autres.,machine,,Dashboard.lua:4429,,3
+0eb877ccb9,Support and news: /ag discord. Website: aetherguide.fantasyglassui.com,Aide et nouvelles : /ag discord. Site web : aetherguide.fantasyglassui.com,machine,,Extras.lua:177,,3
 5b0b497eed,Take the best reward for your class when a route quest offers a choice,Prendre la meilleure récompense pour votre classe quand une quête du parcours propose un choix,machine,,,,4
 deadd38990,"Suggest flight paths, boats, zeppelins and your Hearthstone when they're quicker than running","Proposer les trajets aériens, bateaux, zeppelins et votre pierre de foyer quand ils sont plus rapides que la course",machine,,,,4
 a89fd73c47,Accept and turn in the route's quests when you talk to a quest giver. Hold Shift to do it yourself.,Accepter et rendre les quêtes du parcours quand vous parlez à un donneur de quêtes. Maintenez Maj pour le faire vous-même.,machine,,,,4
@@ -13204,10 +13200,6 @@ afad7187a3,How do I hide the tracker?,Comment masquer le suivi ?,machine,,,,4
 036ba4a95f,"Type /ag, or press the key you set in Key Bindings, AddOns, AetherGuide.","Tapez /ag, ou appuyez sur la touche définie dans Raccourcis, AddOns, AetherGuide.",machine,,,,4
 cbe3a8034b,Can I keep my own settings on one character?,Puis-je garder mes propres réglages sur un personnage ?,machine,,,,4
 f8552d2227,Yes: /ag settings own. /ag settings shared goes back.,Oui : /ag settings own. /ag settings shared pour revenir.,machine,,,,4
-d746f09330,Where do I get the paid guides?,Où trouver les guides payants ?,machine,,,,4
-a5486f507b,On the website. Your download link always gives the newest version.,Sur le site. Votre lien de téléchargement donne toujours la dernière version.,machine,,,,4
-ccd0ef1b93,I lost my download link.,J'ai perdu mon lien de téléchargement.,machine,,,45,4
-db341d1272,"Use the ""find my purchases"" page on the website with the email you paid with.",Utilisez la page « retrouver mes achats » du site avec l'adresse e-mail utilisée pour payer.,machine,,,,4
 05b243dd93,Quests are taken and handed in for me. Can I stop it?,Les quêtes sont acceptées et rendues à ma place. Puis-je l'arrêter ?,machine,,,,4
 a111a154b7,"Hold Shift while talking, or turn it off with /ag auto.","Maintenez Maj en parlant, ou désactivez-le avec /ag auto.",machine,,,,4
 6df058cbe6,How do I see all commands?,Comment voir toutes les commandes ?,machine,,,,4
@@ -14144,3 +14136,11 @@ bfd2883ef0,"Your data: its size, how long history is kept, and your progress to 
 e065f9d08c,"Shared routes keep their author, licence and the game build they're for (/ag studio community); known issues and help after an update (/ag changes issues).","Les itinéraires partagés conservent leur auteur, leur licence et la version du jeu pour laquelle ils sont faits (/ag studio community) ; problèmes connus et aide après une mise à jour (/ag changes issues).",machine,,,,4
 654f87be9d,Class guides,Guides de classe,machine,,,22,4
 58eb752e2c,"load the campaign's routes now (or one family: campaign, speed, alt, hardcore, dungeon); /ag campaign checkpoints, bridge, terrain, resume","charger les itinéraires de la campagne (ou une famille : campaign, speed, alt, hardcore, dungeon) ; /ag campaign checkpoints, bridge, terrain, resume",machine,,,,4
+60095df671,"Map marks: small marks that keep their size at any zoom, for vendors and trainers (/ag map), the guide's next steps and your quest objectives.","Marques sur la carte : de petites marques qui gardent leur taille à tous les zooms, pour les marchands et les maîtres (/ag map), les prochaines étapes du guide et vos objectifs de quête.",machine,,,,4
+311b42fffe,"250 objective steps now point where the objective is done instead of at the quest giver, with notes that say what to do.","250 étapes d'objectif indiquent désormais l'endroit où l'objectif se fait plutôt que le donneur de quête, avec des notes qui disent quoi faire.",machine,,,,4
+e4d3463da4,"New to the add-on? A short tour, a start-here choice, help on every Glass page and settings in Basic and Advanced.","Nouveau dans l'add-on ? Une courte visite, un choix de départ, de l'aide sur chaque page Glass et des réglages en Simple et Avancé.",machine,,,,4
+d6a385086f,"Shopping: what each vendor sells, bank items counted, a reminder at the next town and vendors grouped by town.","Achats : ce que vend chaque marchand, les objets de la banque comptés, un rappel à la prochaine ville et les marchands regroupés par ville.",machine,,,,4
+abf02b5ffa,"Group play: shared kill and collect progress, a catch-up tip and a group shopping list for the next zone.","Jeu en groupe : progression partagée des éliminations et collectes, un conseil pour rattraper et une liste d'achats de groupe pour la prochaine zone.",machine,,,,4
+e63fa4ba28,"Quicker logins, German and Russian checked to fit, and a step you can have read aloud (/ag speak).","Connexions plus rapides, allemand et russe vérifiés pour tenir, et une étape que vous pouvez faire lire à voix haute (/ag speak).",machine,,,,4
+121f4c9931,Are the guides free?,Les guides sont-ils gratuits ?,machine,,,38,4
+ec7ea3e279,Yes. The campaign and every guide pack come in the AetherGuide download on CurseForge.,Oui. La campagne et chaque pack de guides sont inclus dans le téléchargement d'AetherGuide sur CurseForge.,machine,,,,4

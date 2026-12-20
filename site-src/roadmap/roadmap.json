@@ -41,7 +41,7 @@
  "groups": [
   {
    "id": "addon",
-   "name": "Free add-on",
+   "name": "Add-on",
    "text": "The tracker, the arrow and the starter routes. Always free."
   },
   {
@@ -1746,56 +1746,6 @@
    "pack": "Forever extras"
   },
   {
-   "n": 202,
-   "group": "site",
-   "status": "planned",
-   "title": "Owner upgrade pricing",
-   "text": "Owners of single packs pay only the difference for the bundle.",
-   "headline": 7
-  },
-  {
-   "n": 203,
-   "group": "site",
-   "status": "planned",
-   "title": "Pick-3 bundle",
-   "text": "Any three packs for less."
-  },
-  {
-   "n": 204,
-   "group": "site",
-   "status": "planned",
-   "title": "Bundle owner perks",
-   "text": "An extra tracker theme and a Discord role for Complete bundle owners."
-  },
-  {
-   "n": 205,
-   "group": "site",
-   "status": "planned",
-   "title": "Free first chapter",
-   "text": "Try the first part of each pack before buying."
-  },
-  {
-   "n": 206,
-   "group": "site",
-   "status": "planned",
-   "title": "Tip jar",
-   "text": "Players who love the free add-on can chip in any amount."
-  },
-  {
-   "n": 207,
-   "group": "site",
-   "status": "planned",
-   "title": "Sale codes",
-   "text": "Discount codes for holidays and Discord events."
-  },
-  {
-   "n": 208,
-   "group": "site",
-   "status": "planned",
-   "title": "Loyalty discount",
-   "text": "A lower price on new packs for long-time owners."
-  },
-  {
    "n": 209,
    "group": "site",
    "status": "planned",
@@ -1807,14 +1757,7 @@
    "group": "site",
    "status": "planned",
    "title": "\"New for you\" note",
-   "text": "Owners see what changed in their packs when they log in."
-  },
-  {
-   "n": 211,
-   "group": "site",
-   "status": "planned",
-   "title": "Regional prices",
-   "text": "Fair prices in more currencies, set for each region."
+   "text": "See what changed in your guides when you log in after an update."
   },
   {
    "n": 212,

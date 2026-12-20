@@ -1,5 +1,10 @@
 package-as: AetherGuide
 
+# 10.1: the campaign and every guide pack ship in the same download
+# (added by the release workflow from the Campaign repo, CAMPAIGN_RELEASE).
+move-folders:
+  AetherGuide/AetherGuide_Content: AetherGuide_Content
+
 # CurseForge and GitHub release notes: this file, written by hand for each release.
 manual-changelog:
   filename: RELEASE_NOTES.md
@@ -38,4 +43,5 @@ ignore:
   - media
   - worker
   - docs
+  - CAMPAIGN_RELEASE
   - tools

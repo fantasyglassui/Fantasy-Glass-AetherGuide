@@ -37,6 +37,25 @@ jobs:
       - name: Release gate
         run: RELEASE_TAG="${GITHUB_REF_NAME}" bash tools/release_gate.sh -v
 
+      # 10.1: everything is free and in one download. The campaign and every
+      # guide pack (AetherGuide_Content) come from the Campaign repo's release
+      # named in CAMPAIGN_RELEASE; staged in git so the packager copies it, then
+      # moved to the top of the zip by .pkgmeta's move-folders.
+      - name: Add the campaign and every guide pack
+        run: |
+          set -euo pipefail
+          tag="$(tr -d '[:space:]' < CAMPAIGN_RELEASE)"
+          mkdir -p .campaign
+          # The Campaign repo is public: its release files download without a token.
+          url="$(curl -sfL "https://api.github.com/repos/fantasyglassui/Fantasy-Glass-AetherGuide-Campaign/releases/tags/$tag" \
+            | python3 -c 'import json,sys; print(next(a["browser_download_url"] for a in json.load(sys.stdin)["assets"] if a["name"].endswith("-full.zip")))')"
+          curl -sfL -o .campaign/content.zip "$url"
+          unzip -q .campaign/content.zip -d .campaign/out
+          test -f .campaign/out/AetherGuide_Content/AetherGuide_Content.toc
+          mv .campaign/out/AetherGuide_Content AetherGuide_Content
+          git add -f AetherGuide_Content
+          echo "AetherGuide_Content from the Campaign release $tag: $(find AetherGuide_Content -type f | wc -l) files"
+
       # The packager reads the game version from the TOC "## Interface: 16001" line.
       - name: Package and upload
         uses: BigWigsMods/packager@v2

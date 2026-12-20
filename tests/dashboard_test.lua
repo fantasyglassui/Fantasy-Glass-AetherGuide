@@ -374,7 +374,7 @@ test("a pack guide says which pack instead of Start", function()
     eq(AetherGuideCharDB.activeGuideId, active, "didn't switch")
     eq(D:IsShown(), true, "still open")
     local note = P().note:GetText()
-    assert(note:find("aetherguide.fantasyglassui.com", 1, true), note)
+    assert(note:find("free in the AetherGuide download", 1, true), note)
 end)
 
 test("Start on a row picks that guide and closes", function()
@@ -670,7 +670,7 @@ test("get more guides: a row under the kinds opens the packs you don't have", fu
     eq(P().getmore:IsShown(), true, "shown")
     eq(P().home:IsShown(), false, "home hidden")
     eq(more.selected, true, "selected")
-    eq(P().getmore.how:GetText(), "Get guide packs at aetherguide.fantasyglassui.com; once a pack is installed, its guides show here like the others.", "how to get them")
+    eq(P().getmore.how:GetText(), "Every guide pack is free and comes in the AetherGuide download from CurseForge. Update AetherGuide and their guides show here like the others.", "how to get them")
     local packs = D.MissingPacks(D:Entries())
     assert(#packs > 0, "packs missing")
     local row = P().getmore.rows[1]
@@ -767,7 +767,7 @@ test("pack contents: every guide in a pack you don't have, yours first", functio
     eq(first.entry.forYou, true, "first row is yours")
     eq(first.btn.label:GetText(), "In a pack", "can't start it")
     Click(first.btn)
-    assert(P().note:GetText():find("aetherguide.fantasyglassui.com", 1, true), "where to get it")
+    assert(P().note:GetText():find("CurseForge", 1, true), "where to get it")
     local groups = {}
     for _, l in ipairs(D:Lines()) do if l.group then groups[#groups + 1] = l.group end end
     eq(groups[2], ("For other classes or the other faction (%d)"):format(other), "the rest after")

@@ -46,7 +46,8 @@ D.WIDTH, D.HEIGHT = 960, 688
 D.RAIL, D.RIGHT = 176, 250        -- the kinds on the left, Right now on the right
 D.NARROW = 900                    -- narrower than this, Right now folds away
 D.MIN_WIDTH = 720
-D.PACK_SITE = "aetherguide.fantasyglassui.com"
+-- Every guide pack is free and comes in the AetherGuide download (10.1).
+D.PACK_SITE = "CurseForge"
 
 local function DB() return AetherGuideDB or {} end
 local function CharDB() return AetherGuideCharDB or {} end
@@ -429,7 +430,7 @@ end
 
 -- Why a pack guide can't be picked, and where to get it.
 function D.PackNote(e)
-    return (L["%s comes with the %s. Get guide packs at %s; once a pack is installed, its guides show here like the others."])
+    return (L["%s comes with the %s, which is free in the AetherGuide download. Update AetherGuide from %s and its guides show here like the others."])
         :format(e.title, D.PackName(e.addon), D.PACK_SITE)
 end
 
@@ -4425,7 +4426,7 @@ function D:RefreshGetMore()
     local v = parts.getmore
     local entries = self:Entries()
     local packs = D.MissingPacks(entries)
-    v.how:SetText((L["Get guide packs at %s; once a pack is installed, its guides show here like the others."]):format(D.PACK_SITE))
+    v.how:SetText((L["Every guide pack is free and comes in the AetherGuide download from %s. Update AetherGuide and their guides show here like the others."]):format(D.PACK_SITE))
     for i = 1, math.max(#packs, #v.rows) do
         local p = packs[i]
         if p and i <= GETMORE_ROWS then

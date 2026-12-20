@@ -46,8 +46,35 @@ jobs:
       - name: Release gate
         run: bash tools/release_gate.sh -v
 
+      # 10.1: everything is free and in one download. The campaign and every
+      # guide pack (AetherGuide_Content) come from the Campaign repo's release
+      # named in CAMPAIGN_RELEASE; staged in git so the packager copies it, then
+      # moved to the top of the zip by .pkgmeta's move-folders.
+      - name: Add the campaign and every guide pack
+        run: |
+          set -euo pipefail
+          tag="$(tr -d '[:space:]' < CAMPAIGN_RELEASE)"
+          mkdir -p .campaign
+          # The Campaign repo is public: its release files download without a token.
+          url="$(curl -sfL "https://api.github.com/repos/fantasyglassui/Fantasy-Glass-AetherGuide-Campaign/releases/tags/$tag" \
+            | python3 -c 'import json,sys; print(next(a["browser_download_url"] for a in json.load(sys.stdin)["assets"] if a["name"].endswith("-full.zip")))')"
+          curl -sfL -o .campaign/content.zip "$url"
+          unzip -q .campaign/content.zip -d .campaign/out
+          test -f .campaign/out/AetherGuide_Content/AetherGuide_Content.toc
+          mv .campaign/out/AetherGuide_Content AetherGuide_Content
+          git add -f AetherGuide_Content
+          echo "AetherGuide_Content from the Campaign release $tag: $(find AetherGuide_Content -type f | wc -l) files"
+
       # -d: build the zip, upload nothing.
       - name: Package (no upload)
         uses: BigWigsMods/packager@v2
         with:
           args: -d
+
+      # The one download holds the add-on and the campaign with every guide pack.
+      - name: Check the zip holds the campaign
+        run: |
+          zip="$(ls .release/AetherGuide-*.zip | head -1)"
+          unzip -l "$zip" | grep -q " AetherGuide/AetherGuide.toc$"
+          unzip -l "$zip" | grep -q " AetherGuide_Content/AetherGuide_Content.toc$"
+          echo "$zip holds AetherGuide and AetherGuide_Content"
