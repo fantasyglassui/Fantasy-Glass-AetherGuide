@@ -57,8 +57,8 @@ end
 -- same as a number; both change together (tools/version_check.py). The exact
 -- build a player has installed (a test build: 8.0.0-test13) is what the
 -- packager writes into the TOC: AetherGuide:BuildId() (Foundation.lua).
-AetherGuide.ENGINE_VERSION = 100100
-AetherGuide.PRODUCT_VERSION = "10.1.0"
+AetherGuide.ENGINE_VERSION = 100101
+AetherGuide.PRODUCT_VERSION = "10.1.1"
 AetherGuide.ROUTE_SCHEMA_VERSION = 2
 AetherGuide.SAVE_SCHEMA_VERSION = 2
 AetherGuide.registryRevision = 0

@@ -1,3 +1,11 @@
+# AetherGuide 10.1.1
+
+A fix for an error some players saw while following the arrow.
+
+* **Fix:** no more "Unknown palette role: warning" error when the arrow can't take you straight to the next step. The arrow and its distance show in the warning colour again, and follow the colour-blind palettes.
+
+---
+
 # AetherGuide 10.1.0
 
 AetherGuide is free. The add-on, the 12–60 campaign and every guide pack now come in this one download.

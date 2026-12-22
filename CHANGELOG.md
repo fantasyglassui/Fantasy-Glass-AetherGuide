@@ -1,5 +1,8 @@
 # Changelog
 
+## v10.1.1
+* **Fix:** no more "Unknown palette role: warning" error when the arrow can't take you straight to the next step. The arrow and its distance show in the warning colour again, and follow the colour-blind palettes.
+
 ## v10.1.0
 * **Free:** the add-on, the 12–60 campaign and every guide pack are free, in one download from CurseForge. The in-game help and the guide list say so instead of pointing to a store.
 * **New logo:** cut like a Fantasy Glass gem, in the game's add-on list and on the website.
