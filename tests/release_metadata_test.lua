@@ -30,8 +30,8 @@ local version = Engine.PRODUCT_VERSION
 local function Exists(word) return Engine.slashCommands[word] ~= nil or Engine.SlashHelp.BUILTIN[word] ~= nil end
 local short = version:match("^(%d+%.%d+)")
 
-test("the version is 10.1.1, and the engine number agrees", function()
-    assert(version == "10.1.1", version)
+test("the version is 10.1.2, and the engine number agrees", function()
+    assert(version == "10.1.2", version)
     local a, b, c = version:match("^(%d+)%.(%d+)%.(%d+)$")
     assert(Engine.ENGINE_VERSION == a * 10000 + b * 100 + c, "ENGINE_VERSION")
 end)

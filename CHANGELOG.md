@@ -1,5 +1,8 @@
 # Changelog
 
+## v10.1.2
+* **Fix:** no more "script ran too long" error when the guide moves to a new step. The water tip and the "rules out" line for a quest no longer do their slow setup during the step change: they are worked out in the background and appear a moment later.
+
 ## v10.1.1
 * **Fix:** no more "Unknown palette role: warning" error when the arrow can't take you straight to the next step. The arrow and its distance show in the warning colour again, and follow the colour-blind palettes.
 

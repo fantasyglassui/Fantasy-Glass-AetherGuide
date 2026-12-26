@@ -31,7 +31,10 @@ end
 -- Runs when you first need a map's terrain (twice as fast since 4.5: the
 -- dictionary pieces are cut once and the stream is read with locals).
 local byte,TILDE=string.byte,126
-function R:DecodeTerrain(z)
+-- With slice, yields every slice pieces (ZoneReady unpacks a map a little
+-- each frame in a coroutine).
+local yield=coroutine and coroutine.yield
+function R:DecodeTerrain(z,slice)
     local stream,dict=z.stream,z.dict
     local len,dictLen=#stream,#dict
     local out,n,i,total,pieces={},0,1,0,{};local expected=z.grid*z.grid*3
@@ -48,6 +51,7 @@ function R:DecodeTerrain(z)
         total=total+count
         local piece=pieces[id];if not piece then piece=dict:sub(id*8+1,id*8+8);pieces[id]=piece end
         n=n+1;out[n]=count==1 and piece or piece:rep(count)
+        if slice and n%slice==0 then yield() end
     end
     if total~=expected then return nil end
     return table.concat(out)
@@ -59,7 +63,12 @@ function R:Zone(mid)
     local entry=self.decoded[mid]
     if entry then entry.used=self.decodeClock;return entry.zone end
     if z.invalid then return nil end
-    local packed=self:DecodeTerrain(z);if not packed then z.invalid=true;return nil end
+    return self:Remember(mid,z,self:DecodeTerrain(z))
+end
+-- Keep an unpacked map in the cache (least recently used out first).
+function R:Remember(mid,z,packed)
+    if not packed then z.invalid=true;return nil end
+    self.decoded=self.decoded or {};self.decodeClock=(self.decodeClock or 0)+1
     local zone={grid=z.grid,rect=z.rect,packed=packed}
     local limit=self:CacheSize()
     while true do
@@ -69,6 +78,47 @@ function R:Zone(mid)
         self.decoded[oldest]=nil
     end
     self.decoded[mid]={used=self.decodeClock,zone=zone};return zone
+end
+-- 10.1.2: the map's terrain if it's ready now, without unpacking it here.
+-- Unpacking a map took long enough to stall a step change ("script ran too
+-- long"), so the step line and the arrow ask with this: a map not unpacked
+-- yet is unpacked a little each frame in the background, and done() runs
+-- when it's ready so they can draw again. R:Zone still unpacks at once.
+R.DECODE_SLICE=3000
+function R:ZoneReady(mid,done)
+    if not mid then return nil end
+    local z=self.terrain[mid]
+    if z and (z.packed or (self.decoded and self.decoded[mid])) then return self:Zone(mid) end
+    if z and z.invalid then return nil end
+    if not z and not (E.ReferenceMapPacks and E.ReferenceMapPacks[mid]) then return nil end
+    if not (E.AddJob and coroutine and coroutine.create) then return self:Zone(mid) end
+    -- Logging in: the login's own staged work first; the tracker draws again
+    -- when it's done (Core.lua) and asks again then.
+    if E.loginQuiet then return nil end
+    self.waiting=self.waiting or {}
+    local w=self.waiting[mid]
+    if not w then w={};self.waiting[mid]=w end
+    if done then w[#w+1]=done end
+    local co
+    E:AddJob("terrain "..mid,function()
+        if not co then
+            local t=self.terrain[mid]
+            if not t and E.ReferenceMapPacks[mid] then self:Load(E.ReferenceMapPacks[mid]);t=self.terrain[mid] end
+            if not t or t.invalid then return true end
+            if t.packed or (self.decoded and self.decoded[mid]) then return true end
+            co=coroutine.create(function() return self:DecodeTerrain(t,R.DECODE_SLICE) end)
+            return false
+        end
+        local ok,packed=coroutine.resume(co)
+        if not ok then error(packed,0) end
+        if coroutine.status(co)~="dead" then return false end
+        self:Remember(mid,self.terrain[mid],packed)
+        return true
+    end,{owner="referenceTerrain",done=function()
+        local list=self.waiting[mid];self.waiting[mid]=nil
+        if self.decoded and self.decoded[mid] then for _,fn in ipairs(list or {}) do pcall(fn,mid) end end
+    end})
+    return nil
 end
 function R:TerrainMemory()
     local n,bytes=0,0;for _,v in pairs(self.decoded or {}) do n=n+1;bytes=bytes+#v.zone.packed end

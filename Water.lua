@@ -72,7 +72,9 @@ end
 local function Zone(map)
     local R = Engine.ReferenceWorld
     if not (R and R:Enabled() and map) then return nil end
-    local ok, z = pcall(R.Zone, R, map)
+    -- A map not unpacked yet is unpacked in the background (10.1.2); the
+    -- tracker draws the step again when it's ready.
+    local ok, z = pcall(R.ZoneReady or R.Zone, R, map, R.ZoneReady and W.TerrainReady or nil)
     return ok and z or nil
 end
 W.Zone = Zone
@@ -114,6 +116,10 @@ end
 -- The line under the step
 ---------------------------------------------------------------------------
 local cache = { at = -100 }
+function W.TerrainReady()
+    cache.step = nil
+    if Engine.RedrawTracker then Engine.RedrawTracker() end
+end
 function W:Line(step)
     if not (step and Engine:GetSetting("waterTips")) then return nil end
     if UnitOnTaxi and AetherGuide.Plain(UnitOnTaxi("player")) then return nil end

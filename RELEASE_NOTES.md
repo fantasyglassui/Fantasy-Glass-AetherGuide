@@ -1,3 +1,11 @@
+# AetherGuide 10.1.2
+
+A fix for an error some players saw when the guide moved to a new step.
+
+* **Fix:** no more "script ran too long" error when the guide moves to a new step. The water tip and the "rules out" line for a quest no longer do their slow setup during the step change: they are worked out in the background and appear a moment later.
+
+---
+
 # AetherGuide 10.1.1
 
 A fix for an error some players saw while following the arrow.
