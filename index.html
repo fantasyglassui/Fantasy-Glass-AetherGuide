@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AetherGuide: questing and leveling guide for WoW: Forever</title>
+<meta name="description" content="A translucent glass questing guide for World of Warcraft: Forever. Free: routes for every starting zone, the 12–60 campaign and every guide pack.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;600&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+<style>
+:root {
+  --night: #0B1324;
+  --night-deep: #070C18;
+  --aether: #73D1FF;
+  --frost: #E8F1FB;
+  --mist: #9FB3CC;
+  --gold: #FFD161;
+  --glass: rgba(16, 28, 52, 0.62);
+  --glass-edge: rgba(115, 209, 255, 0.45);
+  --accept: #66FF99;
+  --complete: #FFD966;
+  --turnin: #66D9FF;
+  --display: "Cinzel", Georgia, serif;
+  --body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background:
+    radial-gradient(1200px 600px at 78% 8%, rgba(115, 209, 255, 0.10), transparent 60%),
+    var(--night);
+  color: var(--frost);
+  font-family: var(--body);
+  font-size: 1.1875rem;
+  line-height: 1.55;
+}
+a { color: var(--aether); }
+a:hover { color: #B8E8FF; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+.maker { background: rgba(7, 12, 24, 0.85); border-bottom: 1px solid rgba(115, 209, 255, 0.14); font-size: 0.92rem; color: #9FB3CC; }
+.maker-in { max-width: 1160px; margin: 0 auto; padding: 8px 28px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; }
+.maker strong { color: #E8F1FB; font-weight: 700; }
+.maker a { color: #73D1FF; text-decoration: none; font-weight: 500; }
+.maker a:hover { text-decoration: underline; }
+@media (max-width: 600px) { .maker-in { padding: 8px 16px; } }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 28px; }
+
+/* Header */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 0; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--frost); }
+.brand img { width: 40px; height: 40px; }
+.brand span { font-family: var(--display); font-weight: 600; font-size: 1.35rem; letter-spacing: 0.02em; }
+.top nav { display: flex; gap: 26px; flex-wrap: wrap; }
+.top nav a { color: var(--mist); text-decoration: none; font-weight: 500; }
+.top nav a:hover { color: var(--frost); }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
+  padding: 12px 22px; border-radius: 10px; font-family: var(--body); font-weight: 700; font-size: 1.05rem;
+  text-decoration: none; border: 1px solid transparent; cursor: pointer;
+}
+.btn-free { background: var(--aether); color: var(--night-deep); }
+.btn-free:hover { background: #A6E2FF; color: var(--night-deep); }
+.btn-buy { background: transparent; color: var(--gold); border-color: rgba(255, 209, 97, 0.7); }
+.btn-buy:hover { background: rgba(255, 209, 97, 0.12); color: var(--gold); }
+
+/* Hero */
+.hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 56px; align-items: center; padding: 56px 0 96px; }
+.hero h1 { font-family: var(--display); font-weight: 600; font-size: clamp(2.6rem, 5.4vw, 4.4rem); line-height: 1.08; margin: 0 0 22px; letter-spacing: 0.01em; }
+.hero p.lede { font-size: 1.3rem; color: var(--mist); max-width: 34em; margin: 0 0 32px; }
+.hero .ctas { display: flex; gap: 14px; flex-wrap: wrap; }
+.hero .small { font-size: 0.98rem; color: var(--mist); margin-top: 16px; }
+
+/* The tracker: a copy of the in-game AetherGuide frame */
+.stage { position: relative; display: flex; justify-content: flex-end; padding-top: 84px; }
+.stage::before {
+  content: ""; position: absolute; inset: -40px -10px; border-radius: 40px; z-index: 0;
+  background: radial-gradient(closest-side, rgba(232, 185, 35, 0.12), transparent);
+}
+/* The tracker in the Modern Glass look (10.0): the colours of GlassFrame.lua's surfaces and tones */
+.tracker {
+  --g-white: #EDF5FA; --g-muted: #B0C4D6; --g-quiet: #8C9EB0; --g-label: #8CB0CC; --g-accent: #7DC4F5;
+  position: relative; z-index: 1; width: 100%; max-width: 360px;
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif; font-size: 13px; line-height: 1.4;
+  background: rgba(23, 30, 37, 0.94); border: 1px solid rgba(237, 245, 250, 0.10); border-radius: 12px;
+  box-shadow: 0 30px 80px rgba(3, 8, 20, 0.55); padding: 14px 14px 12px; color: var(--g-white);
+  display: flex; flex-direction: column; min-height: 300px;
+}
+.t-head { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.t-zone { flex: 1; min-width: 0; color: var(--g-muted); font-weight: 600; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t-zone i { font-style: normal; font-weight: 400; color: var(--g-quiet); margin-left: 6px; }
+.t-chrome { font: 600 12px/1 "Inter", system-ui, sans-serif; color: var(--g-white); background: rgb(32, 39, 46); border: 1px solid rgba(237, 245, 250, 0.14); border-radius: 6px; padding: 5px 10px; }
+.t-chrome.q { padding: 5px 8px; }
+.t-title { font-weight: 600; font-size: 19px; line-height: 1.25; margin: 0 0 4px; color: var(--g-white); }
+.t-npc { margin: 0; color: var(--g-white); font-size: 14px; }
+.t-npc:empty { display: none; }
+.t-note { margin: 2px 0 8px; color: var(--g-muted); font-size: 13px; }
+.t-obj { list-style: none; margin: 0 0 10px; padding: 0; min-height: 1em; }
+.t-obj li { display: flex; justify-content: space-between; gap: 12px; color: var(--g-white); font-size: 12.5px; padding: 3px 0; border-top: 1px solid rgba(237, 245, 250, 0.06); }
+.t-obj li b { font-weight: 600; color: var(--g-muted); }
+.t-obj li.done b { color: #7EE29A; }
+.t-upnext { margin: auto 0 12px; padding-top: 4px; }
+.t-upnext span { display: block; color: var(--g-label); font-weight: 600; font-size: 11px; letter-spacing: 0.04em; }
+.t-upnext p { margin: 1px 0 0; color: var(--g-white); font-size: 13px; }
+.t-buttons { display: grid; grid-template-columns: 1fr 1fr 1.4fr 1.8fr; gap: 6px; }
+.t-btn {
+  font: 600 12.5px/1 "Inter", system-ui, sans-serif; color: var(--g-white); background: rgb(32, 39, 46); text-align: left;
+  border: 1px solid rgba(237, 245, 250, 0.14); border-radius: 6px; padding: 7px 10px; cursor: pointer; white-space: nowrap;
+}
+@media (max-width: 420px) { .t-btn { padding: 7px 7px; font-size: 12px; } }
+.t-btn:hover { background: rgb(34, 42, 50); }
+.t-btn.primary { background: rgb(21, 106, 171); border-color: rgba(125, 196, 245, 0.55); }
+.t-btn.primary:hover { background: rgb(26, 120, 190); }
+.t-btn.idle { cursor: default; }
+/* The arrow: a round window above the tracker, the distance under it */
+.t-arrowwin { position: absolute; z-index: 2; left: 0; right: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
+.stage .t-arrowwin { max-width: 360px; margin-left: auto; }
+.t-ring {
+  width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+  background: rgb(23, 30, 37); border: 1px solid rgba(237, 245, 250, 0.12);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45); transition: border-color 400ms ease;
+}
+.t-ring.here { border-color: #4CD973; }
+.t-ring svg { width: 26px; height: 26px; transition: transform 900ms cubic-bezier(.2,.8,.2,1); }
+.t-dist { font: 600 12px/1 "Inter", system-ui, sans-serif; color: var(--g-white, #EDF5FA); background: rgb(19, 25, 31); padding: 4px 8px; border-radius: 4px; }
+.t-caption { position: relative; z-index: 1; text-align: center; color: var(--mist); font-size: 0.95rem; margin-top: 14px; }
+.tag-ACCEPT { color: var(--accept); } .tag-COMPLETE { color: var(--complete); } .tag-TURNIN { color: var(--turnin); }
+.tag-FLY { color: #C0C8FF; } .tag-TRAIN { color: #FF9F66; } .tag-HEARTH { color: #D9B3FF; }
+.fade { animation: fade 380ms ease; }
+@keyframes fade { from { opacity: 0.25; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .fade { animation: none; } .t-ring svg, .t-ring { transition: none; } }
+
+/* Sections */
+section { padding: 88px 0; border-top: 1px solid rgba(115, 209, 255, 0.14); }
+h2 { font-family: var(--display); font-weight: 600; font-size: clamp(1.9rem, 3.4vw, 2.6rem); line-height: 1.15; margin: 0 0 14px; }
+.intro { color: var(--mist); max-width: 40em; margin: 0 0 44px; font-size: 1.2rem; }
+
+.features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 64px; max-width: 980px; }
+.features h3 { font-family: var(--body); font-weight: 700; font-size: 1.2rem; margin: 0 0 4px; color: var(--frost); }
+.features p { margin: 0; color: var(--mist); }
+.features div { padding-left: 18px; border-left: 2px solid rgba(115, 209, 255, 0.45); }
+
+.zones { margin: 6px 0 0; padding: 0; list-style: none; color: var(--mist); }
+.zones li { display: inline; }
+.zones li + li::before { content: ", "; }
+
+/* Campaign timeline: level brackets in order */
+.campaign { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 64px; align-items: start; }
+.timeline { list-style: none; margin: 0; padding: 0; position: relative; }
+.timeline::before { content: ""; position: absolute; left: 51px; top: 10px; bottom: 10px; width: 2px; background: linear-gradient(var(--aether), var(--gold)); opacity: 0.6; }
+.timeline li { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 20px; padding: 0 0 34px; position: relative; }
+.timeline li:last-child { padding-bottom: 0; }
+.lvl {
+  font-family: var(--display); font-weight: 700; font-size: 1.15rem; color: var(--night-deep); background: var(--aether);
+  border-radius: 999px; text-align: center; padding: 6px 0; position: relative; z-index: 1; height: fit-content;
+}
+.timeline li:last-child .lvl { background: var(--gold); }
+.timeline h3 { margin: 2px 0 6px; font-size: 1.2rem; font-weight: 700; }
+.timeline p { margin: 0; color: var(--mist); }
+.timeline .fac { color: var(--frost); font-weight: 500; }
+.buybox {
+  position: sticky; top: 28px; border: 1px solid rgba(255, 209, 97, 0.55); border-radius: 10px; padding: 28px;
+  background: rgba(20, 26, 40, 0.75);
+}
+.buybox h3 { font-family: var(--display); font-weight: 600; font-size: 1.5rem; margin: 0 0 4px; }
+.price { font-family: var(--display); font-size: 2.6rem; color: var(--gold); margin: 6px 0 2px; }
+.price-note { color: var(--mist); font-size: 1rem; margin: 0 0 18px; }
+.buybox ul { margin: 0 0 22px; padding-left: 20px; color: var(--frost); }
+.buybox li { margin-bottom: 6px; }
+.buybox .btn { width: 100%; }
+.buybox .fine { color: var(--mist); font-size: 0.95rem; margin: 14px 0 0; }
+
+/* Install: a real sequence */
+.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; }
+.steps li { counter-increment: s; }
+.steps li::before {
+  content: counter(s); display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid var(--aether); color: var(--aether); font-family: var(--display); font-weight: 700; font-size: 1.2rem; margin-bottom: 14px;
+}
+.steps h3 { margin: 0 0 6px; font-size: 1.2rem; }
+.steps p { margin: 0; color: var(--mist); }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; color: var(--frost); background: rgba(115, 209, 255, 0.12); padding: 1px 6px; border-radius: 4px; }
+
+.faq { max-width: 760px; }
+.faq details { border-bottom: 1px solid rgba(115, 209, 255, 0.18); padding: 18px 0; }
+.faq summary { cursor: pointer; font-weight: 700; font-size: 1.15rem; list-style-position: outside; }
+.faq details p { color: var(--mist); margin: 10px 0 0; }
+
+.more-top { padding: 8px 0 28px; border-top: 0; }
+.more-top h2 { font-size: 1.15rem; font-family: var(--body); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mist); margin: 0 0 4px; }
+.more-top .intro { font-size: 1rem; margin: 0 0 14px; }
+.more-top .more-card { padding: 16px 20px; }
+.more-top .more-card h3 { font-size: 1.2rem; margin: 0 0 4px; }
+.more-top .more-card p { font-size: 1rem; margin: 0 0 8px; }
+.more { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; margin-top: 8px; }
+.more-card { display: block; padding: 24px 26px; border: 1px solid rgba(115, 209, 255, 0.25); border-radius: 14px; background: var(--glass); color: var(--frost); text-decoration: none; }
+.more-card:hover { border-color: var(--aether); color: var(--frost); }
+.more-card h3 { font-family: var(--display); font-weight: 600; font-size: 1.45rem; margin: 0 0 8px; }
+.more-card p { margin: 0 0 14px; color: var(--mist); }
+.more-link { color: var(--aether); font-weight: 700; }
+/* Guide packs and the Complete bundle */
+.packs { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 64px; align-items: start; }
+.pack-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 20px; }
+.pack-list li { display: flex; flex-direction: column; padding: 22px 24px; border: 1px solid rgba(115, 209, 255, 0.25); border-radius: 14px; background: var(--glass); }
+.pack-list h3 { font-family: var(--display); font-weight: 600; font-size: 1.3rem; margin: 0 0 6px; }
+.pack-list p { margin: 0 0 14px; color: var(--mist); font-size: 1.05rem; }
+.pack-list .pack-buy { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.pack-list .pack-price { font-family: var(--display); color: var(--gold); font-size: 1.3rem; }
+.pack-list .btn-pack { display: inline-block; padding: 9px 18px; border: 1px solid rgba(255, 209, 97, 0.6); border-radius: 10px; color: var(--gold); font-weight: 700; text-decoration: none; }
+.pack-list .btn-pack:hover { background: rgba(255, 209, 97, 0.12); }
+.pack-list .only { color: var(--mist); font-size: 0.95rem; }
+footer { padding: 40px 0 56px; color: var(--mist); font-size: 0.95rem; border-top: 1px solid rgba(115, 209, 255, 0.14); }
+footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 48px; padding-top: 24px; }
+  .campaign { grid-template-columns: minmax(0, 1fr); }
+  .buybox { position: static; }
+  .packs { grid-template-columns: minmax(0, 1fr); }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .features { grid-template-columns: minmax(0, 1fr); }
+  .timeline::before { left: 37px; }
+  .timeline li { grid-template-columns: 76px minmax(0, 1fr); gap: 14px; }
+  .lvl { font-size: 1rem; }
+  .top nav { gap: 18px; }
+}
+[hidden] { display: none !important; }
+.langs { font-size: 0.9rem; } .langs a { color: #9FB3CC; text-decoration: none; } .langs a[aria-current] { color: #E8F1FB; } .langs a:hover { color: #73D1FF; }
+</style>
+</head>
+<body>
+<div class="maker"><div class="maker-in"><span>Made by <strong>DustyMouse</strong></span><nav class="langs" aria-label="Language"><a data-lang-link="en" lang="en" href="index.html" aria-current="true">English</a> · <a data-lang-link="de" lang="de" href="de/index.html">Deutsch</a> · <a data-lang-link="fr" lang="fr" href="fr/index.html">Français</a> · <a data-lang-link="es" lang="es" href="es/index.html">Español</a> · <a data-lang-link="pt" lang="pt" href="pt/index.html">Português</a> · <a data-lang-link="ru" lang="ru" href="ru/index.html">Русский</a> · <a data-lang-link="ko" lang="ko" href="ko/index.html">한국어</a> · <a data-lang-link="zh-cn" lang="zh-cn" href="zh-cn/index.html">简体中文</a> · <a data-lang-link="zh-tw" lang="zh-tw" href="zh-tw/index.html">繁體中文</a></nav></div></div>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#top" aria-label="AetherGuide home">
+      <img src="logo.svg" alt="" width="40" height="40">
+      <span>AetherGuide</span>
+    </a>
+    <nav aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#campaign">Campaign</a>
+      <a href="#packs">Packs</a>
+      <a href="guides/">Guides</a>
+      <a href="#install">Install</a>
+      <a href="roadmap/">Roadmap</a>
+      <a href="community.html">Community</a>
+      <a href="help/">Help</a>
+      <a href="https://discord.gg/qeSMwQWyPR" target="_blank" rel="noopener">Discord</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section id="more" class="more-top" aria-labelledby="more-h">
+      <h2 id="more-h">More from DustyMouse</h2>
+      <p class="intro">AetherGuide is made by DustyMouse, who also makes these add-ons for WoW: Forever.</p>
+      <div class="more">
+        <a class="more-card" href="https://fantasyglassui.com/">
+          <h3>Fantasy Glass UI</h3>
+          <p>Your whole interface in one glass look: unit frames, action bars, raid frames, nameplates, bags and every window, with 116 themes. Free.</p>
+          <span class="more-link">fantasyglassui.com</span>
+        </a>
+        <a class="more-card" href="https://warcrest-addon.com/">
+          <h3>Warcrest</h3>
+          <p>One window for the whole guild: raid sign-ups and DKP auctions, PvP kill alerts, guild events, rival guild wars and 315 achievements.</p>
+          <span class="more-link">warcrest-addon.com</span>
+        </a>
+      </div>
+    </section>
+    <div class="hero">
+      <div>
+        <h1>Every quest, in the right order.</h1>
+        <p class="lede">AetherGuide is a questing guide for World of Warcraft: Forever. It shows your next step, points the way, and moves on by itself when you accept, finish or turn in a quest.</p>
+        <div class="ctas">
+          <a class="btn btn-free" data-link="curseforge" href="#install">Get AetherGuide free</a>
+          <a class="btn btn-buy" href="#campaign">See the 12–60 campaign</a>
+        </div>
+        <p class="small">All free: every starting zone (Zephras Isle and the Skyborne journey too), the 12–60 campaign and every guide pack.</p>
+      </div>
+
+      <div>
+        <div class="stage">
+          <div class="t-arrowwin" aria-hidden="true">
+<div class="t-ring" id="t-ring"><svg id="t-arrow" viewBox="0 0 24 24"><path d="M12 2 L19 20 L12 16 L5 20 Z" fill="#EDF5FA"/></svg></div>
+<span class="t-dist" id="t-dist">112 yds</span>
+</div>
+<div class="tracker" role="region" aria-label="Example of the AetherGuide tracker" aria-live="polite">
+<div class="t-head">
+<span class="t-zone">Westfall <i id="t-count">1/27</i></span>
+<span class="t-chrome q" aria-hidden="true">?</span>
+<span class="t-chrome" aria-hidden="true">Settings</span>
+</div>
+<p class="t-title" id="t-title"><span id="t-tag">Accept</span> <span id="t-quest">The People's Militia</span></p>
+<p class="t-npc" id="t-npc">Gryan Stoutmantle</p>
+<p class="t-note" id="t-note">Accept The People's Militia from Gryan Stoutmantle at Sentinel Hill.</p>
+<ul class="t-obj" id="t-obj"></ul>
+<div class="t-upnext"><span>UP NEXT</span><p id="t-up">Learn the flight path</p></div>
+<div class="t-buttons">
+<button class="t-btn" type="button" id="t-prev">Back</button>
+<button class="t-btn idle" type="button" tabindex="-1" aria-hidden="true">Skip</button>
+<button class="t-btn idle" type="button" tabindex="-1" aria-hidden="true">Undo Skip</button>
+<button class="t-btn primary" type="button" id="t-next">Next</button>
+</div>
+</div>
+</div>
+<p class="t-caption">A copy of the in-game tracker and arrow, stepping through Westfall.</p>
+      </div>
+    </div>
+
+    <section id="features" aria-labelledby="features-h">
+      <h2 id="features-h">What AetherGuide does</h2>
+      <p class="intro">Everything here is free on CurseForge, along with routes from your first level to 60.</p>
+      <div class="features">
+        <div><h3>Moves on by itself</h3><p>Steps finish when you accept, complete or turn in the quest, so you rarely touch the tracker.</p></div>
+        <div><h3>Points the way</h3><p>An arrow and distance in yards, a waypoint on your map, and small marks for your next steps that stay the same size at any zoom.</p></div>
+        <div><h3>Talks to quest givers for you</h3><p>Accepts and turns in the quests on your route automatically. Hold Shift to do it yourself.</p></div>
+        <div><h3>Remembers where you were</h3><p>Progress is saved for every route on every character, and it suggests the right route when you arrive in a zone.</p></div>
+        <div><h3>Glass that fits your UI</h3><p>Set the opacity, size and border color, or let it match Fantasy Glass UI automatically.</p></div>
+        <div><h3>Record your own routes</h3><p>Play a route once with the recorder on, then share it as a text string anyone can import, or on <a href="routes.html">Shared routes</a>.</p></div>
+        <div><h3>Shops on your way</h3><p>What each vendor sells for your shopping, with bank items counted, the vendors on your way marked, and a reminder at the next town.</p></div>
+<div><h3>Marks what you still need</h3><p>A quest mark over the nameplate of every monster you still need, and rares worth a detour near your route.</p></div>
+        <div><h3>Looks after the chores</h3><p>Talent points to spend, what to bank or mail in a city, a ready group-finding message for group quests, and the nearest inn when you log out.</p></div>
+        <div><h3>Times your run</h3><p>How long each level and zone took, with your best times, and a one-line summary of every session.</p></div>
+        <div><h3>Reads steps aloud</h3><p>Turn it on and the game's text-to-speech reads each new step, so your eyes can stay on the game.</p></div>
+        <div><h3>One dashboard</h3><p>The gear opens your guides, characters and settings in one place: search every guide, see your progress and pick one in a click.</p></div>
+        <div><h3>Plays well with your guild</h3><p>A guild progress board, leveling races, raid sign-ups and step tips shared in game.</p></div>
+        <div><h3>Your talents, in order</h3><p>Pick a spec and your talent window marks the next talent to take. Builds come with the Dungeons and classes pack.</p></div>
+        <div><h3>Keeps you safe</h3><p>A danger rating and patrol warnings under risky steps, an arrow that turns red near elites, and a short report of what hit you when you die. On Hardcore characters, a safe spot for every step, a low health sound and an overpull warning.</p></div>
+        <div><h3>Small helps on the way</h3><p>It tells you when someone else tagged your quest monster, when a quest item is left on a corpse, when your quest log is about to fill up, when to mount up, and when running beats a flight, swimming is shorter or waiting for your Hearthstone gets you there sooner.</p></div>
+        <div><h3>Easy to see and hear</h3><p>Color-blind palettes, a dyslexia-friendly font, larger text, reduced motion, a left-handed layout and a sound for each kind of step. Quiet chat or lite mode when you want less.</p></div>
+      </div>
+      <p class="intro" style="margin:28px 0 0"><a href="features/">Explore every feature by how you play</a>, with how to turn each one on.</p>
+      <p class="intro" style="margin:44px 0 0">Free starting zones:</p>
+      <ul class="zones">
+        <li>Zephras Isle</li><li>Elwynn Forest</li><li>Dun Morogh</li><li>Teldrassil</li><li>Durotar</li><li>Mulgore</li><li>Tirisfal Glades</li>
+      </ul>
+    </section>
+
+    <section id="campaign" aria-labelledby="campaign-h">
+      <h2 id="campaign-h">The 12–60 campaign</h2>
+      <p class="intro">When your starting zone route ends, the campaign picks up at level 12 and takes you zone by zone to 60, for Alliance and Horde.</p>
+      <div class="campaign">
+        <ol class="timeline">
+          <li><span class="lvl">12–20</span><div><h3>First steps out</h3><p><span class="fac">Alliance:</span> Westfall, Redridge Mountains, then Darkshore from Auberdine. <span class="fac">Horde:</span> The Barrens, Silverpine Forest.</p></div></li>
+          <li><span class="lvl">20–30</span><div><h3>Into the wilds</h3><p><span class="fac">Alliance:</span> Ashenvale, Wetlands, Duskwood. <span class="fac">Horde:</span> The Barrens, Stonetalon Mountains, Hillsbrad Foothills, Ashenvale.</p></div></li>
+          <li><span class="lvl">30–37</span><div><h3>Jungle and highlands</h3><p><span class="fac">Both:</span> Desolace, Stranglethorn Vale, Arathi Highlands and Gnomeregan. <span class="fac">Horde</span> also starts in Thousand Needles.</p></div></li>
+          <li><span class="lvl">37–42</span><div><h3>Shen'dralas and the Riverglades</h3><p>Forever's new zones: Shen'dralas, then the Riverglades east of Redridge, hub by hub, for both factions.</p></div></li>
+          <li><span class="lvl">42–48</span><div><h3>Monastery and marsh</h3><p><span class="fac">Both:</span> the Scarlet Monastery, the Badlands and Uldaman, the Swamp of Sorrows, Stranglethorn Vale, Dustwallow Marsh.</p></div></li>
+          <li><span class="lvl">48–55</span><div><h3>The far south</h3><p><span class="fac">Both:</span> Feralas, Maraudon, Tanaris, the Hinterlands, Un'Goro Crater, Felwood, the Sunken Temple and Winterspring.</p></div></li>
+          <li><span class="lvl">55–60</span><div><h3>Mount Hyjal</h3><p>Forever's new endgame zone, then the Plaguelands, Dire Maul and Silithus at 60.</p></div></li>
+        </ol>
+        <aside class="buybox" aria-labelledby="buy-h">
+          <h3 id="buy-h">AetherGuide Campaign</h3>
+          <p class="price">Free</p>
+          <p class="price-note">In the AetherGuide download. Updates included.</p>
+          <ul>
+            <li>Every route from level 12 to 60</li>
+            <li>Alliance and Horde</li>
+            <li>Runs in the same tracker as the starting zone routes</li>
+            <li>Speed, alt, hardcore-safe and group routes, and dungeon quest guides</li>
+            <li>Leveling with friends? Turn on group routes with <code>/ag group</code></li>
+            <li>Short on time? <code>/ag short</code> ends each hour of play at an inn</li>
+          </ul>
+          <a class="btn btn-free" data-link="curseforge" href="#install">Download AetherGuide free</a>
+          <p class="fine">One download from CurseForge holds the add-on, the campaign and every guide pack. Nothing to buy, no account.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="packs" aria-labelledby="packs-h">
+      <h2 id="packs-h">Guide packs</h2>
+      <p class="intro">Extra guides that run in the same tracker, for the things you do besides leveling. Every pack is free and comes in the AetherGuide download. <a href="try.html">Try a route in your browser</a>, or <a href="guides/">see every guide in each pack</a>.</p>
+      <div class="packs">
+        <ul class="pack-list">
+          <li data-pack="professions"><h3>Professions</h3><p>Gathering and crafting professions, step by step, with where to farm what you need.</p></li>
+          <li data-pack="endgame"><h3>Endgame</h3><p>Attunements, Mount Hyjal, reputations and getting ready for raids at 60.</p></li>
+          <li data-pack="dungeons_classes"><h3>Dungeons and classes</h3><p>Walkthroughs for each leveling dungeon, and for your class: when to train and which class quests to do.</p></li>
+          <li data-pack="forever_extras"><h3>Forever extras</h3><p>Forever's own additions along your route, like Waylaid Crates, Craftsman's Writs and library books.</p></li>
+          <li data-pack="gold"><h3>Gold maker</h3><p>Cloth farms and trade goods that pay at each level range, and where to sell them.</p></li>
+          <li data-pack="battlegrounds"><h3>Battlegrounds</h3><p>Battleground quests for each bracket, and the best quest rewards to wear at 19, 29 and 39.</p></li>
+          <li data-pack="mounts_pets"><h3>Mounts and pets</h3><p>Your first and epic mount quests, the Felsteed, and every companion pet you can buy, earn or farm.</p></li>
+          <li data-pack="explorer"><h3>Explorer and achievements</h3><p>Every area of every zone in short loops, for the exploration achievements.</p></li>
+          <li data-pack="treasure"><h3>Treasure and rare hunter</h3><p>Chests, rare monsters and their drops, in a loop for each zone.</p></li>
+          <li data-pack="world_events"><h3>World events</h3><p>Holidays, the Ahn'Qiraj war effort and Elemental Invasions: what to do while each one is on.</p></li>
+        </ul>
+        <aside class="buybox" aria-labelledby="bundle-h">
+          <h3 id="bundle-h">Everything, free</h3>
+          <p class="price">Free</p>
+          <p class="price-note">The campaign and every guide pack, in one download.</p>
+          <ul>
+            <li>The full 12–60 campaign</li>
+            <li>Every guide pack</li>
+            <li>Every pack we add later</li>
+            <li>Updates through CurseForge</li>
+          </ul>
+          <a class="btn btn-free" data-link="curseforge" href="#install">Download AetherGuide free</a>
+        </aside>
+      </div>
+    </section>
+
+    <section id="install" aria-labelledby="install-h">
+      <h2 id="install-h">Install</h2>
+      <p class="intro">AetherGuide comes from CurseForge, with the campaign and every guide pack in the same download.</p>
+      <ol class="steps">
+        <li><h3>Get AetherGuide</h3><p data-when="listed">Install AetherGuide from <a data-link="curseforge" href="#install">CurseForge</a>, with the CurseForge app or by downloading the zip.</p><p data-when="pending" hidden>Download the AetherGuide zip <a data-link="github" href="#install">from GitHub</a>. It's waiting for CurseForge to approve it, and will be there soon too.</p></li>
+        <li><h3>Downloaded the zip yourself?</h3><p>Unzip it into <code>Interface/AddOns</code> in your WoW: Forever folder. It holds two folders, <code>AetherGuide</code> and <code>AetherGuide_Content</code>; keep both.</p></li>
+        <li><h3>Start playing</h3><p>Enable the add-ons at character select. In game, type <code>/ag</code> to show the tracker.</p></li>
+      </ol>
+      <p class="intro">Something not showing up? Follow the <a href="install.html">step-by-step install guide</a>.</p>
+    </section>
+
+    <section id="translations" aria-labelledby="translations-h">
+      <h2 id="translations-h">Help translate</h2>
+      <p class="intro">AetherGuide speaks nine languages besides English: German, French, Spanish (Spain and Latin America), Portuguese, Russian, Korean, and Chinese (simplified and traditional). They were machine-translated, so some words will be off.</p>
+      <p class="intro">Play in one of them? Help fix it: open an issue or a pull request on the <a href="https://github.com/fantasyglassui/Fantasy-Glass-AetherGuide">public repository</a> with corrections for your language. Each language has its own file in the <a href="https://github.com/fantasyglassui/Fantasy-Glass-AetherGuide/tree/main/Locales">Locales folder</a>. More on the <a href="translate.html">translation page</a>.</p>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-h">
+      <h2 id="faq-h">Questions</h2>
+      <div class="faq">
+        <details><summary>Is it really free?</summary><p>Yes. The add-on, the 12–60 campaign and every guide pack are free, in one download from CurseForge. There's nothing to buy and no account.</p></details>
+        <details><summary>How do I install it?</summary><p>Install AetherGuide with the CurseForge app, or unzip the download into <code>World of Warcraft\_forever_\Interface\AddOns</code>: it holds the <code>AetherGuide</code> and <code>AetherGuide_Content</code> folders. Restart WoW. The <a href="install.html">install guide</a> walks through it step by step, and the <a href="help/">Help page</a> covers what to check if it doesn't show up.</p></details>
+        <details><summary>How do I get updates?</summary><p>The CurseForge app updates AetherGuide for you, campaign and packs included. Or download the newest zip from CurseForge and replace both folders.</p></details>
+        <details><summary>Where can I get help or share feedback?</summary><p>On <a href="https://discord.gg/qeSMwQWyPR" target="_blank" rel="noopener">our Discord</a>, shared with Fantasy Glass UI and Warcrest. Ask questions, report bugs (type <code>/ag bug</code> in game and paste the report; the <a href="bug/">bug report page</a> gets it ready) and suggest ideas for the roadmap. The <a href="community.html">community page</a> says which channel is for what.</p></details>
+        <details><summary>Do the routes still work after a game patch?</summary><p>After each WoW: Forever patch we check the routes and fix anything that moved. The <a href="patch/">patch check</a> page shows what's been checked against the newest patch.</p></details>
+        <details><summary>Which version of WoW does it work with?</summary><p>World of Warcraft: Forever. It isn't built for Classic Era or the main game.</p></details>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Fantasy Glass: AetherGuide</span>
+    <span>Contact: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a> · <a href="https://discord.gg/qeSMwQWyPR" target="_blank" rel="noopener">Discord</a></span>
+    <span><a href="roadmap/">Roadmap</a> · <a href="community.html">Community</a> · <a href="notes.html">Dev notes</a> · <a href="try.html">Try a route</a> · <a href="calculator.html">Time to 60</a> · <a href="changelog/">Changelog</a> · <a href="patch/">Patch check</a> · <a href="privacy.html">Privacy</a></span>
+    <span>Not affiliated with or endorsed by Blizzard Entertainment.</span>
+  </div>
+</footer>
+
+<script>
+// Site settings: fill these in before publishing.
+// The page's words, in one place so the translated pages can swap them (site-src/i18n).
+const TEXT = {};
+
+const SITE = {
+  curseforgeUrl: "https://www.curseforge.com/projects/1839545",
+  githubUrl: "https://github.com/fantasyglassui/Fantasy-Glass-AetherGuide/releases/latest",
+  // Everything is free since 10.1: one download with the campaign and every guide pack.
+  curseforgeListed: true,
+};
+
+for (const a of document.querySelectorAll('[data-link="curseforge"]')) a.href = SITE.curseforgeListed ? SITE.curseforgeUrl : SITE.githubUrl;
+for (const a of document.querySelectorAll('[data-link="github"]')) a.href = SITE.githubUrl;
+for (const el of document.querySelectorAll('[data-when]')) el.hidden = (el.dataset.when === "listed") !== SITE.curseforgeListed;
+
+// The hero tracker: steps from the Westfall campaign route, in the Modern Glass look.
+const steps = [
+  { action: "ACCEPT", quest: "The People's Militia", npc: "Gryan Stoutmantle", note: "At Sentinel Hill.", angle: 20, dist: 112 },
+  { action: "FLY", quest: "Learn the flight path", npc: "Thor", note: "The gryphon master at Sentinel Hill.", angle: -35, dist: 46 },
+  { action: "ACCEPT", quest: "Westfall Stew", npc: "Verna Furlbrow", note: "At Furlbrow's Pumpkin Patch.", angle: 5, dist: 640 },
+  { action: "COMPLETE", quest: "Westfall Stew", note: "Vultures, Goretusks, murlocs and okra around northern Westfall.", obj: [["Stringy Vulture Meat", "5/8"], ["Goretusk Liver", "3/8"], ["Murloc Eye", "2/8"], ["Okra", "3/3", true]], angle: -60, dist: 230 },
+  { action: "COMPLETE", quest: "The People's Militia", note: "Defias Trappers and Smugglers across central Westfall.", obj: [["Defias Trapper slain", "15/15", true], ["Defias Smuggler slain", "15/15", true]], angle: 140, dist: 410 },
+  { action: "TURNIN", quest: "The People's Militia", npc: "Gryan Stoutmantle", note: "Back at Sentinel Hill.", angle: 95, dist: 1300 },
+  { action: "TURNIN", quest: "Westfall Stew", npc: "Salma Saldean", note: "At the Saldean farm. You're there.", angle: 0, dist: 6 },
+];
+const total = 27;
+const tags = { ACCEPT: "Accept", COMPLETE: "Do", TURNIN: "Turn in", FLY: "" };
+const line = (s) => (tags[s.action] ? `${tags[s.action]} ${s.quest}` : s.quest);
+let i = 0, timer = null;
+const $ = (id) => document.getElementById(id);
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function show(n) {
+  i = (n + steps.length) % steps.length;
+  const s = steps[i];
+  $("t-tag").textContent = tags[s.action];
+  $("t-quest").textContent = s.quest;
+  $("t-npc").textContent = s.npc || "";
+  $("t-note").textContent = s.note;
+  const obj = $("t-obj");
+  obj.textContent = "";
+  for (const [what, count, done] of s.obj || []) {
+    const li = document.createElement("li");
+    if (done) li.className = "done";
+    li.append(what);
+    const b = document.createElement("b"); b.textContent = count; li.appendChild(b);
+    obj.appendChild(li);
+  }
+  $("t-up").textContent = line(steps[(i + 1) % steps.length]);
+  $("t-count").textContent = `${i + 1}/${total}`;
+  $("t-arrow").style.transform = `rotate(${s.angle}deg)`;
+  $("t-ring").classList.toggle("here", s.dist <= 10);
+  $("t-dist").textContent = s.dist >= 1000 ? `${(s.dist / 1000).toFixed(1)}k yds` : `${s.dist} yds`;
+  for (const id of ["t-title", "t-npc", "t-note", "t-obj"]) {
+    const el = $(id); el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade");
+  }
+}
+function autoplay() {
+  if (reduceMotion) return;
+  clearInterval(timer);
+  timer = setInterval(() => show(i + 1), 3600);
+}
+$("t-next").addEventListener("click", () => { show(i + 1); autoplay(); });
+$("t-prev").addEventListener("click", () => { show(i - 1); autoplay(); });
+show(0);
+autoplay();
+</script>
+</body>
+</html>

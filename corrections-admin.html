@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Corrections: review</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="community.css">
+<style>
+.corr { padding: 14px 18px; border: 1px solid rgba(115, 209, 255, 0.25); border-radius: 12px; background: rgba(16, 28, 52, 0.62); margin: 0 0 12px; }
+.corr h3 { margin: 0 0 4px; }
+.corr pre { white-space: pre-wrap; word-break: break-word; max-height: 12em; overflow: auto; font-size: 0.8rem; background: #0F1A30; padding: 8px; border-radius: 6px; }
+.corr button { font: inherit; margin: 6px 8px 0 0; padding: 6px 12px; border-radius: 8px; border: 1px solid #3a5577; background: #0F1A30; color: #E8F1FB; cursor: pointer; }
+input { padding: 10px 12px; border-radius: 8px; border: 1px solid #3a5577; background: #0F1A30; color: #E8F1FB; font: inherit; width: 100%; max-width: 420px; box-sizing: border-box; }
+.corr input { max-width: 100%; margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Corrections: review</h1>
+  <p class="lede">For DustyMouse. Enter the admin token (CORRECTIONS_ADMIN_TOKEN, or NEWS_ADMIN_TOKEN if you didn't set one). It stays in this tab only.</p>
+  <p class="dim">Confirm a correction when the step really is wrong: it shows on the Corrections page as "Fix coming". When the fix is out, mark it fixed with the version. Reject anything that isn't a real problem; the sender isn't told.</p>
+  <form id="login"><input id="token" type="password" autocomplete="off" placeholder="Admin token"> <button class="btn" type="submit">Load</button></form>
+  <p id="msg" role="status"></p>
+  <h2>Waiting for review</h2><div id="pending"></div>
+  <h2>Confirmed and fixed</h2><div id="done"></div>
+</main>
+<script>
+const API = "https://download.fantasyglassui.com";
+const REASONS = { place: "Wrong place", offered: "Quest not offered", cant: "Already done or can't do", order: "Wrong order", text: "Text is wrong", other: "Something else", reports: "Pasted /ag report" };
+const $ = (id) => document.getElementById(id);
+let token = "";
+async function admin(action, id, extra = {}) {
+  const res = await fetch(`${API}/corrections/admin`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, action, id, ...extra }) });
+  const d = await res.json();
+  if (!res.ok) throw new Error(d.error || "Failed");
+  return d;
+}
+const t = (tag, text, cls) => Object.assign(document.createElement(tag), { textContent: text, className: cls || "" });
+function card(c, done) {
+  const el = document.createElement("div");
+  el.className = "corr";
+  el.append(t("h3", `${c.guideTitle || c.guide || "Guide not given"}${c.step ? ", step " + c.step : ""}`));
+  el.append(t("p", `${REASONS[c.reason] || c.reason}${c.author ? ", from " + c.author : ""}, sent ${c.at.slice(0, 10)}` +
+    (done ? ` · ${c.status === "fixed" ? "fixed in " + c.version : "fix coming"}` : ""), "dim"));
+  if (c.guide) el.append(t("p", `Guide id: ${c.guide}`, "dim"));
+  if (c.what) el.append(t("p", c.what));
+  if (c.fix) el.append(t("p", "Suggested fix: " + c.fix));
+  if (c.reports) el.append(t("pre", c.reports));
+  if (c.reply) el.append(t("p", "Your note on the site: " + c.reply, "dim"));
+  const reply = Object.assign(document.createElement("input"), { placeholder: "Note shown on the site (optional), like: Moved to the tower." , value: c.reply || "" });
+  const version = Object.assign(document.createElement("input"), { placeholder: "Version the fix is in, like 4.5.1" });
+  el.append(reply, version);
+  const buttons = done
+    ? [["Mark fixed", "fixed"], ["Update note", "confirm"], ["Remove from site", "remove"]]
+    : [["Confirm (fix coming)", "confirm"], ["Mark fixed", "fixed"], ["Reject", "reject"]];
+  for (const [label, action] of buttons) {
+    const b = Object.assign(document.createElement("button"), { type: "button", textContent: label });
+    b.addEventListener("click", async () => {
+      if ((action === "remove" || action === "reject") && !confirm(action === "remove" ? "Remove this correction from the site?" : "Reject this correction?")) return;
+      try { await admin(action, c.id, { reply: reply.value, version: version.value.trim() }); await load(); } catch (e) { $("msg").textContent = e.message; }
+    });
+    el.append(b);
+  }
+  return el;
+}
+async function load() {
+  const d = await admin("list");
+  $("msg").textContent = `${d.pending.length} waiting, ${d.done.length} confirmed or fixed.`;
+  $("pending").textContent = ""; $("done").textContent = "";
+  for (const c of d.pending) $("pending").append(card(c, false));
+  for (const c of d.done) $("done").append(card(c, true));
+}
+$("login").addEventListener("submit", async (e) => {
+  e.preventDefault(); token = $("token").value.trim();
+  try { await load(); } catch (err) { $("msg").textContent = err.message; }
+});
+</script>
+</body>
+</html>
