@@ -453,6 +453,10 @@ function QI:Pickups()
     end
     return pickups
 end
+-- The pickups if they're up to date, without building them (10.1.2).
+function QI:PickupsIfFresh()
+    return pickups and pickupsAt == E.registryRevision and pickups or nil
+end
 
 local function Matches(ctx, filter, value)
     if filter == nil then return true end

@@ -68,6 +68,8 @@ test("the first frame keeps back the terrain hint and the note lines, then they 
     -- that's one step a frame (the game fits several steps in a frame's budget).
     assert(frames <= 80, "done in a few dozen frames: " .. frames)
     eq(E.loginQuiet, false, "note lines back"); eq(E.loginQuietHint, false, "route hint back")
+    -- 10.1.2: the map is unpacked in the background once the hint is asked for.
+    for _ = 1, 200 do if decodes >= 1 and #E:JobsPending() == 0 then break end; E:RunJobsOnce(0.016) end
     assert(decodes >= 1, "the terrain is decoded once the hint comes")
     for _, e in ipairs(UI.errors) do error("error while loading: " .. e) end
 end)

@@ -223,9 +223,34 @@ function QG:For(q)
     return QG.Build(q, self:Look())
 end
 
+-- 10.1.2: the links if they're built for the guides loaded now, or nil.
+-- Building them after a guide loads took long enough, on top of a step
+-- change, to stall it ("script ran too long"); the step line asks with this,
+-- and a missing index is built in the background, then the tracker redraws.
+function QG:LinksIfReady()
+    local QI = E.QuestIntel
+    local fresh = QI and QI.PickupsIfFresh and QI:PickupsIfFresh()
+    if fresh and pickIndex and pickFrom == fresh then return pickIndex end
+    if not (E.AddJob and QI and QI.Pickups) then return self:Links() end
+    if E.loginQuiet then return nil end
+    local stage = 0
+    E:AddJob("questLinks", function()
+        stage = stage + 1
+        if stage == 1 then QI:Pickups(); return false end
+        self:Links()
+        return true
+    end, { owner = "QuestGraph", done = function()
+        if E.MarkNoteLinesDirty then E.MarkNoteLinesDirty() end
+        if E.RedrawTracker then E.RedrawTracker() end
+    end })
+    return nil
+end
+
 -- Every quest a quest rules out (both ways), for the conflict detector.
-function QG:RulesOut(q)
-    local own = self:Links().excl[tonumber(q) or 0] or {}
+function QG:RulesOut(q, onlyIfReady)
+    local links = onlyIfReady and self:LinksIfReady() or (not onlyIfReady and self:Links())
+    if not links then return nil end
+    local own = links.excl[tonumber(q) or 0] or {}
     -- 8.1 (8038): and the ones the quest data documents (QuestJourney.lua).
     local QM = E.QuestMastery
     local doc = QM and QM.Exclusive and QM.Exclusive(q) or {}

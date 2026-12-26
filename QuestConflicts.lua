@@ -233,7 +233,7 @@ function QX:Line(step, guide, idx)
     local q = tonumber(step.questId)
     if not q then return nil end
     local QG = E.QuestGraph
-    local others = QG and QG:RulesOut(q) or {}
+    local others = QG and QG:RulesOut(q, true) or {} -- not built yet: none this time (10.1.2)
     if #others == 0 then return nil end
     local OnQuest = function(x) return C_QuestLog and C_QuestLog.IsOnQuest and Plain(C_QuestLog.IsOnQuest(x)) and true or false end
     local hit = {}

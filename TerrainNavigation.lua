@@ -106,7 +106,8 @@ E:RegisterNavigationTask("referenceTerrain",.025,function()return N.job~=nil end
 -- hardcore travel (HardcoreTravel.lua).
 local function blocked() return nil end
 function N:Hint(map,x,y,gx,gy)
-    local z=R:Zone(map);if not z then self:Reset();return nil end
+    -- Not unpacked yet: no hint until the background unpacking is done (10.1.2).
+    local z=(R.ZoneReady or R.Zone)(R,map);if not z then self:Reset();return nil end
     local a,b=self:Locate(z,x,y),self:Locate(z,gx,gy)
     if not a or not b then self:Reset();return blocked("endpoint unavailable or ambiguous") end
     local old=self.result;local index
