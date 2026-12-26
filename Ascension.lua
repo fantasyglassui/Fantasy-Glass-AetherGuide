@@ -291,6 +291,10 @@ function E:Opportunities(ctx)
             E:NoteProviderProblem("opportunity", id, "rejected", "returned " .. type(list) .. ", not a list")
         end
         E:NoteProviderBudget("opportunity", id, #out - before, took)
+        -- 10.1.2: asked in the background (the Director's note line), a
+        -- source a frame. Every source in one go took long enough to stall
+        -- the tracker ("script ran too long").
+        if ctx.stepwise and coroutine.running() then coroutine.yield() end
     end
     table.sort(out, function(a, b)
         if a.score ~= b.score then return a.score > b.score end

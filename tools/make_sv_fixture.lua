@@ -29,9 +29,16 @@ local events = {
     { "BAG_UPDATE_DELAYED" }, { "LOOT_OPENED" }, { "LOOT_CLOSED" },
     { "TRADE_SKILL_SHOW" }, { "TRADE_SKILL_CLOSE" }, { "CHAT_MSG_SKILL", "Your skill in Cooking has increased to 2." },
 }
+-- Background work (reference data loaded a chunk a frame) gets its frames,
+-- as it would in a real session.
+local function frames(n)
+    if not (E and E.RunJobsOnce and E.JobsPending) then return end
+    for _ = 1, n do if #E:JobsPending() == 0 then return end; try(E.RunJobsOnce, E, 0.016) end
+end
 for round = 1, 3 do
     for _, ev in ipairs(events) do try(UI.fire, unpack(ev)) end
     UI.runTimers(3)
+    frames(600)
 end
 if E and E.AdvanceStep then for _ = 1, 4 do try(E.AdvanceStep, E) end end
 UI.runTimers(3)
