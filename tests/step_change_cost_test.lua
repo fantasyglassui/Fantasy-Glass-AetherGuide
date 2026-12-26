@@ -68,5 +68,37 @@ test("the step line waits for the quest links instead of building them", functio
     assert(type(QG:RulesOut(1)) == "table", "other callers build at once as before")
 end)
 
+test("the Director's line under the step gathers its ideas in the background", function()
+    local AD, Asc = E.AdventureDirector, E.Ascension
+    E:SetSetting("directorNote", true)
+    AD:Forget(); AD.lastReady = nil
+    local asked, frameOf = {}, 0
+    local real = Asc.sources
+    local fake = {}
+    for _, id in ipairs({ "one", "two", "three", "four" }) do
+        fake[id] = function() asked[#asked + 1] = { id, frameOf }; return { { id = "t:" .. id, title = "Test " .. id, reward = 1, relevance = 1, minutes = 1, kind = "goal" } } end
+    end
+    Asc.sources = fake
+    local ok, err = pcall(function()
+        eq(AD:ListIfReady(), nil, "nothing yet, and no source asked on the spot")
+        eq(#asked, 0, "no source asked in the note line")
+        local redraws, was = 0, E.RedrawTracker
+        E.RedrawTracker = function(...) redraws = redraws + 1; if was then return was(...) end end
+        while not AD.lastReady and frameOf < 600 do frameOf = frameOf + 1; E:RunJobsOnce(0.016) end
+        E.RedrawTracker = was
+        eq(#asked, 4, "every source asked")
+        local frames = {}
+        for _, a in ipairs(asked) do frames[a[2]] = (frames[a[2]] or 0) + 1 end
+        for f, n in pairs(frames) do eq(n, 1, "one source a frame (frame " .. f .. ")") end
+        assert(AD.lastReady and #AD.lastReady >= 4, "the list is ready")
+        assert(redraws >= 1, "and the tracker drew again")
+        local again = AD:ListIfReady()
+        eq(again, AD.lastReady, "the next ask gets it")
+    end)
+    Asc.sources = real
+    E:SetSetting("directorNote", false)
+    assert(ok, err)
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 os.exit(failed == 0 and 0 or 1)

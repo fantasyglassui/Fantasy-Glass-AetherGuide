@@ -290,8 +290,9 @@ AD.RecommendationCache = Cache
 function AD:Forget() Cache():Clear() end
 
 -- The ranked list: ideas, ctx. Kept a few seconds per (minutes, focus).
-function AD:List(minutes, fresh)
+function AD:List(minutes, fresh, stepwise)
     local ctx = self:Context(minutes)
+    ctx.stepwise = stepwise
     local key = tostring(ctx.minutes) .. "|" .. tostring(ctx.focus) .. "|" .. tostring(ctx.hardcore)
     local c = not fresh and Cache():Peek(key)
     if c then return c.list, c.ctx end
@@ -303,6 +304,34 @@ function AD:List(minutes, fresh)
     end
     Cache():Put(key, { list = list, ctx = ctx })
     return list, ctx
+end
+
+-- 10.1.2: the ranked list if it's ready now, without asking every source
+-- on the spot (that took long enough to stall the tracker). Otherwise the
+-- last list, while a fresh one is put together in the background, a source
+-- a frame; the tracker draws again when it's ready.
+function AD:ListIfReady(minutes)
+    local ctx = self:Context(minutes)
+    local key = tostring(ctx.minutes) .. "|" .. tostring(ctx.focus) .. "|" .. tostring(ctx.hardcore)
+    local c = Cache():Peek(key)
+    if c then AD.lastReady = c.list; return c.list end
+    if not (E.AddJob and coroutine and coroutine.create) then return (self:List(minutes)) end
+    local co
+    E:AddJob("directorList", function()
+        -- The monster data several sources use first, a chunk a frame.
+        local RW = E.ReferenceWorld
+        if not co and RW and RW.DataReady and not RW:DataReady("npcs") then return false end
+        co = co or coroutine.create(function() return self:List(minutes, true, true) end)
+        local ok, list = coroutine.resume(co)
+        if not ok then error(list, 0) end
+        if coroutine.status(co) ~= "dead" then return false end
+        AD.lastReady = type(list) == "table" and list or AD.lastReady
+        return true
+    end, { owner = "adventureDirector", done = function()
+        if E.MarkNoteLinesDirty then E.MarkNoteLinesDirty() end
+        if E.RedrawTracker then E.RedrawTracker() end
+    end })
+    return AD.lastReady
 end
 
 function AD:Top(minutes)
@@ -467,7 +496,8 @@ end
 ---------------------------------------------------------------------------
 E:RegisterNoteLine("adventureDirector", function()
     if not (On() and E:GetSetting("directorNote") == true) then return nil end
-    local top = AD:Top()
+    local list = AD:ListIfReady()
+    local top = list and list[1]
     if not top or top.source == "route" then return nil end
     return E:ColorText("muted", (L["Worth doing now: %s (/ag next)"]):format(tostring(top.title)))
 end, 78)

@@ -1,3 +1,11 @@
+# AetherGuide 10.1.3
+
+Another fix for the "script ran too long" error.
+
+* **Fix:** no more "script ran too long" error from the "Worth doing now" line under the step. Its suggestions are now gathered in the background, a few at a time, and monster data loads in small pieces instead of all at once.
+
+---
+
 # AetherGuide 10.1.2
 
 A fix for an error some players saw when the guide moved to a new step.

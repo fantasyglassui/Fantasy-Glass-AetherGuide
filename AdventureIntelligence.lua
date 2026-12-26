@@ -139,6 +139,7 @@ end)
 E:RegisterOpportunitySource("rares", function()
     local R = E.Rares
     if not (R and R.Current and E:GetSetting("rareAlerts") ~= false) then return {} end
+    if R.DataReady and not R:DataReady() then return {} end -- loading in the background (10.1.2)
     return Slow("rares", function()
         local list = R:Current()
         local r = list and list[1]

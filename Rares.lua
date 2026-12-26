@@ -34,6 +34,15 @@ local function Data()
     return R and R.Data and R:Data("npcs") or nil, R
 end
 
+-- 10.1.2: true when the monster data is loaded. If not, it's compiled a chunk
+-- a frame in the background (all at once took long enough to stall the
+-- tracker), then done() runs.
+function Rares:DataReady(done)
+    local R = Engine.ReferenceWorld
+    if not (R and R.DataReady) then return true end
+    return R:DataReady("npcs", done)
+end
+
 -- Rares on map `mid` within reach of any of `points` (world positions: { cont, x, y }).
 function Rares:Near(mid, points, level)
     local npcs = Data()
@@ -63,7 +72,8 @@ function Rares:Near(mid, points, level)
 end
 
 -- Rares near you now and near the active step.
-function Rares:Current()
+function Rares:Current(wait)
+    if wait and not self:DataReady(wait ~= true and wait or nil) then return {} end
     local _, R = Data()
     local mid = R and R.PlayerPoint and R:PlayerPoint()
     if not mid then return {} end
@@ -92,7 +102,7 @@ local function Say(msg) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherG
 local last = {}
 function Rares:Announce()
     if not Engine:GetSetting("rareAlerts") then return end
-    local list = self:Current()
+    local list = self:Current(function() Rares:Announce() end)
     if #list == 0 then return end
     local names = {}
     for i = 1, math.min(3, #list) do names[#names + 1] = list[i].name end

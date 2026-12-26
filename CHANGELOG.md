@@ -1,5 +1,8 @@
 # Changelog
 
+## v10.1.3
+* **Fix:** no more "script ran too long" error from the "Worth doing now" line under the step. Its suggestions are now gathered in the background, a few at a time, and monster data loads in small pieces instead of all at once.
+
 ## v10.1.2
 * **Fix:** no more "script ran too long" error when the guide moves to a new step. The water tip and the "rules out" line for a quest no longer do their slow setup during the step change: they are worked out in the background and appear a moment later.
 

@@ -129,6 +129,23 @@ function R:Data(kind)
     if not self[kind] and names[kind] then self:Load("AetherGuide_"..names[kind]) end
     return self[kind]
 end
+-- 10.1.2: true when a reference pack is loaded. If not, it's compiled a
+-- chunk a frame in the background (all at once took long enough to stall the
+-- tracker) and done() runs when it's in.
+function R:DataReady(kind,done)
+    local names={services="Services",risks="Risk",npcs="NPC",transport="Transport"}
+    local name=names[kind]
+    if self[kind] or not name then return true end
+    name="AetherGuide_"..name
+    if not (E.AddJob and E.StageModule and E.GetModule and E:GetModule(name)) then return true end
+    if E.loginQuiet then return false end
+    E:AddJob("data "..kind,function()
+        if not E:StageModule(name) then return false end
+        pcall(self.Load,self,name)
+        return true
+    end,{owner="referenceData",done=function() if done then pcall(done) end end})
+    return false
+end
 function R:Risk(q) local d=self:Data("risks"); return d and d[tonumber(q)] end
 function R:NPC(id) local d=self:Data("npcs"); return d and d[tonumber(id)] end
 function R:NPCSpawns(id,mid)
