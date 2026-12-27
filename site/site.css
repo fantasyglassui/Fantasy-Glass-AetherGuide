@@ -90,8 +90,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--gold); }
 .topbar .lang { margin-left: 4px; }
 @media (max-width: 860px) {
   .topbar-in { flex-wrap: wrap; gap: 10px 16px; padding: 10px 16px; }
-  .topbar nav { order: 3; width: 100%; margin: 0; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
-  .topbar nav::-webkit-scrollbar { display: none; }
+  .topbar nav { order: 3; width: 100%; margin: 0 0 0 -8px; flex-wrap: wrap; }
   .topbar nav a { white-space: nowrap; }
 }
 @media (max-width: 420px) { .brand span { display: none; } .topbar-in { gap: 10px 10px; } }
@@ -124,7 +123,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--gold); }
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.01)), var(--glass);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
-.card { clip-path: none; }
+.card { clip-path: none; border-color: var(--c, var(--line)); }
 .card.filled, .glass.hi { background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015)), var(--glass-hi); }
 .glass > :last-child, .card > :last-child { margin-bottom: 0; }
 
@@ -150,6 +149,7 @@ details.q > div { padding: 0 0 18px; color: var(--muted); }
 /* Footer */
 footer.site { margin-top: 96px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.93rem; }
 footer.site .wrap { display: flex; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; padding-top: 32px; padding-bottom: 48px; }
+footer.site p { color: inherit; }
 footer.site a { color: var(--muted); }
 footer.site a:hover { color: var(--text); }
 footer.site nav { display: flex; gap: 6px 18px; flex-wrap: wrap; }

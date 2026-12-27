@@ -73,6 +73,10 @@ fi
 if command -v python3 >/dev/null && ! python3 tests/site_style_test.py >/dev/null; then
   echo "SITE: a page doesn't use the shared look; run python3 tests/site_style_test.py"; fail=1
 fi
+# The website as a visitor sees it (skipped without playwright and Chrome).
+if command -v python3 >/dev/null && ! python3 tests/site_render_test.py >/dev/null 2>&1; then
+  echo "SITE: a page looks wrong in the browser; run python3 tests/site_render_test.py"; fail=1
+fi
 # The Patch check page is built from site-src/patch/patch.json.
 # The Community guides library page and CommunityLibrary.lua (8.0, 8149).
 if command -v python3 >/dev/null && ! python3 site-src/community/build.py --check >/dev/null; then

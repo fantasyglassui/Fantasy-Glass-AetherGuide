@@ -113,9 +113,8 @@ def build():
 
 CSS = """
 .jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 8px; }
-.chip { --cut: 8px; display: inline-flex; align-items: center; min-height: 40px; padding: 8px 14px; font: 600 0.95rem/1 var(--body);
-  color: var(--frost); text-decoration: none; border: 1px solid var(--line); background: rgba(16, 28, 52, 0.75);
-  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); }
+.chip { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 16px; border-radius: 999px; font: 600 0.92rem/1 var(--font);
+  color: var(--text); text-decoration: none; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.05); }
 .chip:hover { border-color: var(--gold); color: var(--gold); }
 .patch-note { margin: 18px 0 0; }
 .cl:last-child { margin-bottom: 40px; }

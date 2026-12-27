@@ -54,7 +54,7 @@ def footer(root="../"):
   <div class="wrap">
     <div>
       <p><strong>Fantasy Glass: AetherGuide</strong> · Made by <strong>DustyMouse</strong> · Also by DustyMouse: <a href="https://fantasyglassui.com/">Fantasy Glass UI</a> · <a href="https://warcrest-addon.com/">Warcrest</a></p>
-      <p>Contact: <a href="mailto:{EMAIL}">{EMAIL}</a></p>
+      <p>Contact: <a href="mailto:{EMAIL}">{EMAIL}</a> · <a href="https://discord.gg/qeSMwQWyPR" rel="noopener" target="_blank">Discord</a></p>
       <p class="quiet">Not affiliated with or endorsed by Blizzard Entertainment.</p>
     </div>
     <nav aria-label="More">

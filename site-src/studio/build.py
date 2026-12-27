@@ -37,11 +37,11 @@ ACTIONS = [
 
 CSS = """
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 8px; }
-.btn { font: 700 1rem var(--body); padding: 10px 16px; min-height: 44px; border: 1px solid var(--aether); color: var(--frost);
+main .btn { font: 700 1rem var(--body); padding: 10px 16px; min-height: 44px; border: 1px solid var(--aether); color: var(--frost);
   background: transparent; cursor: pointer; }
-.btn.primary { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
-.btn.small { padding: 6px 10px; min-height: 36px; font-size: .92rem; }
-.btn:disabled { opacity: .5; cursor: not-allowed; }
+main .btn.primary { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
+main .btn.small { padding: 6px 10px; min-height: 36px; font-size: .92rem; }
+main .btn:disabled { opacity: .5; cursor: not-allowed; }
 .grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 12px; }
 label { display: flex; flex-direction: column; gap: 5px; font-size: .95rem; color: var(--mist); }
 input, select, textarea { font: inherit; color: var(--frost); background: rgba(7, 12, 24, .7); border: 1px solid var(--line);
