@@ -31,7 +31,6 @@ PENDING = {
     "features/index.html",
     "guides/index.html",
     "help/index.html",
-    "index.html",
     "install.html",
     "notes.html",
     "overlay.html",
@@ -71,7 +70,10 @@ def base(rel):
 def links_site_css(rel, text):
     depth = rel.count("/")
     want = "../" * depth + "site.css"
-    return re.search(r'<link[^>]+rel="stylesheet"[^>]+href="' + re.escape(want) + '"', text) is not None
+    for tag in re.findall(r"<link\b[^>]*>", text):
+        if 'rel="stylesheet"' in tag and 'href="' + want + '"' in tag:
+            return True
+    return False
 
 
 def no_old_fonts(text):
