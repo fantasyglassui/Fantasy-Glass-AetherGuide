@@ -36,12 +36,12 @@ ACTIONS = [
 ]
 
 CSS = """
-.bar { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 8px; }
-.btn { font: 700 1rem var(--body); padding: 10px 16px; min-height: 44px; border: 1px solid var(--aether); color: var(--frost);
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 8px; }
+main .btn { font: 700 1rem var(--body); padding: 10px 16px; min-height: 44px; border: 1px solid var(--aether); color: var(--frost);
   background: transparent; cursor: pointer; }
-.btn.primary { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
-.btn.small { padding: 6px 10px; min-height: 36px; font-size: .92rem; }
-.btn:disabled { opacity: .5; cursor: not-allowed; }
+main .btn.primary { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
+main .btn.small { padding: 6px 10px; min-height: 36px; font-size: .92rem; }
+main .btn:disabled { opacity: .5; cursor: not-allowed; }
 .grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 12px; }
 label { display: flex; flex-direction: column; gap: 5px; font-size: .95rem; color: var(--mist); }
 input, select, textarea { font: inherit; color: var(--frost); background: rgba(7, 12, 24, .7); border: 1px solid var(--line);
@@ -72,7 +72,7 @@ textarea { min-height: 60px; }
 """
 
 BODY = """
-    <div class="bar">
+    <div class="actions">
       <button class="btn" type="button" id="new">Start a new route</button>
       <button class="btn" type="button" id="open">Open a route</button>
       <button class="btn" type="button" id="sample">Load an example</button>
@@ -80,7 +80,7 @@ BODY = """
     <div class="box card filled" id="open-box" hidden>
       <label for="paste">Paste a route that starts with <code>AG2:</code> (from <code>/ag export</code> in game, or from Shared routes)</label>
       <textarea id="paste" spellcheck="false"></textarea>
-      <div class="bar"><button class="btn primary" type="button" id="load">Open it</button><span class="status" id="load-msg" role="status"></span></div>
+      <div class="actions"><button class="btn primary" type="button" id="load">Open it</button><span class="status" id="load-msg" role="status"></span></div>
     </div>
 
     <section class="box card filled" aria-labelledby="h-about">
@@ -97,7 +97,7 @@ BODY = """
       <h2 id="h-steps">Steps</h2>
       <p class="hint">Coordinates are the ones on your map, like 52.3, 47.1 (a map add-on or <code>/ag pin</code> shows them). Quest and item numbers are in the address of the quest's page on Wowhead.</p>
       <ol class="steps" id="steps"></ol>
-      <div class="bar"><button class="btn" type="button" id="add">Add a step</button></div>
+      <div class="actions"><button class="btn" type="button" id="add">Add a step</button></div>
     </section>
 
     <section class="box card filled" aria-labelledby="h-out">
@@ -105,7 +105,7 @@ BODY = """
       <p class="status" id="status" role="status"></p>
       <label for="out">Copy this and type <code>/ag import</code> in game, then paste it</label>
       <textarea id="out" readonly spellcheck="false"></textarea>
-      <div class="bar">
+      <div class="actions">
         <button class="btn primary" type="button" id="copy" disabled>Copy</button>
         <button class="btn" type="button" id="download" disabled>Download as a file</button>
         <a class="btn" id="share" href="../routes.html#share">Share it on Shared routes</a>

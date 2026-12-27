@@ -12,6 +12,8 @@ import pathlib
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+import sitepage  # noqa: E402
 ROOT = HERE.parent.parent
 DATA = HERE / "roadmap.json"
 OUT = ROOT / "site" / "roadmap" / "index.html"
@@ -143,7 +145,8 @@ def build():
     if p:
         just_out += f' Next up: <a href="#{anchor(p[0][0])}">what\'s coming in {e(p[0][0])}</a>.'
 
-    return TEMPLATE.format(legend=legend, chips="".join(chips), sections="\n".join(secs), just_out=just_out, email=EMAIL)
+    return TEMPLATE.format(legend=legend, chips="".join(chips), sections="\n".join(secs), just_out=just_out, email=EMAIL,
+                           fonts=sitepage.FONTS, bar=sitepage.bar("roadmap"), footer=sitepage.footer())
 
 
 TEMPLATE = """<!doctype html>
@@ -157,40 +160,11 @@ TEMPLATE = """<!doctype html>
 <link rel="icon" href="../logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
+{fonts}
+<link rel="stylesheet" href="../site.css">
 <style>
-:root {{
-  --night: #0B1324; --aether: #73D1FF; --frost: #E8F1FB; --mist: #9FB3CC; --gold: #FFD161; --on-gold: #070C18;
-  --line: rgba(115, 209, 255, 0.22); --rule: rgba(115, 209, 255, 0.14); --raised: rgba(16, 28, 52, 0.75); --fill: rgba(16, 28, 52, 0.62);
-  --display: "Cinzel", Georgia, serif; --body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif; --cut: 12px;
-}}
-* {{ box-sizing: border-box; }}
-body {{ margin: 0; background: radial-gradient(1200px 600px at 78% 8%, rgba(115, 209, 255, 0.10), transparent 60%), var(--night);
-  color: var(--frost); font: 1.125rem/1.55 var(--body); }}
-a {{ color: var(--aether); }} a:hover {{ color: #B8E8FF; }}
-:focus-visible {{ outline: 2px solid var(--gold); outline-offset: 3px; }}
-.maker {{ background: rgba(7, 12, 24, 0.85); border-bottom: 1px solid rgba(115, 209, 255, 0.14); font-size: 0.92rem; color: #9FB3CC; }}
-.maker-in {{ max-width: 1160px; margin: 0 auto; padding: 8px 28px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; }}
-.maker strong {{ color: #E8F1FB; font-weight: 700; }}
-.maker a {{ color: #73D1FF; text-decoration: none; font-weight: 500; }}
-.maker a:hover {{ text-decoration: underline; }}
-@media (max-width: 600px) {{ .maker-in {{ padding: 8px 16px; }} }}
-.wrap {{ max-width: 1160px; margin: 0 auto; padding: 0 28px; }}
-.dim {{ color: var(--mist); }}
 .sr-only {{ position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }}
-.top {{ display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 0; flex-wrap: wrap; }}
-.brand {{ display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--frost); }}
-.brand img {{ width: 40px; height: 40px; }}
-.brand span {{ font-family: var(--display); font-weight: 600; font-size: 1.35rem; letter-spacing: 0.02em; }}
-.top nav {{ display: flex; gap: 26px; flex-wrap: wrap; }}
-.top nav a {{ color: var(--mist); text-decoration: none; font-weight: 500; }}
-.top nav a:hover, .top nav a[aria-current] {{ color: var(--frost); }}
-h1, h2 {{ font-family: var(--display); font-weight: 600; line-height: 1.15; }}
-h1 {{ font-size: clamp(2.4rem, 5vw, 3.4rem); margin: 0 0 14px; }}
-h2 {{ font-size: clamp(1.6rem, 3vw, 2.1rem); margin: 0; }}
-.page-head {{ padding: 48px 0 8px; }}
-.eyebrow {{ display: block; margin: 0 0 10px; color: var(--gold); font: 700 0.82rem/1.2 var(--body); letter-spacing: 0.08em; text-transform: uppercase; }}
-.lede {{ color: var(--mist); font-size: 1.2rem; max-width: 62ch; margin: 0; }}
+:root {{ --raised: rgba(255, 255, 255, 0.05); --on-gold: #1A1206; --aether: var(--blue-hi); }}
 .nodates {{ margin: 14px 0 0; max-width: 70ch; }}
 .rm {{ padding: 26px 0 56px; }}
 ul.legend {{ list-style: none; margin: 0 0 22px; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 28px; color: var(--mist); font-size: .95rem; }}
@@ -199,7 +173,6 @@ details.criteria {{ margin: -8px 0 24px; color: var(--mist); }}
 details.criteria summary {{ cursor: pointer; color: var(--aether); min-height: 32px; }}
 details.criteria dl {{ display: grid; grid-template-columns: max-content 1fr; gap: 10px 16px; margin: 14px 0 0; align-items: start; }}
 details.criteria dd {{ margin: 0; }}
-.tag {{ display: inline-flex; align-items: center; min-height: 24px; padding: 3px 9px; font: 700 .74rem/1.1 var(--body); letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; border: 1px solid currentColor; }}
 .tag.ready {{ color: var(--aether); }}
 .tag.ready::before {{ content: "\\2713"; margin-right: 6px; font-weight: 700; }}
 .tag.progress {{ background: var(--aether); border-color: var(--aether); color: var(--on-gold); }}
@@ -208,21 +181,14 @@ details.criteria dd {{ margin: 0; }}
 .tag.planned {{ color: var(--gold); }}
 .tag.thinking {{ color: var(--mist); border-style: dashed; }}
 .filters {{ display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }}
-.chip {{ --cut: 8px; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 8px 14px;
-  font: 600 0.95rem/1 var(--body); color: var(--frost); cursor: pointer; border: 1px solid var(--line); background: var(--raised);
-  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); }}
+.chip {{ display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 8px 16px; border-radius: 999px;
+  font: 600 0.92rem/1 var(--font); color: var(--text); cursor: pointer; border: 1px solid var(--line); background: var(--raised); }}
 .chip:hover {{ border-color: var(--gold); color: var(--gold); }}
 .chip[aria-pressed="true"] {{ background: var(--gold); border-color: var(--gold); color: var(--on-gold); }}
 .chip span {{ opacity: .75; margin-left: 4px; font-variant-numeric: tabular-nums; }}
 .chip:focus-visible {{ outline: 2px solid currentColor; outline-offset: -6px; }}
-.card {{ --c: var(--line); position: relative; padding: 24px; border: 1px solid var(--c);
-  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
-  background:
-    linear-gradient(to bottom right, transparent 50%, var(--c) 50%, var(--c) calc(50% + 1.5px), transparent calc(50% + 1.5px)) top left / var(--cut) var(--cut) no-repeat border-box,
-    linear-gradient(to bottom right, transparent calc(50% - 1.5px), var(--c) calc(50% - 1.5px), var(--c) 50%, transparent 50%) bottom right / var(--cut) var(--cut) no-repeat border-box,
-    var(--card-fill, transparent); }}
-.card.filled {{ --card-fill: var(--fill); }}
-.rm-group {{ padding: 30px 0 6px; border-top: 1px solid var(--rule); }}
+.card {{ --c: var(--line); border-color: var(--c); }}
+.rm-group {{ padding: 36px 0 6px; border-top: 1px solid var(--line); }}
 .rm-group[hidden] {{ display: none; }}
 .rm-group header {{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin-bottom: 18px; }}
 .rm-group header p {{ margin: 0; }}
@@ -237,46 +203,26 @@ ul.ideas {{ list-style: none; margin: 0; padding: 0; display: grid; grid-templat
 .idea .pk {{ margin-top: 8px; color: var(--mist); font-size: .9rem; }}
 .idea:has(.tag.ready), .idea:has(.tag.almost), .idea:has(.tag.progress) {{ --c: color-mix(in srgb, var(--aether) 55%, var(--line)); }}
 .idea:has(.tag.next) {{ --c: color-mix(in srgb, var(--gold) 60%, var(--line)); }}
-.rm-coming {{ padding: 30px 0 10px; border-top: 1px solid var(--rule); }}
+.rm-coming {{ padding: 36px 0 10px; border-top: 1px solid var(--line); }}
 .rm-coming[hidden] {{ display: none; }}
 .rm-coming header {{ display: grid; gap: 8px; margin-bottom: 16px; }}
 .rm-coming header .eyebrow, .rm-coming header p {{ margin: 0; }}
-.notyet {{ margin: 0 0 20px; padding: 12px 16px; border: 1px dashed var(--line); max-width: 80ch; line-height: 1.7; }}
+.notyet {{ margin: 0 0 20px; padding: 12px 16px; border: 1px dashed var(--line-strong); border-radius: 12px; max-width: 80ch; line-height: 1.7; }}
 .notyet .tag-soon {{ margin-right: 10px; vertical-align: 1px; }}
-.tag-soon {{ display: inline-flex; vertical-align: middle; align-items: center; min-height: 24px; padding: 3px 9px; font: 700 .74rem/1.1 var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--gold); border: 1px dashed currentColor; white-space: nowrap; }}
+.tag-soon {{ display: inline-flex; vertical-align: middle; align-items: center; min-height: 24px; padding: 2px 10px; border-radius: 999px; font: 600 .78rem/1.1 var(--font); color: var(--gold); border: 1px dashed currentColor; white-space: nowrap; }}
 .previews {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 18px; }}
 .pv {{ --c: color-mix(in srgb, var(--gold) 60%, var(--line)); padding: 20px 22px 18px; }}
-.pv.headline {{ --c: var(--gold); --card-fill: var(--fill); }}
+.pv.headline {{ --c: rgba(246, 194, 90, 0.55); }}
 .pv h3 {{ font-size: 1.3rem; font-weight: 700; margin: 12px 0 8px; }}
 .pv p {{ margin: 0; color: var(--mist); }}
 .welcome {{ margin-top: 34px; padding: 26px 28px; }}
 .welcome h2 {{ margin-bottom: 8px; }}
 .welcome p {{ margin: 0; font-size: 1.05rem; }}
-footer {{ padding: 40px 0 56px; color: var(--mist); font-size: 0.95rem; border-top: 1px solid var(--rule); }}
-footer .wrap {{ display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }}
-@media (max-width: 600px) {{ .wrap {{ padding: 0 16px; }} body {{ font-size: 1.05rem; }} }}
 </style>
 </head>
 <body>
-<div class="maker"><div class="maker-in"><span>Made by <strong>DustyMouse</strong></span><span class="maker-also">Also by DustyMouse: <a href="https://fantasyglassui.com/">Fantasy Glass UI</a> · <a href="https://warcrest-addon.com/">Warcrest</a></span></div></div>
-<div class="wrap">
-  <header class="top">
-    <a class="brand" href="../" aria-label="AetherGuide home">
-      <img src="../logo.svg" alt="" width="40" height="40">
-      <span>AetherGuide</span>
-    </a>
-    <nav aria-label="Main">
-      <a href="../features/">Features</a>
-      <a href="../#campaign">Campaign</a>
-      <a href="../guides/">Guides</a>
-      <a href="../#install">Install</a>
-      <a href="./" aria-current="page">Roadmap</a>
-      <a href="../community.html">Community</a>
-      <a href="../help/">Help</a>
-      <a href="../translate/">Translate</a>
-    </nav>
-  </header>
-  <main>
+{bar}
+<main class="wrap">
     <div class="page-head">
       <span class="eyebrow">What's next</span>
       <h1>Roadmap</h1>
@@ -293,16 +239,8 @@ footer .wrap {{ display: flex; justify-content: space-between; gap: 20px; flex-w
         <p>Something you would like to see, or an idea on this list you want sooner? Post it in the #ideas forum on <a href="https://discord.gg/qeSMwQWyPR">our Discord</a> with the AetherGuide tag, or write to <a href="mailto:{email}">{email}</a>. Own a pack? <a href="../vote.html">Vote on what's next</a>.</p>
       </aside>
     </div>
-  </main>
-</div>
-<footer>
-  <div class="wrap">
-    <span>Fantasy Glass: AetherGuide</span>
-    <span>Contact: <a href="mailto:{email}">{email}</a></span>
-    <span><a href="../community.html">Community</a> · <a href="../notes.html">Dev notes</a> · <a href="../privacy.html">Privacy</a></span>
-    <span>Not affiliated with or endorsed by Blizzard Entertainment.</span>
-  </div>
-</footer>
+</main>
+{footer}
 <script>
 // The status chips show every idea, or only the ideas with one status (a group with none left is hidden).
 (function () {{

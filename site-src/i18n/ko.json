@@ -339,5 +339,21 @@
  "What AetherGuide does": "AetherGuide의 기능",
  "With the CurseForge app you're done: skip to step 3. If you downloaded the zip, it holds two folders that go in your AddOns folder:": "CurseForge 앱을 쓴다면 끝입니다. 3단계로 넘어가세요. zip을 받았다면 AddOns 폴더에 넣을 두 폴더가 들어 있습니다:",
  "Yes. The add-on, the 12–60 campaign and every guide pack are free, in one download from CurseForge. There's nothing to buy and no account.": "네. 애드온, 12–60 캠페인, 모든 가이드 팩이 CurseForge의 다운로드 하나로 무료입니다. 살 것도 없고 계정도 필요 없습니다.",
- "Your talents, in order": "특성을 순서대로"
+ "Your talents, in order": "특성을 순서대로",
+ "<img alt=\"\" height=\"32\" src=\"logo.svg\" width=\"32\"/><span>AetherGuide</span>": "<img alt=\"\" height=\"32\" src=\"logo.svg\" width=\"32\"/><span>AetherGuide</span>",
+ "Download": "다운로드",
+ "<b>Free</b>Campaign and every guide pack included": "<b>무료</b>캠페인과 모든 가이드 팩 포함",
+ "Try a route in your browser": "브라우저에서 경로 체험하기",
+ "Every feature": "모든 기능",
+ "Free starting zones": "무료 시작 지역",
+ "Speed, alt, hardcore-safe and group routes, and dungeon quest guides. Leveling with friends? Turn on group routes with <code>/ag group</code>": "빠른 경로, 부캐용 경로, 하드코어에 안전한 경로, 그룹 경로와 던전 퀘스트 가이드. 친구와 함께 레벨업하나요? <code>/ag group</code> 명령으로 그룹 경로를 켜세요",
+ "<strong>Fantasy Glass: AetherGuide</strong> · Made by <strong>DustyMouse</strong>": "<strong>Fantasy Glass: AetherGuide</strong> · 제작: <strong>DustyMouse</strong>",
+ "Contact: <a href=\"mailto:email-forwarding@fantasyglassui.com\">email-forwarding@fantasyglassui.com</a> · <a href=\"https://discord.gg/qeSMwQWyPR\" rel=\"noopener\" target=\"_blank\">Discord</a>": "연락처: <a href=\"mailto:email-forwarding@fantasyglassui.com\">email-forwarding@fantasyglassui.com</a> · <a href=\"https://discord.gg/qeSMwQWyPR\" rel=\"noopener\" target=\"_blank\">Discord</a>",
+ "Not affiliated with or endorsed by Blizzard Entertainment.": "Blizzard Entertainment와 제휴하거나 보증받지 않았습니다.",
+ "More": "더 보기",
+ "Translate": "번역하기",
+ "<strong>Fantasy Glass: AetherGuide</strong> · Made by <strong>DustyMouse</strong> · Also by DustyMouse: <a href=\"https://fantasyglassui.com/\">Fantasy Glass UI</a> · <a href=\"https://warcrest-addon.com/\">Warcrest</a>": "<strong>Fantasy Glass: AetherGuide</strong> · 제작: <strong>DustyMouse</strong> · DustyMouse의 다른 애드온: <a href=\"https://fantasyglassui.com/\">Fantasy Glass UI</a> · <a href=\"https://warcrest-addon.com/\">Warcrest</a>",
+ "Contact: <a href=\"mailto:email-forwarding@fantasyglassui.com\">email-forwarding@fantasyglassui.com</a>": "연락처: <a href=\"mailto:email-forwarding@fantasyglassui.com\">email-forwarding@fantasyglassui.com</a>",
+ "Report a bug": "버그 신고",
+ "Corrections": "수정 제안"
 }

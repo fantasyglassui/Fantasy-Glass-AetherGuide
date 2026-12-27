@@ -8,11 +8,24 @@
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="community.css">
 </head>
 <body>
-<div class="maker"><div class="maker-in"><span>Made by <strong>DustyMouse</strong></span><span class="maker-also">Also by DustyMouse: <a href="https://fantasyglassui.com/">Fantasy Glass UI</a> · <a href="https://warcrest-addon.com/">Warcrest</a></span></div></div>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="./" aria-label="AetherGuide home"><img src="logo.svg" alt="" width="32" height="32"><span>AetherGuide</span></a>
+    <nav aria-label="Main">
+      <a href="features/">Features</a>
+      <a href="guides/">Guides</a>
+      <a href="install.html">Install</a>
+      <a href="roadmap/">Roadmap</a>
+      <a href="help/">Help</a>
+    </nav>
+    <a class="btn btn-primary btn-sm" href="https://www.curseforge.com/projects/1839545">Download</a>
+  </div>
+</header>
 <main>
   <a class="back" href="./">Back to AetherGuide</a>
   <nav class="subnav" aria-label="Community">
@@ -46,7 +59,18 @@
     <li>Say on stream or in the description that you're using AetherGuide, with a link to this site.</li>
     <li>Report bugs you hit with <code>/ag bug</code> on the Discord, so they get fixed for everyone.</li>
   </ul>
-  <footer><p class="fine">Fantasy Glass: AetherGuide is made by DustyMouse and is not affiliated with or endorsed by Blizzard Entertainment. <a href="https://discord.gg/qeSMwQWyPR">Discord</a> · <a href="roadmap/">Roadmap</a> · <a href="privacy.html">Privacy</a></p></footer>
 </main>
+<footer class="site">
+  <div class="wrap">
+    <div>
+      <p><strong>Fantasy Glass: AetherGuide</strong> · Made by <strong>DustyMouse</strong> · Also by DustyMouse: <a href="https://fantasyglassui.com/">Fantasy Glass UI</a> · <a href="https://warcrest-addon.com/">Warcrest</a></p>
+      <p>Contact: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a> · <a href="https://discord.gg/qeSMwQWyPR" rel="noopener" target="_blank">Discord</a></p>
+      <p class="quiet">Not affiliated with or endorsed by Blizzard Entertainment.</p>
+    </div>
+    <nav aria-label="More">
+      <a href="roadmap/">Roadmap</a><a href="changelog/">Changelog</a><a href="patch/">Patch check</a><a href="bug/">Report a bug</a><a href="corrections/">Corrections</a><a href="privacy.html">Privacy</a>
+    </nav>
+  </div>
+</footer>
 </body>
 </html>

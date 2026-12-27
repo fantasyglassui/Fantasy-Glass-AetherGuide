@@ -36,10 +36,10 @@ textarea.short { min-height: 90px; font-family: var(--body); }
 .out { white-space: pre-wrap; word-break: break-word; max-height: 360px; overflow: auto; margin: 0; padding: 12px;
   background: rgba(7, 12, 24, .7); border: 1px solid var(--line); font: .92rem/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 0; }
-.btn { font: 700 1rem var(--body); padding: 11px 18px; min-height: 44px; border: 1px solid var(--aether); color: var(--frost);
+main .btn { font: 700 1rem var(--body); padding: 11px 18px; min-height: 44px; border: 1px solid var(--aether); color: var(--frost);
   background: transparent; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
-.btn.primary { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
-.btn:disabled { opacity: .5; cursor: not-allowed; }
+main .btn.primary { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
+main .btn:disabled { opacity: .5; cursor: not-allowed; }
 .done { color: #7BE0A0; min-height: 1.5em; margin: 8px 0 0; }
 """
 

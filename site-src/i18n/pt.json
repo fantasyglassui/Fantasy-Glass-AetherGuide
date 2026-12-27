@@ -339,5 +339,21 @@
  "What AetherGuide does": "O que o AetherGuide faz",
  "With the CurseForge app you're done: skip to step 3. If you downloaded the zip, it holds two folders that go in your AddOns folder:": "Com o app do CurseForge, pronto: pule para o passo 3. Se você baixou o zip, ele traz duas pastas que vão na sua pasta AddOns:",
  "Yes. The add-on, the 12–60 campaign and every guide pack are free, in one download from CurseForge. There's nothing to buy and no account.": "Sim. O addon, a campanha 12–60 e todos os pacotes de guias são grátis, num download só do CurseForge. Não há nada para comprar e nenhuma conta.",
- "Your talents, in order": "Seus talentos, em ordem"
+ "Your talents, in order": "Seus talentos, em ordem",
+ "<img alt=\"\" height=\"32\" src=\"logo.svg\" width=\"32\"/><span>AetherGuide</span>": "<img alt=\"\" height=\"32\" src=\"logo.svg\" width=\"32\"/><span>AetherGuide</span>",
+ "Download": "Baixar",
+ "<b>Free</b>Campaign and every guide pack included": "<b>Grátis</b>Campanha e todos os pacotes de guias incluídos",
+ "Try a route in your browser": "Experimente uma rota no navegador",
+ "Every feature": "Todos os recursos",
+ "Free starting zones": "Zonas iniciais grátis",
+ "Speed, alt, hardcore-safe and group routes, and dungeon quest guides. Leveling with friends? Turn on group routes with <code>/ag group</code>": "Rotas rápidas, para alts, seguras no hardcore e em grupo, e guias de missões de masmorras. Subindo de nível com amigos? Ative as rotas em grupo com <code>/ag group</code>",
+ "<strong>Fantasy Glass: AetherGuide</strong> · Made by <strong>DustyMouse</strong>": "<strong>Fantasy Glass: AetherGuide</strong> · Feito por <strong>DustyMouse</strong>",
+ "Contact: <a href=\"mailto:email-forwarding@fantasyglassui.com\">email-forwarding@fantasyglassui.com</a> · <a href=\"https://discord.gg/qeSMwQWyPR\" rel=\"noopener\" target=\"_blank\">Discord</a>": "Contato: <a href=\"mailto:email-forwarding@fantasyglassui.com\">email-forwarding@fantasyglassui.com</a> · <a href=\"https://discord.gg/qeSMwQWyPR\" rel=\"noopener\" target=\"_blank\">Discord</a>",
+ "Not affiliated with or endorsed by Blizzard Entertainment.": "Não é afiliado nem endossado pela Blizzard Entertainment.",
+ "More": "Mais",
+ "Translate": "Traduzir",
+ "<strong>Fantasy Glass: AetherGuide</strong> · Made by <strong>DustyMouse</strong> · Also by DustyMouse: <a href=\"https://fantasyglassui.com/\">Fantasy Glass UI</a> · <a href=\"https://warcrest-addon.com/\">Warcrest</a>": "<strong>Fantasy Glass: AetherGuide</strong> · Feito por <strong>DustyMouse</strong> · Também de DustyMouse: <a href=\"https://fantasyglassui.com/\">Fantasy Glass UI</a> · <a href=\"https://warcrest-addon.com/\">Warcrest</a>",
+ "Contact: <a href=\"mailto:email-forwarding@fantasyglassui.com\">email-forwarding@fantasyglassui.com</a>": "Contato: <a href=\"mailto:email-forwarding@fantasyglassui.com\">email-forwarding@fantasyglassui.com</a>",
+ "Report a bug": "Relatar um bug",
+ "Corrections": "Correções"
 }

@@ -9,46 +9,15 @@
 <link href="../logo.svg" rel="icon" type="image/svg+xml"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&amp;family=Alegreya+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="../site.css" rel="stylesheet"/>
 <style>
 :root {
-  --night: #0B1324;
-  --night-deep: #070C18;
-  --aether: #73D1FF;
-  --frost: #E8F1FB;
-  --mist: #9FB3CC;
-  --gold: #FFD161;
   --glass: rgba(16, 28, 52, 0.62);
   --glass-edge: rgba(115, 209, 255, 0.45);
   --accept: #66FF99;
   --complete: #FFD966;
-  --turnin: #66D9FF;
-  --display: "Cinzel", Georgia, serif;
-  --body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
-}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-body {
-  margin: 0;
-  background:
-    radial-gradient(1200px 600px at 78% 8%, rgba(115, 209, 255, 0.10), transparent 60%),
-    var(--night);
-  color: var(--frost);
-  font-family: var(--body);
-  font-size: 1.1875rem;
-  line-height: 1.55;
-}
-a { color: var(--aether); }
-a:hover { color: #B8E8FF; }
-:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
-.maker { background: rgba(7, 12, 24, 0.85); border-bottom: 1px solid rgba(115, 209, 255, 0.14); font-size: 0.92rem; color: #9FB3CC; }
-.maker-in { max-width: 1160px; margin: 0 auto; padding: 8px 28px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; }
-.maker strong { color: #E8F1FB; font-weight: 700; }
-.maker a { color: #73D1FF; text-decoration: none; font-weight: 500; }
-.maker a:hover { text-decoration: underline; }
-@media (max-width: 600px) { .maker-in { padding: 8px 16px; } }
-.wrap { max-width: 1160px; margin: 0 auto; padding: 0 28px; }
+  --turnin: #66D9FF; }
 
 
 main { max-width: 1160px; margin: 0 auto; padding: 40px 28px 80px; }
@@ -108,7 +77,7 @@ h1 { font-family: var(--display); font-weight: 600; font-size: clamp(2.2rem, 4.6
 .t-progress { height: 3px; background: rgba(38, 56, 89, 0.8); margin: 6px 86px 12px 0; border-radius: 2px; overflow: hidden; }
 .t-progress div { height: 100%; background: var(--aether); width: 0; transition: width 600ms ease; }
 .t-action { font-weight: 700; margin: 0 0 6px; }
-.t-action .tag { margin-right: 6px; }
+.t-action .tag { margin-right: 6px; border: 0; padding: 0; min-height: 0; border-radius: 0; font: inherit; }
 .t-note { margin: 0 0 8px; color: var(--frost); min-height: 3em; }
 .t-obj { margin: 0 0 12px; color: var(--complete); min-height: 1.5em; font-size: 0.95rem; }
 .t-obj.done { color: var(--accept); }
@@ -128,12 +97,23 @@ h1 { font-family: var(--display); font-weight: 600; font-size: clamp(2.2rem, 4.6
 
 
 .tracker { max-width: none; }
-footer { margin-top: 60px; color: var(--mist); font-size: 0.95rem; }
-.langs { font-size: 0.9rem; } .langs a { color: #9FB3CC; text-decoration: none; } .langs a[aria-current] { color: #E8F1FB; } .langs a:hover { color: #73D1FF; }
 </style>
 </head>
 <body>
-<div class="maker"><div class="maker-in"><span>由 <strong>DustyMouse</strong> 制作</span><nav aria-label="语言" class="langs"><a data-lang-link="en" href="../try.html" lang="en">English</a> · <a data-lang-link="de" href="../de/try.html" lang="de">Deutsch</a> · <a data-lang-link="fr" href="../fr/try.html" lang="fr">Français</a> · <a data-lang-link="es" href="../es/try.html" lang="es">Español</a> · <a data-lang-link="pt" href="../pt/try.html" lang="pt">Português</a> · <a data-lang-link="ru" href="../ru/try.html" lang="ru">Русский</a> · <a data-lang-link="ko" href="../ko/try.html" lang="ko">한국어</a> · <a aria-current="true" data-lang-link="zh-cn" href="../zh-cn/try.html" lang="zh-cn">简体中文</a> · <a data-lang-link="zh-tw" href="../zh-tw/try.html" lang="zh-tw">繁體中文</a></nav></div></div>
+<header class="topbar">
+<div class="topbar-in">
+<a aria-label="AetherGuide 首页" class="brand" href="./"><img alt="" height="32" src="../logo.svg" width="32"/><span>AetherGuide</span></a>
+<nav aria-label="主菜单">
+<a href="../features/">功能</a>
+<a href="../guides/">指南</a>
+<a href="install.html">安装</a>
+<a href="../roadmap/">路线图</a>
+<a href="../help/">帮助</a>
+</nav>
+<a class="btn btn-primary btn-sm" href="https://www.curseforge.com/projects/1839545">下载</a>
+<details class="lang"><summary aria-label="语言"><svg aria-hidden="true" height="18" viewbox="0 0 24 24" width="18"><circle cx="12" cy="12" fill="none" r="9" stroke="currentColor" stroke-width="1.6"></circle><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg></summary><nav aria-label="语言" class="langs"><a data-lang-link="en" href="../try.html" lang="en">English</a><a data-lang-link="de" href="../de/try.html" lang="de">Deutsch</a><a data-lang-link="fr" href="../fr/try.html" lang="fr">Français</a><a data-lang-link="es" href="../es/try.html" lang="es">Español</a><a data-lang-link="pt" href="../pt/try.html" lang="pt">Português</a><a data-lang-link="ru" href="../ru/try.html" lang="ru">Русский</a><a data-lang-link="ko" href="../ko/try.html" lang="ko">한국어</a><a aria-current="true" data-lang-link="zh-cn" href="../zh-cn/try.html" lang="zh-cn">简体中文</a><a data-lang-link="zh-tw" href="../zh-tw/try.html" lang="zh-tw">繁體中文</a></nav></details>
+</div>
+</header>
 <main>
 <a class="back" href="./">返回 AetherGuide</a>
 <h1>试玩路线</h1>
@@ -170,7 +150,6 @@ footer { margin-top: 60px; color: var(--mist); font-size: 0.95rem; }
 </div>
 </div>
 <p class="buy">喜欢吗？<a href="./#install">免费下载 AetherGuide</a>：新手路线、12–60 战役和所有指南包，一次下载。</p>
-<footer>Fantasy Glass: AetherGuide is made by DustyMouse and is not affiliated with or endorsed by Blizzard Entertainment. <a href="https://discord.gg/qeSMwQWyPR">Discord</a> · <a href="../roadmap/">路线图</a> · <a href="../privacy.html">隐私</a></footer>
 </main>
 <script>
 // Samples from the real route files (the first steps of one zone of each route).
@@ -267,5 +246,17 @@ SAMPLES.forEach((s, i) => {
 const want = new URLSearchParams(location.search).get("route");
 pick(Math.max(0, SAMPLES.findIndex((s) => s.key === want)));
 </script>
+<footer class="site">
+<div class="wrap">
+<div>
+<p><strong>Fantasy Glass: AetherGuide</strong> · 作者： <strong>DustyMouse</strong> · DustyMouse 的其他插件： <a href="https://fantasyglassui.com/">Fantasy Glass UI</a> · <a href="https://warcrest-addon.com/">Warcrest</a></p>
+<p>联系： <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a> · <a href="https://discord.gg/qeSMwQWyPR" rel="noopener" target="_blank">Discord</a></p>
+<p class="quiet">与 Blizzard Entertainment 无关，也未获其认可。</p>
+</div>
+<nav aria-label="更多">
+<a href="../roadmap/">路线图</a><a href="../changelog/">更新日志</a><a href="../patch/">补丁检查</a><a href="../bug/">报告错误</a><a href="../corrections/">修正</a><a href="../privacy.html">隐私</a>
+</nav>
+</div>
+</footer>
 </body>
 </html>

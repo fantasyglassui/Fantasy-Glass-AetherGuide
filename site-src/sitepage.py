@@ -1,7 +1,7 @@
 """Shared page shell for the generated site pages (changelog, patch check).
 
-Same look as the Roadmap page: the maker bar, the header and nav, cut-corner
-cards and the footer. Each build script passes its own body and extra CSS.
+The shared modern glass look (site/site.css): the top bar, glass cards and the
+footer. Each build script passes its own body and extra CSS.
 """
 import html
 
@@ -27,16 +27,44 @@ def inline(text):
     return "".join(out)
 
 
-NAV = [("../features/", "Features", "features"), ("../#campaign", "Campaign", None), ("../guides/", "Guides", "guides"),
-       ("../#install", "Install", None),
-       ("../roadmap/", "Roadmap", "roadmap"), ("../changelog/", "Changelog", "changelog"), ("../help/", "Help", "help"),
-       ("../translate/", "Translate", "translate")]
+NAV = [("features/", "Features", "features"), ("guides/", "Guides", "guides"), ("install.html", "Install", "install"),
+       ("roadmap/", "Roadmap", "roadmap"), ("help/", "Help", "help")]
+CURSEFORGE = "https://www.curseforge.com/projects/1839545"
+FONTS = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">'
+
+
+def bar(current, root="../"):
+    """The shared top bar (modern glass, 2026-12-27)."""
+    nav = "\n      ".join(
+        f'<a href="{root}{href}"{" aria-current=\"page\"" if here else ""}>{e(name)}</a>'
+        for href, name, key in NAV for here in [bool(key) and key == current])
+    return f"""<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="{root or './'}" aria-label="AetherGuide home"><img src="{root}logo.svg" alt="" width="32" height="32"><span>AetherGuide</span></a>
+    <nav aria-label="Main">
+      {nav}
+    </nav>
+    <a class="btn btn-primary btn-sm" href="{CURSEFORGE}">Download</a>
+  </div>
+</header>"""
+
+
+def footer(root="../"):
+    return f"""<footer class="site">
+  <div class="wrap">
+    <div>
+      <p><strong>Fantasy Glass: AetherGuide</strong> · Made by <strong>DustyMouse</strong> · Also by DustyMouse: <a href="https://fantasyglassui.com/">Fantasy Glass UI</a> · <a href="https://warcrest-addon.com/">Warcrest</a></p>
+      <p>Contact: <a href="mailto:{EMAIL}">{EMAIL}</a> · <a href="https://discord.gg/qeSMwQWyPR" rel="noopener" target="_blank">Discord</a></p>
+      <p class="quiet">Not affiliated with or endorsed by Blizzard Entertainment.</p>
+    </div>
+    <nav aria-label="More">
+      <a href="{root}roadmap/">Roadmap</a><a href="{root}changelog/">Changelog</a><a href="{root}patch/">Patch check</a><a href="{root}bug/">Report a bug</a><a href="{root}corrections/">Corrections</a><a href="{root}privacy.html">Privacy</a>
+    </nav>
+  </div>
+</footer>"""
 
 
 def render(*, title, description, source, current, eyebrow, h1, lede, body, css=""):
-    nav = "\n      ".join(
-        f'<a href="{"./" if here else href}"{" aria-current=\"page\"" if here else ""}>{e(name)}</a>'
-        for href, name, key in NAV for here in [bool(key) and key == current])
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -48,84 +76,23 @@ def render(*, title, description, source, current, eyebrow, h1, lede, body, css=
 <link rel="icon" href="../logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+{FONTS}
+<link rel="stylesheet" href="../site.css">
 <style>
-:root {{
-  --night: #0B1324; --aether: #73D1FF; --frost: #E8F1FB; --mist: #9FB3CC; --gold: #FFD161; --on-gold: #070C18;
-  --line: rgba(115, 209, 255, 0.22); --rule: rgba(115, 209, 255, 0.14); --fill: rgba(16, 28, 52, 0.62);
-  --display: "Cinzel", Georgia, serif; --body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif; --cut: 12px;
-}}
-* {{ box-sizing: border-box; }}
-html {{ scroll-behavior: smooth; }}
-@media (prefers-reduced-motion: reduce) {{ html {{ scroll-behavior: auto; }} }}
-body {{ margin: 0; background: radial-gradient(1200px 600px at 78% 8%, rgba(115, 209, 255, 0.10), transparent 60%), var(--night);
-  color: var(--frost); font: 1.125rem/1.55 var(--body); }}
-a {{ color: var(--aether); }} a:hover {{ color: #B8E8FF; }}
-:focus-visible {{ outline: 2px solid var(--gold); outline-offset: 3px; }}
-.maker {{ background: rgba(7, 12, 24, 0.85); border-bottom: 1px solid rgba(115, 209, 255, 0.14); font-size: 0.92rem; color: #9FB3CC; }}
-.maker-in {{ max-width: 1160px; margin: 0 auto; padding: 8px 28px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; }}
-.maker strong {{ color: #E8F1FB; font-weight: 700; }}
-.maker a {{ color: #73D1FF; text-decoration: none; font-weight: 500; }}
-.maker a:hover {{ text-decoration: underline; }}
-.wrap {{ max-width: 1160px; margin: 0 auto; padding: 0 28px; }}
-.dim {{ color: var(--mist); }}
-.top {{ display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 0; flex-wrap: wrap; }}
-.brand {{ display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--frost); }}
-.brand img {{ width: 40px; height: 40px; }}
-.brand span {{ font-family: var(--display); font-weight: 600; font-size: 1.35rem; letter-spacing: 0.02em; }}
-.top nav {{ display: flex; gap: 26px; flex-wrap: wrap; }}
-.top nav a {{ color: var(--mist); text-decoration: none; font-weight: 500; }}
-.top nav a:hover, .top nav a[aria-current] {{ color: var(--frost); }}
-h1, h2 {{ font-family: var(--display); font-weight: 600; line-height: 1.15; }}
-h1 {{ font-size: clamp(2.4rem, 5vw, 3.4rem); margin: 0 0 14px; }}
-h2 {{ font-size: clamp(1.6rem, 3vw, 2.1rem); margin: 0; }}
-.page-head {{ padding: 48px 0 8px; }}
-.eyebrow {{ display: block; margin: 0 0 10px; color: var(--gold); font: 700 0.82rem/1.2 var(--body); letter-spacing: 0.08em; text-transform: uppercase; }}
-.lede {{ color: var(--mist); font-size: 1.2rem; max-width: 62ch; margin: 0; }}
-.tag {{ display: inline-flex; align-items: center; min-height: 24px; padding: 3px 9px; font: 700 .74rem/1.1 var(--body); letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; border: 1px solid currentColor; }}
-.card {{ --c: var(--line); position: relative; padding: 24px; border: 1px solid var(--c);
-  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
-  background:
-    linear-gradient(to bottom right, transparent 50%, var(--c) 50%, var(--c) calc(50% + 1.5px), transparent calc(50% + 1.5px)) top left / var(--cut) var(--cut) no-repeat border-box,
-    linear-gradient(to bottom right, transparent calc(50% - 1.5px), var(--c) calc(50% - 1.5px), var(--c) 50%, transparent 50%) bottom right / var(--cut) var(--cut) no-repeat border-box,
-    var(--card-fill, transparent); }}
-.card.filled {{ --card-fill: var(--fill); }}
-code {{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; color: var(--frost); background: rgba(115, 209, 255, 0.12); padding: 1px 6px; border-radius: 4px; }}
-footer {{ padding: 40px 0 56px; color: var(--mist); font-size: 0.95rem; border-top: 1px solid var(--rule); }}
-footer .wrap {{ display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }}
-@media (max-width: 600px) {{ .wrap, .maker-in {{ padding-left: 16px; padding-right: 16px; }} body {{ font-size: 1.05rem; }} }}
 {css}
 </style>
 </head>
 <body>
-<div class="maker"><div class="maker-in"><span>Made by <strong>DustyMouse</strong></span><span class="maker-also">Also by DustyMouse: <a href="https://fantasyglassui.com/">Fantasy Glass UI</a> · <a href="https://warcrest-addon.com/">Warcrest</a></span></div></div>
-<div class="wrap">
-  <header class="top">
-    <a class="brand" href="../" aria-label="AetherGuide home">
-      <img src="../logo.svg" alt="" width="40" height="40">
-      <span>AetherGuide</span>
-    </a>
-    <nav aria-label="Main">
-      {nav}
-    </nav>
-  </header>
-  <main>
-    <div class="page-head">
-      <span class="eyebrow">{e(eyebrow)}</span>
-      <h1>{e(h1)}</h1>
-      <p class="lede">{lede}</p>
-    </div>
-{body}
-  </main>
-</div>
-<footer>
-  <div class="wrap">
-    <span>Fantasy Glass: AetherGuide</span>
-    <span>Contact: <a href="mailto:{EMAIL}">{EMAIL}</a></span>
-    <span><a href="../roadmap/">Roadmap</a> · <a href="../changelog/">Changelog</a> · <a href="../patch/">Patch check</a> · <a href="../bug/">Report a bug</a> · <a href="../corrections/">Corrections</a> · <a href="../privacy.html">Privacy</a></span>
-    <span>Not affiliated with or endorsed by Blizzard Entertainment.</span>
+{bar(current)}
+<main class="wrap">
+  <div class="page-head">
+    <span class="eyebrow">{e(eyebrow)}</span>
+    <h1>{e(h1)}</h1>
+    <p class="lede">{lede}</p>
   </div>
-</footer>
+{body}
+</main>
+{footer()}
 </body>
 </html>
 """

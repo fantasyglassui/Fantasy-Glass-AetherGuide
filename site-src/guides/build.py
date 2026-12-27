@@ -52,7 +52,7 @@ CSS = """
 .key p { margin: 0 0 8px; color: var(--mist); }
 .empty { color: var(--mist); padding: 20px 0; }
 @media (max-width: 860px) { .tools { grid-template-columns: 1fr 1fr; } .tools .q { grid-column: 1 / -1; } .key { grid-template-columns: 1fr; } }
-@media (max-width: 520px) { .g { grid-template-columns: 1fr; } .g .nums { grid-column: 1; grid-row: auto; text-align: left; } }
+@media (max-width: 520px) { .tools { grid-template-columns: minmax(0, 1fr); } .tools input, .tools select { min-width: 0; width: 100%; } .g { grid-template-columns: 1fr; } .g .nums { grid-column: 1; grid-row: auto; text-align: left; } }
 """
 
 BODY = """
