@@ -68,7 +68,7 @@ CSS = """
 .art p { margin: 8px 0; }
 .art ul { margin: 8px 0; padding-left: 22px; }
 .art li { margin: 4px 0; }
-.ref { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; align-items: start; }
+.ref { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 14px; align-items: start; }
 .ref h3 { margin: 0 0 8px; font: 700 1.1rem var(--body); }
 .ref dl { margin: 0; }
 .ref dt { margin-top: 8px; }

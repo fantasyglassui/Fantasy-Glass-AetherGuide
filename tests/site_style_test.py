@@ -19,32 +19,21 @@ NO_BAR = {"help/translate/index.html", "corrections-admin.html", "routes-admin.h
 REDIRECTS = {"help/translate/index.html"}
 # Not converted yet; shrinks task by task and ends empty.
 PENDING = {
-    "bug/index.html",
     "calculator.html",
-    "changelog/index.html",
     "community.html",
-    "community/index.html",
     "corrections-admin.html",
-    "corrections/index.html",
     "creators.html",
     "custom.html",
-    "features/index.html",
-    "guides/index.html",
-    "help/index.html",
     "install.html",
     "notes.html",
     "overlay.html",
-    "patch/index.html",
     "privacy.html",
     "race.html",
     "refunds.html",
-    "roadmap/index.html",
     "routes-admin.html",
     "routes.html",
-    "studio/index.html",
     "testers.html",
     "translate.html",
-    "translate/index.html",
     "try.html",
     "videos.html",
     "vote.html",
@@ -81,7 +70,7 @@ def no_old_fonts(text):
 
 
 def has_top_bar(text):
-    m = re.search(r'<header class="bar"[\s\S]*?</header>', text)
+    m = re.search(r'<header class="topbar"[\s\S]*?</header>', text)
     if not m:
         return False
     bar = m.group(0)
