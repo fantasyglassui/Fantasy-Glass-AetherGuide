@@ -94,6 +94,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--gold); }
   .topbar nav::-webkit-scrollbar { display: none; }
   .topbar nav a { white-space: nowrap; }
 }
+@media (max-width: 420px) { .brand span { display: none; } .topbar-in { gap: 10px 10px; } }
 
 /* Language menu in the top bar */
 .topbar .lang { position: relative; }

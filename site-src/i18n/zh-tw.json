@@ -339,5 +339,21 @@
  "What AetherGuide does": "AetherGuide 能做什麼",
  "With the CurseForge app you're done: skip to step 3. If you downloaded the zip, it holds two folders that go in your AddOns folder:": "用 CurseForge 應用程式的話就完成了：跳到第 3 步。如果你下載了 zip，裡面有兩個要放進 AddOns 資料夾的資料夾：",
  "Yes. The add-on, the 12–60 campaign and every guide pack are free, in one download from CurseForge. There's nothing to buy and no account.": "是的。外掛、12–60 戰役和所有指南包都免費，從 CurseForge 一次下載。無需購買，也無需帳號。",
- "Your talents, in order": "按順序點天賦"
+ "Your talents, in order": "按順序點天賦",
+ "<img alt=\"\" height=\"32\" src=\"logo.svg\" width=\"32\"/><span>AetherGuide</span>": "<img alt=\"\" height=\"32\" src=\"logo.svg\" width=\"32\"/><span>AetherGuide</span>",
+ "Download": "下載",
+ "<b>Free</b>Campaign and every guide pack included": "<b>免費</b>包含戰役和所有指南包",
+ "Try a route in your browser": "在瀏覽器中試用路線",
+ "Every feature": "全部功能",
+ "Free starting zones": "免費起始區域",
+ "Speed, alt, hardcore-safe and group routes, and dungeon quest guides. Leveling with friends? Turn on group routes with <code>/ag group</code>": "快速、分身、硬核安全和組隊路線，以及地城任務指南。和朋友一起升級？用 <code>/ag group</code> 開啟組隊路線",
+ "<strong>Fantasy Glass: AetherGuide</strong> · Made by <strong>DustyMouse</strong>": "<strong>Fantasy Glass: AetherGuide</strong> · 作者： <strong>DustyMouse</strong>",
+ "Contact: <a href=\"mailto:email-forwarding@fantasyglassui.com\">email-forwarding@fantasyglassui.com</a> · <a href=\"https://discord.gg/qeSMwQWyPR\" rel=\"noopener\" target=\"_blank\">Discord</a>": "聯絡： <a href=\"mailto:email-forwarding@fantasyglassui.com\">email-forwarding@fantasyglassui.com</a> · <a href=\"https://discord.gg/qeSMwQWyPR\" rel=\"noopener\" target=\"_blank\">Discord</a>",
+ "Not affiliated with or endorsed by Blizzard Entertainment.": "與 Blizzard Entertainment 無關，也未獲其認可。",
+ "More": "更多",
+ "Translate": "翻譯",
+ "<strong>Fantasy Glass: AetherGuide</strong> · Made by <strong>DustyMouse</strong> · Also by DustyMouse: <a href=\"https://fantasyglassui.com/\">Fantasy Glass UI</a> · <a href=\"https://warcrest-addon.com/\">Warcrest</a>": "<strong>Fantasy Glass: AetherGuide</strong> · 作者： <strong>DustyMouse</strong> · DustyMouse 的其他插件： <a href=\"https://fantasyglassui.com/\">Fantasy Glass UI</a> · <a href=\"https://warcrest-addon.com/\">Warcrest</a>",
+ "Contact: <a href=\"mailto:email-forwarding@fantasyglassui.com\">email-forwarding@fantasyglassui.com</a>": "聯絡： <a href=\"mailto:email-forwarding@fantasyglassui.com\">email-forwarding@fantasyglassui.com</a>",
+ "Report a bug": "回報錯誤",
+ "Corrections": "修正"
 }
