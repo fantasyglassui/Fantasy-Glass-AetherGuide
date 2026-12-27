@@ -17,27 +17,11 @@ NAV = ("features", "guides", "install", "roadmap", "help")
 # Pages that are not full pages: redirects, the admin tools, the stream overlay.
 NO_BAR = {"help/translate/index.html", "corrections-admin.html", "routes-admin.html", "overlay.html"}
 REDIRECTS = {"help/translate/index.html"}
+# The stream overlay is a transparent browser source for OBS: it keeps its own
+# styles (site.css would paint its background) but drops the old fonts too.
+STANDALONE = {"overlay.html"}
 # Not converted yet; shrinks task by task and ends empty.
-PENDING = {
-    "calculator.html",
-    "community.html",
-    "corrections-admin.html",
-    "creators.html",
-    "custom.html",
-    "install.html",
-    "notes.html",
-    "overlay.html",
-    "privacy.html",
-    "race.html",
-    "refunds.html",
-    "routes-admin.html",
-    "routes.html",
-    "testers.html",
-    "translate.html",
-    "try.html",
-    "videos.html",
-    "vote.html",
-}
+PENDING = set()
 
 
 def pages():
@@ -87,6 +71,29 @@ def no_overflow_rules(text):
     return True
 
 
+def balanced(css):
+    """Braces open and close in order: one stray line breaks every rule after it."""
+    css = re.sub(r"/\*[\s\S]*?\*/", "", css)
+    depth = 0
+    for ch in css:
+        depth += ch == "{"
+        depth -= ch == "}"
+        if depth < 0:
+            return False
+    return depth == 0
+
+
+def orphans(css):
+    """Lines that carry declarations outside any rule."""
+    css = re.sub(r"/\*[\s\S]*?\*/", "", css)
+    depth, bad = 0, []
+    for line in css.splitlines():
+        if depth == 0 and re.match(r"\s*[a-z-]+\s*:\s*[^;{}]+;", line) and "{" not in line:
+            bad.append(line.strip()[:60])
+        depth += line.count("{") - line.count("}")
+    return bad
+
+
 def main():
     problems = []
     seen = 0
@@ -94,17 +101,25 @@ def main():
         if rel in REDIRECTS or base(rel) in PENDING:
             continue
         seen += 1
-        if not links_site_css(rel, text):
+        if base(rel) not in STANDALONE and not links_site_css(rel, text):
             problems.append(f"{rel}: doesn't link site.css")
         if not no_old_fonts(text):
             problems.append(f"{rel}: still loads the old fonts (Cinzel or Alegreya)")
         if base(rel) not in NO_BAR and not has_top_bar(text):
             problems.append(f"{rel}: no shared top bar with {', '.join(NAV)}")
-        if not no_overflow_rules(text):
+        if base(rel) not in STANDALONE and not no_overflow_rules(text):
             problems.append(f"{rel}: a fixed width over 400px outside a media query")
     css = SITE / "site.css"
     if not css.exists():
         problems.append("site/site.css is missing")
+    sheets = [("site.css", css.read_text(encoding="utf-8") if css.exists() else "")]
+    sheets += [(p.relative_to(SITE).as_posix(), p.read_text(encoding="utf-8")) for p in SITE.glob("*.css") if p.name != "site.css"]
+    sheets += [(rel, "".join(re.findall(r"<style[^>]*>([\s\S]*?)</style>", text))) for rel, text in pages()]
+    for rel, sheet in sheets:
+        if not balanced(sheet):
+            problems.append(f"{rel}: CSS braces don't balance")
+        for line in orphans(sheet):
+            problems.append(f"{rel}: CSS line outside any rule: {line}")
     for p in problems:
         print("FAIL " + p)
     print(f"{seen} pages checked, {len(problems)} problems, {len(PENDING)} pages not converted yet")

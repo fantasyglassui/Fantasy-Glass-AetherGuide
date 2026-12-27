@@ -9,7 +9,8 @@
 <link href="../logo.svg" rel="icon" type="image/svg+xml"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&amp;family=Alegreya+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="../site.css" rel="stylesheet"/>
 <link href="../community.css" rel="stylesheet"/>
 <style>
 .calc { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 16px 20px; margin: 0 0 8px; }
@@ -19,15 +20,27 @@
 .time { display: flex; gap: 8px; }
 .time input { min-width: 0; }
 .answer { margin: 28px 0 0; padding: 22px 24px; border: 1px solid rgba(255, 209, 97, 0.45); border-radius: 12px; background: rgba(16, 28, 52, 0.62); }
-.answer .big { font-family: Cinzel, Georgia, serif; font-size: clamp(1.8rem, 5vw, 2.4rem); color: #FFD161; margin: 0 0 6px; line-height: 1.2; }
+.answer .big { font-family: var(--font); font-size: clamp(1.8rem, 5vw, 2.4rem); color: #FFD161; margin: 0 0 6px; line-height: 1.2; }
 .answer p { margin: 0 0 8px; }
 .bar { height: 10px; border-radius: 6px; background: rgba(115, 209, 255, 0.15); overflow: hidden; margin: 14px 0 6px; }
 .bar span { display: block; height: 100%; background: linear-gradient(90deg, #73D1FF, #FFD161); }
-.langs { font-size: 0.9rem; } .langs a { color: #9FB3CC; text-decoration: none; } .langs a[aria-current] { color: #E8F1FB; } .langs a:hover { color: #73D1FF; }
 </style>
 </head>
 <body>
-<div class="maker"><div class="maker-in"><span><strong>DustyMouse</strong> 제작</span><span class="maker-also">DustyMouse의 다른 애드온: <a href="https://fantasyglassui.com/">Fantasy Glass UI</a> · <a href="https://warcrest-addon.com/">Warcrest</a></span><nav aria-label="언어" class="langs"><a data-lang-link="en" href="../calculator.html" lang="en">English</a> · <a data-lang-link="de" href="../de/calculator.html" lang="de">Deutsch</a> · <a data-lang-link="fr" href="../fr/calculator.html" lang="fr">Français</a> · <a data-lang-link="es" href="../es/calculator.html" lang="es">Español</a> · <a data-lang-link="pt" href="../pt/calculator.html" lang="pt">Português</a> · <a data-lang-link="ru" href="../ru/calculator.html" lang="ru">Русский</a> · <a aria-current="true" data-lang-link="ko" href="../ko/calculator.html" lang="ko">한국어</a> · <a data-lang-link="zh-cn" href="../zh-cn/calculator.html" lang="zh-cn">简体中文</a> · <a data-lang-link="zh-tw" href="../zh-tw/calculator.html" lang="zh-tw">繁體中文</a></nav></div></div>
+<header class="topbar">
+<div class="topbar-in">
+<a aria-label="AetherGuide 홈" class="brand" href="./"><img alt="" height="32" src="../logo.svg" width="32"/><span>AetherGuide</span></a>
+<nav aria-label="메인 메뉴">
+<a href="../features/">기능</a>
+<a href="../guides/">가이드</a>
+<a href="install.html">설치</a>
+<a href="../roadmap/">로드맵</a>
+<a href="../help/">도움말</a>
+</nav>
+<a class="btn btn-primary btn-sm" href="https://www.curseforge.com/projects/1839545">Download</a>
+<details class="lang"><summary aria-label="언어"><svg aria-hidden="true" height="18" viewbox="0 0 24 24" width="18"><circle cx="12" cy="12" fill="none" r="9" stroke="currentColor" stroke-width="1.6"></circle><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg></summary><nav aria-label="언어" class="langs"><a data-lang-link="en" href="../calculator.html" lang="en">English</a><a data-lang-link="de" href="../de/calculator.html" lang="de">Deutsch</a><a data-lang-link="fr" href="../fr/calculator.html" lang="fr">Français</a><a data-lang-link="es" href="../es/calculator.html" lang="es">Español</a><a data-lang-link="pt" href="../pt/calculator.html" lang="pt">Português</a><a data-lang-link="ru" href="../ru/calculator.html" lang="ru">Русский</a><a aria-current="true" data-lang-link="ko" href="../ko/calculator.html" lang="ko">한국어</a><a data-lang-link="zh-cn" href="../zh-cn/calculator.html" lang="zh-cn">简体中文</a><a data-lang-link="zh-tw" href="../zh-tw/calculator.html" lang="zh-tw">繁體中文</a></nav></details>
+</div>
+</header>
 <main>
 <a class="back" href="./">AetherGuide로 돌아가기</a>
 <h1>60까지 얼마나 남았을까?</h1>
@@ -56,7 +69,6 @@
 <h2>계산 방식</h2>
 <p>레벨마다 필요한 경험치가 늘어납니다: 59에서 60까지는 처음 21레벨을 합친 것과 비슷합니다. 계산기는 지금까지 시간당 얻은 경험치를 구하고, 그 속도로 남은 경험치에 몇 시간이 걸리는지 계산합니다. 클래식과 같은 WoW: Forever의 레벨별 경험치를 씁니다.</p>
 <p>추정치로 보세요. 대부분의 플레이어는 퀘스트가 멀리 흩어지는 40~50레벨대에서 느려집니다. 휴식 경험치, 좋은 경로, 퀘스트 몰아 하기가 속도를 높입니다. AetherGuide의 스톱워치(<code>/ag splits</code>, 3.0부터)가 레벨마다 실제 시간을 보여 줍니다.</p>
-<footer><p class="fine">Fantasy Glass: AetherGuide는 DustyMouse가 만들며 Blizzard Entertainment와 제휴하거나 보증받지 않았습니다. <a href="https://discord.gg/qeSMwQWyPR">Discord</a> · <a href="../roadmap/">로드맵</a> · <a href="../privacy.html">개인정보</a></p></footer>
 </main>
 <script>
 // Experience to go from each level to the next (WoW: Forever, levels 1-59).
@@ -103,5 +115,17 @@ function update() {
 for (const id of ["level", "pct", "days", "hours", "mins"]) $(id).addEventListener("input", update);
 update();
 </script>
+<footer class="site">
+<div class="wrap">
+<div>
+<p><strong>Fantasy Glass: AetherGuide</strong> · Made by <strong>DustyMouse</strong> · Also by DustyMouse: <a href="https://fantasyglassui.com/">Fantasy Glass UI</a> · <a href="https://warcrest-addon.com/">Warcrest</a></p>
+<p>Contact: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></p>
+<p class="quiet">Not affiliated with or endorsed by Blizzard Entertainment.</p>
+</div>
+<nav aria-label="More">
+<a href="../roadmap/">로드맵</a><a href="../changelog/">변경 기록</a><a href="../patch/">패치 확인</a><a href="../bug/">Report a bug</a><a href="../corrections/">Corrections</a><a href="../privacy.html">개인정보</a>
+</nav>
+</div>
+</footer>
 </body>
 </html>

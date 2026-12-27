@@ -27,8 +27,8 @@ def inline(text):
     return "".join(out)
 
 
-NAV = [("../features/", "Features", "features"), ("../guides/", "Guides", "guides"), ("../install.html", "Install", None),
-       ("../roadmap/", "Roadmap", "roadmap"), ("../help/", "Help", "help")]
+NAV = [("features/", "Features", "features"), ("guides/", "Guides", "guides"), ("install.html", "Install", "install"),
+       ("roadmap/", "Roadmap", "roadmap"), ("help/", "Help", "help")]
 CURSEFORGE = "https://www.curseforge.com/projects/1839545"
 FONTS = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">'
 
@@ -36,11 +36,11 @@ FONTS = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=I
 def bar(current, root="../"):
     """The shared top bar (modern glass, 2026-12-27)."""
     nav = "\n      ".join(
-        f'<a href="{href}"{" aria-current=\"page\"" if here else ""}>{e(name)}</a>'
+        f'<a href="{root}{href}"{" aria-current=\"page\"" if here else ""}>{e(name)}</a>'
         for href, name, key in NAV for here in [bool(key) and key == current])
     return f"""<header class="topbar">
   <div class="topbar-in">
-    <a class="brand" href="{root}" aria-label="AetherGuide home"><img src="{root}logo.svg" alt="" width="32" height="32"><span>AetherGuide</span></a>
+    <a class="brand" href="{root or './'}" aria-label="AetherGuide home"><img src="{root}logo.svg" alt="" width="32" height="32"><span>AetherGuide</span></a>
     <nav aria-label="Main">
       {nav}
     </nav>
