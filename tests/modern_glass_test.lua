@@ -144,7 +144,10 @@ test("Today: header tabs, the guide banner, sections, the objective as the large
     C:Show(); C:SetTab("home")
     local L = Layout()
     eq(L.tab, "home", "Today")
-    eq(L.header.tabs[1], "Today", "tabs"); eq(L.header.tabs[2], "Guides", "tabs"); eq(L.header.tabs[3], "Tools", "tabs")
+    -- v11: Journey (the home page), Guides, Atlas, Tools
+    eq(L.header.tabs[1], "Journey", "tabs"); eq(L.header.tabs[2], "Guides", "tabs"); eq(L.header.tabs[3], "Atlas", "tabs")
+    eq(L.header.tabs[4], "Tools", "tabs"); eq(#L.header.tabs, 4, "four tabs")
+    eq(L.header.active, "home", "Journey is the one selected")
     assert(L.header.search and L.header.close, "search and close in the header")
     local cards = C:GlassToday(guide, 27, guide.steps[27])
     assert(cards[1].lines[1]:find("of %d+ steps") and cards[1].lines[1]:find("%%"), "banner: " .. tostring(cards[1].lines[1]))
@@ -192,14 +195,33 @@ test("Today without a guide: honest empty state, one way on", function()
     eq(cards[2].actions[1].label, "Find a guide", "pick a guide"); eq(cards[2].actions[1].primary, true, "blue")
 end)
 
-test("Guides: library banner, five tabs, the main campaign by level, a preview with one primary action", function()
+-- v11 (RELEASE_NOTES "Find a guide"): the library banner has a toolbar of
+-- views (All guides, In progress, Favorites) and Filters, then a grid of
+-- categories (Leveling, Other routes, then the dashboard's guide kinds).
+local GUIDE_TOOLBAR = "All guides|In progress|Favorites|Filters"
+local GUIDE_CATEGORIES = "Leveling|Other routes|Class|Dungeons|Professions|Endgame|Exploring|Gold|Mounts and pets|Battlegrounds|World events|More"
+local function Labels(actions)
+    local out = {}
+    for _, a in ipairs(actions or {}) do out[#out + 1] = a.label end
+    return table.concat(out, "|")
+end
+
+test("Guides: library banner, views and Filters, the categories, the main campaign by level, a preview with one primary action", function()
     C:SetTab("guides")
     local L = Layout()
     local banner = Cards("guide-banner")[1]
     eq(banner.title, "Guide library", "banner")
     local tabs = {}
     for _, a in ipairs(banner.actions) do tabs[#tabs + 1] = a.label; eq(a.primary, false, a.label .. " is a tab, not the action") end
-    eq(table.concat(tabs, "|"), "Leveling|In progress|Favorites|All guides|Other routes", "tabs")
+    -- drawn (and read by Tab) toolbar first, then the categories
+    eq(table.concat(tabs, "|"), GUIDE_TOOLBAR .. "|" .. GUIDE_CATEGORIES, "toolbar then categories")
+    local data = C:Cards()[1]
+    eq(Labels(data.actions), GUIDE_TOOLBAR, "the toolbar")
+    eq(Labels(data.categories), GUIDE_CATEGORIES, "the categories")
+    -- every category after Leveling and Other routes is one of the dashboard's guide kinds
+    local kinds = {}
+    for _, k in ipairs(E.Dashboard.KINDS) do kinds[k.label] = true end
+    for i = 3, #data.categories do assert(kinds[data.categories[i].label], "a guide kind: " .. data.categories[i].label) end
     local list = Cards("guide-list")[1]
     eq(list.title, "Main leveling campaign", "the Leveling tab lists the main campaign")
     local cards = C:Cards()
@@ -222,10 +244,19 @@ end)
 
 test("Guides: Other routes lists the other leveling routes", function()
     local banner = C:Cards()[1]
-    banner.actions[5].run()
+    eq(banner.categories[2].label, "Other routes")
+    banner.categories[2].run()
     eq(Cards("guide-list")[1].title, "Other leveling routes", "other routes")
-    C:Cards()[1].actions[1].run()
+    eq(C:Cards()[1].categories[2].selected, true, "Other routes is the highlighted category")
+    eq(C:Cards()[1].categories[1].label, "Leveling")
+    C:Cards()[1].categories[1].run()
     eq(Cards("guide-list")[1].title, "Main leveling campaign", "and back")
+    -- another category controls the list too
+    local data = C:Cards()[1]
+    data.categories[4].run()
+    eq(Cards("guide-list")[1].title, data.categories[4].label, "a category's own list")
+    C:Cards()[1].categories[1].run()
+    eq(Cards("guide-list")[1].title, "Main leveling campaign", "Leveling again")
 end)
 
 test("Tools: the pinned row and three groups of three: Play, Plan, Review", function()
@@ -417,11 +448,19 @@ test("Guides: on a starting zone, the other starting zones are other routes", fu
     eq(ids("campaign", nil), "starter_alliance_dunmorogh_1_12|starter_alliance_elwynn_1_12|campaign_alliance_westfall_12_20", "no guide yet: all of them")
 end)
 
-test("Guides: the list turns its pages with two arrows at its foot; Filters is a small icon by its title", function()
+test("Guides: the list turns its pages with two arrows at its foot; Filters is in the library's toolbar", function()
     C:Show(); C:SetTab("guides")
     local list = C:Cards()[2]
-    eq(#list.titleActions, 1, "one small button by the title")
-    eq(list.titleActions[1].icon, "filter", "the funnel"); eq(list.titleActions[1].tip, "Filters", "its tip names it")
+    -- v11: Filters left the list's title for the banner's toolbar
+    eq(list.titleActions, nil, "nothing by the list's title")
+    local toolbar = C:Cards()[1].actions
+    local filters = toolbar[#toolbar]
+    eq(filters.label, "Filters", "the toolbar's last button"); eq(filters.tip, "Filters", "its tip names it")
+    filters.run()
+    eq(C.embedded, "@guidefilters", "it opens the pack and level options")
+    C:CloseEmbedded()
+    eq(C.embedded, nil, "and back to the library")
+    list = C:Cards()[2]
     if list.pageActions then
         eq(#list.pageActions, 2, "two arrows")
         assert(list.pageActions[1].tip:find("Previous page", 1, true) and list.pageActions[2].tip:find("Next page", 1, true), "their tips")
@@ -490,9 +529,22 @@ test("3: the selected library tab is filled blue, taller pills", function()
     eq(G.KINDS.tabSelected[1], G.STATE.primary, "filled in the blue")
     eq(G.KINDS.tab[1], G.STATE.button, "the others quiet")
     C:Show(); C:SetTab("guides")
-    local selected = 0
-    for _, a in ipairs(C:Cards()[1].actions) do if a.selected then selected = selected + 1 end end
-    eq(selected, 1, "one tab shown as selected")
+    local function Selected()
+        local n, which = 0, nil
+        local data = C:Cards()[1]
+        for _, list in ipairs({ data.actions, data.categories }) do
+            for _, a in ipairs(list) do if a.selected then n, which = n + 1, a.label end end
+        end
+        return n, which
+    end
+    local n, which = Selected()
+    eq(n, 1, "one tab shown as selected"); eq(which, "Leveling", "the default category")
+    C:Cards()[1].actions[2].run() -- In progress
+    n, which = Selected()
+    eq(n, 1, "still one"); eq(which, "In progress", "the view chosen")
+    C:Cards()[1].categories[1].run()
+    n, which = Selected()
+    eq(n, 1, "one again"); eq(which, "Leveling", "Leveling again")
     assert(C.GLASS_TAB_H >= 42 and C.GLASS_TAB_MIN >= 140, "taller and wider pills")
     C:Hide()
 end)

@@ -39,8 +39,9 @@ test("Tab and Shift-Tab, arrows, wrapping round", function()
     C:GlassTrackerMenuDraw()
     local keys = {}
     for _, item in ipairs(C:GlassTrackerMenuFocusList()) do keys[#keys + 1] = item.key end
-    -- the smallest size: "-" can't be used, so it is left out
-    eq(table.concat(keys, ","), "lock,snap,reset,larger,all,help", "the rows in order")
+    -- the smallest size: "-" can't be used, so it is left out; v11 adds
+    -- Appearance and Journey before All tracker settings
+    eq(table.concat(keys, ","), "lock,snap,reset,larger,appearance,journey,all,help", "the rows in order")
     eq(C:GlassTrackerMenuKey("TAB"), true)
     eq(C.glassMenu.focusKey, "lock", "the first row")
     assert(C.glassMenu.focusRing and C.glassMenu.focusRing:IsShown(), "the ring shows")
@@ -67,9 +68,27 @@ test("Enter and Space use the row; the ring stays on it after a redraw", functio
     C:GlassTrackerMenuFocus("larger")
     for _ = 2, #C.TRACKER_SCALES do C:GlassTrackerMenuKey("ENTER") end
     eq(E:GetSetting("conceptATrackerScale"), C.TRACKER_SCALES[#C.TRACKER_SCALES].value, "the largest")
-    eq(C.glassMenu.focusKey, "all", "+ can't be used now: the next row")
+    eq(C.glassMenu.focusKey, "appearance", "+ can't be used now: the next row (v11: Appearance)")
     E:SetSetting("conceptATrackerScale", 0)
     C:GlassTrackerMenuDraw()
+end)
+
+test("v11: Enter on Journey and Appearance opens them in the dashboard and closes the menu", function()
+    C:GlassTrackerMenu(true)
+    C:GlassTrackerMenuFocus("journey")
+    eq(C.glassMenu.focusKey, "journey")
+    eq(C:GlassTrackerMenuKey("ENTER"), true)
+    eq(C.glassMenu:IsShown(), false, "the menu closed")
+    eq(C:IsShown(), true, "the dashboard opened")
+    eq(C.embedded, "journey", "on Journey")
+    C:Hide()
+    C:GlassTrackerMenu(true)
+    C:GlassTrackerMenuFocus("appearance")
+    eq(C:GlassTrackerMenuKey("SPACE"), true)
+    eq(C.glassMenu:IsShown(), false, "the menu closed")
+    eq(C.embedded, "@appearance", "on Appearance")
+    C:Hide()
+    C:GlassTrackerMenu(true)
 end)
 
 test("in a fight or typing elsewhere every key goes on; Escape closes", function()
