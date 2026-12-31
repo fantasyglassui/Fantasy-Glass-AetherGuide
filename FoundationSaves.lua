@@ -200,6 +200,15 @@ local function record(found, now, where, who, sub, key, value)
     found[#found+1] = {at=now, where=where, who=who, sub=sub, key=key, whole=key==nil or nil, value=value}
 end
 
+-- A one-level copy. The gate edits a record only through one of these, so a
+-- record it shares with the saved tables (a save too large to copy whole,
+-- see Stage) is never changed in place.
+local function shallow(t)
+    local out = {}
+    for k, v in pairs(t) do out[k] = v end
+    return out
+end
+
 function Gate:SetAsideRejected(a, c, calibration, converting, who, now, found)
     for _ = 1, 64 do
         local issue = self:Inspect(a, c, calibration, converting)
@@ -208,17 +217,20 @@ function Gate:SetAsideRejected(a, c, calibration, converting, who, now, found)
         if issue == "character owner" and type(c.owner) ~= "string" then spot = "owner" end
         if issue == "saved guide position" then
             -- Only a position that isn't a step number (Inspect's own test).
+            local progress = shallow(c.guideProgress)
             for id, v in pairs(c.guideProgress) do
                 local n = tonumber(v)
                 if type(id) ~= "string" or not n or n < 1 or n % 1 ~= 0 then
                     record(found, now, "character", who, "guideProgress", id, v)
-                    c.guideProgress[id] = nil
+                    progress[id] = nil
                 end
             end
+            c.guideProgress = progress
         elseif type(spot) == "table" then
-            local holder = c[spot[1]]
+            local holder = shallow(c[spot[1]])
             record(found, now, "character", who, spot[1], spot[2], holder[spot[2]])
             holder[spot[2]] = nil
+            c[spot[1]] = holder
         elseif spot and c[spot] ~= nil then
             record(found, now, "character", who, spot, nil, c[spot])
             c[spot] = nil
@@ -232,13 +244,18 @@ end
 -- The gate's own records go into the candidate's set-aside list.
 local function keep(a, records)
     if #records == 0 then return end
-    local q = type(a.quarantine) == "table" and a.quarantine or {}
+    local q = type(a.quarantine) == "table" and shallow(a.quarantine) or {}
     for _, r in ipairs(records) do q[#q+1] = r end
     if E.Quarantine and E.Quarantine.Trim then E.Quarantine.Trim(q) end
     a.quarantine = q
 end
 
-function Gate:Repair(candidate, account, character, converting)
+-- partial: the candidate is a copy of the top level only (Stage, a save too
+-- large to copy whole). Then only what Inspect refuses is set aside here, on
+-- that top level; 10.1.3's checks still run once AetherGuide opens (Open's
+-- Quarantine check, DataRepair at ADDON_LOADED), on the saved data as 10.1.3
+-- did, and only on what is broken.
+function Gate:Repair(candidate, account, character, converting, partial)
     local a, c = candidate.account, candidate.character
     local who, now = E.CharacterKey and E:CharacterKey(), time and time() or 0
     local found, fixes = {}, {} -- found: what the gate itself sets aside
@@ -278,19 +295,26 @@ function Gate:Repair(candidate, account, character, converting)
     if cal ~= nil and type(cal) ~= "table" then
         record(found, now, "file", who, "AetherGuideCalibrationDB", nil, cal)
         candidate.calibration, candidate.calibrationChanged = nil, true
-    elseif cal ~= nil and (not compatible(cal.schema, 1) or (cal.sessions ~= nil and type(cal.sessions) ~= "table")) then
-        local copy = {}
-        for k, v in pairs(cal) do copy[k] = v end
-        for _, key in ipairs({"schema","sessions"}) do
-            if (key == "schema" and not compatible(copy.schema, 1)) or (key == "sessions" and copy.sessions ~= nil and type(copy.sessions) ~= "table") then
+    elseif cal ~= nil then
+        -- Each of the three markers Inspect reads, and the sessions list. (A
+        -- whole number above this version never gets here: Stage pauses first.)
+        local bad = {}
+        for _, m in ipairs(markers("calibration")) do
+            if not compatible(cal[m[1]], m[2]) then bad[#bad+1] = m[1] end
+        end
+        if cal.sessions ~= nil and type(cal.sessions) ~= "table" then bad[#bad+1] = "sessions" end
+        if #bad > 0 then
+            local copy = {}
+            for k, v in pairs(cal) do copy[k] = v end
+            for _, key in ipairs(bad) do
                 record(found, now, "file", who, "AetherGuideCalibrationDB", key, copy[key])
                 copy[key] = nil
             end
+            candidate.calibration, candidate.calibrationChanged = copy, true
         end
-        candidate.calibration, candidate.calibrationChanged = copy, true
     end
     -- Positions saved as text ("5") are positions; keep them as numbers.
-    if type(c.guideProgress) == "table" then
+    if not partial and type(c.guideProgress) == "table" then
         for id, v in pairs(c.guideProgress) do
             local n = tonumber(v)
             if type(v) == "string" and type(id) == "string" and n and n >= 1 and n % 1 == 0 then c.guideProgress[id] = n end
@@ -298,7 +322,7 @@ function Gate:Repair(candidate, account, character, converting)
     end
     -- 10.1.3's repairs: wrong entries set aside first, then put right.
     local Q, more = E.Quarantine, {}
-    if Q and Q.Check then
+    if not partial and Q and Q.Check then
         -- (Quarantine lists its records in the candidate itself.)
         local problem
         more, problem = Q.Check(a, c, who, now, nil, nil, true)
@@ -308,7 +332,7 @@ function Gate:Repair(candidate, account, character, converting)
         end
     end
     local DR = E.DataRepair
-    if DR and DR.RepairAccount then
+    if not partial and DR and DR.RepairAccount then
         -- No step saved yet is step 1 (Core.lua's defaults), not damage.
         if c.stepIndex == nil then c.stepIndex = 1 end
         for _, f in ipairs(DR.RepairAccount(a, E.settingDefs)) do fixes[#fixes+1] = f end
@@ -342,14 +366,32 @@ function Gate:Stage(account, character, calibration)
     local function copy(store)
         return copyStore(store,{seen={},stack={},left=250000},1)
     end
-    local candidate = {account=copy(a), character=copy(c), calibration=calibration, changed=true}
+    local copied, account2 = pcall(copy, a)
+    local character2
+    if copied then copied, character2 = pcall(copy, c) end
+    local candidate, tooBig
+    if not copied then tooBig = character2 or account2 end
+    if copied then
+        candidate = {account=account2, character=character2, calibration=calibration, changed=true}
+    else
+        -- Too large or too deep to copy whole (copyStore's limits). An 11.0
+        -- save with damage is repaired on a copy of its top level: what the
+        -- gate sets aside is taken off that copy (a record it edits is copied
+        -- first), and every other value stays the very same one, unchanged.
+        -- A save that still needs converting can't be: the upgrades change
+        -- records deep inside, so it pauses as before, untouched.
+        if oldAccount or oldCharacter then error(tooBig, 0) end
+        candidate = {account=shallow(a), character=shallow(c), calibration=calibration, changed=true}
+    end
     a, c = candidate.account, candidate.character
     -- Repair first, on the detached candidate only: old migrations round bad
     -- positions to plausible steps and can't read damaged values.
-    local found, fixes = self:Repair(candidate, account, character, converting)
+    local found, fixes = self:Repair(candidate, account, character, converting, tooBig ~= nil)
     if not found then return nil, fixes end
     candidate.setAside, candidate.repaired = found, fixes
     oldAccount, oldCharacter = a.remasterSchema ~= self.version, c.remasterSchema ~= self.version
+    -- A version marker set aside above leaves a save that needs converting.
+    if tooBig and (oldAccount or oldCharacter or c.developmentSaveSchema ~= E.SAVE_SCHEMA_VERSION) then error(tooBig, 0) end
     if oldAccount then prepareRewards(a) end
     if oldCharacter and c.ownSettings then
         local inherited = c.ownSettings.autoPickReward==nil and a.rewardReviewPending==true
