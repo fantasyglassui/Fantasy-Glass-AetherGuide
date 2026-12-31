@@ -281,10 +281,15 @@ function SS:Import(text)
     local settings, look = SS.Decode(text, allowed, lookAllowed)
     if not settings then return false, look end
     local n = 0
-    for _, def in ipairs(Engine.settingDefs or {}) do
-        local v = settings[def.key]
-        if SS.ValidSetting(def, v) then Engine:SetSetting(def.key, v); n = n + 1 end
+    -- Imported text is never a choice to share (SharingConsent.lua).
+    local SC = Engine.SharingConsent
+    local function apply()
+        for _, def in ipairs(Engine.settingDefs or {}) do
+            local v = settings[def.key]
+            if SS.ValidSetting(def, v) then Engine:SetSetting(def.key, v); n = n + 1 end
+        end
     end
+    if SC and SC.NotAChoice then SC:NotAChoice(apply) else apply() end
     if next(look) and AetherGuideDB then
         AetherGuideDB.glass = type(AetherGuideDB.glass) == "table" and AetherGuideDB.glass or {}
         for k, v in pairs(look) do
@@ -444,9 +449,14 @@ function SS:Transact(values, look)
     end
     for k, v in pairs(look or {}) do if v ~= nil and not SS.ValidLook(k, v) then return false, k end end
     local ok, err = pcall(function()
-        for key, w in pairs(values or {}) do
-            if Engine:SetSetting(key, Copy(w.v)) == false then error(key) end
+        -- A saved rollback point puts values back: it is never a choice to share.
+        local SC = Engine.SharingConsent
+        local function apply()
+            for key, w in pairs(values or {}) do
+                if Engine:SetSetting(key, Copy(w.v)) == false then error(key) end
+            end
         end
+        if SC and SC.NotAChoice then SC:NotAChoice(apply) else apply() end
         if look and next(look) then
             db.glass = type(db.glass) == "table" and db.glass or {}
             for k, v in pairs(look) do db.glass[k] = Copy(v) end

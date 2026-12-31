@@ -25,7 +25,7 @@ GetInstanceInfo = function() return "The Deadmines", "party", 1, "Normal", 5, 0,
 local realPrint = print
 
 local H = dofile("tests/harness.lua")({ "Locales.lua", "Locales/enUS.lua", "RouteNotice.lua", "Session.lua", "Pace.lua",
-    "Comms.lua", "Party.lua", "Walkthrough.lua", "PreRun.lua", "RunHistory.lua", "DungeonData.lua", "DungeonLoot.lua",
+    "Comms.lua", "SharingConsent.lua", "Party.lua", "Walkthrough.lua", "PreRun.lua", "RunHistory.lua", "DungeonData.lua", "DungeonLoot.lua",
     "DungeonGear.lua", "RoleCards.lua", "DungeonAtlas.lua", "DungeonBriefing.lua", "DungeonSync.lua" })
 local test, eq, fire, Engine = H.test, H.eq, H.fire, H.Engine
 local DD, DG, DA, DC, DS, RH, WT = Engine.DungeonData, Engine.DungeonGear, Engine.DungeonAtlas, Engine.DungeonCompanion,
@@ -241,10 +241,15 @@ test("group sync: messages, kills shared, quests heard", function()
         eq(#DS:HeardKills("1^36^2", "Stranger", "PARTY"), 0, "not in the group")
         eq(#DS:HeardKills("1^36^2", "Anna", "GUILD"), 0, "not the group channel")
         eq(#DS:HeardKills("1^43^2", "Anna", "PARTY"), 0, "another dungeon")
+        eq(#DS:HeardKills("2^36^2", "Anna", "PARTY"), 0, "a newer format")
         local names = DS:HeardKills("1^36^2", "Anna", "PARTY")
-        eq(names[1], "Edwin VanCleef", "VanCleef ticked off")
+        eq(names[1], "Edwin VanCleef", "VanCleef reported")
+        eq(#DS:HeardKills("1^36^2", "Anna", "PARTY"), 0, "the same report twice: once")
     end)
-    eq(WT:IsKilled(guide, 2), true, "on our boss list")
+    -- v11: a member's report is advisory; only your own observations change the run.
+    eq(WT:IsKilled(guide, 2), false, "not ticked off on our own boss list")
+    local reports = DS:Reports(guide)
+    eq(#reports, 1, "one report"); eq(reports[1].sender, "Anna", "Anna's"); eq(reports[1].index, 2, "VanCleef")
     eq(DS:HeardQuests("1^36^166:1", "Anna", "PARTY"), true, "quests heard")
     eq(DS:NeedsQuest(166), "Anna", "Anna needs it")
     eq(DS.NeedLine(DS.members), "group: Anna has 1", "the line")

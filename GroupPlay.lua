@@ -195,7 +195,11 @@ function GP:Extras()
             headline = ok and type(note) == "string" and note or ""
         end
     end
-    return { duo = DS:Sharing() and true or false, party = StepsOn(), level = level or 0,
+    -- 11.0: only what was turned on this session goes in (SharingConsent.lua).
+    local SC = E.SharingConsent
+    local duo = DS:Sharing() and (not SC or SC:Chosen("duoSync")) and true or false
+    local party = StepsOn() and (not SC or SC:Chosen("partySteps")) and true or false
+    return { duo = duo, party = party, level = level or 0,
         action = guide and (step and step.action or "DONE") or "", headline = headline }
 end
 
@@ -224,8 +228,10 @@ function GP:Flush()
     pending, pendingFlag = false, nil
     local body = self:Body(flag)
     if not body or (flag == "s" and body == lastBody) then return false end
+    -- Remembered only once it went out: a refused send is tried again.
+    if not Comms:Send(GP.KIND, body, channel, nil, "groupPlay") then return false end
     lastSent, lastBody = now, body
-    return Comms:Send(GP.KIND, body, channel, nil, "groupPlay") and true or false
+    return true
 end
 
 function GP:Schedule(flag, force)

@@ -189,6 +189,8 @@ Engine:RegisterSlash("medals", function(rest)
     end
     if #list == 0 then AetherGuide.Out("  " .. L["No full clears yet. Kill every boss in a dungeon to set a time."]) end
     if Engine.Comms and Engine.Comms:Available() and IsInGuild and IsInGuild() then
+        -- 11.0: you asked (SharingConsent.lua); your own times go out only with the speed timer on.
+        if Engine.SharingConsent then Engine.SharingConsent:Act({ "DQ" }, "GUILD") end
         Engine.Comms:Send("DQ", tostring(iid), "GUILD", nil, "DQ" .. iid)
         AetherGuide.Out("  " .. L["Asked your guild for their times; ask again in a moment to see them."])
     end

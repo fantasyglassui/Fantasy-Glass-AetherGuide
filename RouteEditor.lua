@@ -405,6 +405,8 @@ function Editor:Send(guide, where)
         channel = Comms:GroupChannel()
         if not channel then return false, L["You're not in a group."] end
     end
+    -- 11.0: you asked to send this route there (SharingConsent.lua).
+    if Engine.SharingConsent then Engine.SharingConsent:Act({ "R" }, channel) end
     local ok, pieces = Comms:SendLong("R", text, channel)
     if not ok then return false, L["This route is too long to send. Copy its share text instead."] end
     return true, pieces

@@ -2272,7 +2272,14 @@ end)
 SLASH_AETHERGUIDE1 = "/ag"
 SLASH_AETHERGUIDE2 = "/aetherguide"
 SlashCmdList["AETHERGUIDE"] = function(msg)
-    if Engine.saveBlocked then return end
+    if Engine.saveBlocked then
+        -- Paused at load (FoundationSaves.lua): only /ag repair, which tries
+        -- the load check's repair again on a copy.
+        if tostring(msg or ""):lower():match("^%s*repair%s*$") and Engine.FoundationSaves then
+            Engine.FoundationSaves:RepairPaused()
+        end
+        return
+    end
     local raw = (msg or ""):gsub("^%s+", ""):gsub("%s+$", "")
     local lower = raw:lower()
 

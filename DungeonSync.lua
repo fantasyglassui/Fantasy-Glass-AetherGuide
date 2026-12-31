@@ -146,8 +146,9 @@ function DS:SendQuests(force)
         return false
     end
     self.pendingQuests = nil
-    lastQuests = text
-    return Comms:Send("WQ", text, ch, nil, "dungeonQuests")
+    local ok = Comms:Send("WQ", text, ch, nil, "dungeonQuests")
+    if ok then lastQuests = text end
+    return ok
 end
 
 function DS:Hello()

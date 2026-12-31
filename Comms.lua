@@ -132,6 +132,8 @@ function Comms:Pump()
         ticker:Cancel()
         ticker = nil
     end
+    local policy = Engine.SharingConsent
+    if policy and policy.Drained then policy:Drained() end
     return #queue
 end
 
@@ -148,7 +150,10 @@ function Comms:Send(kind, payload, channel, target, replaceKey)
     if not self:Available() or not channel or not self:Allowed(kind) then return false end
     local policy = Engine.SharingConsent
     local grant = policy and policy:Check(kind,channel,target,payload)
-    if policy and not grant then return false end
+    if policy and not grant then
+        if policy.Refused then pcall(policy.Refused, policy, kind, channel) end
+        return false
+    end
     local text = kind .. ":" .. (payload or "")
     if #text > self.MAX_LEN then return false end
     if replaceKey then
@@ -167,6 +172,14 @@ function Comms:Send(kind, payload, channel, target, replaceKey)
 end
 
 function Comms:QueueLength() return #queue end
+
+-- Whether a message of this kind to this audience is still waiting.
+function Comms:Queued(kind, channel, target)
+    for _, msg in ipairs(queue) do
+        if msg.kind == kind and msg.channel == channel and msg.target == target then return true end
+    end
+    return false
+end
 
 -- 9.0 (9259): take back messages of these kinds ({ GA = true }) that are
 -- still waiting to go out. Returns how many were dropped. What already went
