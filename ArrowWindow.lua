@@ -115,9 +115,6 @@ function AW:SetNavigationState(state, detail)
     local glyph = state == "blocked" and "!" or (state == "taxi" or state == "transport") and "…" or nil
     statusMark:SetText(glyph or "")
     statusMark:SetShown(glyph ~= nil)
-    if glyph then
-        Engine:Tint(statusMark, "SetTextColor", state == "blocked" and "warning" or "navigation", 1)
-    end
     self:ApplyTheme()
 end
 
@@ -215,11 +212,15 @@ function AW:SetItem(itemId)
     if Engine:GetSetting("arrowItem") == false or not f:IsShown() then itemId = nil end
     -- The item button is secure: in combat the change waits for the fight to end (9122).
     if InCombatLockdown and Engine.Plain(InCombatLockdown()) == true then
-        Engine:OutOfCombat("arrowItem", function() AW:SetItem(itemId) end)
+        local revision=Engine.JourneyState and Engine.JourneyState.revision
+        Engine:OutOfCombat("arrowItem",function()
+            if not Engine.JourneyState or Engine.JourneyState.revision==revision then AW:SetItem(itemId)
+            else AW:Sync() end
+        end)
         return
     end
     local b = EnsureItemButton()
-    if not itemId then b:Hide(); b.itemId = nil; return end
+    if not itemId then b:Hide(); b.itemId = nil; b:SetAttribute("item",nil); return end
     b.itemId = itemId
     b:SetAttribute("item", "item:" .. tostring(itemId))
     b.icon:SetTexture(ItemIcon(itemId) or Engine.Icons.Path("item"))
@@ -239,6 +240,10 @@ end
 function AW:Locked() return AetherGuideDB and AetherGuideDB.arrowLocked == true end
 
 function AW:ApplyTheme(cfg)
+    -- The bearing may remain blocked while the player switches palettes.
+    if self.state=="blocked" or self.state=="taxi" or self.state=="transport" then
+        Engine:Tint(statusMark,"SetTextColor",self.state=="blocked" and "warning" or "navigation",1)
+    end
     cfg = cfg or Engine.GetGlassConfig()
     local bc = cfg.borderColor or { 0.66, 0.52, 0.17, 1.0 }
     local C = Engine.ConceptA

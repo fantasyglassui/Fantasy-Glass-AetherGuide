@@ -87,11 +87,19 @@ end
 -- Advice under the objective (E.TrackerAdvice: turn-ins in one hub, bag
 -- space before a zone, ...): { { text, tone, tipTitle, tip } } in the
 -- providers' order. A provider returns one line or a list of them.
-function C.AdviceLines(step, guide, index, where)
+function C.AdviceLines(step, guide, index, where, limit)
     local out = {}
     local list = {}
-    for _, p in ipairs(E.TrackerAdvice or {}) do list[#list + 1] = p end
-    table.sort(list, function(a, b) return (a.order or 50) < (b.order or 50) end)
+    -- Stable for equal priority. Stop once the requesting surface is full.
+    -- Required warnings are collected separately and are never truncated.
+    for _,p in ipairs(E.TrackerAdvice or {}) do
+        local i=#list+1
+        while i>1 and (list[i-1].order or 50)>(p.order or 50) do
+            list[i]=list[i-1]
+            i=i-1
+        end
+        list[i]=p
+    end
     for _, p in ipairs(list) do
         local ok, r = pcall(p.fn, step, guide, index, where)
         if ok and type(r) == "table" then
@@ -100,6 +108,7 @@ function C.AdviceLines(step, guide, index, where)
                 if type(line) == "table" and type(line.text) == "string" and line.text ~= "" then
                     line.provider = p.id
                     out[#out + 1] = line
+                    if limit and #out>=limit then return out end
                 end
             end
         end
@@ -172,7 +181,7 @@ C.GLASS_SHOP_PAD = 10
 local function ShopText(value, x, y, w, size, tone, weight, justify)
     local text = G.Take(shopCard, "text")
     G.SetFont(text, size, weight, true)
-    text:SetTextColor(unpack(G.TONES[tone] or G.TONES.white))
+    G.SetTone(text,tone)
     text:SetJustifyH(justify or "LEFT")
     text:SetHeight(0)
     text:SetWordWrap(true)
@@ -290,12 +299,25 @@ local function Draw()
     body.glassBackdrop = backdrop
     G.SetTone(headerText, "muted", backdrop)
     C:GlassTrackerMoveLook()
-    local snap = C:TrackerSnapshot()
     local width = tracker:GetWidth() - 36
     local y = 0
     G.Reset(body)
     local record = { buttons = C.glassTrackerButtons, warnings = {}, next = {}, scale = scale }
+    record.objective=step
     C.glassTrackerLayout = record
+    local D,F=E.RemasterStyle,E.TrackerFocus
+    record.advice,record.skin={},D:Skin()
+    D:Chrome(tracker,"top")
+    local trip=F:Read()
+    F:Footer(tracker,trip)
+    if trip then
+        shopCard:Hide()
+        record.header=L["Active trip"]
+        headerText:SetText(record.header)
+        G.SetTone(headerText,"accent",backdrop)
+        y=F:Draw(trip,body,width,record)
+    else
+    local snap = C:TrackerSnapshot()
     -- The zone you're heading for (the step's map), else the guide.
     local location
     if step and step.zoneMapId and C_Map and C_Map.GetMapInfo then
@@ -305,7 +327,8 @@ local function Draw()
     end
     local header = location or (guide and guide.title) or L["Select a Guide..."]
     G.SetFont(headerText, 12, "bold", true)
-    headerText:SetText(header)
+    headerText:SetText(G.Words(header))
+    G.SetTone(headerText,"accent",backdrop)
     record.header = header
     -- The objective in the strongest type, then who it's with, then one note.
     local title = step and C.GlassDescribe(step) or guide and L["Route complete"] or L["No active guide selected."]
@@ -319,44 +342,49 @@ local function Draw()
         instructions = step and (E.GetStepNote and E:GetStepNote(step, guide, index) or step.note)
     end
     local note = C.TrackerNote(instructions, step, npc)
-    if note and note ~= title then
+    if D:Detail()~="brief" and note and note ~= title then
         y = G.Line(body, note, 0, y, width, 12, "muted", nil, true, 4)
         record.note = note
-    end
-    -- One quiet line from a feature that asks for it (E.TrackerQuietLines,
-    -- such as a dungeon you have quests for, DungeonNudge.lua): the first.
-    for _, fn in ipairs(E.TrackerQuietLines or {}) do
-        local quiet = C.U.Safe(fn)
-        if type(quiet) == "string" and quiet ~= "" then
-            y = G.Line(body, quiet, 0, y, width, 11, "muted", nil, true, 4)
-            record.quiet = quiet
-            break
-        end
     end
     -- Warnings: one box for each risk.
     if snap then
         local lines = C.TrackerWarnings(step, snap.critical, snap.criticalProviders)
         for _, warning in ipairs(lines) do
-            y = G.Warning(body, warning, 0, y + 6, width, 12, true) + 2
+            y = G.Warning(body, "!   "..warning, 0, y + 6, width, 12, true) + 2
             record.warnings[#record.warnings + 1] = warning
         end
     end
+    local safety=E.ConnectedTrip and E.ConnectedTrip.safety
+    local group,ready=D:PartnerStatus()
+    if group then
+        if ready then y=G.Line(body,group,0,y,width,13,"accent","bold",true,5)
+        else
+            record.warnings[#record.warnings+1]=group
+            y=G.Warning(body,"!   "..group,0,y+6,width,12,true)+2
+        end
+    elseif safety and safety.hold then
+        record.warnings[#record.warnings+1]=safety.hold
+        y=G.Warning(body,"!   "..safety.hold,0,y+6,width,12,true)+2
+    end
     local objectives = C.ObjectiveRows(step)
+    if step and guide and index and #guide.steps>0 and (not objectives or #objectives==0) then
+        local label=("%d / %d"):format(index,#guide.steps)
+        record.position=label
+        y=G.Rule(body,0,y+4,width)
+        y=G.Line(body,"Step   "..label,0,y,width,12,"accent","bold",true,5)
+        y=G.Progress(body,(index-1)/#guide.steps,0,y,width)
+    end
     if objectives and #objectives > 0 then y = y + 2 end
     for _, row in ipairs(objectives or {}) do
         local count = row.have and row.need and ("%d / %d"):format(row.have, row.need)
-        local countWidth = count and 64 or 0
+        local countWidth = count and math.min(width*.45,G.Grow(74,true)) or 0
         if count then G.Line(body, count, width - countWidth, y, countWidth, 12, "accent", "bold", true) end
         y = G.Line(body, row.label, 0, y, width - countWidth, 12, "white", nil, true)
         if row.progress then y = G.Progress(body, row.progress, 0, y, width) end
     end
-    -- Advice: one quiet line each (turn-ins here, bag space ahead).
-    record.advice = {}
-    if step then
-        for _, a in ipairs(C.AdviceLines(step, guide, index, "tracker")) do
-            y = G.Hint(body, a.text, 0, y + 2, width, 12, a.tone or "muted", a.tipTitle, a.tip, true)
-            record.advice[#record.advice + 1] = a.text
-        end
+    local hint=E.TrackerFocus:Tip(record,step,guide,index)
+    if hint then
+        y=G.Hint(body,"+   "..hint.text,0,y+3,width,12,"caution",hint.tipTitle,hint.tip,true)
     end
     if step then
         local arrival, direction = C:TravelContext(step)
@@ -382,7 +410,7 @@ local function Draw()
         if ok and type(below) == "number" then y = below end
     end
     -- Up next: one step.
-    local steps = step and C:Steps(guide, index + 1, C.TRACKER_NEXT) or {}
+    local steps = step and D:Detail()~="brief" and C:Steps(guide, index + 1, C.TRACKER_NEXT) or {}
     if #steps > 0 then
         y = G.Line(body, G.Caps(L["Up next"]), 0, y + 8, width, 11, "label", "bold", true, 3)
         record.upNext = G.Caps(L["Up next"])
@@ -392,14 +420,16 @@ local function Draw()
             record.next[#record.next + 1] = text
         end
     end
+    end
     body:SetSize(width, math.max(y, 1))
     local chrome = C.glassTrackerTop + C.glassTrackerFoot
-    local screenRoom = math.max(170, math.min(600, ((tracker:GetTop() or UIParent:GetHeight()) - 12)))
+    local screenRoom = math.max(chrome+54, math.min(600,(UIParent:GetHeight()-24)/scale,(tracker:GetTop() or UIParent:GetHeight())-12))
     tracker:SetHeight(math.min(y + chrome, screenRoom))
     record.height = y + chrome
     C:DockArrow()
     record.arrowAbove = C:ArrowAboveTracker()
     scroll:SetVerticalScroll(math.min(scroll:GetVerticalScroll() or 0, scroll:GetVerticalScrollRange() or 0))
+    if E.RuntimeHealth and E.RuntimeHealth.active then E.RuntimeHealth:Tracker(guide,step,index) end
 end
 C.TRACKER_NEXT = 1
 
@@ -414,7 +444,12 @@ function C.GlassTrackerMeasures()
     local grow = math.min(C.GLASS_TRACKER_GROW, G.Grow(1000, true) / 1000)
     local function N(n) return math.floor(n * grow + 0.5) end
     local m = { grow = grow, width = N(C.GLASS_TRACKER_W), top = N(C.GLASS_TRACKER_TOP), foot = N(C.GLASS_TRACKER_FOOT),
-        buttonH = N(26), settingsH = N(22), gap = 6, pad = C.GLASS_TRACKER_PAD, widths = {} }
+        buttonH = N(26), settingsH = N(22), gap = 8, pad = C.GLASS_TRACKER_PAD, widths = {} }
+    local target=E.RemasterStyle:Target()
+    m.buttonH=math.max(target,m.buttonH)
+    m.settingsH=math.max(target,m.settingsH)
+    m.top=math.max(m.top,m.settingsH+8)
+    m.foot=math.max(m.foot,m.buttonH+8)
     for i, w in ipairs(C.GLASS_TRACKER_FOOTER) do m.widths[i] = N(w) end
     m.widths[4] = m.width - m.pad * 2 - m.gap * 3 - m.widths[1] - m.widths[2] - m.widths[3]
     m.settingsW = N(70)
@@ -451,7 +486,7 @@ local laidOut
 function C:GlassTrackerLayout(force)
     if not tracker then return end
     local m = C.GlassTrackerMeasures()
-    local key = m.grow
+    local key = m.grow.."/"..m.buttonH.."/"..m.settingsH.."/"..E:TextLocale()
     if laidOut == key and not force then return end
     laidOut = key
     C.glassTrackerTop, C.glassTrackerFoot, C.glassTrackerMeasures = m.top, m.foot, m
@@ -468,12 +503,26 @@ function C:GlassTrackerLayout(force)
     local help = tracker.help
     help:ClearAllPoints()
     help:SetSize(m.settingsH, m.settingsH)
-    help:SetPoint("RIGHT", settings, "LEFT", -4, 0)
+    help:SetPoint("RIGHT", settings, "LEFT", -8, 0)
     G.SetFont(help.label, 12, "bold")
+    local guides = tracker.guides
+    G.SetFont(guides.label, 11, "bold")
+    m.guidesW = math.max(math.floor(64 * m.grow), math.min(134, C.LabelNeed(guides.label)))
+    guides:ClearAllPoints()
+    guides:SetSize(m.guidesW, m.settingsH)
+    guides:SetPoint("RIGHT", help, "LEFT", -8, 0)
+    G.FitLabel(guides)
     local mid = -math.floor(m.top / 2)
+    local titleY, inset = mid, m.settingsW + m.settingsH + m.guidesW + 34
+    -- Give the zone a separate line if translated controls take up most of it.
+    if m.width - m.pad - inset < 110 * m.grow then
+        titleY, inset = -m.top - G.Grow(8, true), m.pad
+        m.top = m.top + G.Grow(22, true)
+        C.glassTrackerTop = m.top
+    end
     headerText:ClearAllPoints()
-    headerText:SetPoint("LEFT", tracker, "TOPLEFT", m.pad, mid)
-    headerText:SetPoint("RIGHT", tracker, "TOPRIGHT", -(m.settingsW + m.settingsH + 22), mid)
+    headerText:SetPoint("LEFT", tracker, "TOPLEFT", m.pad, titleY)
+    headerText:SetPoint("RIGHT", tracker, "TOPRIGHT", -inset, titleY)
     G.SetFont(headerText, 12, "bold", true)
     local hint = tracker.moveHint
     hint:ClearAllPoints()
@@ -541,6 +590,7 @@ function C:GlassTrackerMoveLook()
     tracker.moveHint:SetShown(on)
     if on then G.SetTone(tracker.moveHint.label, "accent", { G.STATE.tracker, TrackerOpacity() }) end
     headerText:SetShown(not on)
+    tracker.guides:SetShown(not on)
 end
 
 -- Lock (true) or unlock to move (false). Unlocking waits for the end of a
@@ -576,6 +626,7 @@ function C:GlassTrackerDragStop()
     if not (tracker and tracker.glassMoving) then return end
     tracker.glassMoving = nil
     tracker:StopMovingOrSizing()
+    tracker.displayCentered=nil
     local ts = tracker:GetScale() or 1
     local sw, sh = UIParent:GetWidth(), UIParent:GetHeight()
     local l, t = tracker:GetLeft(), tracker:GetTop()
@@ -635,7 +686,7 @@ end
 C.GLASS_MENU_W = 236
 local function MenuRows()
     local snapOn = E:GetSetting("snapTracker") ~= false
-    return {
+    local rows={
         { key = "state", text = C:TrackerLocked() and L["Tracker position: locked"] or L["Tracker position: can be moved"] },
         { key = "lock", label = moving and L["Lock"] or L["Unlock to move"],
             run = function() C:SetTrackerLocked(moving == true); C.glassMenu:Hide() end },
@@ -643,9 +694,17 @@ local function MenuRows()
             run = function() E:SetSetting("snapTracker", not snapOn); C:GlassTrackerMenuDraw() end },
         { key = "reset", label = L["Reset position"], run = function() if C:ResetTrackerPosition() then C.glassMenu:Hide() end end },
         { key = "size", label = (L["%s: %s"]):format(L["Tracker size"], C:TrackerSizeLabel()) },
+        {key="appearance",label=L["Appearance"],run=function() C.glassMenu:Hide();E.RemasterStyle:Open() end},
+        {key="journey",label=L["Journey"],run=function() C.glassMenu:Hide();E.CampaignJourney:Open("journey") end},
         { key = "all", label = L["All tracker settings"], run = function() C.glassMenu:Hide(); E:ShowSettingsSection("display") end },
         { key = "help", label = L["Help"], run = function() C.glassMenu:Hide(); if E.GlassHelp then E.GlassHelp:Open("trackermenu") end end },
     }
+    if C.glassTrackerLayout and C.glassTrackerLayout.tipKey then
+        table.insert(rows,#rows,{key="dismiss",label="Dismiss suggestion",run=function()
+            E.TrackerFocus:Dismiss();C.glassMenu:Hide()
+        end})
+    end
+    return rows
 end
 
 function C:GlassTrackerMenuDraw()
@@ -760,7 +819,7 @@ function C:GlassTrackerMenuFocus(key)
         return nil
     end
     local ring = MenuRing(menu)
-    local c = self:Contrast() and G.CONTRAST_TONES.accent or G.TONES.accent
+    local c=E.RemasterStyle:Tone("caution")
     for _, t in ipairs(ring.lines) do t:SetColorTexture(c[1], c[2], c[3], 1) end
     ring:ClearAllPoints()
     ring:SetPoint("TOPLEFT", item.region, "TOPLEFT", -3, 3)
@@ -826,10 +885,7 @@ function C:GlassTrackerMenu(show)
         menu.body:SetAllPoints()
         if UISpecialFrames then table.insert(UISpecialFrames, "AetherGuideGlassTrackerMenu") end
         if menu.EnableKeyboard then menu:EnableKeyboard(true) end
-        menu:SetScript("OnKeyDown", function(f, key)
-            local used = C:GlassTrackerMenuKey(key)
-            if f.SetPropagateKeyboardInput and not Fighting() then f:SetPropagateKeyboardInput(not used) end
-        end)
+        E.CompanionNav:Keys(menu,"GlassTrackerMenuKey")
         menu:HookScript("OnHide", function()
             local had = menu.focusKey ~= nil
             C:GlassTrackerMenuFocus(nil)
@@ -845,13 +901,29 @@ function C:GlassTrackerMenu(show)
     menu:SetPoint("TOPRIGHT", tracker.settings, "BOTTOMRIGHT", 0, -4)
     self:GlassTrackerMenuDraw()
     menu:Show()
+    if E.Gamepad and E.Gamepad.Connect then E.Gamepad:Connect() end
     return true
 end
 
 Queue = function()
     if updateQueued then return end
-    updateQueued = true
-    C_Timer.After(0, function() updateQueued = false; Draw() end)
+    local token={}
+    updateQueued=token
+    local function refresh(request)
+        if updateQueued~=request then return end
+        updateQueued=false
+        if E.FoundationRecovery then E.FoundationRecovery:Draw("GlassTracker",Draw) else Draw() end
+    end
+    if C_Timer and C_Timer.After then
+        local original=token
+        if pcall(C_Timer.After,0,function() refresh(original) end) or updateQueued~=token then return end
+        E.jobMetrics.timerFallbacks=E.jobMetrics.timerFallbacks+1
+        -- A late callback from a failed timer cannot consume a future request.
+        token={}
+        updateQueued=token
+    end
+    if not E:AddJob("glassTrackerRefresh",function() refresh(token);return true end,
+        {owner="GlassTracker",oncePerFrame=true}) then updateQueued=false end
 end
 
 -- A redraw of the Glass tracker, queued (one per frame), while it is the
@@ -897,6 +969,7 @@ E:RegisterCallback("ENGINE_READY", function()
         Queue()
     end
     tracker = G.Surface(UIParent, .96, nil, G.STATE.tracker)
+    C.tripTracker=tracker
     tracker:SetFrameStrata("MEDIUM")
     tracker:SetPoint("TOPLEFT", host, "TOPLEFT", 0, 0)
     tracker:SetSize(C.GLASS_TRACKER_W, 200)
@@ -916,6 +989,11 @@ E:RegisterCallback("ENGINE_READY", function()
     help.label:SetPoint("CENTER", 0, 0)
     help.label:SetJustifyH("CENTER")
     tracker.help = help
+    local guides = G.Button(tracker)
+    G.Style(guides, L["Guides"], function()
+        if C:OpenGuideBrowser("all", "leveling", "campaign") and C.glassMenu then C.glassMenu:Hide() end
+    end, "button", L["Guide library"])
+    tracker.guides = guides
     headerText = G.Text(tracker, 12, "muted", "bold")
     headerText:SetJustifyV("MIDDLE")
     headerText:SetWordWrap(false)
@@ -966,5 +1044,5 @@ end)
 
 for _, event in ipairs({ "STEP_CHANGED", "GUIDE_COMPLETED", "TRACKER_NOTES",
     "TRACKER_LAYOUT_CHANGED", "NAVIGATION_CONTEXT_CHANGED", "SETTING_CHANGED", "GROUP_STEPS_CHANGED", "ZONE_SHOP_CHANGED" }) do
-    E:RegisterCallback(event, Queue)
+    E:RegisterCallback(event, Queue, "GlassTracker")
 end

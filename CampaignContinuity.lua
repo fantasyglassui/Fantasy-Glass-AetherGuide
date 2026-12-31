@@ -907,12 +907,40 @@ function CC.OptionalLine(labels)
     return (L["Optional, kept because %s."]):format(table.concat(labels, ", "))
 end
 
-function CC.OptionalLook(guide)
-    local follow = RouteFollowersFn(guide)
+-- The tracker displays only the first route follower. Walk in the same
+-- order as RouteFollowersFn and stop on the first match. No cross-step
+-- cache means route edits and newly loaded chapters are visible immediately.
+local function FirstFollower(guide, q)
+    local qi = E.QuestIntel
+    local token = q > 0 and q <= 1000000000 and q % 1 == 0 and tostring(q) or nil
+    for _ = 1, 6 do
+        if not guide then break end
+        for _, s in ipairs(guide.steps or {}) do
+            if s.action == "ACCEPT" and s.questId then
+                local id = tonumber(s.questId)
+                if id then
+                    if type(s.pre) == "table" then
+                        for _, p in ipairs(s.pre) do if tonumber(p) == q then return { id } end end
+                    end
+                    if qi and qi.Requires then
+                        if qi.Requires(s.questId, q, token) then return { id } end
+                    elseif qi and qi.Ref then
+                        for _, p in ipairs(RefPre(s.questId)) do if p == q then return { id } end end
+                    end
+                end
+            end
+        end
+        guide = guide.nextGuideId and E:GetGuide(guide.nextGuideId)
+    end
+    return {}
+end
+
+function CC.OptionalLook(guide, firstOnly)
+    local follow = not firstOnly and RouteFollowersFn(guide)
     local QI, QS, QF = E.QuestIntel, E.QuestState, E.QuestForecast
     return {
         opens = function(q)
-            local f = follow(q)
+            local f = firstOnly and FirstFollower(guide, q) or follow(q)
             if #f > 0 then return f end
             local out = {}
             for _, x in ipairs(QI and QI.Opens and QI:Opens(q) or {}) do if not Done(x) then out[#out + 1] = x end end
@@ -933,7 +961,7 @@ E:RegisterNoteLine("optionalWhy", function(step, guide)
     for i, s in ipairs(guide.steps) do if s == step then idx = i; break end end
     if not idx then return nil end
     local key = guide.id .. ":" .. idx
-    if optCache[key] == nil then optCache[key] = CC.OptionalLine(CC.OptionalValue(guide, idx, CC.OptionalLook(guide))) end
+    if optCache[key] == nil then optCache[key] = CC.OptionalLine(CC.OptionalValue(guide, idx, CC.OptionalLook(guide, true))) end
     return E:ColorText("muted", optCache[key])
 end, 80)
 
@@ -1242,13 +1270,13 @@ end
 E:RegisterNoteLine("campaignRequiredTravel", CC.RequiredTravel, 9)
 
 -- Report the alternatives for a pickup without changing the selected route.
-function CC.AlternativePrerequisites(step, guide, done, held, applies, skipped, includeMandatory)
+function CC.AlternativePrerequisites(step, guide, done, held, applies, skipped, includeMandatory, countOnly)
     local group = type(step) == "table" and step.pre
     local required = type(group) == "table" and (tonumber(step.preNeed) or (includeMandatory and #group))
     if not required or step.action ~= "ACCEPT" or required < 1
         or required % 1 ~= 0 or required > #group or (not includeMandatory and required == #group) then return end
 
-    local missing, seen, options = required, {}, {}
+    local missing, seen, options, available = required, {}, not countOnly and {} or nil, 0
     for _, raw in ipairs(group) do
         local id = tonumber(raw)
         if id and id > 0 and id % 1 == 0 and not seen[id] then
@@ -1256,21 +1284,30 @@ function CC.AlternativePrerequisites(step, guide, done, held, applies, skipped, 
             if done(id) then
                 missing = missing - 1
             else
-                options[#options + 1] = { id = id, held = held(id) }
+                available = available + 1
+                if options then options[available] = { id = id, held = held(id) } end
             end
         end
     end
-    if missing <= 0 or missing > #options then return end
+    if missing <= 0 or missing > available then return end
+    -- A tracker line only quotes the gap. Find route positions and held
+    -- alternatives when the player actually asks for the recovery details.
+    if countOnly then return missing end
 
     local byID = {}
     for _, option in ipairs(options) do byID[option.id] = option end
+    local remaining = #options * 2
     for index, candidate in ipairs(guide.steps or {}) do
-        local option = byID[tonumber(candidate.questId)]
         local action = candidate.action
-        if option and (action == "ACCEPT" or action == "TURNIN")
+        local option = (action == "ACCEPT" or action == "TURNIN") and byID[tonumber(candidate.questId)]
+        if option
             and applies(candidate) and not skipped(index) then
             local key = action == "ACCEPT" and "pickup" or "turnIn"
-            if not option[key] then option[key] = index end
+            if not option[key] then
+                option[key] = index
+                remaining = remaining - 1
+                if remaining == 0 then break end
+            end
         end
     end
     table.sort(options, function(a, b)
@@ -1282,7 +1319,7 @@ function CC.AlternativePrerequisites(step, guide, done, held, applies, skipped, 
     return missing, options
 end
 
-function CC:StepRecovery(step, guide)
+function CC:StepRecovery(step, guide, countOnly)
     if not step or not guide then return end
     if step.action == "ACCEPT" then
         if step.questId and (OnQuest(step.questId) or Done(step.questId)) then return end
@@ -1290,7 +1327,7 @@ function CC:StepRecovery(step, guide)
         if target then return { text = L["Reach level %d before accepting this quest."]:format(target), action = "bridge" } end
         local needed, options = self.AlternativePrerequisites(step, guide, Done, OnQuest,
             function(s) return E:IsStepApplicable(s) end,
-            function(i) return E:IsStepSkipped(guide.id, i) end, true)
+            function(i) return E:IsStepSkipped(guide.id, i) end, true, countOnly)
         if needed then return { text = L["Complete %d more quest prerequisites."]:format(needed), options = options } end
         if E:QuestAvailability(step, guide) == "closed" then
             return { text = L["This pickup is unavailable on the current quest branch."] }
@@ -1302,7 +1339,7 @@ function CC:StepRecovery(step, guide)
 end
 
 E:RegisterNoteLine("campaignRecovery", function(step, guide)
-    local recovery = CC:StepRecovery(step, guide)
+    local recovery = CC:StepRecovery(step, guide, true)
     return recovery and recovery.text
 end, 8)
 

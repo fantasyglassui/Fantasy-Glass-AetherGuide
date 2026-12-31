@@ -146,12 +146,14 @@ function DC:RouteHere()
     for n, i in ipairs(E:GetUpcomingSteps(guide, idx, DC.AHEAD, DC.AHEAD * 2)) do
         local s = guide.steps[i]
         local q = s and tonumber(s.questId)
-        if q and not seen[s.action .. q] then
+        local pickup = q and s.action == "ACCEPT"
+        local nearby = n <= DC.LOOK and c
+        if q and (pickup or (nearby and s.action == "TURNIN")) and not seen[s.action .. q] then
             seen[s.action .. q] = true
             local on = QL.IsOnQuest and QL.IsOnQuest(q)
-            local done = QL.IsQuestFlaggedCompleted and QL.IsQuestFlaggedCompleted(q)
+            local done = pickup and QL.IsQuestFlaggedCompleted and QL.IsQuestFlaggedCompleted(q)
             if s.action == "ACCEPT" and not on and not done then out.ahead = out.ahead + 1 end
-            if n <= DC.LOOK and c then
+            if nearby and ((pickup and not on and not done) or (not pickup and on)) then
                 local sc, sx, sy = E:GetStepWorldPos(s)
                 local d = Yards(c, px, py, sc, sx, sy)
                 if d and d <= DC.HERE then

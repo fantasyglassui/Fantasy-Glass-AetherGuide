@@ -1,0 +1,10 @@
+AetherGuide Gold maker pack: third-party data
+
+Thanks to the Questie team (https://github.com/Questie/Questie). The guides
+are built from facts in the QuestieDB database (which creatures drop which
+items, creature, banker and auctioneer positions, quests and their
+experience), used with the Questie team's permission. Questie's name and
+logo are theirs; this add-on isn't made or endorsed by the Questie team.
+
+Some quest givers QuestieDB has no position for are placed with AllTheThings'
+data (https://github.com/ATTWoWAddon/AllTheThings), used under its license.

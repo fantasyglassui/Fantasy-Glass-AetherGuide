@@ -93,14 +93,29 @@ function AP:ScanPage()
     if not (GetNumAuctionItems and GetAuctionItemInfo) then return 0 end
     local n = Plain(GetNumAuctionItems("list")) or 0
     local seen = 0
+    local market=Engine.ConnectedTrip and Engine.ConnectedTrip.market
+    local pages=market and market.scope and {}
+    local me=pages and UnitName and Plain(UnitName("player"))
     for i = 1, n do
-        local name, _, count, _, _, _, _, _, _, buyout, _, _, _, _, _, _, id = GetAuctionItemInfo("list", i)
+        local name, _, count, _, _, _, _, _, _, buyout, _, _, _, owner, _, _, id = GetAuctionItemInfo("list", i)
         name, count, buyout, id = Plain(name), Plain(count), Plain(buyout), Plain(id)
+        if pages and i<=50 and type(id)=="number" and id>0 and type(count)=="number" and count>=1 and count%1==0 then
+            local link=GetAuctionItemLink and Plain(GetAuctionItemLink("list",i))
+            local linked,suffix
+            if type(link)=="string" then
+                linked,suffix=link:match("item:(%d+):[^:]*:[^:]*:[^:]*:[^:]*:[^:]*:([%-0-9]*):")
+            end
+            local seller=Plain(owner)
+            local mine=type(seller)=="string" and me and seller:match("^[^-]+")==me
+            pages[id]=pages[id] or {}
+            table.insert(pages[id],{count=count,price=buyout,row=i,variant=tonumber(linked)~=id or (suffix~="" and tonumber(suffix)~=0),mine=mine})
+        end
         if id and buyout and buyout > 0 and count and count > 0 then
             self:Record(id, name, buyout / count)
             seen = seen + 1
         end
     end
+    if pages then market:Observe(pages) end
     return seen
 end
 
@@ -360,9 +375,12 @@ end
 
 local events = AetherGuide:EventFrame("AuctionPrices")
 AetherGuide.SafeRegister(events, "AUCTION_HOUSE_SHOW")
+AetherGuide.SafeRegister(events, "AUCTION_HOUSE_CLOSED")
 AetherGuide.SafeRegister(events, "AUCTION_ITEM_LIST_UPDATE")
 events:SetScript("OnEvent", Engine:Guard("auction prices", function(_, event)
-    if event == "AUCTION_HOUSE_SHOW" then AP.house = AP.HouseHere(); return end
+    local m=Engine.ConnectedTrip and Engine.ConnectedTrip.market
+    if event=="AUCTION_HOUSE_CLOSED" then if m then m:House(false) end;AP.house=nil;return end
+    if event == "AUCTION_HOUSE_SHOW" then AP.house = AP.HouseHere();if m then m:House(true) end;return end
     AP:ScanPage()
 end))
 

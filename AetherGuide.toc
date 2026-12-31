@@ -1,6 +1,6 @@
 ## Interface: 16001
-## Title: Fantasy Glass: |cff66d9ffAetherGuide|r
-## Notes: Translucent modular questing and leveling guide engine for WoW: Forever.
+## Title: Fantasy Glass: |cff66d9ffAetherGuide|r Remastered
+## Notes: Leveling, guides and adventure planning for WoW: Forever. Install AetherGuide_Content alongside AetherGuide.
 ## Author: Jon
 ## Version: @project-version@
 ## SavedVariables: AetherGuideDB, AetherGuideCalibrationDB
@@ -29,7 +29,13 @@ Locales/zhCN.lua [AllowLoadTextLocale zhCN]
 Locales/zhTW.lua [AllowLoadTextLocale zhTW]
 Registry.lua
 Foundation.lua
+RuntimeHealth.lua
+FoundationSaves.lua
+JourneyState.lua
 Modules.lua
+Chapters.lua
+Startup.lua
+FoundationRecovery.lua
 Core.lua
 CampaignLoader.lua
 GuideCatalog.lua
@@ -100,6 +106,7 @@ GuideLists.lua
 SpellRanks.lua
 LevelCheck.lua
 Comms.lua
+SharingConsent.lua
 Party.lua
 RouteEditor.lua
 FantasyGlass.lua
@@ -370,6 +377,7 @@ ExploreHome.lua
 Landmarks.lua
 AdventureGPS.lua
 Journey.lua
+CampaignJourney.lua
 SmartDetours.lua
 Itinerary.lua
 TravelHistory.lua
@@ -538,6 +546,7 @@ ConceptAExchange.lua
 ConceptAGuides.lua
 ConceptAGold.lua
 GlassFrame.lua
+InterfaceStyle.lua
 GlassDashboard.lua
 GlassTracker.lua
 BuyList.lua
@@ -553,6 +562,64 @@ VendorItems.lua
 GlassWelcome.lua
 GlassHelp.lua
 GlassSettings.lua
+LevelingProfiles.lua
+CampaignIntelligence.lua
+ClassProgression.lua
+CampaignRecovery.lua
+CampaignRouteReview.lua
+ClassMilestones.lua
+CampaignAudit.lua
+CampaignZones.lua
+CampaignEligibility.lua
+CampaignSources.lua
+CampaignChains.lua
+CampaignReadiness.lua
+CampaignNavigation.lua
+CampaignField.lua
+CampaignEvidence.lua
+ConnectedTrip.lua
+TripPartner.lua
+TripWorkshop.lua
+TripFunds.lua
+TripRun.lua
+TripCraft.lua
+TripMarket.lua
+TripBoss.lua
+TripSafety.lua
+TripAtlas.lua
+TripStanding.lua
+TripSocial.lua
+TripRecovery.lua
+TripFocus.lua
+TripPanel.lua
+StudioDesk.lua
+StudioTrials.lua
+StudioShelf.lua
+TripPlans.lua
+TownAtlas.lua
+TownCharacter.lua
+TownWorkshop.lua
+TownEconomy.lua
+JourneyGoals.lua
+RaidVisits.lua
+GoalBoard.lua
+ExpeditionRaid.lua
+ExpeditionJournal.lua
+ExpeditionGuild.lua
+StudioScenarios.lua
+StudioAuthor.lua
+StudioLab.lua
+StudioLibrary.lua
+WeeklyAgenda.lua
+OutingPlan.lua
+ReturningGoals.lua
+CompanionNav.lua
+DisplayPreview.lua
+ConceptAControls.lua
+DashboardReader.lua
+Compatibility.lua
+ProgressReview.lua
+TrackerFocus.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua

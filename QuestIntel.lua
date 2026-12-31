@@ -69,14 +69,34 @@ function QI.Title(q) return E:QuestTitle(q) or ("#" .. tostring(q)) end
 
 -- { level, side ("A", "H" or nil for both), pre = { quest ids needed first } } or nil.
 function QI.Ref(q, ref)
-    ref = ref or E.GuideQuestReference
-    local raw = ref and ref[tonumber(q) or 0]
+    local raw
+    if not ref and E.QuestReferenceValue then raw=E.QuestReferenceValue(tonumber(q))
+    else
+        ref=ref or E.GuideQuestReference
+        raw=ref and ref[tonumber(q) or 0]
+    end
     if type(raw) ~= "string" then return nil end
     local level, side, pre = raw:match("^(%d*)|([^|]*)|(.*)$")
     if not level then return nil end
     local out = { level = tonumber(level), side = (side == "A" or side == "H") and side or nil, pre = {} }
     for p in pre:gmatch("%d+") do out.pre[#out.pre + 1] = tonumber(p) end
     return out
+end
+
+-- A single prerequisite query for the tracker. Reject impossible matches
+-- without allocating a decoded record for each pickup. Let Ref handle
+-- exact tokens, signed IDs, and extension-supplied references.
+local builtInRef = QI.Ref
+function QI.Requires(q, prior, token)
+    if QI.Ref == builtInRef and E.QuestReferenceValue and token then
+        local raw = E.QuestReferenceValue(tonumber(q))
+        if type(raw) ~= "string" or not raw:find(token, 1, true) then return false end
+    end
+    local entry = QI.Ref and QI.Ref(q)
+    if entry and entry.pre then
+        for _, p in ipairs(entry.pre) do if p == prior then return true end end
+    end
+    return false
 end
 
 -- Every quest's followers: { [quest] = { quests that need it first } }. Pure.

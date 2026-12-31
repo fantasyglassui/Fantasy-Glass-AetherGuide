@@ -24,6 +24,22 @@ local function Read(name)
     f:close()
     return text
 end
+-- v11 reads the player's own quest log before it shows a route
+-- (CampaignIntelligence.lua): the default scene has nothing in the log, so
+-- its arrow reads "Route blocked". A second run holds the step's quest,
+-- ready to hand in (tests/fixtures/ui_preview_turnin_ready.lua).
+local held = os.tmpname()
+os.remove(held)
+pipe = io.popen("AG_PREVIEW_SETUP=tests/fixtures/ui_preview_turnin_ready.lua lua5.1 tools/ui_preview/preview.lua '" .. held .. "' 1280x720 2>&1")
+local heldOut = pipe:read("*a")
+pipe:close()
+local function ReadHeld(name)
+    local f = io.open(held .. "/" .. name .. ".json", "r")
+    if not f then return nil end
+    local text = f:read("*a")
+    f:close()
+    return text
+end
 local function Has(doc, words) return doc:find('"' .. words:gsub("%p", "%%%0") .. '"') ~= nil end
 
 test("the harness runs without an error and writes each page", function()
@@ -38,7 +54,9 @@ end)
 
 test("Today: the header, the banner, sections, the objective, the route, up next", function()
     local doc = Read("today-1280x720")
-    for _, words in ipairs({ "AetherGuide", "Today", "Guides", "Tools", "Search guides, zones, or quests", "Elwynn Forest (1-12)",
+    -- v11's header: Journey, Guides, Atlas, Tools, the search box, Appearance
+    assert(not Has(doc, "Today"), "Journey replaced Today in the header")
+    for _, words in ipairs({ "AetherGuide", "Journey", "Guides", "Atlas", "Tools", "Appearance", "Search guides, zones, or quests", "Elwynn Forest (1-12)",
         "Guide sections", "CURRENT OBJECTIVE", "Turn in Goldtooth", "Auntie Bernice Stonefield", "Continue guide",
         "Route preview", "Travel itinerary", "Up next" }) do
         assert(doc:find(words, 1, true), "today: " .. words)
@@ -96,15 +114,51 @@ test("the owner's list: words, capitals, nothing cut, quotes off", function()
     assert(#Texts(guides) >= 15, "the page's texts read")
     for _, t in ipairs(Texts(guides)) do assert(not t.text:find("...", 1, true), "cut: " .. t.text) end
     assert(Has(guides, "Elwynn Forest") and not Has(guides, "Elwynn Forest (1-12)  ·  1-12"), "the whole name, no range suffix")
-    assert(not Has(guides, "Add to favorites") and not Has(guides, "Filters"), "the star and the funnel instead of words")
+    assert(not Has(guides, "Add to favorites"), "the star instead of words")
     assert(guides:find("GlassIcons", 1, true), "the glyphs drawn")
+    -- v11: Filters is a word in the library's toolbar, on the row of the views
+    local row = {}
+    for _, t in ipairs(Texts(guides)) do
+        if t.text == "All guides" or t.text == "In progress" or t.text == "Favorites" or t.text == "Filters" then row[t.text] = t end
+    end
+    assert(row.Filters and row["All guides"] and row["In progress"] and row.Favorites, "the toolbar: the views and Filters")
+    for _, label in ipairs({ "In progress", "Favorites", "Filters" }) do
+        assert(math.abs(row[label].y - row["All guides"].y) < 1, label .. " on the toolbar's row")
+    end
+    assert(row["All guides"].x < row["In progress"].x and row["In progress"].x < row.Favorites.x and row.Favorites.x < row.Filters.x,
+        "All guides, In progress, Favorites, Filters")
+    -- and the categories below it, every one whole
+    for _, label in ipairs({ "Leveling", "Other routes", "Class", "Dungeons", "Professions", "Endgame", "Exploring", "Gold",
+        "Mounts and pets", "Battlegrounds", "World events" }) do
+        assert(Has(guides, label), "category: " .. label)
+    end
     assert(guides:find("GlassMaskRound", 1, true), "rounded corners on the pictures")
     local tools = Read("tools-1280x720")
     assert(Has(tools, "More") and not Has(tools, "More tools") and not Has(tools, "Pinned commands"), "Tools: the columns, More for the rest")
 end)
 
-test("the tracker: the arrow and the distance just above it, the footer's widths", function()
+test("the tracker: nothing in the quest log, the route held: Route blocked above it, and why", function()
     local doc = Read("tracker-1280x720")
+    local fx, fy, fw = doc:match('"focus":%[([%-%d%.]+),([%-%d%.]+),([%-%d%.]+)')
+    fx, fy, fw = tonumber(fx), tonumber(fy), tonumber(fw)
+    local readout, yds
+    for _, t in ipairs(Texts(doc)) do
+        if t.text == "Route blocked" then readout = t end
+        if t.text:find("yds", 1, true) then yds = t end
+    end
+    assert(readout, "Route blocked")
+    assert(yds == nil, "no distance while the route is held")
+    assert(readout.y + readout.h <= fy + 1 and readout.y + readout.h >= fy - 60, "just above the tracker: " .. readout.y .. " vs " .. fy)
+    assert(math.abs((readout.x + readout.w / 2) - (fx + fw / 2)) < 20, "over its middle")
+    assert(Has(doc, "Pick up #85 before continuing."), "the tracker says why (the pickup before Goldtooth)")
+end)
+
+test("the tracker: the arrow and the distance just above it, the footer's widths", function()
+    assert(heldOut:find("\nok\n", 1, true) or heldOut:match("ok%s*$"), heldOut)
+    assert(not heldOut:find("errors while drawing", 1, true), heldOut)
+    local doc = ReadHeld("tracker-1280x720")
+    assert(doc and #doc > 1000, "tracker written")
+    assert(not Has(doc, "Route blocked") and not doc:find("before continuing", 1, true), "the quest in the log: the route is open")
     local fx, fy, fw = doc:match('"focus":%[([%-%d%.]+),([%-%d%.]+),([%-%d%.]+)')
     fx, fy, fw = tonumber(fx), tonumber(fy), tonumber(fw)
     local yds
@@ -119,6 +173,6 @@ test("the tracker: the arrow and the distance just above it, the footer's widths
     assert(#w == 4 and w[1] == w[2] and w[2] < w[3] and w[3] < w[4], "Back = Skip < Undo Skip < Next: " .. table.concat(w, ", "))
 end)
 
-os.execute("rm -rf '" .. dir .. "'")
+os.execute("rm -rf '" .. dir .. "' '" .. held .. "'")
 print(("%d passed, %d failed"):format(passed, failed))
 if failed > 0 then os.exit(1) end

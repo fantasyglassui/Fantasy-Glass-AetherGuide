@@ -1,0 +1,35 @@
+## Interface: 16001
+## Title: AetherGuide - Content
+## Notes: The AetherGuide campaign and guide packs you own.
+## Author: Jon
+## Version: @project-version@
+## Dependencies: AetherGuide
+## IconTexture: Interface\AddOns\AetherGuide\Art\AetherGuideIcon
+## Category: Quests & Leveling
+## X-AetherGuide-MinEngine: 50000
+Check.lua
+Modules/AetherGuide_Campaign.lua
+Modules/AetherGuide_Campaign_Alt.lua
+Modules/AetherGuide_Campaign_Campaign.lua
+Modules/AetherGuide_Campaign_Dungeon.lua
+Modules/AetherGuide_Campaign_Duo.lua
+Modules/AetherGuide_Campaign_Gather.lua
+Modules/AetherGuide_Campaign_Group.lua
+Modules/AetherGuide_Campaign_Hardcore.lua
+Modules/AetherGuide_Campaign_Hardcoreduo.lua
+Modules/AetherGuide_Campaign_Healer.lua
+Modules/AetherGuide_Campaign_Nogrind.lua
+Modules/AetherGuide_Campaign_Pvp.lua
+Modules/AetherGuide_Campaign_Quiet.lua
+Modules/AetherGuide_Campaign_Runs.lua
+Modules/AetherGuide_Campaign_Speed.lua
+Modules/AetherGuide_Battlegrounds.lua
+Modules/AetherGuide_DungeonsAndClasses.lua
+Modules/AetherGuide_Endgame.lua
+Modules/AetherGuide_Explorer.lua
+Modules/AetherGuide_ForeverExtras.lua
+Modules/AetherGuide_Gold.lua
+Modules/AetherGuide_MountsPets.lua
+Modules/AetherGuide_Professions.lua
+Modules/AetherGuide_Treasure.lua
+Modules/AetherGuide_WorldEvents.lua

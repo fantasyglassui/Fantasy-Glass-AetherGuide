@@ -85,9 +85,29 @@ test("an event for another unit never reaches a unit-limited listener", function
     local SH, n = E.SurvivalHistory, 0
     local real = SH.OnHealth
     SH.OnHealth = function(...) n = n + 1; return real(...) end
-    fire("UNIT_HEALTH", "target"); fire("UNIT_HEALTH", "party2"); eq(n, 0, "other units' health")
-    fire("UNIT_HEALTH", "player"); eq(n, 1, "your health")
+    local hp, combat = UnitHealth, UnitAffectingCombat
+    local ok, err = pcall(function()
+        SH.state = nil
+        UnitAffectingCombat = function() return false end
+        -- v11 (E:OnPlayerHealth): above the close-call line with no close call
+        -- under way, the hub doesn't even call the watch.
+        UnitHealth = function() return 80 end
+        assert(0.8 > SH.Line(), "80% is above the close-call line")
+        fire("UNIT_HEALTH", "player"); eq(n, 0, "your health above the line: not reached")
+        UnitHealth = function() return 10 end      -- 10%, in a fight: under the line
+        UnitAffectingCombat = function() return true end
+        fire("UNIT_HEALTH", "target"); fire("UNIT_HEALTH", "party2"); eq(n, 0, "other units' health")
+        fire("UNIT_HEALTH", "player"); eq(n, 1, "your health")
+        assert(SH.state, "a close call under way")
+        -- During a close call every change reaches it, so it sees the recovery.
+        UnitHealth = function() return 80 end
+        fire("UNIT_HEALTH", "player"); eq(n, 2, "a close call under way: reached above the line too")
+        eq(SH.state, nil, "back over the safe line: the close call is over")
+        fire("UNIT_HEALTH", "player"); eq(n, 2, "and after it, above the line: not reached again")
+    end)
+    UnitHealth, UnitAffectingCombat, SH.state = hp, combat, nil
     SH.OnHealth = real
+    assert(ok, err)
     E:OffGameEvent("UNIT_POWER_UPDATE", "OverheadTest"); E:OffGameEvent("UNIT_AURA", "OverheadTest2")
 end)
 

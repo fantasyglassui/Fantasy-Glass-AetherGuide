@@ -265,17 +265,30 @@ function RW:Room(npc)
 end
 
 function RW:Heard(payload, sender, channel)
-    if channel ~= "GUILD" or not Engine:GetSetting("guildRares") or not Engine:PackInstalled(self.PACK) then return end
+    if type(payload)~="string" or #payload>256 or channel ~= "GUILD" or not Engine:GetSetting("guildRares") or not Engine:PackInstalled(self.PACK) then return end
     local kind, npc, map, x, y, name = (payload or ""):match("^([SK]):(%d+):(%d*):([%d.]*):([%d.]*):(.*)$")
     npc = tonumber(npc)
-    if not npc then return end
+    if not npc or npc<1 or npc>9999999 or type(sender)~="string" or #sender>88 or sender:find("[%c|]") then return end
+    if map~="" or x~="" or y~="" then
+        map,x,y=tonumber(map),tonumber(x),tonumber(y)
+        if not map or map<1 or map>999999 or not x or x<0 or x>100 or not y or y<0 or y>100 then return end
+    end
     -- A guildmate's text is shown and saved: no escape codes, a name's length.
     name = tostring(name or ""):gsub("[%c|]", " "):sub(1, 60)
     if not self:Room(npc) then return end
     local now = Engine.Now()
-    local where = tonumber(map) and { map = tonumber(map), x = tonumber(x), y = tonumber(y) } or nil
-    self:Sighting(npc, name ~= "" and name or nil, kind == "S", now, where, sender)
-    if kind == "S" then self:Alert(npc, name, sender, now) end
+    -- Keep the personal clock and spawn samples strictly local.
+    local log=self:Log()
+    local e=log[npc] or {kills={},samples={},name=name,by=sender}
+    if not e.seen and not e.lastKill then e.name,e.by=name,sender end
+    local r=e.report
+    local social=Engine.ConnectedTrip and Engine.ConnectedTrip.social
+    local guild=social and social.Guild()
+    if type(r)=="table" and r.kind==kind and r.guild==guild and type(r.at)=="number" and now>=r.at and now-r.at<30 then return end
+    e.report={kind=kind,name=name,by=sender,at=now,guild=guild,map=tonumber(map),x=tonumber(x),y=tonumber(y)}
+    log[npc]=e
+    if kind == "S" and Engine:GetSetting("mapSecrets")~=false then self:Alert(npc, name, sender, now) end
+    return npc,e.report
 end
 if Engine.Comms then Engine.Comms:Register("RW", function(payload, sender, channel) RW:Heard(payload, sender, channel) end) end
 

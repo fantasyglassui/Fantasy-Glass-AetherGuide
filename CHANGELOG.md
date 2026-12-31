@@ -1,5 +1,19 @@
 # Changelog
 
+## v11.0.0
+* **Remastered:** AetherGuide 11.0.0 Remastered for Forever. Open **Guides** on the tracker or dashboard to browse by category (Dungeons, Professions...), with All guides, In progress and Favorites views, search across categories, filters and a preview before you load a guide.
+* **Journey:** leveling stays at the center. Preview route changes, pause for a gathering trip or group activity and return to your saved chapter with `/ag resume`; at level 60 choose a new goal and keep unfinished chapters (`/ag journey`).
+* **Atlas and Character:** travel choices and costs, class milestones, role comparisons, talents and training in the guide.
+* **Workshop and Economy:** project materials and protected savings, with bank stock, observed listings and unsold loot reviewed separately.
+* **Group and endgame:** preparations and reported group progress shown apart from your own quest credit.
+* **Studio and Collections:** review shared guides, plan collection goals and hide spoilers. Old sharing settings do not authorize new broadcasts.
+* **Looks:** Fantasy Glass is the default theme; Parchment and Minimal offer the same main controls.
+* **Rewards:** duplicate hand-ins are ignored, and multi-choice rewards start in manual mode (`/ag rewards plan` to review).
+* **Sharing:** a group or guild sharing option sends only after you turn it on in this session; `/ag sharing` lists options carried over from before and `/ag sharing confirm` confirms them.
+* **Saved data:** damaged saved values are repaired and set aside at login, as before; only saved data from a newer AetherGuide pauses the add-on. `/ag repair` works while paused.
+* **What's new:** players updating from 10.x see What's new in 11.0 once.
+* **Checks:** `/ag files` checks that the engine and content folders match; `/ag compat`, `/ag features`, `/ag keys` and `/ag savedata preview` help after an update.
+
 ## v10.1.3
 * **Fix:** no more "script ran too long" error from the "Worth doing now" line under the step. Its suggestions are now gathered in the background, a few at a time, and monster data loads in small pieces instead of all at once.
 

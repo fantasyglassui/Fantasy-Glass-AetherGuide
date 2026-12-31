@@ -174,6 +174,7 @@ function SP:Check()
                 SP.Remember(visits, p.key, Now())
                 if not was then
                     local c = SP.Count(self:All(), map, visits, Done)
+                    if E:GetSetting("mapSecrets")==false then return end
                     Say((L["Story place found: %s (%s). %d of %d here."]):format(p.name, p.story, c.done, c.total))
                 end
             end
@@ -205,6 +206,7 @@ function SP.TourOrder(places, visits, isDone, max)
 end
 
 function SP:Tour(arg)
+    if E:GetSetting("mapSecrets")==false then return Say(L["Story places hidden."]) end
     arg = tostring(arg or ""):gsub("^%s+", ""):gsub("%s+$", "")
     local DJ = E.Discovery
     local places, head
@@ -241,6 +243,7 @@ end
 -- 8209 Story places and the challenge
 ---------------------------------------------------------------------------
 function SP:Show(arg)
+    if E:GetSetting("mapSecrets")==false then return Say(L["Story places hidden."]) end
     arg = tostring(arg or ""):gsub("^%s+", ""):gsub("%s+$", "")
     if arg:lower() == "clear" then
         if type(AetherGuideCharDB) == "table" then AetherGuideCharDB.loreVisits = nil end
@@ -276,7 +279,7 @@ end
 -- The nearest story place of your zone you haven't found, for the Adventure Director.
 if E.RegisterOpportunitySource then
     E:RegisterOpportunitySource("storyPlaces", function()
-        if not On() then return {} end
+        if not On() or E:GetSetting("mapSecrets")==false then return {} end
         local DJ = E.Discovery
         local map = DJ and DJ:CurrentZone()
         if not map then return {} end

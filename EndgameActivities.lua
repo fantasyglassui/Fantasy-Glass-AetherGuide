@@ -314,11 +314,12 @@ end
 function EA:GameLook()
     local look = { lockouts = {}, sightings = {} }
     if GetNumSavedInstances and GetSavedInstanceInfo then
-        local n = tonumber(Plain(GetNumSavedInstances())) or 0
+        local okCount, count = pcall(GetNumSavedInstances)
+        local n = okCount and tonumber(Plain(count)) or 0
         for i = 1, math.min(n, 60) do
             local ok, name, _, reset, _, locked = pcall(GetSavedInstanceInfo, i)
             name, reset, locked = Plain(name), tonumber(Plain(reset)), Plain(locked)
-            if ok and type(name) == "string" and reset and reset > 0 and locked ~= false then look.lockouts[name] = reset end
+            if ok and type(name) == "string" and reset and reset > 0 and locked == true then look.lockouts[name] = reset end
         end
     end
     if GetQuestResetTime then
@@ -355,7 +356,7 @@ function EA.WeeklyBoard(acts, look)
         if a.reset == "lockout" then
             local secs = a.dungeon and look.lockouts and look.lockouts[a.dungeon]
             row.schedule = "game"
-            if secs then row.status, row.secs = "locked", secs else row.status = "free" end
+            if type(secs)=="number" and secs>0 then row.status, row.secs = "locked", secs else row.status = "verify" end
         elseif (a.reset == "daily" or a.reset == "weekly") and look[a.reset] then
             row.schedule, row.status, row.secs = "game", "resets", look[a.reset]
         else
@@ -394,7 +395,7 @@ EA.Dur = Dur
 
 function EA.BoardLine(r)
     if r.status == "locked" then return (L["%s: saved, the game says it resets in %s"]):format(r.title, Dur(r.secs)) end
-    if r.status == "free" then return (L["%s: not saved this reset (the game reports no lockout)"]):format(r.title) end
+    if r.status == "verify" then return (L["%s: Check lockout"]):format(r.title) end
     if r.status == "resets" then
         return (r.reset == "daily" and L["%s: the daily reset is in %s (from the game)"] or L["%s: the weekly reset is in %s (from the game)"]):format(r.title, Dur(r.secs))
     end

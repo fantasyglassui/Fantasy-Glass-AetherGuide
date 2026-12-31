@@ -110,6 +110,8 @@ end
 
 function PAL:Apply()
     self:Use(self:Current())
+    local a=Engine.ArrowWindow
+    if a and a.state=="blocked" and a.ApplyTheme then a:ApplyTheme() end
     self:PaintArrow()
     if Engine.RedrawTracker then pcall(Engine.RedrawTracker) end
     if Engine.RefreshObjectives then pcall(Engine.RefreshObjectives) end

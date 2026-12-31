@@ -188,10 +188,12 @@ function MP:Points(mid)
     local E = Engine
     local guide = E:GetActiveGuide()
     if not guide then return {}, nil end
-    local _, activeIdx = E:GetActiveStep()
+    local active, activeIdx = E:GetActiveStep()
+    if E.CampaignNavigation and E.CampaignNavigation:Hold(active) then return {},activeIdx end
     local hide = E.ShouldHideMapPin
     local out, ahead = {}, self.Ahead()
     local start = math.max(1, activeIdx or 1)
+    if AetherGuideCharDB and AetherGuideCharDB.campaignRepair then ahead=1 end
     local counted = 0
     for idx = start, #guide.steps do
         local step = guide.steps[idx]

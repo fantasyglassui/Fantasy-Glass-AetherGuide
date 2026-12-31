@@ -284,10 +284,15 @@ function TV:NPCs(mid)
     if R and R.Services then
         for _, s in ipairs(R:Services(mid, nil, Side()) or {}) do
             if s[3] == "vendor" or s[3] == "trainer" then
-                local npc = R.NPC and R:NPC(s[1])
-                local flags = npc and tonumber(npc.npcFlags) or 0
+                -- The service pack carries a projection of the matching NPC flags.
+                -- Older service packs can still use the full reference.
+                local repair = R.repairNPCs and R.repairNPCs[s[1]] == true
+                if not R.repairNPCs then
+                    local npc = R.NPC and R:NPC(s[1])
+                    repair = math.floor((npc and tonumber(npc.npcFlags) or 0) / TV.REPAIR_FLAG) % 2 == 1
+                end
                 out[#out + 1] = { id = s[1], name = s[2], kind = s[3], x = s[5], y = s[6], sub = s[7],
-                    repair = math.floor(flags / TV.REPAIR_FLAG) % 2 == 1 }
+                    repair = repair }
             end
         end
     end
@@ -463,6 +468,8 @@ end)
 ---------------------------------------------------------------------------
 TV.wasInTown = false
 function TV:Check()
+    local r=E.ReferenceWorld
+    if r and r.DataReady and not r:DataReady("services") then return end
     local ok, inTown, around = pcall(self.InTown, self)
     if not ok then return end
     -- Only walking into a town is announced: logging in inside one stays quiet

@@ -23,12 +23,15 @@ test("a version as a number, and the add-on's two numbers agree", function()
 end)
 
 test("a module that needs a newer engine, a missing dependency and a loop are all named", function()
-    Engine:RegisterModule({ name = "T_New", loadOnDemand = true, meta = { Version = "11.0.0", ["X-AetherGuide-MinEngine"] = "110000" } })
+    -- A major version past this engine's (11.0: ENGINE_VERSION is 110000).
+    local major = math.floor(Engine.ENGINE_VERSION / 10000) + 1
+    local needs = ("%d.0.0"):format(major)
+    Engine:RegisterModule({ name = "T_New", loadOnDemand = true, meta = { Version = needs, ["X-AetherGuide-MinEngine"] = tostring(major * 10000) } })
     Engine:RegisterModule({ name = "T_A", loadOnDemand = true, deps = { "T_B" } })
     Engine:RegisterModule({ name = "T_B", loadOnDemand = true, deps = { "T_A" } })
     Engine:RegisterModule({ name = "T_C", loadOnDemand = true, deps = { "T_Nowhere" } })
     local all = table.concat(Engine:VersionProblems(), "\n")
-    assert(all:find("T_New needs a newer AetherGuide (11.0.0 or later)", 1, true), all)
+    assert(all:find("T_New needs a newer AetherGuide (" .. needs .. " or later)", 1, true), all)
     assert(all:find("loop: T_A > T_B > T_A", 1, true), all)
     assert(all:find("T_C needs T_Nowhere, which isn't installed.", 1, true), all)
 end)
@@ -200,16 +203,31 @@ test("the tracker's own frames are reported but never turned off", function()
     eq(n, 8, "it keeps running"); eq(Engine:FeatureEnabled("Core"), true, "never turned off")
 end)
 
+-- 11.0 (Foundation.lua RunBatch): the frame budget is 1 ms at 60 fps
+-- (JOB_BUDGET.normal), a new piece starts only with a quarter millisecond
+-- of that budget left, and a piece that takes longer than a quarter
+-- millisecond runs at most once a frame.
 test("jobs: big work runs a little each frame and finishes", function()
+    eq(Engine.JOB_BUDGET.normal, 1, "1 ms a frame at 60 fps")
     local ms = 0
     debugprofilestop = function() return ms end
     local done, piece = false, 0
-    Engine:AddJob("T_Index", function() piece = piece + 1; ms = ms + 0.6; return piece >= 10 end, { done = function() done = true end })
+    Engine:AddJob("T_Index", function() piece = piece + 1; ms = ms + 0.2; return piece >= 20 end, { done = function() done = true end })
     eq(Engine:AddJob("T_Index", function() end), false, "the same job isn't queued twice")
     Engine:RunJobsOnce(1 / 60)
-    assert(piece >= 3 and piece <= 4, "about 2 ms of 0.6 ms pieces at 60 fps, got " .. piece)
+    assert(piece >= 3 and piece <= 5, "about 1 ms of 0.2 ms pieces at 60 fps, got " .. piece)
     for _ = 1, 10 do Engine:RunJobsOnce(1 / 60) end
-    eq(piece, 10, "finished"); eq(done, true, "and said so")
+    eq(piece, 20, "finished"); eq(done, true, "and said so")
+    eq(#Engine:JobsPending(), 0, "nothing left")
+    -- A slow piece (over a quarter millisecond) runs once a frame.
+    local slow = 0
+    Engine:AddJob("T_Slow", function() slow = slow + 1; ms = ms + 0.6; return slow >= 3 end)
+    Engine:RunJobsOnce(1 / 60)
+    eq(slow, 1, "one slow piece in the first frame")
+    Engine:RunJobsOnce(1 / 60)
+    eq(slow, 2, "and one more the next frame")
+    Engine:RunJobsOnce(1 / 60)
+    eq(slow, 3, "finished on the third frame")
     eq(#Engine:JobsPending(), 0, "nothing left")
 end)
 
@@ -221,7 +239,9 @@ test("jobs take turns, so a long first job doesn't hold up the next", function()
     Engine:AddJob("T_Short", function() short = short + 1; ms = ms + 0.1; return true end)
     Engine:RunJobsOnce(1 / 60)
     eq(short, 1, "the short job ran in the first frame")
-    assert(long >= 2, "the long one still used the frame's time, got " .. long)
+    -- 11.0: a piece over a quarter millisecond runs once a frame, so the
+    -- long job takes one turn and leaves the rest of the frame.
+    eq(long, 1, "the long one took its one turn this frame")
     for _ = 1, 100 do Engine:RunJobsOnce(1 / 60) end
     eq(#Engine:JobsPending(), 0, "both finished")
 end)
@@ -256,8 +276,17 @@ test("queued modules load through the job queue", function()
     local result
     eq(Engine:QueueModule("T_Queued", function(ok) result = ok end), true, "queued")
     eq(T_QUEUED_RAN, nil, "not run yet")
+    -- 11.0 (Modules.lua StageModule): a queued module is compiled a chunk a
+    -- frame first, and runs on the frame after its last chunk compiled.
+    local compiles = Engine.moduleStages.compiles
     Engine:RunJobsOnce(1 / 60)
-    eq(T_QUEUED_RAN, 1, "ran on the next frame"); eq(result, true, "and reported back")
+    eq(T_QUEUED_RAN, nil, "compiled on the next frame, not run yet")
+    eq(Engine.moduleStages.compiles, compiles + 1, "its one chunk was compiled")
+    eq(result, nil, "nothing reported yet")
+    Engine:RunJobsOnce(1 / 60)
+    eq(T_QUEUED_RAN, 1, "ran on the frame after"); eq(result, true, "and reported back")
+    Engine:RunJobsOnce(1 / 60)
+    eq(T_QUEUED_RAN, 1, "ran once")
 end)
 
 test("a module that fails to load takes its event subscriptions with it", function()

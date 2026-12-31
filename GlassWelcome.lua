@@ -272,6 +272,11 @@ end
 -- One of the three choices.
 function GW:Choose(kind)
     if Fighting() then return false end
+    if kind=="new" and E.CampaignJourney and E.CampaignJourney:Starter() then
+        self:Hide()
+        E.CampaignJourney:Open()
+        return true
+    end
     if kind == "continue" then
         local first = self.firstStart
         self.view = nil
@@ -639,7 +644,7 @@ do
             if AetherGuideDB.firstRun then
                 AetherGuideDB.seenNews = GW:NewsVersion() or AetherGuideDB.seenNews
                 return GW:ShowStartHere(true)
-            elseif GW:NewsVersion() and AetherGuideDB.seenNews ~= GW:NewsVersion() then
+            elseif not E.FOUNDATION_PREVIEW and GW:NewsVersion() and AetherGuideDB.seenNews ~= GW:NewsVersion() then
                 return GW:ShowNews()
             end
         end

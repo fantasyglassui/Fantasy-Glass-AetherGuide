@@ -79,6 +79,9 @@ function SS:Send(target)
     end
     if Now() - lastSent < self.GAP then return false, L["wait a moment before sending again."] end
     lastSent = Now()
+    -- 11.0: you clicked or typed this: that one send is your choice (SharingConsent.lua).
+    local SC = Engine.SharingConsent
+    if SC then SC:Act({ "SP" }, target and "WHISPER" or channel, target) end
     local ok = Comms:Send("SP", SS.Payload(guide, step, idx), target and "WHISPER" or channel, target, "shareStep")
     if not ok then return false, L["you're not in a group."] end
     return true, target and (L["sent your step to %s."]):format(target) or L["sent your step to your group."]

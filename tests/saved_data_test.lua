@@ -18,16 +18,20 @@ test("empty leftovers go, real progress stays", function()
     eq(out.empty, 3, "counted")
 end)
 
-test("a guide no pack has, unopened for half a year, is let go; others are kept", function()
+-- 11.0 (SavedData.lua): time since login or an absent guide pack no longer
+-- authorizes removal. Progress for a guide no pack has, unopened for years,
+-- is kept with its date, and nothing is counted as let go.
+test("a guide no pack has, unopened for half a year, is kept with its date", function()
     local cdb = { activeGuideId = "here", guideProgress = { gone = 5, gone_recent = 6, installed = 7, here = 1 },
         guideSeen = { gone = NOW - 200 * DAY, gone_recent = NOW - 10 * DAY, installed = NOW - 900 * DAY, here = NOW - 900 * DAY } }
     local out = SD:Trim(nil, cdb, { installed = true }, NOW)
-    eq(cdb.guideProgress.gone, nil, "old and uninstalled")
+    eq(cdb.guideProgress.gone, 5, "old and uninstalled: kept")
     eq(cdb.guideProgress.gone_recent, 6, "recent: kept, the pack may come back")
     eq(cdb.guideProgress.installed, 7, "installed: always kept")
     eq(cdb.guideProgress.here, 1, "the guide you're on: always kept")
-    eq(cdb.guideSeen.gone, nil, "its date goes too")
-    eq(out.guides, 1, "counted")
+    eq(cdb.guideSeen.gone, NOW - 200 * DAY, "its date is kept as it was")
+    eq(cdb.guideSeen.installed, NOW - 900 * DAY, "an installed guide's date is kept as it was")
+    eq(out.guides, 0, "nothing counted as let go")
 end)
 
 test("a guide never dated starts its clock now instead of going", function()
@@ -36,15 +40,17 @@ test("a guide never dated starts its clock now instead of going", function()
     eq(cdb.guideProgress.old, 3, "kept"); eq(cdb.guideSeen.old, NOW, "dated")
 end)
 
-test("characters not seen for a year leave /ag alts; you never do", function()
+-- 11.0: characters not seen for a year stay in /ag alts too.
+test("characters not seen for a year stay in /ag alts", function()
     local db = { characters = { ["Old-Realm"] = { updated = NOW - 400 * DAY }, ["Me-Realm"] = { updated = NOW - 400 * DAY },
         ["Recent-Realm"] = { updated = NOW - 30 * DAY }, ["Undated-Realm"] = {} } }
     local out = SD:Trim(db, nil, nil, NOW, "Me-Realm")
-    eq(db.characters["Old-Realm"], nil, "old alt")
+    eq(type(db.characters["Old-Realm"]), "table", "old alt kept")
+    eq(db.characters["Old-Realm"].updated, NOW - 400 * DAY, "old alt kept as it was")
     eq(db.characters["Me-Realm"] ~= nil, true, "me")
     eq(db.characters["Recent-Realm"] ~= nil, true, "recent")
     eq(db.characters["Undated-Realm"] ~= nil, true, "no date: kept")
-    eq(out.alts, 1, "counted")
+    eq(out.alts, 0, "nothing counted as let go")
 end)
 
 test("settings, routes and pins are never touched", function()

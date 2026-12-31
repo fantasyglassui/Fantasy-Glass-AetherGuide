@@ -64,7 +64,11 @@ end
 
 -- Every zone with areas: { zone rows } (with .cont), cached a little while.
 function AT:Zones(fresh)
-    if not fresh and self.cache and Now() - self.cache.at < AT.CACHE then return self.cache.rows end
+    local cache=E.Cache and E:Cache("atlasZones",1,{ttl=AT.CACHE,owner="Atlas"})
+    if not fresh and cache then
+        local rows=cache:Peek("zones")
+        if rows then return rows end
+    elseif not fresh and self.cache and Now()-self.cache.at<AT.CACHE then return self.cache.rows end
     local P = E.Places
     if P then P:EnsureData() end
     local rows = {}
@@ -78,11 +82,14 @@ function AT:Zones(fresh)
             rows[#rows + 1] = z
         end
     end
-    self.cache = { at = Now(), rows = rows }
+    if cache then cache:Put("zones",rows) else self.cache={at=Now(),rows=rows} end
     return rows
 end
 
-function AT:Forget() self.cache = nil end
+function AT:Forget()
+    self.cache=nil
+    if E.ReleaseOwnerCaches then E:ReleaseOwnerCaches("Atlas") end
+end
 
 -- Totals: { zones, done, areas, explored, conts = { [cont] = same } }. Pure.
 function AT.Summary(rows)

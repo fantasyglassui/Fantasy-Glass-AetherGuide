@@ -41,20 +41,41 @@ end
 -- The last finished (or skipped) route turn-in that has at least half of the
 -- turn-ins just before it finished too. Steps before it count as passed.
 function SA:DensePassedPoint(guide)
-    local idx, done = {}, {}
-    for i, s in ipairs(guide.steps) do
-        if s.action == "TURNIN" and s.questId and Engine:IsStepApplicable(s)
-            and (not Engine.CountsForPassedPoint or Engine:CountsForPassedPoint(guide, s)) then
-            idx[#idx + 1] = i
-            done[#idx] = Engine:IsQuestDone(s.questId) or Engine:IsStepSkipped(guide.id, i)
+    -- Walk newest first. An unfinished turn-in can only matter while a
+    -- later eligible completion still needs its window. Forget every
+    -- window on return so branch, skip and quest changes apply immediately.
+    local steps, recent = guide.steps, {}
+    local head, size, count = 1, 0, 0
+    for i = #steps, 1, -1 do
+        local s = steps[i]
+        if s.action == "TURNIN" and s.questId then
+            local done = Engine:IsQuestDone(s.questId) or Engine:IsStepSkipped(guide.id, i)
+            if (done or count > 0) and Engine:IsStepApplicable(s)
+                and (not Engine.CountsForPassedPoint or Engine:CountsForPassedPoint(guide, s)) then
+                recent[(head + size - 1) % DENSE_WINDOW + 1] = done and i or 0
+                size = size + 1
+                if done then count = count + 1 end
+                if size == DENSE_WINDOW then
+                    local candidate = recent[head]
+                    if candidate ~= 0 then
+                        if count * 2 >= size then return candidate end
+                        count = count - 1
+                    end
+                    head = head % DENSE_WINDOW + 1
+                    size = count > 0 and size - 1 or 0
+                end
+            end
         end
     end
-    for k = #idx, 1, -1 do
-        if done[k] then
-            local from, count = math.max(1, k - DENSE_WINDOW + 1), 0
-            for j = from, k do if done[j] then count = count + 1 end end
-            if count * 2 >= (k - from + 1) then return idx[k] end
+    -- Near the start there may be fewer than ten eligible turn-ins.
+    while count > 0 do
+        local candidate = recent[head]
+        if candidate ~= 0 then
+            if count * 2 >= size then return candidate end
+            count = count - 1
         end
+        head = head % DENSE_WINDOW + 1
+        size = size - 1
     end
     return 0
 end
@@ -398,7 +419,9 @@ function SA:Apply(s)
     if not s or not s.guide then return false end
     local cdb = AetherGuideCharDB
     if s.choices and Engine.Branches then
-        for group, id in pairs(s.choices) do Engine.Branches:SetChoice(s.guide, group, id) end
+        for group,id in pairs(s.choices) do
+            if not Engine.Branches:SetChoice(s.guide,group,id) then return false end
+        end
     end
     cdb.guideProgress[s.guide.id] = s.idx
     cdb.startOffer = nil
@@ -435,10 +458,26 @@ function SA:Offer(s, reason)
     end
 end
 
+-- Level estimates alone cannot invalidate a saved objective the player
+-- is still working on. Smart order may focus a row after the saved anchor.
+local function ContinuingQuest()
+    local c = AetherGuideCharDB
+    if not c or not Engine.CampaignJourney then return false end
+    local step, index, guide = Engine:GetActiveStep()
+    if not step or not guide or not Engine.CampaignJourney:Managed(guide) then return false end
+    local anchor = c.guideProgress and c.guideProgress[guide.id]
+    if not anchor or not guide.steps[anchor] or anchor > index then return false end
+    return (step.action == "COMPLETE" or step.action == "TURNIN") and IsOnQuest(step.questId)
+        and Engine:IsStepApplicable(step) and not Engine:IsStepSkipped(guide.id, index)
+end
+
 -- Look for a better place and offer it if there is one. Returns the offer.
 function SA:Check(reason)
     if reason ~= "ask" then
+        if Engine.CampaignJourney and Engine.CampaignJourney:Starter() then return end
+        if Engine.JourneyState and Engine.JourneyState:IsOnHold() then return nil end
         if SA.askedThisSession then return nil end
+        if reason == "check" and ContinuingQuest() then return nil end
         local dismissed = AetherGuideCharDB and AetherGuideCharDB.startOffer
         if dismissed and PlayerLevel() < (dismissed.level or 0) + ASK_AGAIN_LEVELS then return nil end
     end

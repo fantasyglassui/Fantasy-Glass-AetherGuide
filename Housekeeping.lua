@@ -141,6 +141,8 @@ end
 Engine:RegisterSlash("perf", function()
     AetherGuide.Out(AetherGuide:ThemeText(L["|cff66d9ffAetherGuide, performance:|r"]))
     for _, line in ipairs(HK:PerfLines()) do AetherGuide.Out(line) end
+    if Engine.Startup then AetherGuide.Out(Engine.Startup:Summary()) end
+    if Engine.RuntimeHealth then Engine.RuntimeHealth:Command("") end
 end, L["how much memory and time AetherGuide uses"])
 
 ---------------------------------------------------------------------------

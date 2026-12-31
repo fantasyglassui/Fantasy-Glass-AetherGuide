@@ -126,6 +126,7 @@ local function StepCount(id)
     local g = Engine.GetGuide and Engine:GetGuide(id)
     return g and type(g.steps) == "table" and #g.steps or nil
 end
+DR.StepCount = StepCount -- the 11.0 load check (FoundationSaves.lua) repairs with it too
 
 function DR:Run()
     local fixes = DR.RepairAccount(AetherGuideDB, Engine.settingDefs)
@@ -150,6 +151,7 @@ function DR:Tell(fixes, crashed)
 end
 
 Engine:RegisterSlash("repair", function(rest)
+    if Engine.Compatibility then return Engine.Compatibility.Repair(rest) end
     local Q = Engine.Quarantine
     if Q and Q:Slash(rest) then return end -- /ag repair restore
     local fixes = DR:Run()
@@ -170,7 +172,12 @@ events:SetScript("OnEvent", Engine:Guard("data repair", function(_, event, name)
     DR.crashed = type(AetherGuideDB) == "table" and AetherGuideDB.sessionOpen == true
     local Q = Engine.Quarantine -- set wrong entries aside first, so nothing below deletes them
     if Q and not Q.checked then Q.checked = true; Q.found = Q:Run() end
-    DR.found = DR:Run()
+    -- 11.0: the load check (FoundationSaves.lua) already repaired the saved
+    -- data before it opened; what it put right is said here too.
+    local fixes = DR.staged or {}
+    DR.staged = nil
+    for _, f in ipairs(DR:Run()) do fixes[#fixes + 1] = f end
+    DR.found = fixes
     if AetherGuideDB then AetherGuideDB.sessionOpen = true end
 end))
 Engine:RegisterCallback("ENGINE_READY", function()

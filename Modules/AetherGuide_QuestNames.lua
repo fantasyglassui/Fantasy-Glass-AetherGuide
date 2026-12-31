@@ -1,7 +1,7 @@
 -- AetherGuide_QuestNames: built by tools/build_modules.py from AetherGuide_QuestNames/ (don't edit)
 local E = AetherGuide
 if not (E and E.RegisterModule) then return end
-E:RegisterModule({ name = "AetherGuide_QuestNames", title = "AetherGuide - Quest names", loadOnDemand = true, deps = {  }, meta = { ["Notes"] = "Quest names for AetherGuide's steps; loaded only when needed.", ["Version"] = "@project-version@", ["X-AetherGuide-Data"] = "1" } })
+E:RegisterModule({ name = "AetherGuide_QuestNames", title = "AetherGuide - Quest names", loadOnDemand = true, deps = {  }, meta = { ["X-AetherGuide-Build"] = "@project-version@", ["Notes"] = "Quest names for AetherGuide's steps; loaded only when needed.", ["Version"] = "@project-version@", ["X-AetherGuide-Data"] = "1" } })
 E:AddModuleChunk("AetherGuide_QuestNames", "QuestNames.lua", [[
 -- Quest names (English) for AetherGuide's steps. Built by the campaign repo's
 -- tools/quest_names.py from QuestieDB and Forever's own quest data; don't edit.

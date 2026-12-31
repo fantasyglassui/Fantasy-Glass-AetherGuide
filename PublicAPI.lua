@@ -508,8 +508,12 @@ Public("RegisterRecommendationProvider", function(owner, id, fn, opts)
         local list = call(c)
         local out = {}
         if type(list) ~= "table" then return out end
-        for _, o in ipairs(list) do
-            if #out >= API.MAX_ITEMS then break end
+        -- Count input positions too. A long invalid prefix must not keep the
+        -- next provider waiting indefinitely.
+        for i=1,64 do
+            if #out>=API.MAX_ITEMS then break end
+            local o=rawget(list,i)
+            if o==nil then break end
             local clean = API.CleanOpportunity(o, name, sid)
             if clean then out[#out + 1] = clean end
         end
@@ -672,7 +676,13 @@ local handlers = {}   -- event -> { { name, fn }, ... }
 local function Dispatch(event, ...)
     local list = handlers[event]
     if not list or #list == 0 then return end
-    for _, h in ipairs(list) do h[2](...) end
+    -- Fix the delivery boundary before calling extensions. Give each one
+    -- its own copy so an edit cannot change the next extension's view.
+    for i=1,#list do
+        local h=list[i]
+        if event=="STEP_CHANGED" then E:Deliver(X.Owner(h[1]),h[2],Copy((...),3))
+        else E:Deliver(X.Owner(h[1]),h[2],...) end
+    end
 end
 
 -- fn gets: STEP_CHANGED (step info as in GetCurrentStep), GUIDE_COMPLETED
@@ -684,8 +694,11 @@ Public("OnEvent", function(owner, event, fn)
     if type(fn) ~= "function" then return false, "OnEvent expects a function" end
     handlers[event] = handlers[event] or {}
     local list = handlers[event]
+    for _,h in ipairs(list) do
+        if h[1]==ext.name and h[3]==fn then return true end
+    end
     if #list >= 100 then return false, "too many handlers" end
-    list[#list + 1] = { ext.name, X:Wrap(ext.name, fn) }
+    list[#list + 1] = { ext.name, X:Wrap(ext.name, fn), fn }
     ext.provides.events = ext.provides.events + 1
     return true
 end)

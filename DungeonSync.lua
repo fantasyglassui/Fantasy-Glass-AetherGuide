@@ -1,9 +1,7 @@
 -- AetherGuide/DungeonSync.lua
 -- 6.0 group guide sync (6054): in a dungeon, group members who use
 -- AetherGuide share how far the run is, so everyone follows the same plan.
---   * Bosses killed: a kill one of you sees is ticked off on everyone's boss
---     list and walkthrough (someone who joined late, reloaded or was dead in
---     another room gets the kills too).
+--   * Member reports are advisory. Only local observations change a run.
 --   * Dungeon quests: who has which of the dungeon's quests, so the
 --     checklist (/ag checklist) says who else needs each one.
 --   * The step: with "Follow the group leader" on (Together.lua) your
@@ -40,7 +38,7 @@ E:RegisterSetting({
     key = "dungeonGroupSync", section = "party", default = false,
     label = L["Share dungeon progress with your group"],
     tooltip = L["In a dungeon, share the bosses killed and the dungeon's quests you have with group members who use AetherGuide, so everyone's boss list and checklist match. Off until you turn it on: nothing is sent or taken in."],
-    onChange = function(on) if on then DS:Hello() else DS.members = {} end end,
+    onChange = function(on) DS:ForgetReports(); if on then DS:Hello() end end,
 })
 
 local function On() return E:GetSetting("dungeonGroupSync") == true end
@@ -148,8 +146,9 @@ function DS:SendQuests(force)
         return false
     end
     self.pendingQuests = nil
-    lastQuests = text
-    return Comms:Send("WQ", text, ch, nil, "dungeonQuests")
+    local ok = Comms:Send("WQ", text, ch, nil, "dungeonQuests")
+    if ok then lastQuests = text end
+    return ok
 end
 
 function DS:Hello()
@@ -182,36 +181,55 @@ local function FromGroup(sender, channel)
     return Party == nil or Party:InGroup(sender) ~= nil
 end
 
--- Kills heard from a member: tick off the ones we don't have. Returns the
--- names newly ticked.
+-- Version 1 has no run or variant identifier. Never promote it to a kill,
+-- advance a guide, or rebroadcast it as personal evidence.
+function DS:ForgetReports()
+    self.members = {}
+    self.pendingKills, self.pendingQuests = nil, nil
+    lastQuests = nil
+    E:FireEvent("TRIP_RUN_CHANGED")
+end
 function DS:HeardKills(payload, sender, channel)
-    if not On() or not FromGroup(sender, channel) then return {} end
+    if not On() or not E.Party or not FromGroup(sender,channel) or type(payload)~="string"
+        or #payload>240 or not payload:match("^1%^%d+%^[%d,]*$") then return {} end
     local g, here = self:Here()
     if not g then return {} end
     local iid, kills = DS.DecodeKills(payload, #(g.bosses or {}))
-    if not iid or iid ~= here then return {} end
-    local m = Member(sender, iid)
-    m.kills = kills
-    local WT = E.Walkthrough
-    local run = WT:Run(g)
-    local names = {}
+    if not iid or iid~=here or iid~=tonumber(g.instanceId) then return {} end
+    local m=Member(sender,iid)
+    if m.lastPacket==payload then return {} end
+    local names={}
     for i in pairs(kills) do
-        if not run.killed[i] then
-            run.killed[i] = true
-            names[#names + 1] = g.bosses[i].name or "?"
-        end
+        if not m.kills[i] then names[#names+1]=g.bosses[i].name or "?" end
     end
-    if #names > 0 then
-        table.sort(names)
-        run.at = time and time() or run.at
-        Say((L["%s shared the group's progress: %s down."]):format(sender, table.concat(names, ", ")))
-        local step, idx, active = E:GetActiveStep()
-        if active == g then
-            E:FireEvent("STEP_CHANGED", g, step, idx)
-            if step then E:EvaluateProgress() end
-        end
+    m.kills,m.killsAt,m.guide,m.lastPacket=kills,Now(),g.id,payload
+    E:FireEvent("TRIP_RUN_CHANGED")
+    table.sort(names)
+    if #names>0 then
+        Say((L["%s shared the group's progress: %s down."]):format(sender,table.concat(names,", ")).."   /   Personal credit unchanged.")
     end
     return names
+end
+function DS:Reports(g)
+    local out={}
+    if not On() or not g or not E.Party then return out end
+    local here,iid=self:Here()
+    if not here or here.id~=g.id or tonumber(g.instanceId)~=iid then return out end
+    self:Prune()
+    local now=Now()
+    for sender,m in pairs(self.members) do
+        local age=m.killsAt and now-m.killsAt
+        if age and age>=0 and age<self.EXPIRE and m.guide==g.id and m.iid==iid then
+            for i in pairs(m.kills) do
+                if g.bosses[i] then out[#out+1]={sender=sender,age=math.floor(age),index=i} end
+            end
+        end
+    end
+    table.sort(out,function(a,b)
+        if a.index==b.index then return a.sender<b.sender end
+        return a.index<b.index
+    end)
+    return out
 end
 
 function DS:HeardQuests(payload, sender, channel)
@@ -313,11 +331,10 @@ local function Entered()
     end
 end
 E:OnGameEvent("PLAYER_ENTERING_WORLD", "DungeonSync", function()
-    lastQuests = nil
-    DS.members = {}
+    DS:ForgetReports()
     Entered()
 end)
-E:OnGameEvent("GROUP_ROSTER_UPDATE", "DungeonSync", function() if DS:Here() then Entered() end end)
+E:OnGameEvent("GROUP_ROSTER_UPDATE", "DungeonSync", function() DS:ForgetReports(); if DS:Here() then Entered() end end)
 
 local questsDirty = false
 E:OnGameEvent("QUEST_LOG_UPDATE", "DungeonSync", function() questsDirty = true end)
@@ -362,6 +379,9 @@ E:RegisterSlash("groupsync", function(rest)
         if not On() then return Say(L["Group sync is off. /ag groupsync on turns it on."]) end
         if not DS:Here() then return Say(L["Group sync works inside a dungeon that has a walkthrough."]) end
         if not Comms:GroupChannel() then return Say(L["you're not in a group."]) end
+        -- 11.0: asking to send now is the player's own choice (SharingConsent.lua).
+        local SC = E.SharingConsent
+        if SC and SC.Act then SC:Act({ "WK", "WQ" }, Comms:GroupChannel()) end
         DS:SendKills(true); DS:SendQuests(true)
         return Say(L["Your dungeon progress was sent to your group."])
     end

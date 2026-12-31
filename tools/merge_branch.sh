@@ -87,7 +87,7 @@ if [[ $problems -eq 0 ]]; then
   if [[ -f tools/make_sv_fixture.lua && -f tools/make_sv_shapes.lua ]] && command -v "$LUA" >/dev/null; then
     sv="$(mktemp)"
     if "$LUA" tools/make_sv_fixture.lua tests > "$sv" 2>/dev/null \
-        && "$LUA" tools/make_sv_shapes.lua tests/fixtures/sv_5_0.lua "$sv" > "$sv.shapes"; then
+        && "$LUA" tools/make_sv_shapes.lua tests/fixtures/sv_5_0.lua tests/fixtures/shapes_11_0_remastered.lua "$sv" > "$sv.shapes"; then
       cmp -s "$sv.shapes" SavedShapes.lua || { cp "$sv.shapes" SavedShapes.lua; say "SavedShapes.lua made again"; }
     else
       say "couldn't make SavedShapes.lua (see tests/check.sh)"; problems=1

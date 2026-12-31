@@ -475,10 +475,16 @@ function PX:UndoSetup()
     if not u then return nil end
     local changes = self:UndoChanges()
     local n = 0
-    for _, c in ipairs(changes) do
-        E:SetSetting(c.key, c.was)
-        n = n + 1
+    -- Values put back are not a new choice to share (SharingConsent.lua):
+    -- they can turn sharing off, never on, as /ag undo does.
+    local SC = E.SharingConsent
+    local function putBack()
+        for _, c in ipairs(changes) do
+            E:SetSetting(c.key, c.was)
+            n = n + 1
+        end
     end
+    if SC and SC.NotAChoice then SC:NotAChoice(putBack) else putBack() end
     local db = AetherGuideDB
     if (db.compact == true) ~= u.compact then
         db.compact = u.compact

@@ -213,6 +213,11 @@ end
 
 local function GuideCard(g, s)
     if not g then
+        local start=E.CampaignJourney and E.CampaignJourney:Starter()
+        if start then
+            return Card("Journey", {Str(start.title),"Standard  /  "..(E.LevelingProfiles and E.LevelingProfiles:Current().name or "Balanced"),"Preview the first objective before starting."},
+                { Page("Preview start","journey"), C.BrowseAction(L["Browse guides"],"all") },nil,nil,"guide")
+        end
         local lines = { L["No guide is selected."] }
         return Card(L["Current guide"], lines,
             { Page(L["Resume campaign"], "@campaignresume"), C.BrowseAction(L["Choose a guide"], "recommended"), C.BrowseAction(L["Browse guides"], "all") }, nil, nil, "guide")
@@ -238,6 +243,7 @@ local function GuideCard(g, s)
             C.BrowseAction(L["Browse guides"], "all"),
         }
         if handoff.terminal then table.remove(actions, 1) end
+        if E.CampaignJourney and E.CampaignJourney:Managed(g) then table.insert(actions,1,Page("Journey","journey")) end
         if handoff.target and E.CampaignContinuity and E.CampaignContinuity.SayBridge then
             table.insert(actions, 1, Action(L["Review level-gap route"], "campaign", "bridge"))
         end
@@ -255,6 +261,9 @@ local function GuideCard(g, s)
         table.insert(d.actions, 1, Page(L["Recover this step"], "@steprecovery"))
     end
     if hero then d.actions[#d.actions + 1] = Page(L["Resume campaign"], "@campaignresume") end
+    if hero and E.CampaignJourney and E.CampaignJourney:Managed(g) then
+        table.insert(d.actions,1,Page("Journey","journey"))
+    end
     d.fullObjective = hero
     return d
 end
@@ -1535,15 +1544,18 @@ function C:GlassToday(g, i, step)
         return { hero, pick }
     end
     local count = #g.steps
-    local share, progress = self:Progress(g)
-    local done, total = Safe(E.GetApplicableProgress, E, g)
+    -- One snapshot for this render only. The progress anchor and the
+    -- current step used for travel estimates can still be different.
+    local indices = Safe(E.GetApplicableIndices, E, g)
+    local done, total = Safe(E.GetApplicableProgress, E, g, nil, indices)
     done, total = Finite(done), Finite(total)
+    local share = done and total and total>0 and Clamp(done / total, 0, 1) or nil
     local heroLine
     if done and total and total > 0 then
         heroLine = (L["%d%% • %d of %d steps"]):format(math.floor(done / total * 100 + 0.5), done, total)
         -- 9.0: the time the rest takes (TimePlan.lua), when something real says.
         local TP = E.TimePlan
-        local left = TP and done < total and TP.BannerPart(Safe(TP.For, TP, g))
+        local left = TP and done < total and TP.BannerPart(Safe(TP.For, TP, g, indices))
         if left then heroLine = heroLine .. " • " .. left end
     end
     local hero = Card(g.title, { heroLine or L["Current guide"] }, {}, nil, nil, "guide")
@@ -1783,6 +1795,8 @@ end
 function C:Cards()
     local s, i, g = self:Active()
     local t = self.tab
+    if t=="home" and E.CompanionNav then return E.CompanionNav:Home(g,i,s) end
+    if t=="atlas" and E.CompanionNav then return E.CompanionNav:Atlas() end
     if t == "home" then return self:GlassToday(g, i, s) end
     if t == "guides" then return self:GuideLibraryCards() end
     if t == "tools" then return self:GlassTools() end

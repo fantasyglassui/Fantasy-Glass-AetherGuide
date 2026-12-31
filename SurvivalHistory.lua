@@ -171,13 +171,17 @@ function SH:Incident(ev)
 end
 
 function SH:OnHealth()
+    local P = E.Plain
     local hp, max = P(UnitHealth and UnitHealth("player")), P(UnitHealthMax and UnitHealthMax("player"))
     if not hp or not max or max <= 0 then return end
+    local share, line = hp / max, SH.Line()
+    -- Active incidents must always see recovery, lower health and combat exit.
+    if not self.state and share > line then return end
     if P(UnitIsDeadOrGhost and UnitIsDeadOrGhost("player")) then self.state = nil return end
     local fighting = P(UnitAffectingCombat and UnitAffectingCombat("player")) and true or false
     local done
     SH.whereFn = SH.whereFn or function() return SH:Where() end      -- made once, not on every health change
-    self.state, done = SH.Watch(self.state, hp / max, fighting, SH.Line(), Now(), SH.whereFn)
+    self.state, done = SH.Watch(self.state, share, fighting, line, Now(), SH.whereFn)
     if done then self:CloseCall(done) end
 end
 
@@ -407,9 +411,9 @@ end, L["your journey: milestones, close calls and what you survived"])
 ---------------------------------------------------------------------------
 -- Events
 ---------------------------------------------------------------------------
-E:OnGameEvent("UNIT_HEALTH", "SurvivalHistory", function(_, unit)
+E:OnPlayerHealth("SurvivalHistory", function(_, unit)
     if P(unit) == "player" then SH:OnHealth() end
-end, "player")      -- other units' health never reaches it (6.0 final #29)
+end, function(share) return SH.state ~= nil or share <= SH.Line() end)      -- other units' health never reaches it (6.0 final #29)
 E:OnGameEvent("PLAYER_REGEN_ENABLED", "SurvivalHistory", function()
     if SH.state then
         local done = SH.state

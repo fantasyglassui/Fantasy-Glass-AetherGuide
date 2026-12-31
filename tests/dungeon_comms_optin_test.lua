@@ -2,6 +2,9 @@
 -- sends nothing and takes nothing in until the player turns it on, Comms.lua
 -- enforces that for the sync's message kinds, and a value saved by an older
 -- version (when sync was on by default) goes back to off once.
+-- v11: SharingConsent.lua (loaded right after Comms.lua, as in the TOC) gates
+-- every send, and a member's report is advisory: it shows on the checklist
+-- but never ticks off a boss on your own walkthrough.
 -- Run from the repo root: lua5.1 tests/dungeon_comms_optin_test.lua
 local now = 1000
 function GetTime() return now end
@@ -32,7 +35,7 @@ AetherGuideCharDB = { ownSettings = { dungeonGroupSync = true } }
 
 local realPrint = print
 local H = dofile("tests/harness.lua")({ "Locales.lua", "Locales/enUS.lua", "RouteNotice.lua", "Session.lua", "Pace.lua",
-    "Comms.lua", "Party.lua", "Walkthrough.lua", "PreRun.lua", "RunHistory.lua", "DungeonData.lua", "DungeonLoot.lua",
+    "Comms.lua", "SharingConsent.lua", "Party.lua", "Walkthrough.lua", "PreRun.lua", "RunHistory.lua", "DungeonData.lua", "DungeonLoot.lua",
     "DungeonGear.lua", "RoleCards.lua", "DungeonAtlas.lua", "DungeonBriefing.lua", "DungeonSync.lua" })
 local test, eq, Engine = H.test, H.eq, H.Engine
 local DS, Comms, WT = Engine.DungeonSync, Engine.Comms, Engine.Walkthrough
@@ -132,7 +135,11 @@ test("the checklist offers the opt-in, and on means on", function()
     for _, r in ipairs(rows) do assert(r.text ~= offer.text, "no offer once on") end
     local g = DS:Here()
     quiet(function() Comms:Receive("AetherGuide", "WK:1^36^2", "PARTY", "Anna") end)
-    eq(WT:IsKilled(g, 2), true, "on: a kill is taken in")
+    local reports = DS:Reports(g)
+    eq(#reports, 1, "on: the kill is heard")
+    eq(reports[1].sender, "Anna", "from Anna"); eq(reports[1].index, 2, "Edwin VanCleef")
+    eq(WT:IsKilled(g, 2), false, "a report never becomes your own kill")
+    eq(DS:Count(), 1, "one member sharing")
     sent = {}
     Comms:Reset()
     now = now + 100

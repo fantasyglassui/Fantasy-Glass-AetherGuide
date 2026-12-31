@@ -38,15 +38,16 @@ function VF:Share()
     if not (self:On() and Comms and Comms.Send) then return 0 end
     local version = tostring(Engine.PRODUCT_VERSION or "")
     local n = 0
+    -- 11.0: friends are whispered only once this is turned on this session
+    -- (SharingConsent.lua); a send that was refused is tried again later.
+    local SC = Engine.SharingConsent
     if IsInGuild and IsInGuild() and not self.sentGuild then
-        if Comms:Send("V", version, "GUILD", nil, "versionGuild") then n = n + 1 end
-        self.sentGuild = true
+        if Comms:Send("V", version, "GUILD", nil, "versionGuild") then n = n + 1; self.sentGuild = true end
     end
     for _, name in ipairs(VF.OnlineFriends()) do
         if n >= self.MAX_FRIENDS then break end
-        if not self.sentTo[name] then
-            self.sentTo[name] = true
-            if Comms:Send("V", version, "WHISPER", name) then n = n + 1 end
+        if not self.sentTo[name] and (not SC or SC:Reach("versionFriends", name)) then
+            if Comms:Send("V", version, "WHISPER", name) then n = n + 1; self.sentTo[name] = true end
         end
     end
     return n
@@ -56,6 +57,7 @@ Engine:RegisterSetting({
     key = "friendVersions", section = "party", default = true,
     label = "Compare versions with friends and guild",
     tooltip = "Quietly sends your AetherGuide version number (nothing else) to your guild and online friends, so you're told once when one of them has a newer version.",
+    onChange = function(on) if on and VF.ready then VF:Share() end end,
 })
 
 Engine:RegisterCallback("ENGINE_READY", function()

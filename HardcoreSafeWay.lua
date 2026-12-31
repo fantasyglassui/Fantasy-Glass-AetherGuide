@@ -180,10 +180,12 @@ end
 
 -- Health changed: in a fight that's going badly, say it once.
 function SW:OnHealth()
+    -- Outside combat only a pending alert can need a death reset.
+    if not self.alerted and not InCombat() then return end
     if not Engine:GetSetting("safeWayOut") or not self:IsHardcore() then return end
     if Dead() then self.alerted = false return end
     local share = HealthShare()
-    if not share or self.alerted or not InCombat() or share > self.ALERT then return end
+    if not share or self.alerted or share > self.ALERT then return end
     local line = self:Line()
     if not line then return end
     self.alerted = true
@@ -208,14 +210,15 @@ Engine:RegisterNavigationTask("safeWayTrail", SW.EVERY, function()
 end, function() SW:Track() end)
 
 local events = AetherGuide:EventFrame("HardcoreSafeWay")
-AetherGuide.SafeRegister(events, "UNIT_HEALTH")
+-- The hub filters units, records the owner and isolates listener errors.
+Engine:OnPlayerHealth("HardcoreSafeWay", function(_, unit)
+    if not Engine.saveBlocked and Engine.Plain(unit) == "player" then SW:OnHealth() end
+end, function(share) return SW.alerted or share <= SW.ALERT end)
 AetherGuide.SafeRegister(events, "PLAYER_REGEN_ENABLED")
 AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")
 AetherGuide.SafeRegister(events, "ZONE_CHANGED_NEW_AREA")
 events:SetScript("OnEvent", Engine:Guard("safeWayOut", function(_, event, unit)
-    if event == "UNIT_HEALTH" then
-        if unit == "player" then SW:OnHealth() end
-    elseif event == "PLAYER_REGEN_ENABLED" then
+    if event == "PLAYER_REGEN_ENABLED" then
         SW.alerted = false
     else
         if event == "ZONE_CHANGED_NEW_AREA" then SW.trail = {} end

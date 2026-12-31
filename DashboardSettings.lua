@@ -170,7 +170,8 @@ local function Flag(key, onByDefault, after)
     return function() local db = DB(); if onByDefault then return not (db and db[key] == false) end; return db ~= nil and db[key] == true end,
         function(on)
             local db = DB()
-            if db then db[key] = on and true or false end
+            if key == "autoPickReward" then E:SetRewardConsent(on)
+            elseif db then db[key] = on and true or false end
             if after then pcall(after) end
             E:FireEvent("SETTING_CHANGED", key, on and true or false)
         end
@@ -187,7 +188,7 @@ function S.BuiltinRows()
         Builtin("autoInteract", "quests", S.Bare(L["Take and hand in route quests:"]),
             "Accept and turn in the route's quests when you talk to a quest giver. Hold Shift to do it yourself.", false),
         Builtin("autoPickReward", "quests", S.Bare(L["Auto-pick quest rewards:"]),
-            "Take the best reward for your class when a route quest offers a choice", true),
+            "Take the best reward for your class when a route quest offers a choice", false),
         Builtin("smartTravel", "travel", S.Bare(L["Smart travel:"]),
             "Suggest flight paths, boats, zeppelins and your Hearthstone when they're quicker than running", true,
             function() if E.ResetTravelHint then E:ResetTravelHint() end end),

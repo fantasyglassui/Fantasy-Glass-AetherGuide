@@ -24,7 +24,7 @@ Pad.HIT_GROW = 6 -- extra pixels round each small button
 Pad.CURSOR_FRAMES = {
     "AetherGuideDashboard", "AetherGuideMenu", "AetherGuideInspectorDialog", "AetherGuideImportDialog",
     "AetherGuideExportDialog", "AetherGuideFeedback", "AetherGuideRouteChoices",
-    "AetherGuideGearOffer", "AetherGuideQuestTidy",
+    "AetherGuideGearOffer", "AetherGuideQuestTidy", "AetherGuideGlassDashboard", "AetherGuideGlassTrackerMenu",
 }
 
 function Pad:On() return Engine:GetSetting("gamepadMode") == true end
@@ -44,13 +44,17 @@ function Pad:RegisterCursorFrames()
     local CP = _G.ConsolePort
     local add = CP and (CP.AddInterfaceCursorFrame or CP.AddFrame)
     if type(add) ~= "function" then return 0 end
-    self.registered = self.registered or {}
+    if InCombatLockdown and InCombatLockdown() then return 0 end
+    if self.cursor~=CP then self.cursor=CP;self.registered={} end
     local n = 0
     for _, name in ipairs(self.CURSOR_FRAMES) do
         local f = _G[name]
-        if f and not self.registered[name] and pcall(add, CP, f) then
-            self.registered[name] = true
-            n = n + 1
+        if f and self.registered[name]~=f then
+            local ok,result=pcall(add,CP,f)
+            if ok and result~=false then
+                self.registered[name]=f
+                n=n+1
+            end
         end
     end
     return n

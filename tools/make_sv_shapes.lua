@@ -3,7 +3,7 @@
 -- (Quarantine.lua) before anything reads it.
 -- Usage, from the repo root:
 --   lua5.1 tools/make_sv_fixture.lua tests > /tmp/sv60.lua
---   lua5.1 tools/make_sv_shapes.lua tests/fixtures/sv_5_0.lua /tmp/sv60.lua > SavedShapes.lua
+--   lua5.1 tools/make_sv_shapes.lua tests/fixtures/sv_5_0.lua tests/fixtures/shapes_11_0_remastered.lua /tmp/sv60.lua > SavedShapes.lua
 -- Every fixture adds the kinds it saw; a key seen with two kinds accepts both.
 -- Inside a saved table, only fields with plain names (not ids or numbers) in
 -- tables of up to 40 such fields are recorded: those are records whose fields
@@ -35,10 +35,35 @@ local function record(shape, t)
     end
 end
 
+-- A fixture can also carry shapes = { account = {...}, character = {...} } in
+-- SavedShapes form (11.0: tests/fixtures/shapes_11_0_remastered.lua keeps every
+-- key the 11.0.0 Remastered build listed). A table listed without fields
+-- accepts any fields.
+local function merge(shape, from)
+    for k, e in pairs(from) do
+        local s = shape[k] or { kinds = {} }
+        shape[k] = s
+        for kind in tostring(e.kinds):gmatch("%S+") do s.kinds[kind] = true end
+        if e.fields then
+            s.fields = s.fields or {}
+            for fk, fkinds in pairs(e.fields) do
+                s.fields[fk] = s.fields[fk] or {}
+                for kind in tostring(fkinds):gmatch("%S+") do s.fields[fk][kind] = true end
+            end
+        elseif s.kinds.table then
+            s.open = true
+        end
+    end
+end
+
 for i = 1, #arg do
     local f = assert(dofile(arg[i]))
     if type(f.db) == "table" then record(account, f.db) end
     if type(f.char) == "table" then record(character, f.char) end
+    if type(f.shapes) == "table" then
+        merge(account, f.shapes.account or {})
+        merge(character, f.shapes.character or {})
+    end
 end
 
 local function sorted(t)
@@ -58,20 +83,33 @@ local out = {
     "-- fields = { name = kinds }.",
     "local Engine = AetherGuide",
     "if not Engine then return end",
+    "-- Shared read-only descriptors for values without field constraints.",
+    'local shape_boolean = { kinds = "boolean" }',
+    'local shape_number = { kinds = "number" }',
+    'local shape_string = { kinds = "string" }',
+    'local shape_table = { kinds = "table" }',
     "Engine.SavedShapes = {",
 }
+local SHARED = { boolean = true, number = true, string = true, table = true }
 for _, part in ipairs({ { "account", account }, { "character", character } }) do
     out[#out + 1] = "    " .. part[1] .. " = {"
     local shape = part[2]
     for _, k in ipairs(sorted(shape)) do
         local s = shape[k]
-        local line = ("        %s = { kinds = %q"):format(k:match("^[%a_][%w_]*$") and k or ("[%q]"):format(k), kinds(s.kinds))
+        local name = k:match("^[%a_][%w_]*$") and k or ("[%q]"):format(k)
+        local ks = kinds(s.kinds)
+        local plainShape = not (s.fields and not s.open)
+        if plainShape and SHARED[ks] then
+            out[#out + 1] = ("        %s = shape_%s,"):format(name, ks)
+        else
+        local line = ("        %s = { kinds = %q"):format(name, ks)
         if s.fields and not s.open then
             local fs = {}
             for _, fk in ipairs(sorted(s.fields)) do fs[#fs + 1] = ("%s = %q"):format(fk, kinds(s.fields[fk])) end
             line = line .. ", fields = { " .. table.concat(fs, ", ") .. " }"
         end
         out[#out + 1] = line .. " },"
+        end
     end
     out[#out + 1] = "    },"
 end

@@ -1,7 +1,7 @@
 -- AetherGuide_Risk: built by tools/build_modules.py from AetherGuide_Risk/ (don't edit)
 local E = AetherGuide
 if not (E and E.RegisterModule) then return end
-E:RegisterModule({ name = "AetherGuide_Risk", title = "AetherGuide - Risk reference database", loadOnDemand = true, deps = {  }, meta = { ["Notes"] = "Reference data for AetherGuide; loaded only when needed.", ["Version"] = "@project-version@", ["X-AetherGuide-Data"] = "1" } })
+E:RegisterModule({ name = "AetherGuide_Risk", title = "AetherGuide - Risk reference database", loadOnDemand = true, deps = {  }, meta = { ["X-AetherGuide-Build"] = "@project-version@", ["Notes"] = "Reference data for AetherGuide; loaded only when needed.", ["Version"] = "@project-version@", ["X-AetherGuide-Data"] = "1" } })
 E:AddModuleChunk("AetherGuide_Risk", "Data.lua", [[
 -- Reference-only records; see DATA-SOURCES.md.
 local R=AetherGuide.ReferenceWorld

@@ -108,6 +108,7 @@ function Engine:EnsureGuideLoaded(id)
     self:LoadCampaignCatalog()
     local c = Catalog()
     local family = c and c.byId[id]
+    if self.Chapters and self.Chapters:Info(id) then return self:LoadChapter(id) end
     if family then self:LoadCampaignFamily(family) end
     return self:GetGuide(id) ~= nil
 end
@@ -257,8 +258,27 @@ Engine:RegisterSlash("campaign", function(rest)
     -- 9.0 (9154, 9155): /ag campaign checkpoints, bridge (CampaignContinuity.lua).
     local CC = Engine.CampaignContinuity
     local word, after = (rest or ""):lower():match("^%s*(%S+)%s*(.-)%s*$")
+    if word=="stop" or (word=="resume" and Engine.JourneyState:IsStopped()) then
+        local action=word=="stop" and Engine.StopCampaign or Engine.ResumeStoppedCampaign
+        local _,why=action(Engine)
+        local messages={
+            stopped="Campaign stopped. Use /ag campaign resume to return.",
+            resumed="Campaign resumed.", inactive="No active campaign.",
+            combat="Resume after combat.", missing="Restore the saved chapter before resuming.",
+            review="Review the saved chapter and select a step. Your place has been kept.",
+            queued="Waiting for the current step to finish."
+        }
+        Engine:Print(messages[why] or "Campaign unchanged.")
+        return
+    end
+    if word == "retry" and Engine.Startup then
+        local _,status=Engine.Startup:Retry()
+        Engine:Print("Campaign 4 / "..tostring(status))
+        return
+    end
     if word == "resume" then
-        local ok, id, minLevel = Engine:ResumeCampaign()
+        local ok, id, minLevel, state = Engine:ResumeCampaign()
+        if state=="loading" then Engine:Print(L["Preparing your next chapter."]);return end
         if minLevel then
             Engine:Print(L["The next chapter starts at level %d. When ready, use /ag campaign resume."]:format(minLevel))
         elseif not ok then

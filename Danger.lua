@@ -134,7 +134,9 @@ end
 -- the step's note already says it.
 function Engine:GetStepWarning(step)
     if type(step) ~= "table" or type(step.warn) ~= "string" then return nil end
-    local warn = step.warn:gsub("^%s+", ""):gsub("%s+$", "")
+    local a=Engine.StudioDesk and Engine.StudioDesk.author
+    local value=a and a.Warning(step,Engine.LOCALE) or step.warn
+    local warn = value:gsub("^%s+", ""):gsub("%s+$", "")
     if warn == "" then return nil end
     local note = Engine.GetStepNote and Engine:GetStepNote(step) or step.note
     if type(note) == "string" and note:find(warn, 1, true) then return nil end

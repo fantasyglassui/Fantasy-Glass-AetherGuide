@@ -647,6 +647,32 @@ do
     end
 end
 
+-- Advanced author tools are shipped as three fixed, private Lua chunks.
+-- Only literal source below is compiled. Imported text and command arguments
+-- are passed to the resulting functions as data. Publish a group only after
+-- every method is available, and release the source once it succeeds.
+local function Defer(label, names, source)
+    local function resolve(key, ...)
+        if source then
+            local compile = assert(loadstring or load, "DYNAMIC_COMPILER_UNAVAILABLE")
+            local chunk = assert(compile(source, "@StudioWorkshop/" .. label))
+            local methods = chunk(E, L, SP, SC, SW, Clean, Trim, Color, List, Say, GS, Editor, Remember, Refresh, SetOf)
+            for _, name in ipairs(names) do assert(type(methods[name]) == "function", name) end
+            for _, name in ipairs(names) do SW[name] = methods[name] end
+            source = nil
+        end
+        return SW[key](...)
+    end
+    for _, name in ipairs(names) do
+        local key = name
+        SW[key] = function(...) return resolve(key, ...) end
+    end
+end
+SW.order = nil
+
+Defer("impact", { "ReplacePlan", "ReplaceLines", "ReplaceApply", "ReplaceUndo", "ReplaceCommand", "RoutesUsing", "Impact", "ImpactLines", "ImpactCommand" }, [===[
+local E, L, SP, SC, SW, Clean, Trim, Color, List, Say, GS, Editor, Remember, Refresh, SetOf = ...
+local Methods = {}
 -- Is quest q known to the add-on's data or the game?
 local function KnownQuest(q)
     if E.GuideQuestReference and E.GuideQuestReference[q] then return true end
@@ -657,7 +683,7 @@ end
 -- What a replace would do across your routes: the batch edit's plan (each
 -- route checked: it must read back and get no new problem) with examples.
 -- Returns rows, change, or nil and why.
-function SW.ReplacePlan(arg)
+function Methods.ReplacePlan(arg)
     local change, err = SP.ParseChange(arg:match("^[Qq][Uu][Ee][Ss][Tt]%s") and arg or ("replace " .. arg))
     if not change then return nil, err end
     if change.kind ~= "replace" and change.kind ~= "quest" then return nil, L["/ag studio replace <old words> => <new words>, or quest <id> => <id>"] end
@@ -689,7 +715,7 @@ function SW.ReplacePlan(arg)
     return rows, change
 end
 
-function SW.ReplaceLines(rows, applied)
+function Methods.ReplaceLines(rows, applied)
     local lines = SP.BatchLines(rows, applied)
     local out = {}
     for _, l in ipairs(lines) do out[#out + 1] = l end
@@ -704,12 +730,12 @@ end
 
 -- Replace across your routes: saved with the batch edit's undo and audit
 -- trail (StudioPro.lua, 9033). Returns how many routes changed.
-function SW.ReplaceApply(rows, what) return SP.ApplyRows(rows, what, "replace") end
+function Methods.ReplaceApply(rows, what) return SP.ApplyRows(rows, what, "replace") end
 
 -- Take the last replace (or batch edit) back. Returns restored, left.
-function SW.ReplaceUndo() return SP.Rollback() end
+function Methods.ReplaceUndo() return SP.Rollback() end
 
-function SW:ReplaceCommand(rest)
+function Methods:ReplaceCommand(rest)
     local arg = Trim(rest)
     local low = arg:lower()
     if low == "undo" then
@@ -744,7 +770,7 @@ end
 -- Routes that name quest q: { { id, title, steps = { i, ... } } }. From the
 -- data layer when it has a list (E:GuidesUsing), else a scan of the loaded
 -- routes (at most SW.SCAN_GUIDES).
-function SW.RoutesUsing(q, skipId)
+function Methods.RoutesUsing(q, skipId)
     local out = {}
     if E.GuidesUsing then
         local ok, res = pcall(E.GuidesUsing, E, "quest", q)
@@ -785,7 +811,7 @@ end
 -- { quest, steps (its steps here), waiting (steps here that wait for it),
 --   breaks (what would go wrong without it), routes (other routes naming
 --   the quest), leadsHere (routes that go on into this one), published }.
-function SW.Impact(guide, what)
+function Methods.Impact(guide, what)
     local steps = guide.steps or {}
     local res = { steps = {}, waiting = {}, breaks = {}, routes = {}, leadsHere = {} }
     local q = what.quest and tonumber(what.quest)
@@ -827,7 +853,7 @@ local function Nums(list)
     return table.concat(t, ", ")
 end
 
-function SW.ImpactLines(guide, what, res)
+function Methods.ImpactLines(guide, what, res)
     local head = what.step and L["Step %d of %s"]:format(what.step, Clean(guide.title or guide.id))
         or L["%s in %s"]:format(SP.QuestName(res.quest), Clean(guide.title or guide.id))
     local lines = { Color("ffd966", head), " " }
@@ -854,7 +880,7 @@ function SW.ImpactLines(guide, what, res)
     return lines
 end
 
-function SW:ImpactCommand(rest)
+function Methods:ImpactCommand(rest)
     local word, arg = Trim(rest):match("^(%S*)%s*(.-)$")
     word = (word or ""):lower()
     local what, routeArg
@@ -887,6 +913,13 @@ function SW:ImpactCommand(rest)
     return res
 end
 
+
+return Methods
+]===])
+
+Defer("simulation", { "Play", "Players", "Regress", "RegressLines", "OrderPlans", "AcceptOrder", "OrderLines", "OptimizeCommand" }, [===[
+local E, L, SP, SC, SW, Clean, Trim, Color, List, Say, GS, Editor, Remember, Refresh, SetOf = ...
+local Methods = {}
 ---------------------------------------------------------------------------
 -- 8127 Before and after: both versions played through
 ---------------------------------------------------------------------------
@@ -897,7 +930,7 @@ end
 -- known), and (9.0, 9035) which steps were reached (by what makes two steps
 -- the same step, GuideStudio's StepKey: a list) and which quests were
 -- handed in (a sorted list). Pure apart from the quest data.
-function SW.Play(guide, sc)
+function Methods.Play(guide, sc)
     local G = GS()
     local sim = G.NewSim(E:CopyRouteData(guide), { faction = sc and sc.faction, class = sc and sc.class, race = sc and sc.race })
     if sc and SP.ApplyScenario then SP.ApplyScenario(sim, sc) end
@@ -937,7 +970,7 @@ end
 -- the same answer for anyone who runs it: each side the routes are for,
 -- then (on the first side) each class and race they name, then each path
 -- after the first. Same order every time.
-function SW.Players(ga, gb)
+function Methods.Players(ga, gb)
     local saved = SP.Scenarios and SP.Scenarios() or {}
     local out = {}
     if #saved > 0 then
@@ -1007,7 +1040,7 @@ end
 -- and gainedSteps the steps they no longer reach or reach now. The digest
 -- is the outcome as one text: the same versions give the same digest on
 -- any computer, for any character (9.0, 9035).
-function SW.Regress(ga, gb, players)
+function Methods.Regress(ga, gb, players)
     local G = GS()
     local res = { players = {}, checks = {}, changed = {}, worse = false }
     local stepName = {}
@@ -1075,7 +1108,7 @@ local function Arrow(a, b, fmt, more)
     return Color(better and "66ff99" or "ff7777", text)
 end
 
-function SW.RegressLines(ga, gb, res)
+function Methods.RegressLines(ga, gb, res)
     res = res or SW.Regress(ga, gb)
     local lines = {
         Color("ffd966", L["%s, then %s"]:format(Clean(ga.title or ga.id), Clean(gb.title or gb.id))),
@@ -1121,7 +1154,7 @@ end
 ---------------------------------------------------------------------------
 -- Shorter orders for a route, each checked: the route must read back and
 -- get no new problem. { { first, last, order, saving, yards, ok, why } }.
-function SW.OrderPlans(guide)
+function Methods.OrderPlans(guide)
     local out = {}
     local before = SW.IssueCounts(guide)
     for _, p in ipairs(SC.HubPlans(guide)) do
@@ -1141,7 +1174,7 @@ end
 
 -- Put the steps of plan p in its order, in the draft. Returns true, or
 -- false and why.
-function SW.AcceptOrder(guide, p)
+function Methods.AcceptOrder(guide, p)
     local sig = {}
     for i = p.first, p.last do
         if not guide.steps[i] then return false, L["The steps changed since: look again with /ag studio optimize."] end
@@ -1158,9 +1191,8 @@ function SW.AcceptOrder(guide, p)
     return true
 end
 
-SW.order = nil -- { guide, plans, state = { [n] = "accepted" | "rejected" } }
 
-function SW.OrderLines(guide, st)
+function Methods.OrderLines(guide, st)
     local lines = { Color("ffd966", Clean(guide.title or guide.id)),
         L["%d shorter orders. Each one changes the draft only when you accept it."]:format(#st.plans), " " }
     for n, p in ipairs(st.plans) do
@@ -1180,7 +1212,7 @@ function SW.OrderLines(guide, st)
     return lines
 end
 
-function SW:OptimizeCommand(rest)
+function Methods:OptimizeCommand(rest)
     local word, arg = Trim(rest):match("^(%S*)%s*(.-)$")
     word = (word or ""):lower()
     local st = SW.order
@@ -1205,6 +1237,13 @@ function SW:OptimizeCommand(rest)
     return SW.order
 end
 
+
+return Methods
+]===])
+
+Defer("board", { "Conflicts", "ConflictLines", "ConflictsCommand", "BoardRow", "Board", "BoardLines" }, [===[
+local E, L, SP, SC, SW, Clean, Trim, Color, List, Say, GS, Editor, Remember, Refresh, SetOf = ...
+local Methods = {}
 ---------------------------------------------------------------------------
 -- 8129 Reference conflicts
 ---------------------------------------------------------------------------
@@ -1225,7 +1264,7 @@ end
 -- routes = { titles }, fields = { { field, values = { { source, value,
 -- trust } } } } } }. With E:EntityConflicts (the data layer's own list),
 -- "all" lists every conflict it knows.
-function SW.Conflicts(guides, all)
+function Methods.Conflicts(guides, all)
     local out = {}
     if not E.Entity or #E:EntitySources() == 0 then return out, false end
     local wanted = {}
@@ -1266,7 +1305,7 @@ function SW.Conflicts(guides, all)
     return out, true
 end
 
-function SW.ConflictLines(list, any)
+function Methods.ConflictLines(list, any)
     local lines = {}
     if not any then
         return { L["No reference data sources are loaded, so there is nothing to compare."] }
@@ -1287,7 +1326,7 @@ function SW.ConflictLines(list, any)
     return lines
 end
 
-function SW:ConflictsCommand(rest)
+function Methods:ConflictsCommand(rest)
     local arg = Trim(rest)
     local guides = {}
     local all = arg:lower() == "all"
@@ -1310,7 +1349,7 @@ end
 ---------------------------------------------------------------------------
 -- One row per route: { id, title, score, errors, warnings, notes,
 -- conflicts, ready, blockers, revision, changed, draft }.
-function SW.BoardRow(g, draft, light)
+function Methods.BoardRow(g, draft, light)
     local findings = E:CheckGuide(g, {})
     local row = { id = g.id, title = g.title or g.id, score = E:GuideScore(g, findings), errors = 0, warnings = 0, notes = 0, conflicts = 0, draft = draft }
     for _, f in ipairs(findings) do
@@ -1334,7 +1373,7 @@ function SW.BoardRow(g, draft, light)
     return row
 end
 
-function SW.Board(light)
+function Methods.Board(light)
     local rows = {}
     local ED = Editor()
     local seen = {}
@@ -1360,7 +1399,7 @@ function SW.Board(light)
     return rows, sum
 end
 
-function SW.BoardLines(rows, sum)
+function Methods.BoardLines(rows, sum)
     if not rows then rows, sum = SW.Board() end
     local lines = { Color("ffd966", L["Your routes"]),
         L["%d routes: %d ready to publish, %d need work."]:format(sum.routes, sum.ready, sum.work), " " }
@@ -1381,6 +1420,10 @@ function SW.BoardLines(rows, sum)
     lines[#lines + 1] = Color("999999", L["/ag studio score <route> shows why; fixes proposes changes; publish shares it."])
     return lines
 end
+
+return Methods
+]===])
+
 
 -- The home page's Route studio panel gets a line for the dashboard.
 do

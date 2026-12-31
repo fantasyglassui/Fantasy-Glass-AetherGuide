@@ -2,10 +2,8 @@
 -- Smaller saved data (roadmap 4.0): when you log out, AetherGuide tidies
 -- what it saves so logins and reloads stay quick. Only things that can't be
 -- missed go:
---   * empty leftovers (a guide's empty skip list, "not skipped" marks);
---   * progress kept for a guide that no installed pack has any more and that
---     this character hasn't opened for half a year;
---   * characters in /ag alts that haven't logged in for a year.
+--   * empty leftovers (a guide's empty skip list, "not skipped" marks).
+-- Time since login or an absent guide pack cannot authorize removal.
 -- Settings, saved and imported routes, your pins and anything else you made
 -- are never touched. /ag savedata says what was tidied last time.
 -- 9.0: /ag savedata sizes (9274), delete <kind> (9275), keep <days> (9276),
@@ -19,9 +17,6 @@ local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end }
 local SD = {}
 Engine.SavedData = SD
 
-SD.GUIDE_DAYS = 180
-SD.ALT_DAYS = 365
-local DAY = 86400
 -- Per-guide tables on the character: [guideId] = ...
 SD.PER_GUIDE = { "guideProgress", "skippedSteps", "skipGroups", "routeChoices", "pathProgress", "choiceProgress", "repeatLaps", "campaignXPCheckpoints" }
 
@@ -45,8 +40,7 @@ function SD.KnownGuides()
     return known
 end
 
--- Note that this character has the guides it has data for today (the clock
--- for "hasn't opened for half a year" starts here).
+-- Preserve last observation dates independently of pack availability.
 function SD:MarkSeen(cdb, now)
     cdb = cdb or AetherGuideCharDB
     if type(cdb) ~= "table" then return end
@@ -82,9 +76,6 @@ function SD:Trim(db, cdb, known, now, me)
                     end
                     if Empty(v) then
                         t[id] = nil; out.empty = out.empty + 1
-                    elseif known and not known[id] and id ~= cdb.activeGuideId
-                        and (now - (tonumber(seen[id]) or now)) > self.GUIDE_DAYS * DAY then
-                        t[id] = nil; out.guides = out.guides + 1
                     end
                 end
             end
@@ -97,20 +88,12 @@ function SD:Trim(db, cdb, known, now, me)
             if not still and id ~= cdb.activeGuideId then seen[id] = nil end
         end
     end
-    if type(db) == "table" and type(db.characters) == "table" then
-        for key, c in pairs(db.characters) do
-            local updated = type(c) == "table" and tonumber(c.updated)
-            if key ~= me and updated and (now - updated) > self.ALT_DAYS * DAY then
-                db.characters[key] = nil; out.alts = out.alts + 1
-            end
-        end
-    end
     return out
 end
 
 function SD:TrimNow()
-    local me = Engine.CharacterKey and Engine:CharacterKey() or nil
-    local ok, res = pcall(self.Trim, self, AetherGuideDB, AetherGuideCharDB, self.KnownGuides(), Now(), me)
+    if Engine.saveBlocked then return end
+    local ok, res = pcall(self.Trim, self, AetherGuideDB, AetherGuideCharDB, nil, Now())
     if ok and AetherGuideDB then
         AetherGuideDB.lastTrim = { at = Now(), empty = res.empty, guides = res.guides, alts = res.alts }
     elseif not ok then

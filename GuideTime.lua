@@ -34,17 +34,17 @@ end
 
 -- The share of a guide left, 0-1, and the steps left (nil when unknown).
 -- A loaded guide counts the steps that apply to you.
-function GT.Left(e, routeSteps)
+function GT.Left(e, routeSteps, indices)
     local idx = Progress(e.id)
     local g = e.guide or Engine:GetGuide(e.id)
     if g and type(g.steps) == "table" and #g.steps > 0 then
         if not idx then
-            local ok, _, total = pcall(Engine.GetApplicableProgress, Engine, g, 1)
+            local ok, _, total = pcall(Engine.GetApplicableProgress, Engine, g, 1, indices)
             total = ok and tonumber(total) or #g.steps
             return 1, total
         end
         if idx > #g.steps then return 0, 0 end
-        local ok, done, total = pcall(Engine.GetApplicableProgress, Engine, g, idx)
+        local ok, done, total = pcall(Engine.GetApplicableProgress, Engine, g, idx, indices)
         if ok and tonumber(total) and total > 0 then
             return math.max(0, total - done) / total, math.max(0, total - done)
         end

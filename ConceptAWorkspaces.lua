@@ -49,6 +49,10 @@ end
 -- Studio
 ---------------------------------------------------------------------------
 Pages["@studio"] = function(rows)
+    if E.StudioDesk then
+        AddRow(rows,L["Projects and private drafts"],function() E.StudioDesk:Show() end)
+        AddRow(rows,L["Community Library"],function() E.StudioDesk:Show("shelf") end)
+    end
     local GEN, WB = E.GuideGen, E.StudioWorkbench
     local _, _, g = C:Active()
     AddRow(rows, L["Route editor"], function() C:OpenEmbedded("@routeeditor", L["Route editor"]) end)

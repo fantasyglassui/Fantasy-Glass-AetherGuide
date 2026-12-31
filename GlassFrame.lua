@@ -173,6 +173,7 @@ end
 -- The text size setting (Accessibility.lua, 90% to 150%) for all Modern
 -- Glass text, the dashboard's and the tracker's.
 function G.TextScale()
+    if E.RemasterStyle then return E.RemasterStyle:Scale() end
     local A = E.Access
     local s = A and A.TextScale and A:TextScale() or 1
     return tonumber(s) or 1
@@ -191,23 +192,30 @@ function G.SetFont(text, size, weight, tracker)
     text.glassBase = { size, weight, tracker }
     G.texts[text] = true
     local A = E.Access
-    if A and A.FontSize then size = A:FontSize(size) end
-    local path = G.FontPath(weight)
+    if E.RemasterStyle and E.RemasterStyle:Value("text") then size=math.floor(size*G.TextScale()+.5)
+    elseif A and A.FontSize then size = A:FontSize(size) end
+    local path = weight=="heading" and E.RemasterStyle and E.RemasterStyle:HeaderFont() or G.FontPath(weight)
     local F = E.Fonts
     if tracker and F then
         if F.Path then path = F:Path(path) or path end
         if F.Size then size = F:Size(size) end
     end
     local flags = tracker and F and F.Flags and F:Flags("") or ""
-    local ok = text:SetFont(path, size, flags)
-    if ok == false then
+    local loaded,ok = pcall(text.SetFont,text,path,size,flags)
+    if not loaded or ok == false then
         if path == G.FONTS.regular or path == G.FONTS.bold then G.fontFailed = true end
-        text:SetFont(G.GameFont(), size, flags)
+        pcall(text.SetFont,text,G.GameFont(),size,flags)
     end
     text.glassSize, text.glassWeight = size, weight
 end
 
-local function Tone(tone, backdrop, size) return G.ToneColor(tone, backdrop, size) end
+local function Tone(tone, backdrop, size)
+    if E.RemasterStyle then return E.RemasterStyle:Tone(tone) end
+    return G.ToneColor(tone, backdrop, size)
+end
+function G.Words(s)
+    return E.RemasterStyle and E.RemasterStyle:Text(s) or s
+end
 
 -- After the text size or high contrast changed: every Glass text gets its
 -- size and colour again (the views draw their own again too).
@@ -340,9 +348,25 @@ local function Paint(pieces, state, opacity, owner)
     local contrast = owner ~= nil and state ~= nil and G.Contrast()
     local shade = contrast and (G.CONTRAST_SHADE[state] or G.CONTRAST_SHADE_OTHER) or 1
     if pieces.lazy and state then Fill(pieces) end
+    local style=E.RemasterStyle
+    local skin=style and style:Material() or atlas
+    -- Solid text fields, translucent highlights. Keep requested opacity
+    -- in saved settings even where a reading surface needs a higher floor.
+    if state and style then
+        shade=1
+        if owner or state~=G.STATE.button then opacity=1 else opacity=.20 end
+    end
     for i, texture in ipairs(pieces) do
         if state then
-            texture:SetTexCoord(G.SliceCoords(state, i))
+            if pieces.material~=skin then
+                local ok,loaded=pcall(texture.SetTexture,texture,skin)
+                texture.flatSkin=not ok or loaded==false
+                if texture.flatSkin and texture.SetColorTexture then
+                    if style and style:Skin()=="Paper" then texture:SetColorTexture(.98,.93,.82,1)
+                    else texture:SetColorTexture(.04,.07,.10,1) end
+                end
+            end
+            if not texture.flatSkin then texture:SetTexCoord(G.SliceCoords(state, i)) end
             texture:SetAlpha(contrast and 1 or opacity)
             if texture.SetVertexColor then texture:SetVertexColor(shade, shade, shade, 1) end
             texture:Show()
@@ -350,6 +374,7 @@ local function Paint(pieces, state, opacity, owner)
             texture:Hide()
         end
     end
+    if state then pieces.material=skin end
     if owner then
         owner.glassContrast = contrast and true or false
         G.painted[owner] = true
@@ -538,11 +563,18 @@ function G.Button(parent)
     button.label:SetPoint("RIGHT", -10, 0)
     button.label:SetJustifyV("MIDDLE")
     button.label:SetWordWrap(false)
+    -- A pooled control may be reused while the pointer is held down.
+    button:SetScript("OnMouseDown",function(self)
+        self.pressLabel,self.pressAction=self.label:GetText(),self.run
+    end)
     button:SetScript("OnClick", function(self)
+        local old,fn=self.pressLabel,self.pressAction
+        self.pressLabel,self.pressAction=nil,nil
+        if old and (old~=self.label:GetText() or fn~=self.run) then return end
         if self.run then self.run() end
     end)
     button:SetScript("OnEnter", function(self)
-        if self.hover.lazy then Paint(self.hover, G.STATE.button, .55) end
+        Paint(self.hover, G.STATE.button, .55)
         if not self.tip or self.tip == "" then return end
         GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
         GameTooltip:AddLine(self.tip, 1, 1, 1, true)
@@ -572,7 +604,7 @@ G.KINDS = KINDS
 function G.Style(button, label, run, kind, tip)
     kind = KINDS[kind] and kind or "button"
     if button.glyph then button.glyph:Hide() end
-    button.label:SetText(label)
+    button.label:SetText(G.Words(label))
     button.tip, button.run, button.kind = tip or label, run, kind
     local enabled = run ~= nil
     -- A primary action that can't be used now looks like a quiet button:
@@ -720,7 +752,7 @@ function G.Line(parent, value, x, y, width, size, tone, weight, tracker, gap)
     text:SetJustifyH("LEFT")
     text:SetHeight(0)
     text:SetWordWrap(true)
-    text:SetText(value or "")
+    text:SetText(G.Words(value or ""))
     G.Place(text, parent, x, y, width)
     local shown = text.glassSize or size or 13
     return y + math.max(shown, G.TextHeight(text, value, width, shown)) + (gap or 6)
@@ -755,7 +787,7 @@ function G.DirectoryRow(parent, row, x, y, width, timeline, before, after, tall)
     if row.tip or row.subtitle then tip = tip .. "\n" .. (row.tip or row.subtitle) end
     local kind = timeline and (row.selected and "timelineSelected" or "timeline") or (row.selected and "rowSelected" or "row")
     G.Style(button, row.label, row.run, kind, tip)
-    button.subtitle:SetText(row.subtitle or "")
+    button.subtitle:SetText(G.Words(row.subtitle or ""))
     button.subtitle:SetShown(row.subtitle ~= nil)
     local inset = timeline and 26 or roomy and (G.ROOMY_ROW.picture[1] + 22) or thumbnail and 62 or 38
     local titleY = row.subtitle and G.Grow(10) or 0
@@ -873,13 +905,16 @@ end
 
 function G.Progress(parent, value, x, y, width)
     local bar = G.Take(parent, "bar")
+    if E.RemasterStyle then bar:SetStatusBarColor(unpack(E.RemasterStyle:Tone("accent"))) end
     bar:SetValue(value or 0)
     G.Place(bar, parent, x, y, width, 4)
     return y + 12
 end
 
 function G.Rule(parent, x, y, width)
-    G.Place(G.Take(parent, "rule"), parent, x, y, width, 1)
+    local line=G.Take(parent,"rule")
+    if E.RemasterStyle then local ink=E.RemasterStyle:Tone("muted");line:SetColorTexture(ink[1],ink[2],ink[3],.45) end
+    G.Place(line,parent,x,y,width,1)
     return y + 10
 end
 
@@ -904,7 +939,7 @@ function G.Warning(parent, value, x, y, width, size, tracker)
     G.SetTone(text, "warning")
     text:SetWidth(width - 28)
     text:SetWordWrap(true)
-    text:SetText(value or "")
+    text:SetText(G.Words(value or ""))
     local h = math.max(text.glassSize or 13, G.TextHeight(text, value, width - 28, text.glassSize))
     G.Place(box, parent, x, y, width, h + 22)
     return y + h + 22

@@ -34,6 +34,9 @@ end
 -- still fit before it }.
 function LS.Forecast(guide, idx, inLog, count, max)
     if type(guide) ~= "table" or type(guide.steps) ~= "table" or not max then return nil end
+    -- At most one pickup per applicable step. Once even that upper bound
+    -- fits, no later pickup in this forecast can trigger a warning.
+    if max - count >= LS.LOOK_AHEAD then return nil end
     local have, n, pickups = {}, count, 0
     for q in pairs(inLog) do have[q] = true end
     local seen = 0
@@ -53,6 +56,7 @@ function LS.Forecast(guide, idx, inLog, count, max)
                 have[q], n = nil, n - 1
             end
         end
+        if max - n >= LS.LOOK_AHEAD - seen then return nil end
         i = i + 1
     end
     return nil

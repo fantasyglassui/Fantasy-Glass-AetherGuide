@@ -856,6 +856,7 @@ function DE:Command(rest)
         Say(L["copy this and share it so the shipped danger data can grow. It has no names or dates."])
     elseif word == "skip" then
         if not (guide and step and step.questId) then return Say(L["This step has no quest to skip."]) end
+        if E.CampaignRouteReview and E.CampaignRouteReview:Handles(guide) then return E:SkipStep() end
         local n = SkipQuest(guide, step.questId)
         Say((L["skipped %d steps of this quest. /ag hcskip undo brings them back."]):format(n))
     elseif word == "choose" then

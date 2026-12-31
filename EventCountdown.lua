@@ -162,13 +162,16 @@ end
 
 local function Faction() return UnitFactionGroup and Plain(UnitFactionGroup("player")) or nil end
 
-local function Now()
+local function CalendarNow()
     if C_DateAndTime and C_DateAndTime.GetCurrentCalendarTime then
         local ok, t = pcall(C_DateAndTime.GetCurrentCalendarTime)
         local s = ok and EC.Stamp(t)
         if s then return s end
     end
-    return (time and time()) or (os and os.time()) or 0
+end
+EC.CalendarNow=CalendarNow
+local function Now()
+    return CalendarNow() or (time and time()) or (os and os.time()) or 0
 end
 
 function EC:Lines(loadGuides)

@@ -118,22 +118,31 @@ function GR.StepIds(steps)
 end
 
 local idMemo = setmetatable({}, { __mode = "k" })
-function GR.StepId(g, idx)
-    if type(g) ~= "table" or type(g.steps) ~= "table" or not g.steps[idx] then return nil end
+local function StepIndex(g)
     local m = idMemo[g.steps]
     local stamp = E.GuideStamp and E:GuideStamp(g) or E.registryRevision
     if not m or m.n ~= #g.steps or m.stamp ~= stamp then
-        m = { n = #g.steps, stamp = stamp, ids = GR.StepIds(g.steps) }
+        m = { n = #g.steps, stamp = stamp, ids = GR.StepIds(g.steps), positions = {} }
+        for i, id in ipairs(m.ids) do
+            -- false records a collision, even when three or more rows share the ID.
+            if m.positions[id] == nil then m.positions[id] = i else m.positions[id] = false end
+        end
         idMemo[g.steps] = m
     end
-    return m.ids[idx]
+    return m
+end
+
+function GR.StepId(g, idx)
+    if type(g) ~= "table" or type(g.steps) ~= "table" or not g.steps[idx] then return nil end
+    return StepIndex(g).ids[idx]
 end
 
 -- The step a stable id points at now, or nil.
 function GR.FindStep(g, sid)
-    if type(g) ~= "table" or type(sid) ~= "string" then return nil end
-    for i = 1, #(g.steps or {}) do if GR.StepId(g, i) == sid then return i end end
-    return nil
+    if type(g) ~= "table" or type(g.steps) ~= "table" or type(sid) ~= "string" then return nil end
+    local index = StepIndex(g).positions[sid]
+    if index == false then return nil, "ambiguous" end
+    return index
 end
 
 local function ClientBuild()

@@ -51,6 +51,7 @@ function MS:EnsureData()
 end
 
 function MS:For(mapId)
+    if Engine:GetSetting("mapSecrets")==false then return {} end
     return (mapId and self.spots[mapId]) or {}
 end
 

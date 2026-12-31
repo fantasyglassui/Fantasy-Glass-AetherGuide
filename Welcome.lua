@@ -12,7 +12,7 @@ local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end }
 
 local W = {}
 Engine.Welcome = W
-W.NEWS_VERSION = "10.1"
+W.NEWS_VERSION = "11.0"
 
 local function Window(name, width)
     local f = CreateFrame("Frame", name, UIParent, "BackdropTemplate")
@@ -110,8 +110,9 @@ end
 ---------------------------------------------------------------------------
 local news
 W.NEWS = {
-    L["AetherGuide is free: the 12–60 campaign and every guide pack now come in the same download."],
-    L["A new logo, cut like a Fantasy Glass gem."],
+    L["Remastered 11.0. Open Guides on the tracker to browse by category."],
+    L["Duplicate hand-ins are ignored. Multi-choice rewards start in manual mode."],
+    L["Old sharing settings do not authorize new broadcasts."],
 }
 function W:ShowNews()
     if not news then
@@ -132,7 +133,7 @@ function W:Check()
     if AetherGuideDB.firstRun then
         self:ShowWelcome()
         AetherGuideDB.seenNews = W.NEWS_VERSION
-    elseif AetherGuideDB.seenNews ~= W.NEWS_VERSION then
+    elseif AetherGuideDB.seenNews ~= W.NEWS_VERSION and not Engine.FOUNDATION_PREVIEW then
         self:ShowNews()
     end
 end

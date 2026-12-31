@@ -92,7 +92,7 @@ C_Map = {
 ---------------------------------------------------------------------------
 -- Load the engine
 ---------------------------------------------------------------------------
-for _, file in ipairs({ "Registry.lua", "Foundation.lua", "Modules.lua", "Core.lua", "Development.lua", "Icons.lua", "Theme.lua", "Rewards.lua", "Travel.lua", "Gear.lua" }) do
+for _, file in ipairs({ "Registry.lua", "Foundation.lua", "FoundationSaves.lua", "JourneyState.lua", "Modules.lua", "Core.lua", "Development.lua", "Icons.lua", "Theme.lua", "Rewards.lua", "Travel.lua", "Gear.lua" }) do
     local chunk = assert(loadfile(file))
     chunk("AetherGuide", {})
 end
@@ -258,12 +258,52 @@ test("quest reward is picked per class, with a DEFAULT fallback", function()
     eq(Engine:GetRewardChoice({}, 3), nil, "no pick")
 end)
 
+-- v11 (11.0.0): multi-choice rewards start in manual mode. The guide's pick
+-- is only a recommendation until the player opts in (/ag rewards, which sets
+-- rewardConsent and autoPickReward together); with consent it is taken when
+-- the equipment advice agrees, and never when the two disagree.
+local function said(fn)
+    local lines, orig = {}, Engine.Print
+    Engine.Print = function(_, msg) lines[#lines + 1] = tostring(msg) end
+    local ok, err = pcall(fn)
+    Engine.Print = orig
+    assert(ok, err)
+    return table.concat(lines, "\n")
+end
+
 test("QUEST_COMPLETE takes the picked reward on a TURNIN step", function()
     local g = newGuide({ at("TURNIN", { questId = 17, rewardByClass = { WARRIOR = 2 } }) })
+    player.class = "WARRIOR"
+    rewardChoices = {
+        { id = 171, classID = 4, subclassID = 1, stats = { ITEM_MOD_INTELLECT_SHORT = 5 } },
+        { id = 172, classID = 4, subclassID = 3, stats = { ITEM_MOD_STRENGTH_SHORT = 5 } },
+        { id = 173, classID = 4, subclassID = 2, stats = { ITEM_MOD_AGILITY_SHORT = 1 } },
+    }
+    for _, c in ipairs(rewardChoices) do c.link = "item:" .. c.id end
+    eq(Engine:PickBestReward(3), 2, "the equipment advice agrees with the guide")
+    -- Manual by default: the guide's pick is said, not taken.
+    Engine:SetRewardConsent(false)
+    Engine:SelectGuide(g.id, 1)
+    dialogQuestId, numChoices, rewardTaken = 17, 3, nil
+    local text = said(function() fire("QUEST_COMPLETE") end)
+    eq(rewardTaken, nil, "no reward without consent")
+    assert(text:find("item:172", 1, true), "the guide's pick is recommended: " .. text)
+    -- With consent, the agreed pick is taken.
+    eq(Engine:SetRewardConsent(true), true, "consent saved")
+    eq(AetherGuideDB.rewardConsent, true, "consent")
     Engine:SelectGuide(g.id, 1)
     dialogQuestId, numChoices, rewardTaken = 17, 3, nil
     fire("QUEST_COMPLETE")
     eq(rewardTaken, 2, "reward index")
+    -- With consent, a guide pick the equipment advice disagrees with waits for the player.
+    local g2 = newGuide({ at("TURNIN", { questId = 117, rewardByClass = { WARRIOR = 1 } }) })
+    Engine:SelectGuide(g2.id, 1)
+    dialogQuestId, numChoices, rewardTaken = 117, 3, nil
+    text = said(function() fire("QUEST_COMPLETE") end)
+    eq(rewardTaken, nil, "advice differs: the player chooses")
+    assert(text:find("differ", 1, true), "says the advice differs: " .. text)
+    Engine:SetRewardConsent(false)
+    rewardChoices = {}
 end)
 
 test("QUEST_COMPLETE leaves the choice to the player without a pick", function()
@@ -358,22 +398,31 @@ test("reward pick: an unloaded item means no pick", function()
     eq(Engine:PickBestReward(2), nil, "pick")
 end)
 
+-- v11: a legacy autoPickReward = true alone is not consent; /ag rewards
+-- (SetRewardConsent) turns the auto pick on and off.
 test("turn-in uses the auto pick, unless it's switched off", function()
-    local g = newGuide({ at("TURNIN", { questId = 30 }), at("TURNIN", { questId = 31 }) })
+    local g = newGuide({ at("TURNIN", { questId = 30 }), at("TURNIN", { questId = 31 }), at("TURNIN", { questId = 32 }) })
     choices({
         { id = 12, classID = 4, subclassID = 1, stats = { ITEM_MOD_INTELLECT_SHORT = 5 } },
         { id = 13, classID = 4, subclassID = 3, stats = { ITEM_MOD_STRENGTH_SHORT = 5 } },
     })
+    AetherGuideDB.autoPickReward, AetherGuideDB.rewardConsent = true, nil
     Engine:SelectGuide(g.id, 1)
     dialogQuestId, numChoices, rewardTaken = 30, 2, nil
     fire("QUEST_COMPLETE")
-    eq(rewardTaken, 2, "auto pick")
-    AetherGuideDB.autoPickReward = false
+    eq(rewardTaken, nil, "a legacy auto-pick setting alone doesn't pick")
+    Engine:SetRewardConsent(true)
+    eq(AetherGuideDB.autoPickReward, true, "switched on")
     Engine:SelectGuide(g.id, 2)
-    dialogQuestId, rewardTaken = 31, nil
+    dialogQuestId, numChoices, rewardTaken = 31, 2, nil
+    fire("QUEST_COMPLETE")
+    eq(rewardTaken, 2, "auto pick")
+    Engine:SetRewardConsent(false)
+    eq(AetherGuideDB.autoPickReward, false, "switched off")
+    Engine:SelectGuide(g.id, 3)
+    dialogQuestId, numChoices, rewardTaken = 32, 2, nil
     fire("QUEST_COMPLETE")
     eq(rewardTaken, nil, "switched off")
-    AetherGuideDB.autoPickReward = true
 end)
 
 test("validator flags bad GRIND, BUY and class values", function()

@@ -50,13 +50,13 @@ end
 local function Say(text) AetherGuide.Out(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 SM.Say = Say
 
-function SM:TurnOn()
+function SM:TurnOn(reviewed)
     if self:On() then Say(L["safe mode is already on. /ag safemode off ends it."]); return false end
     if InCombatLockdown and InCombatLockdown() then Say(L["not in combat. Try again after the fight."]); return false end
     local g = Game()
     local disable = g.DisableAddOn or _G.DisableAddOn
     if not disable then Say(L["this game client can't turn add-ons off from here. Use the AddOns list at the character screen."]); return false end
-    local others = self:Others()
+    local others = reviewed or self:Others()
     local me = Me()
     for _, name in ipairs(others) do pcall(disable, name, me) end
     AetherGuideCharDB.safeMode = { addons = others, lite = Engine:GetSetting("liteMode") == true }
@@ -85,6 +85,9 @@ end
 
 Engine:RegisterSlash("safemode", function(rest)
     local word = (rest or ""):lower():match("^%s*(%S*)")
+    if Engine.Compatibility and (word=="on" or word=="off" or word=="cancel") then
+        return Engine.Compatibility.SafeMode(word,rest)
+    end
     if word == "on" then return SM:TurnOn() end
     if word == "off" then return SM:TurnOff() end
     if SM:On() then

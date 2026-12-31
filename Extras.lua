@@ -27,7 +27,7 @@ X.UNDO_MAX = 10
 local setSetting = Engine.SetSetting
 function Engine:SetSetting(key, value, fromUndo)
     local old = AetherGuideDB and AetherGuideDB[key]
-    local saved = setSetting(self, key, value)
+    local saved = setSetting(self, key, value, fromUndo)
     -- Only a change that was saved can be undone (a refused value isn't one).
     if saved ~= false and not fromUndo and not X.restoring and old ~= value then
         table.insert(X.undo, { key = key, old = old })

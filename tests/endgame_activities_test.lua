@@ -123,7 +123,11 @@ test("9242 the board has times only where the game reports a reset, and labels t
     }
     local rows = EA.WeeklyBoard(acts, { lockouts = { ["Test Core"] = 3600 }, daily = nil })
     eq(rows[1].title, "Test Core", "the reported lockout first"); eq(rows[1].status, "locked", "saved"); eq(rows[1].secs, 3600, "its time")
-    eq(rows[2].status, "free", "no lockout: free, with no made-up reset time"); eq(rows[2].secs, nil, "no time")
+    -- v11: no reported lockout isn't proof you're free; the board asks you to check.
+    eq(rows[2].status, "verify", "no lockout reported: check it, with no made-up reset time"); eq(rows[2].secs, nil, "no time")
+    eq(rows[2].schedule, "game", "the lockout is still the game's")
+    has(EA.BoardLine(rows[2]), "Other raid: Check lockout", "said")
+    assert(not EA.BoardLine(rows[2]):find("not saved", 1, true), "doesn't claim you're not saved")
     eq(rows[3].schedule, "unsupported", "daily reset not reported by the game: unsupported")
     eq(rows[4].schedule, "unsupported", "world bosses: no schedule")
     has(EA.BoardLine(rows[4]), "no supported schedule", "said")

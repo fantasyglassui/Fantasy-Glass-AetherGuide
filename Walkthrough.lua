@@ -137,6 +137,8 @@ function WT:MaybeNewRun(guide)
     end
     if all or Now() - (run.at or 0) > self.NEW_RUN_AFTER then
         Runs()[guide.id] = nil
+        if Engine.DungeonSync then Engine.DungeonSync:ForgetReports() end
+        if Engine.ConnectedTrip and Engine.ConnectedTrip.boss then Engine.ConnectedTrip.boss:Clear() end
         return true
     end
     return false
@@ -185,6 +187,11 @@ function WT:BossDown(guide, encounterId, name, npcId)
     if not boss or (npc and boss.npcId and npc ~= tonumber(boss.npcId)) then return end
     if encounter and boss.encounterId and encounterIndex ~= index then return end
     local run = self:Run(guide)
+    run.localKills = run.localKills or {}
+    run.localKills[index] = true
+    if guide.purpose=="raid_walkthrough" and Engine.JourneyGoals and Engine.JourneyGoals.raids then
+        Engine.JourneyGoals.raids:LocalKill(guide,index)
+    end
     if run.killed[index] then return index end
     run.killed[index], run.at, run.last = true, Now(), index
     local count = 0
@@ -636,6 +643,8 @@ function WT:Check()
         return
     end
     beginVisit(guide)
+    local trip=Engine.ConnectedTrip
+    if trip and trip.recovery and trip.recovery:Held() then pendingEnter=false;return end
     if combat or not pendingEnter then return end
     pendingEnter = false
     local active = Engine:GetActiveGuide()
@@ -710,14 +719,21 @@ events:SetScript("OnEvent", Engine:Guard("walkthrough", function(_, event, ...)
     elseif event == "ENCOUNTER_END" then
         local encounterId, name, _, _, success = ...
         local g = Engine.Plain(success) == 1 and InstanceWalkthrough()
-        if g then WT:BossDown(g, encounterId, name, nil) end
+        local b=Engine.ConnectedTrip and Engine.ConnectedTrip.boss
+        if not g then
+            if b then b:Clear() end
+        elseif b then b:Signal(g,encounterId,Engine.Plain(name),nil)
+        else WT:BossDown(g, encounterId, name, nil) end
     elseif event == "COMBAT_LOG_EVENT_UNFILTERED" then
         if not CombatLogGetCurrentEventInfo then return end
         local _, sub, _, _, _, _, _, destGUID, destName = CombatLogGetCurrentEventInfo()
         if sub ~= "UNIT_DIED" then return end
         local npcId = NpcIdFromGUID(Engine.Plain(destGUID))
         local g = npcId and InstanceWalkthrough()
-        if g and npcId then WT:BossDown(g, nil, nil, npcId) end
+        if g and npcId then
+            local b=Engine.ConnectedTrip and Engine.ConnectedTrip.boss
+            if b then b:Signal(g,nil,nil,npcId) else WT:BossDown(g,nil,nil,npcId) end
+        end
     elseif event == "PLAYER_REGEN_ENABLED" then
         if pendingEnter or (AetherGuideCharDB and AetherGuideCharDB.walkthroughReturn and not WT:CurrentInstance()) then WT:Check() end
     else
@@ -815,6 +831,8 @@ Engine:RegisterSlash("bosses", function(rest)
     end
     if (rest or ""):lower() == "reset" then
         Runs()[g.id] = nil
+        if Engine.DungeonSync then Engine.DungeonSync:ForgetReports() end
+        if Engine.ConnectedTrip and Engine.ConnectedTrip.boss then Engine.ConnectedTrip.boss:Clear() end
         Say((L["boss list for %s cleared."]):format(g.dungeon or g.title))
         local step, idx = Engine:GetActiveStep()
         Engine:FireEvent("STEP_CHANGED", g, step, idx)

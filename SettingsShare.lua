@@ -145,7 +145,7 @@ function SS.Decode(text, allowed, lookAllowed)
     else
         return nil, "prefix"
     end
-    local settings, look, n = {}, {}, 0
+    local settings, look, n, omitted = {}, {}, 0, {}
     for _, pair in ipairs(Split(body, ";")) do
         local kv = Split(pair, "=")
         if #kv == 2 then
@@ -153,20 +153,33 @@ function SS.Decode(text, allowed, lookAllowed)
             local lookKey = key:match("^look%.(.+)$")
             if value ~= nil then
                 if lookKey and lookAllowed[lookKey] then look[lookKey] = value; n = n + 1
-                elseif not lookKey and allowed[key] then settings[key] = value; n = n + 1 end
-            end
+                elseif not lookKey and allowed[key] then settings[key] = value; n = n + 1
+                else omitted[#omitted+1]=key end
+            else omitted[#omitted+1]=key end
         end
     end
     if n == 0 then return nil, "nothing" end
-    return settings, look, checked
+    return settings, look, checked, omitted
 end
 
 ---------------------------------------------------------------------------
 -- With the add-on's own settings
 ---------------------------------------------------------------------------
+-- Text can carry preferences, never consent to spend, send, record or
+-- relax Hardcore protections. Local rollback points still capture preferences.
+local private={}
+for k in ("autoPickReward autoInteract autoRepair shoppingTopUpMode sellGreys useRewardRules splitAnnounce partySteps partyQuestShare partyLootShare partySplit duoSyncShop "..
+    "routeOffers followLeader groupStepOffers mentorSteps dungeonGroupSync guildBoard guildRace guildEvents raidSignups guildPushes guildRares guildHelp guildNearby "..
+    "hardcoreConservative hardcoreConfirm hardcoreAllowCaution guardianRulePreset conservativeLock deathSkip streamerMode levelScreenshots screenshotJournal"):gmatch("%S+") do private[k]=true end
+local function portable(k)
+    return not private[k] and not k:find("Share",1,true) and not k:match("^record")
+end
+local function scope()
+    return Engine.CharacterSettings and Engine.CharacterSettings:IsOwn() and "character" or "account"
+end
 function SS:Allowed()
     local allowed, look = {}, {}
-    for _, def in ipairs(Engine.settingDefs or {}) do allowed[def.key] = true end
+    for _, def in ipairs(Engine.settingDefs or {}) do if portable(def.key) then allowed[def.key] = true end end
     for _, k in ipairs(self.LOOK_KEYS) do look[k] = true end
     return allowed, look
 end
@@ -237,7 +250,7 @@ function SS:Export(cats)
         local sec = Engine.GetSettingSection and Engine:GetSettingSection(def) or def.section or "other"
         local v = AetherGuideDB and AetherGuideDB[def.key]
         if v ~= nil and v ~= def.default and (not cats or cats[sec]) then
-            if SS.Safe(v, names) then settings[def.key] = v else dropped = dropped + 1 end
+            if portable(def.key) and SS.Safe(v, names) then settings[def.key] = v else dropped = dropped + 1 end
         end
     end
     local look = {}
@@ -268,10 +281,15 @@ function SS:Import(text)
     local settings, look = SS.Decode(text, allowed, lookAllowed)
     if not settings then return false, look end
     local n = 0
-    for _, def in ipairs(Engine.settingDefs or {}) do
-        local v = settings[def.key]
-        if SS.ValidSetting(def, v) then Engine:SetSetting(def.key, v); n = n + 1 end
+    -- Imported text is never a choice to share (SharingConsent.lua).
+    local SC = Engine.SharingConsent
+    local function apply()
+        for _, def in ipairs(Engine.settingDefs or {}) do
+            local v = settings[def.key]
+            if SS.ValidSetting(def, v) then Engine:SetSetting(def.key, v); n = n + 1 end
+        end
     end
+    if SC and SC.NotAChoice then SC:NotAChoice(apply) else apply() end
     if next(look) and AetherGuideDB then
         AetherGuideDB.glass = type(AetherGuideDB.glass) == "table" and AetherGuideDB.glass or {}
         for k, v in pairs(look) do
@@ -311,7 +329,7 @@ SS.Show = Show
 
 function SS:Plan(text)
     local allowed, lookAllowed = self:Allowed()
-    local settings, look, checked = SS.Decode(text, allowed, lookAllowed)
+    local settings, look, checked, omitted = SS.Decode(text, allowed, lookAllowed)
     if not settings then return nil, look end
     local rows = {}
     for _, def in ipairs(Engine.settingDefs or {}) do
@@ -332,7 +350,7 @@ function SS:Plan(text)
             rows[#rows + 1] = { key = k, look = true, label = (L["Tracker look: %s"]):format(k), mine = g[k], theirs = look[k], action = "replace" }
         end
     end
-    return { rows = rows, checked = checked }
+    return { rows = rows, checked = checked, omitted=omitted, scope=scope(), context=Engine.Compatibility and Engine.Compatibility.Context() }
 end
 
 -- Set the action of rows "1,3" or "all". Returns how many changed. Pure on the plan.
@@ -354,11 +372,16 @@ end
 -- Apply the rows marked replace, all or none (a rollback point is kept first).
 -- Returns ok, replaced, kept, skipped.
 function SS:ApplyPlan(plan)
-    if not plan then return false end
+    if not plan or plan.used or (plan.context and not Engine.Compatibility.Current(plan.context)) or
+        (plan.scope and plan.scope~=scope()) then return false end
+    plan.used=true
     local values, look = {}, {}
     local kept, skipped = 0, 0
     for _, r in ipairs(plan.rows) do
         if r.action == "replace" then
+            local mine
+            if r.look then mine=(AetherGuideDB.glass or {})[r.key] else mine=Engine:GetSetting(r.key) end
+            if not Same(mine,r.mine) or not portable(r.key) then return false end
             if r.look then look[r.key] = r.theirs else values[r.key] = { v = r.theirs } end
         elseif r.action == "keep" then kept = kept + 1
         else skipped = skipped + 1 end
@@ -426,9 +449,14 @@ function SS:Transact(values, look)
     end
     for k, v in pairs(look or {}) do if v ~= nil and not SS.ValidLook(k, v) then return false, k end end
     local ok, err = pcall(function()
-        for key, w in pairs(values or {}) do
-            if Engine:SetSetting(key, Copy(w.v)) == false then error(key) end
+        -- A saved rollback point puts values back: it is never a choice to share.
+        local SC = Engine.SharingConsent
+        local function apply()
+            for key, w in pairs(values or {}) do
+                if Engine:SetSetting(key, Copy(w.v)) == false then error(key) end
+            end
         end
+        if SC and SC.NotAChoice then SC:NotAChoice(apply) else apply() end
         if look and next(look) then
             db.glass = type(db.glass) == "table" and db.glass or {}
             for k, v in pairs(look) do db.glass[k] = Copy(v) end
@@ -519,6 +547,8 @@ end
 function SS:ShowPlan()
     local plan = self.pending
     if not plan then Say(L["no import waiting. /ag settings import <text> starts one."]); return end
+    Say(L["Settings destination / %s"]:format(plan.scope))
+    for _,k in ipairs(plan.omitted) do Say(L["Unknown or protected, skipped / %s"]:format(k:gsub("[^%w_.-]","?"):sub(1,80))) end
     if #plan.rows == 0 then Say(L["the text's settings are the same as yours: nothing to change."]); self.pending = nil; return end
     Say((L["the text would change %d settings (nothing has changed yet):"]):format(#plan.rows))
     if plan.checked == false then AetherGuide.Out("  " .. L["This is an older text without a checksum, so damage can't be ruled out."]) end
@@ -551,6 +581,7 @@ function SS:Command(word, more)
         else Say(text) end
         return true
     elseif word == "import" then
+        self.pending=nil
         local plan, why = self:Plan(more)
         if not plan then
             if why == "corrupt" then Say(L["that text was changed or cut on the way (its checksum doesn't match), so nothing was taken. Copy it again."])

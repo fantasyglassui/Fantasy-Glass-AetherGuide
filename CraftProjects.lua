@@ -436,10 +436,37 @@ function CPJ.Share(prog) return prog.total > 0 and math.floor(prog.got / prog.to
 -- Finished projects: said once, their reservations freed.
 function CPJ:Check()
     local said = false
-    for _, p in ipairs(Store().list) do
-        if not p.done and #p.items > 0 then
-            local prog = CPJ.Progress(p, WS.Have)
-            if prog.done then
+    local available = {}
+    local store=Store()
+    local claims=E.ConnectedTrip and E.ConnectedTrip:Claims()
+    local locks=AetherGuideCharDB and AetherGuideCharDB.craftReserves
+    if claims and locks~=nil and type(locks)~="table" then return end
+    for _, p in ipairs(store.list) do
+        if type(p)=="table" and not p.done and type(p.items)=="table" and #p.items > 0 then
+            -- A locked stack or a historical high cannot finish the active gathering job.
+            local held = false
+            if claims then
+                for _,it in ipairs(p.items) do
+                    if type(it)~="table" or type(it.id)~="number" or not (it.id>0 and it.id%1==0)
+                        or type(it.count)~="number" or not (it.count>0 and it.count%1==0) then held=true;break end
+                    local id=it.id
+                    if not available[id] then
+                        local key={}
+                        available[id]=key
+                        local locked=locks and (locks[id] or locks[tostring(id)]) or 0
+                        local bags=E.CampaignReadiness.Carried(id)
+                        if bags and type(locked)=="number" and locked>=0 and locked%1==0 then
+                            for _,row in ipairs(E.ConnectedTrip:Allocation(id,bags,locked,claims)) do
+                                key[row.project]=row.assigned>=row.need
+                            end
+                        end
+                    end
+                    if not available[id][p] then held=true;break end
+                end
+            end
+            local owned = E.ConnectedTrip and AetherGuideCharDB and AetherGuideCharDB.connectedTrip and self:Current() == p
+            local prog = not held and not owned and CPJ.Progress(p, WS.Have)
+            if prog and prog.done then
                 p.done = E.Now()
                 Say((L["Project %s is done: everything is made. What it set aside is free again."]):format(p.name))
                 said = true

@@ -195,7 +195,12 @@ test("10-601: group count on the same kill step, notes only from the quest data"
     H.objectives[10] = { { text = "Kobold slain: 2/4", type = "monster", numFulfilled = 2, numRequired = 4, finished = false } }
     from("Anna", dg(5, { { 4, 4 } }, { questId = 10 }))
     local lines, notes = GP:ProgressLines()
-    eq(lines[1], "Group: 6 of 8", "added up")
+    -- v11: separate counts, your own first (a position in DY is not proof
+    -- of the same goal, so nothing is added up)
+    eq(lines[1], "You 2/4  /  Anna 4/4", "each count on its own")
+    local prog = GP.GroupProgress(10, { { 2, 4 } }, DS.partners)
+    eq(prog.rows[1].have, 2, "your own count stays yours"); eq(prog.rows[1].need, 4, "your own need")
+    eq(prog.rows[1].others[1].name, "Anna"); eq(prog.rows[1].others[1].have, 4); eq(prog.rows[1].others[1].need, 4)
     eq(#notes, 0, "no quest data: no claim about credit")
     Engine.QuestMastery = { Facts = function(q) return q == 10 and { k = { 6 } } or nil end }
     lines, notes = GP:ProgressLines()
@@ -206,7 +211,18 @@ test("10-601: group count on the same kill step, notes only from the quest data"
     eq(notes[1], GP.KIND_NOTE.item, "item note from the data")
     -- Their count can't push over: 9 of 4 counts as 4.
     from("Anna", dg(5, { { 9, 4 } }, { questId = 10 }))
-    eq((GP:ProgressLines())[1], "Group: 6 of 8", "capped at need")
+    eq((GP:ProgressLines())[1], "You 2/4  /  Anna 4/4", "capped at need")
+    -- A different need on the same position: shown, but marked as unsure.
+    from("Anna", dg(5, { { 3, 5 } }, { questId = 10 }))
+    eq((GP:ProgressLines())[1], "You 2/4  /  Anna #1 3/5 ?", "a different goal is qualified")
+    -- More than two partners: the first two by name, then how many more.
+    party = { "Anna", "Bob", "Tengenn" }
+    from("Anna", dg(5, { { 4, 4 } }, { questId = 10 }))
+    from("Bob", dg(5, { { 1, 4 } }, { questId = 10 }))
+    from("Tengenn", dg(5, { { 3, 4 } }, { questId = 10 }))
+    eq((GP:ProgressLines())[1], "You 2/4  /  Anna 4/4  /  Bob 1/4  +1", "two names, then +1")
+    DS:Clear()
+    party = { "Anna", "Tengenn" }
     -- A partner elsewhere doesn't count.
     from("Anna", dg(3))
     eq(GP:ProgressLines(), nil, "not on the step")
@@ -215,8 +231,8 @@ test("10-601: group count on the same kill step, notes only from the quest data"
         { text = "Candle: 0/2", type = "item", numFulfilled = 0, numRequired = 2 } }
     from("Anna", dg(5, { { 3, 4 }, { 2, 2 } }, { questId = 10 }))
     lines = GP:ProgressLines()
-    eq(lines[1], "Group: 4 of 8 (Kobold slain)", "first")
-    eq(lines[2], "Group: 2 of 4 (Candle)", "second")
+    eq(lines[1], "You 1/4 (Kobold slain)  /  Anna #1 3/4 ?", "first, theirs by position and qualified")
+    eq(lines[2], "You 0/2 (Candle)  /  Anna #2 2/2 ?", "second")
     Engine:SetSetting("duoSyncShare", "off")
     eq(GP:ProgressLines(), nil, "opted out")
     Engine.QuestMastery = nil

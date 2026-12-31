@@ -102,108 +102,183 @@ end
 -- Cache: results per key, dropped when guides change
 ---------------------------------------------------------------------------
 
-local caches = {}
-
--- AetherGuide:Cache(name):Get(key, build) gives build(key)'s result, kept
--- until the guides change (registryRevision) or Clear(). Keys may be tables
--- (kept weakly, so a guide that goes away takes its entry with it).
--- opts (9044), for caches of answers that go stale on their own, such as
--- recommendations: { ttl = seconds an entry is good for, revision = function
--- returning what the answers are made from (any value; when it changes,
--- everything is dropped) }. With a ttl, Peek(key) gives a fresh entry or nil
--- and Put(key, value) stores one; expired entries are dropped as the cache
--- fills, before it has to be emptied.
+local caches={}
+local pools=setmetatable({},{__mode="k"})
+local weak={__mode="k"}
+local weakValue={__mode="v"}
+local tick,total,peak=0,0,0
+P.CACHE_LIMIT=2048
+P.LOW_CACHE_LIMIT=512
 local function CacheNow() return (GetTime and GetTime()) or os.time() end
-function E:Cache(name, capacity, opts)
-    local c = caches[name]
-    if c then return c end
-    opts = type(opts) == "table" and opts or {}
-    c = { rev = nil, data = setmetatable({}, { __mode = "k" }), hits = 0, misses = 0, writes = 0, expired = 0, clears = 0,
-          capacity = math.max(1, math.min(4096, tonumber(capacity) or 512)), ttl = tonumber(opts.ttl), revision = opts.revision }
-    function c:Revision()
-        local r = E.registryRevision
-        if self.revision then
-            local ok, v = pcall(self.revision)
-            r = tostring(r) .. "|" .. tostring(ok and v or "?")
+local function Limit()
+    return AetherGuideDB and AetherGuideDB.lowResource and P.LOW_CACHE_LIMIT or P.CACHE_LIMIT
+end
+
+-- The order list owns no values and holds table keys weakly. Values live
+-- only in the weak-key index. Observing statistics reconciles collected keys.
+local function unlink(c,n)
+    if n.prev then n.prev.next=n.next else c.head=n.next end
+    if n.next then n.next.prev=n.prev else c.tail=n.prev end
+    n.prev,n.next=nil,nil
+end
+local function touch(c,n)
+    if n.at then unlink(c,n) end
+    tick=tick+1
+    n.at,n.prev=tick,c.tail
+    if c.tail then c.tail.next=n else c.head=n end
+    c.tail=n
+end
+local function drop(c,n,reason)
+    local key=n.ref[1]
+    if key~=nil then c.data[key]=nil end
+    unlink(c,n)
+    c.writes,total=c.writes-1,total-1
+    c[reason]=c[reason]+1
+end
+
+local function evictOldest()
+    local victim
+    for _,c in pairs(caches) do
+        if c.head and (not victim or c.head.at<victim.head.at) then victim=c end
+    end
+    if not victim then return false end
+    drop(victim,victim.head,"evicted")
+    return true
+end
+
+local cache={}
+cache.__index=cache
+function cache:Revision()
+    if not self.revision then return E.registryRevision end
+    local ok,v=pcall(self.revision)
+    if not ok then return nil end
+    return tostring(E.registryRevision).."|"..type(v).."|"..tostring(v)
+end
+function cache:Check()
+    local rev=self:Revision()
+    if self.rev~=rev then self:Clear();self.rev=rev end
+    return rev~=nil and not self.released and not (E.disabledFeatures and E.disabledFeatures[self.owner])
+end
+function cache:Prune()
+    local before=self.writes
+    local now=self.ttl and CacheNow()
+    local n=self.head
+    while n do
+        local nextNode=n.next
+        if n.ref[1]==nil then drop(self,n,"collected")
+        elseif now and (now<n.written or now-n.written>=self.ttl) then drop(self,n,"expired") end
+        n=nextNode
+    end
+    return before~=self.writes
+end
+function cache:Peek(key)
+    local item=self:Check() and self.data[key] or nil
+    if item and self.ttl then
+        local now=CacheNow()
+        if now<item.node.written or now-item.node.written>=self.ttl then
+            drop(self,item.node,"expired");item=nil
         end
-        return r
     end
-    function c:Check()
-        local r = self:Revision()
-        if self.rev ~= r then self:Clear(); self.rev = r end
+    if not item then self.misses=self.misses+1;return nil end
+    self.hits=self.hits+1
+    touch(self,item.node)
+    return item.value
+end
+function cache:Put(key,value)
+    if value==nil then value=false end
+    if not self:Check() or key==nil then return value end
+    local item=self.data[key]
+    if not item then
+        if self.writes>=self.capacity and (self.ttl or self.hasWeak) then self:Prune() end
+        if self.writes>=self.capacity then drop(self,self.head,"evicted") end
+        local limit=Limit()
+        while total>=limit and evictOldest() do end
+        item={node={ref=setmetatable({key},weakValue)}}
+        self.data[key]=item
+        if type(key)=="table" then self.hasWeak=true end
+        self.writes,total=self.writes+1,total+1
+        self.peak=math.max(self.peak,self.writes)
+        peak=math.max(peak,total)
     end
-    -- Drop expired entries; true when that made room.
-    function c:Prune()
-        if not self.ttl then return false end
-        local now, dropped = CacheNow(), 0
-        for k, e in pairs(self.data) do
-            if type(e) == "table" and e.at and now - e.at >= self.ttl then self.data[k] = nil; dropped = dropped + 1 end
-        end
-        self.writes = math.max(0, self.writes - dropped)
-        self.expired = self.expired + dropped
-        return dropped > 0
-    end
-    function c:Peek(key)
-        self:Check()
-        local e = self.data[key]
-        if e ~= nil and self.ttl then
-            if CacheNow() - e.at >= self.ttl then
-                self.data[key] = nil; self.writes = math.max(0, self.writes - 1); self.expired = self.expired + 1
-                e = nil
-            else
-                e = e.v
-            end
-        end
-        if e == nil then self.misses = self.misses + 1 else self.hits = self.hits + 1 end
-        return e
-    end
-    function c:Put(key, v)
-        self:Check()
-        if v == nil then v = false end
-        if self.data[key] == nil then
-            if self.writes >= self.capacity and not self:Prune() then self:Clear() end
-            if self.writes >= self.capacity then self:Clear() end
-            self.writes = self.writes + 1
-        end
-        self.data[key] = self.ttl and { v = v, at = CacheNow() } or v
-        return v
-    end
-    function c:Get(key, build)
-        if self.ttl or self.revision then
-            local v = self:Peek(key)
-            if v == nil then v = self:Put(key, build(key)) end
-            return v
-        end
-        if self.rev ~= E.registryRevision then self:Clear(); self.rev = E.registryRevision end
-        local v = self.data[key]
-        if v == nil then
-            self.misses = self.misses + 1
-            v = build(key)
-            if v == nil then v = false end
-            if self.writes >= self.capacity then self:Clear() end
-            self.data[key] = v
-            self.writes = self.writes + 1
-        else
-            self.hits = self.hits + 1
-        end
-        return v
-    end
-    function c:Size()
-        local n = 0
-        for _ in pairs(self.data) do n = n + 1 end
-        return n
-    end
-    function c:Clear() self.data = setmetatable({}, { __mode = "k" }); self.writes = 0; self.clears = (self.clears or 0) + 1 end
-    caches[name] = c
+    item.value=value
+    item.node.written=self.ttl and CacheNow()
+    touch(self,item.node)
+    return value
+end
+function cache:Get(key,build)
+    local result=self:Peek(key)
+    if result~=nil then return result end
+    local rev,clears=self.rev,self.clears
+    result=build(key)
+    if result==nil then result=false end
+    self.builds=self.builds+1
+    if rev and rev==self:Revision() and self.clears==clears then self:Put(key,result) end
+    return result
+end
+function cache:Size()
+    self:Check();self:Prune()
+    return self.writes
+end
+function cache:Clear()
+    total=total-self.writes
+    self.writes,self.head,self.tail,self.hasWeak=0,nil,nil,nil
+    self.data=setmetatable({},weak)
+    self.clears=self.clears+1
+end
+
+function E:Cache(name,capacity,opts)
+    if caches[name] then return caches[name] end
+    opts=type(opts)=="table" and opts or {}
+    local c=setmetatable({name=name,owner=opts.owner or name,ttl=tonumber(opts.ttl),revision=opts.revision,
+        hits=0,misses=0,expired=0,clears=0,evicted=0,collected=0,builds=0,peak=0,writes=0,
+        data=setmetatable({},weak),capacity=math.max(1,math.min(4096,math.floor(tonumber(capacity) or 512)))},cache)
+    caches[name]=c
     return c
 end
-
+function E:ReleaseOwnerCaches(owner)
+    for _,c in pairs(caches) do if c.owner==owner then c:Clear() end end
+end
+function E:ReleaseCache(name)
+    local c=caches[name]
+    if not c then return false end
+    c:Clear()
+    c.released,c.revision=true,nil
+    caches[name]=nil
+    return true
+end
 function E:CacheStats()
-    local out = {}
-    for name, c in pairs(caches) do out[#out + 1] = { name = name, hits = c.hits, misses = c.misses, size = c:Size(), capacity = c.capacity } end
-    table.sort(out, function(a, b) return a.name < b.name end)
+    local out={}
+    for name,c in pairs(caches) do
+        local size=c:Size()
+        out[#out+1]={name=name,owner=c.owner,hits=c.hits,misses=c.misses,size=size,capacity=c.capacity,
+            peak=c.peak,expired=c.expired,evicted=c.evicted,builds=c.builds,clears=c.clears,collected=c.collected}
+    end
+    table.sort(out,function(a,b) return a.name<b.name end)
     return out
 end
+function P:MemorySnapshot()
+    local stats=E:CacheStats()
+    local o={entries=total,limit=Limit(),peak=peak,caches=#stats,hits=0,misses=0,evicted=0,expired=0,
+        builds=0,pools=0,used=0,free=0,made=0,dropped=0,byCache=stats}
+    for _,s in ipairs(stats) do
+        o.hits,o.misses,o.evicted=s.hits+o.hits,s.misses+o.misses,s.evicted+o.evicted
+        o.expired,o.builds=o.expired+s.expired,o.builds+s.builds
+    end
+    for p in pairs(pools) do
+        o.pools,o.used,o.free=o.pools+1,o.used+p:InUse(),o.free+p:Free()
+        o.made,o.dropped=o.made+p.made,o.dropped+p.dropped
+    end
+    return o
+end
+function P:TrimDerived(limit)
+    limit=math.max(0,math.floor(tonumber(limit) or 0))
+    for _,c in pairs(caches) do c:Check();c:Prune() end
+    while total>limit and evictOldest() do end
+    for pool in pairs(pools) do pool:Trim(0) end
+end
+E:RegisterCallback("LOW_RESOURCE_CHANGED",function(on)
+    if on then P:TrimDerived(P.LOW_CACHE_LIMIT) end
+end,"Performance")
 
 ---------------------------------------------------------------------------
 -- Pools: reuse frames
@@ -222,18 +297,29 @@ function E:Pool(make, reset, opts)
         maxFree = math.max(0, math.floor(tonumber(opts.maxFree) or P.POOL_MAX_FREE)),
         maxUsed = math.max(1, math.floor(tonumber(opts.maxUsed) or P.POOL_MAX_USED)) }
     local inUse = 0
+    pools[pool]=true
     function pool:Acquire()
         if inUse >= self.maxUsed then return nil, "full" end
         local f = table.remove(self.free)
         if not f then f = make(); self.made = self.made + 1 end
-        self.used[f] = true
+        self.used[f] = {}
         inUse = inUse + 1
         return f
+    end
+    -- Old click handlers cannot act on a row that has since been recycled.
+    function pool:Bind(f,fn)
+        local lease=assert(self.used[f],"inactive control")
+        return function(...)
+            if self.used[f]==lease then return fn(...) end
+        end
     end
     function pool:Release(f)
         if not self.used[f] then return end
         self.used[f] = nil
         inUse = inUse - 1
+        if opts.fields then
+            for _,field in ipairs(opts.fields) do f[field]=nil end
+        end
         if reset then
             -- A frame that couldn't be reset isn't reused; hide it and leave it.
             local ok = pcall(reset, f)
@@ -654,6 +740,7 @@ if perf and perf.fn then
             for _, l in ipairs(lines) do Say(l) end
             return
         end
+        if word~="" and E.RuntimeHealth then return E.RuntimeHealth:Command(word) end
         base(rest)
         Say(L["More: /ag perf profile (time per feature), /ag perf modules (memory per module), /ag perf live (login, memory and frame times over several logins)."])
     end

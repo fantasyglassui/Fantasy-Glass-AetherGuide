@@ -287,11 +287,15 @@ test("keys: Tab through the header then the cards, Enter presses, arrows switch 
     C:Show(); C:SetTab("home"); UI.runTimers(1); C:Render()
     local list = C:FocusList()
     assert(#list >= 6, "controls: " .. #list)
-    eq(list[1].page, "home", "Today first"); eq(list[2].page, "guides"); eq(list[3].page, "tools")
-    eq(list[4].edit, true, "then the search box")
+    -- v11: the header reads Journey, Guides, Atlas, Tools (Journey is the
+    -- "home" page), then the search box, then Appearance.
+    eq(list[1].page, "home", "Journey (home) first"); eq(list[1].label, E.L["Journey"])
+    eq(list[2].page, "guides"); eq(list[3].page, "atlas"); eq(list[4].page, "tools")
+    eq(list[5].edit, true, "then the search box")
+    eq(list[6].label, E.L["Appearance"], "then Appearance")
     local cardsAt = 0
     for i, item in ipairs(list) do if item.region.glassCard then cardsAt = cardsAt > 0 and cardsAt or i end end
-    assert(cardsAt > 4, "the cards' buttons after the header")
+    assert(cardsAt > 6, "the cards' buttons after the header")
     -- reading order: card by card, each from the top
     local lastCard, lastY = nil, -1
     for i = cardsAt, #list do
@@ -308,6 +312,10 @@ test("keys: Tab through the header then the cards, Enter presses, arrows switch 
     eq(C.focusRegion, list[2].region, "the focus moved with it")
     eq(C:Key("LEFT"), true)
     eq(C.tab, "home", "Today again")
+    eq(C:Key("LEFT"), true, "wraps round the four tabs")
+    eq(C.tab, "tools", "Tools, the last tab")
+    eq(C:Key("RIGHT"), true)
+    eq(C.tab, "home", "Journey again")
     -- Enter presses the control in focus
     local pressed = false
     local target = C:FocusList()[cardsAt]

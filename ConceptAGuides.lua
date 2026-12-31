@@ -65,14 +65,15 @@ function C:GuideCatalog()
             end
         end
     end
-    local seen = {}
+    local seen, kinds = {}, {}
     for _, e in ipairs(list) do
         if type(e) == "table" and type(e.id) == "string" and type(e.title) == "string" and not seen[e.id] then
             seen[e.id] = true
+            if e.kind then kinds[e.kind] = true end
             out[#out + 1] = e
         end
     end
-    self.guideCatalog, self.guideCatalogRev = out, rev
+    self.guideCatalog, self.guideCatalogRev, self.guideKinds = out, rev, kinds
     return out
 end
 
@@ -210,19 +211,19 @@ end
 ---------------------------------------------------------------------------
 -- mode: recommended, all or favorites (the other filters start over); kind
 -- to show one kind of guide straight away.
-function C:OpenGuideBrowser(mode, kind)
+function C:OpenGuideBrowser(mode, kind, group)
     if not U.NotInFight() then return false end
     local f = self:GuideFilters()
     if C.GUIDE_MODES[mode] then
-        self.levelingGroup = nil
+        self.levelingGroup = group
         f.mode, f.kind, f.level, f.owned, f.query, f.pack = mode, kind or "all", false, mode ~= "all", "", "all"
         if self.search then self.search:SetText("") end
     end
     self.guidePage, self.guidePreview, self.guideBackTo = 1, nil, nil
     self.guidePageOpen = true
     self.tab = "guides"
-    if not self:IsShown() then self:Show() end
     self:CloseEmbedded()
+    if not self:IsShown() then self:Show() end
     return true
 end
 
@@ -233,9 +234,15 @@ end
 function C:GuideSearch(q)
     if not U.NotInFight() then return false end
     local f = self:GuideFilters()
-    f.query = Str(q):sub(1, C.GUIDE_QUERY_MAX)
-    if f.query:match("%S") then f.mode = "all" end
-    self.guidePage = 1
+    f.query = Str(q):sub(1, C.GUIDE_QUERY_MAX):match("^%s*(.-)%s*$")
+    -- The default Leveling view must not hide a profession, dungeon or other
+    -- guide by name. Explicit level and pack limits remain visible below.
+    if f.query ~= "" then
+        if f.mode ~= "all" then f.owned = false end
+        f.mode, f.kind, self.levelingGroup = "all", "all", nil
+    end
+    if self.search and self.search:GetText() ~= f.query then self.search:SetText(f.query) end
+    self.guidePage, self.guidePreview, self.guidePageOpen = 1, nil, true
     self.tab = "guides"
     self:CloseEmbedded()
     return true
@@ -246,8 +253,11 @@ function C:GuideFilter(key, value)
     if not (C.GUIDE_FILTER_KEYS[key] and U.NotInFight()) then return false end
     local f = self:GuideFilters()
     f[key] = value
-    if key == "kind" and f.mode == "recommended" and value ~= "all" then f.mode = "all" end
-    self.guidePage = 1
+    if key == "kind" then
+        self.levelingGroup = nil
+        if f.mode == "recommended" and value ~= "all" then f.mode = "all" end
+    end
+    self.guidePage, self.guidePreview, self.guidePageOpen = 1, nil, true
     self:CloseEmbedded()
     return true
 end
@@ -589,6 +599,7 @@ C.CARD_PAGES["@guides"] = function()
     local out = { Header(f, #matches),
         Card(L["Results"], { (L["Page %d of %d"]):format(page, pages), L["Preview a guide before you switch to it."] }, {
             { label = L["Previous page"], run = function() C:GuidePage(-1) end },
+            { label = L["Community Library"], run = function() if E.StudioDesk then E.StudioDesk:Show("shelf") end end },
             { label = L["Next page"], run = function() C:GuidePage(1) end },
             { label = L["Back"], run = function() C:CloseEmbedded() end },
         }, pages > 1 and page / pages or nil) }
@@ -964,50 +975,48 @@ function C:GuideLibraryCards()
                 disabled = self.guidePage == pages, run = function() C:GuidePage(1) end },
         }
     end
-    -- Filters: a small icon by the list's title.
-    local filterActions = { { label = "", icon = "filter", tip = L["Filters"],
-        run = function() self:OpenEmbedded("@guidefilters") end } }
     local listTitle = L["Results"]
     if levelingGroup then
         listTitle = levelingGroup == "other" and L["Other leveling routes"] or L["Main leveling campaign"]
-        -- The page number goes with the arrows (their tips say it).
-        if pages > 1 and not pageActions then listTitle = listTitle .. "  ·  " .. (L["Page %d of %d"]):format(self.guidePage, pages) end
     end
     local list = Card(listTitle, rows, listActions, nil, nil, nil, "guide")
-    list.presentation = "directory"
-    list.titleActions, list.pageActions = filterActions, pageActions
+    list.presentation, list.pageActions = "directory", pageActions
     list.pageText = pageActions and (L["Page %d of %d"]):format(self.guidePage, pages) or nil
-    local out = { header }
-    do
-        -- The library banner and its five tabs: Leveling (the main campaign),
-        -- In progress, Favorites, All guides and Other routes (Hardcore,
-        -- speed and the other leveling routes). A search or a pack filter
-        -- shows under the title.
-        header.title = L["Guide library"]
-        header.lines = {}
-        if f.query ~= "" then header.lines[#header.lines + 1] = L["Search"] .. " · " .. f.query end
-        if f.pack ~= "all" then header.lines[#header.lines + 1] = PackName(f.pack) end
-        local plain = f.pack == "all" and f.query == ""
-        local function filter(label, mode, kind, group)
-            return { label = label, selected = plain and f.mode == mode and f.kind == kind
-                    and (group == nil or (levelingGroup or "campaign") == group),
-                run = function()
-                    if not U.NotInFight() then return end
-                    self:OpenGuideBrowser(mode, kind)
-                    self.levelingGroup = group
-                    self.guidePage, self.guidePreview, self.guidePageOpen = 1, nil, true
-                    self:Render()
-                end }
-        end
-        header.actions = {
-            filter(L["Leveling"], "all", "leveling", "campaign"),
-            filter(L["In progress"], "started", "all"),
-            filter(L["Favorites"], "favorites", "all"),
-            filter(L["All guides"], "all", "all"),
-            filter(L["Other routes"], "all", "leveling", "other"),
-        }
-        out[2] = list
+
+    -- Browsing only changes the preview. Reuse the dashboard's localized kinds
+    -- and catalog revision so opening the library never loads a guide pack.
+    local function shortcut(label, mode, kind, group)
+        return { label = label, selected = f.mode == mode and f.kind == kind
+                and (not group or (self.levelingGroup or "campaign") == group),
+            run = function() self:OpenGuideBrowser(mode, kind, group) end }
     end
+    header.title, header.lines = L["Guide library"], {}
+    header.actions = {
+        shortcut(L["All guides"], "all", "all"),
+        shortcut(L["In progress"], "started", "all"),
+        shortcut(L["Favorites"], "favorites", "all"),
+        { label = L["Filters"], tip = L["Filters"], run = function() self:OpenEmbedded("@guidefilters") end },
+    }
+    header.categories = {
+        shortcut(L["Leveling"], "all", "leveling", "campaign"),
+        shortcut(L["Other routes"], "all", "leveling", "other"),
+    }
+    for _, k in ipairs(D() and D().KINDS or {}) do
+        if k.id ~= "foryou" and k.id ~= "leveling" and (k.id ~= "more" or self.guideKinds and self.guideKinds.more) then
+            header.categories[#header.categories + 1] = shortcut(k.label, "all", k.id)
+            if f.kind == k.id then list.title = k.label end
+        end
+    end
+    if f.mode == "recommended" then header.lines[#header.lines + 1] = L["Recommended for you"] end
+    if f.query ~= "" then header.lines[#header.lines + 1] = L["Search"] .. " · " .. f.query end
+    if f.pack ~= "all" then header.lines[#header.lines + 1] = PackName(f.pack) end
+    if f.level then header.lines[#header.lines + 1] = L["Near your level"] end
+    if f.mode == "all" and f.owned then header.lines[#header.lines + 1] = L["Guides you have"] end
+    if #header.lines > 0 then
+        header.lines[#header.lines + 1] = (L["%d guides"]):format(#matches)
+        header.actions[#header.actions + 1] = C.BrowseAction(L["Clear filters"], "all")
+    end
+    local out = { header, list }
     if selected then
         local preview = C.CARD_PAGES["@guidepreview"]()
         -- Back is unnecessary in the main workspace; keep select/load/star.

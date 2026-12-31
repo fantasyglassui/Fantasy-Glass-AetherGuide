@@ -495,6 +495,12 @@ end
 
 function AC.Reserve()
     local r = tonumber(AC.Store().reserve)
+    -- Both are floors on the same purse. A character cannot lower the account floor.
+    local funds = E.ConnectedTrip and E.ConnectedTrip.funds
+    local named = funds and funds:Total()
+    if named and named>0 then r=math.max(r or 0,named) end
+    local t = E.ConnectedTrip and AetherGuideCharDB and AetherGuideCharDB.tripSavings
+    if type(t) == "number" and t > 0 and t < 10000000000 and t % 1 == 0 then r = math.max(r or 0, t) end
     return r and r > 0 and r or nil
 end
 
@@ -923,6 +929,7 @@ function AC:ReserveCommand(rest)
     local T = TD()
     if rest:match("^%s*off") then
         store.reserve = nil
+        if AC.Reserve() then return Say(L["Account reserve cleared. Character savings still apply."]) end
         return Say(L["No gold reserve."])
     end
     local check = rest:match("^%s*check%s+(.+)$")

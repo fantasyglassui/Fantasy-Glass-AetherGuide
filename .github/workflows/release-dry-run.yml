@@ -47,13 +47,20 @@ jobs:
         run: bash tools/release_gate.sh -v
 
       # 10.1: everything is free and in one download. The campaign and every
-      # guide pack (AetherGuide_Content) come from the Campaign repo's release
-      # named in CAMPAIGN_RELEASE; staged in git so the packager copies it, then
-      # moved to the top of the zip by .pkgmeta's move-folders.
+      # guide pack (AetherGuide_Content) ship in the same zip, moved to the top
+      # of the zip by .pkgmeta's move-folders. 11.0: the content folder is kept
+      # in this repo (AetherGuide_Content/, as the 11.0.0 Remastered build made
+      # it); CAMPAIGN_RELEASE "bundled" uses it. A tag there instead downloads
+      # that Campaign repo release and stages it in git for the packager.
       - name: Add the campaign and every guide pack
         run: |
           set -euo pipefail
           tag="$(tr -d '[:space:]' < CAMPAIGN_RELEASE)"
+          if [ "$tag" = "bundled" ]; then
+            test -f AetherGuide_Content/AetherGuide_Content.toc
+            echo "AetherGuide_Content kept in this repo: $(find AetherGuide_Content -type f | wc -l) files"
+            exit 0
+          fi
           mkdir -p .campaign
           # The Campaign repo is public: its release files download without a token.
           url="$(curl -sfL "https://api.github.com/repos/fantasyglassui/Fantasy-Glass-AetherGuide-Campaign/releases/tags/$tag" \

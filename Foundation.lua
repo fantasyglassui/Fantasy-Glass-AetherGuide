@@ -266,22 +266,31 @@ local function Now() return (GetTime and GetTime()) or os.time() end
 -- A feature failed: report it, and turn it off when it keeps failing.
 -- where (optional) is the name the error is reported under when it differs
 -- from the feature's own key (a navigation timer: "navigation <id>").
+local epochs={}
+function E:FeatureEpoch(owner) return epochs[owner] or 0 end
 function E:FeatureFailed(owner, err, where)
-    self:ReportError(where or tostring(owner), err)
+    if self.RuntimeHealth and self.RuntimeHealth.recording then self.RuntimeHealth:Failure(owner) end
+    pcall(self.ReportError,self,where or tostring(owner),err)
+    if (self.ESSENTIAL_FEATURES and self.ESSENTIAL_FEATURES[owner]) or tostring(owner):match("^essential:") then return end
     local f = failures[owner]
     local now = Now()
     if not f or now - f.first > self.FEATURE_FAIL_WINDOW then f = { count = 0, first = now }; failures[owner] = f end
     f.count = f.count + 1
     if f.count >= self.FEATURE_FAIL_LIMIT and not self.disabledFeatures[owner] then
         self.disabledFeatures[owner] = { at = now, error = tostring(err) }
-        self:Print((L["%s kept failing, so it's turned off for now. Everything else keeps working. /ag features turns it back on."]):format(tostring(owner)))
+        epochs[owner]=(epochs[owner] or 0)+1
+        if self.CancelOwnerJobs then self:CancelOwnerJobs(owner) end
+        if self.CancelOwnerRefreshes then self:CancelOwnerRefreshes(owner) end
+        if self.ReleaseOwnerCaches then self:ReleaseOwnerCaches(owner) end
+        if self.AdventureDirector and self.AdventureDirector.Forget then pcall(self.AdventureDirector.Forget,self.AdventureDirector) end
+        pcall(self.Print,self,(L["%s kept failing, so it's turned off for now. Everything else keeps working. /ag features turns it back on."]):format(tostring(owner)))
         self:FireEvent("FEATURE_DISABLED", owner)
     end
 end
 
 -- A table used as a cache, kept to at most cap keys (6.0 final #27). Put a
 -- value in with AetherGuide.BoundedSet(t, key, value, cap); when a new key
--- would be the cap + 1st the table is emptied first, so a cache keyed by
+-- would be the cap + 1st only enough entries to make space are retired, so a cache keyed by
 -- something the player keeps meeting (maps, guides, quests) can't grow all
 -- session. Replacing a key already there never empties it. Returns value.
 local boundedCount = setmetatable({}, { __mode = "k" })
@@ -289,8 +298,16 @@ function E.BoundedSet(t, key, value, cap)
     cap = math.max(1, math.floor(tonumber(cap) or 256))
     local n = boundedCount[t]
     if not n then n = 0; for _ in pairs(t) do n = n + 1 end end
+    if value==nil then
+        if t[key]~=nil then t[key]=nil;boundedCount[t]=math.max(0,n-1) end
+        return
+    end
     if t[key] == nil then
-        if n >= cap then for k in pairs(t) do t[k] = nil end; n = 0 end
+        while n>=cap do
+            local old=next(t)
+            if old==nil then n=0;break end
+            t[old]=nil;n=n-1
+        end
         n = n + 1
     end
     t[key] = value
@@ -318,7 +335,7 @@ function E:Isolate(owner, fn, essential)
     if essential then
         return function(...)
             local ok, a, b, c = pcall(fn, ...)
-            if not ok then E:ReportError(tostring(owner), a); return end
+            if not ok then pcall(E.FeatureFailed,E,"essential:"..tostring(owner),a,tostring(owner)); return end
             return a, b, c
         end
     end
@@ -342,45 +359,99 @@ local function CapabilityOff()
     for _, d in pairs(E.disabledFeatures) do if type(d) == "table" and d.capability then return true end end
     return false
 end
+-- Sample only for opt-in player health filters. Fail open on missing,
+-- secret or invalid values. Locals keep a nested dispatch independent.
+local function playerShare()
+    local hp=E.Plain(UnitHealth("player"))
+    local max=E.Plain(UnitHealthMax("player"))
+    if type(hp)=="number" and type(max)=="number" and max>0 and hp>=0 and hp<=max then
+        return hp/max
+    end
+end
 if hub then
     hub:SetScript("OnEvent", function(_, event, ...)
+        if E.FoundationSaves and not E.FoundationSaves:Allow(event, ...) then return end
+        local health=E.RuntimeHealth
+        local start=health and health.recording and health:Clock()
+        if E.JourneyState and (event=="QUEST_TURNED_IN" or event=="QUEST_ACCEPTED" or event=="PLAYER_LOGIN") then
+            if not E.JourneyState:Observe(event, ...) then return end
+        end
         local list = subscribers[event]
         if not list then return end
+        -- A dispatch holds this exact snapshot, including nested events.
+        -- Its next edit must fork it, even if a listener throws.
+        list.published = true
         if (event == "ADDON_LOADED" or event == "PLAYER_LOGIN") and CapabilityOff() then E:RecheckCapabilities() end
+        if health and health.recording and event=="QUEST_TURNED_IN" then health:BeginStep(start) end
         local unit = ...
+        local sampled,share
         for i = 1, #list do
             local s = list[i]
             if s and not E.disabledFeatures[s[2]] and (not s[4] or s[4][unit]) then
-                AetherGuide.NoteRun(s[2])
-                local ok, err = pcall(s[3], event, ...)
-                if not ok then E:FeatureFailed(s[2], err) end
+                local deliver=true
+                if s[5] then
+                    if not sampled then
+                        local ok,value=pcall(playerShare)
+                        sampled,share=true,ok and value
+                    end
+                    if share then
+                        local ok,needed=pcall(s[5],share)
+                        if ok and needed==false then deliver=false end
+                    end
+                end
+                if deliver then
+                    AetherGuide.NoteRun(s[2])
+                    E:Deliver(s[2],s[3],event,...)
+                end
             end
         end
+        if event=="PLAYER_LOGOUT" and E.CharacterSettings then
+            local ok,err=pcall(E.CharacterSettings.Store,E.CharacterSettings)
+            if not ok then pcall(E.ReportError,E,"CharacterSettings",err) end
+        end
+        if event=="PLAYER_LOGOUT" and E.FoundationRecovery then
+            local ok,err=pcall(E.FoundationRecovery.Close,E.FoundationRecovery)
+            if not ok then pcall(E.ReportError,E,"session cleanup",err) end
+        end
+        if health and health.recording then health:Dispatch(event,start,true) end
     end)
 end
 
-local function Subscribe(event, key, owner, fn, units)
+local function editList(event)
+    local list=subscribers[event]
+    local tx=E.moduleTransaction
+    if tx then
+        tx.originalEvents=tx.originalEvents or {}
+        if tx.originalEvents[event]==nil then
+            tx.originalEvents[event]=list or false
+            if list then list.published=true end
+        end
+    end
+    -- Before first publication, subscriptions can accumulate in place.
+    if list and not list.published then return list end
+    local copy={}
+    if list then for i=1,#list do copy[i]=list[i] end end
+    subscribers[event]=copy
+    return copy
+end
+local function Subscribe(event, key, owner, fn, units, needed)
     if not hub then return false end
     if not registered[event] then
         if not E.SafeRegister(hub, event) then return false end
         registered[event] = true
     end
-    local list = subscribers[event] or {}
-    subscribers[event] = list
-    for _, s in ipairs(list) do
-        if s[1] == key then s[2], s[3], s[4] = owner, fn, units; return true end
+    local list=editList(event)
+    for i,s in ipairs(list) do
+        if s[1]==key then list[i]={key,owner,fn,units,needed};return true end
     end
-    list[#list + 1] = { key, owner, fn, units }
-    -- Made while a module loads: undone if that module fails (Registry.lua's
-    -- EndModuleTransaction calls RollbackSubscriptions).
-    local tx = E.moduleTransaction
-    if tx then tx.subscriptions = tx.subscriptions or {}; tx.subscriptions[#tx.subscriptions + 1] = { event, key } end
+    list[#list + 1] = { key, owner, fn, units, needed }
     return true
 end
 
 local function Unsubscribe(event, key)
     local list = subscribers[event]
     if not list then return end
+    list=editList(event)
     for i = #list, 1, -1 do if list[i][1] == key then table.remove(list, i) end end
     if #list == 0 and hub and registered[event] then
         pcall(hub.UnregisterEvent, hub, event); registered[event] = nil; subscribers[event] = nil
@@ -388,7 +459,16 @@ local function Unsubscribe(event, key)
 end
 
 function E:RollbackSubscriptions(tx)
-    for _, sub in ipairs(tx and tx.subscriptions or {}) do Unsubscribe(sub[1], sub[2]) end
+    for event,original in pairs(tx and tx.originalEvents or {}) do
+        if original and not registered[event] then registered[event]=E.SafeRegister(hub,event)
+        elseif not original and registered[event] then pcall(hub.UnregisterEvent,hub,event);registered[event]=nil end
+        subscribers[event]=original or nil
+    end
+end
+function E:GameListenerCount()
+    local n=0
+    for _,list in pairs(subscribers) do n=n+#list end
+    return n
 end
 
 -- Calls fn(event, ...) for a game event, on behalf of owner (a feature's name).
@@ -405,6 +485,13 @@ function E:OnGameEvent(event, owner, fn, units)
         if next(set) == nil then set = nil end
     end
     return Subscribe(event, owner, owner, fn, set)
+end
+
+-- A filter can only reject an ordinary, known health change. Keep its
+-- actual listener in the regular protected delivery and recovery path.
+function E:OnPlayerHealth(owner, fn, needed)
+    assert(owner and type(fn)=="function" and type(needed)=="function")
+    return Subscribe("UNIT_HEALTH",owner,owner,fn,{player=true},needed)
 end
 
 function E:OffGameEvent(event, owner) Unsubscribe(event, owner) end
@@ -538,7 +625,7 @@ end
 -- itself off when it keeps failing (see Isolate). The tracker's own parts
 -- (ESSENTIAL_FEATURES) are only reported, never turned off.
 local GUARDED = { OnEvent = true, OnUpdate = true }
-E.ESSENTIAL_FEATURES = { Core = true, UI = true, Modules = true, CampaignLoader = true, ArrowWindow = true }
+E.ESSENTIAL_FEATURES = { Core = true, UI = true, GlassTracker = true, Modules = true, CampaignLoader = true, ArrowWindow = true }
 function E:EventFrame(owner, ...)
     local f = CreateFrame("Frame", ...)
     if not hub then return f end
@@ -584,17 +671,54 @@ end
 ---------------------------------------------------------------------------
 -- AetherGuide:AddJob(name, step, opts): step() does one small piece of work
 -- and returns true when the job is finished. Jobs share a budget each frame
--- that follows the game's frame rate: about 4 ms when the game runs fast,
--- 2 ms normally and 0.5 ms when it's struggling (below 30 frames a second),
--- so background work never makes the game stutter. opts.noCombat waits
+-- that follows the game's frame rate. Cooperative steps can still overrun,
+-- so measure both steps and completions. opts.noCombat waits
 -- out combat; opts.owner is the feature charged if the job keeps failing.
 
 local jobs = {}
 local jobFrame
 local lastFrame, frameMs = nil, 16
-E.JOB_BUDGET = { fast = 4, normal = 2, slow = 0.5 }
+E.JOB_BUDGET = { fast = 2, normal = 1, slow = 0.5 }
+E.jobMetrics = { cancelled=0, batches=0, overruns=0, slowBatches=0, peakMs=0, reentry=0, timerFallbacks=0, peakQueue=0, clockFallbacks=0, peakFrameMs=0 }
+local running
 
-local function clockMs() return debugprofilestop and debugprofilestop() or ((GetTime and GetTime() or os.clock()) * 1000) end
+function E:CancelOwnerJobs(owner)
+    local count=0
+    for i=#jobs,1,-1 do
+        if jobs[i].owner==owner then table.remove(jobs,i);count=count+1 end
+    end
+    if running and running.owner==owner and not running.cancelled then running.cancelled=true;count=count+1 end
+    self.jobMetrics.cancelled=self.jobMetrics.cancelled+count
+    if count>0 and self.RuntimeHealth and self.RuntimeHealth.recording then self.RuntimeHealth:Cancelled(owner,count) end
+    return count
+end
+
+function E:CancelJob(name)
+    local owner
+    if running and running.name==name and not running.cancelled then
+        owner=running.owner
+        running.cancelled = true
+    else
+        local found
+        for i,j in ipairs(jobs) do
+            if j.name == name then owner=j.owner;table.remove(jobs,i); found = true; break end
+        end
+        if not found then return false end
+    end
+    self.jobMetrics.cancelled = self.jobMetrics.cancelled + 1
+    if self.RuntimeHealth and self.RuntimeHealth.recording then self.RuntimeHealth:Cancelled(owner,1) end
+    return true
+end
+
+-- A profiler can be absent, disabled or reset during a batch. Never mix
+-- clocks or let a timing failure strand a job already removed from the queue.
+local function clockMs()
+    if not debugprofilestop then return nil end
+    local ok,ms=pcall(debugprofilestop)
+    if ok and type(ms)=="number" and ms>=0 and ms<math.huge then return ms end
+    return nil
+end
+local frameNumber=0
 
 -- The time background work may take this frame, from how long frames take.
 function E:JobBudget()
@@ -603,51 +727,115 @@ function E:JobBudget()
     return self.JOB_BUDGET.normal
 end
 
-local function RunJobs(_, elapsed)
+local function RunBatch(_,elapsed)
+    if E.saveBlocked or (E.FoundationRecovery and E.FoundationRecovery.closed) then return end
     if elapsed then frameMs = frameMs * 0.8 + elapsed * 1000 * 0.2 end
     if #jobs == 0 then if jobFrame and jobFrame.Hide then jobFrame:Hide() end; return end
     local start, budget = clockMs(), E:JobBudget()
-    local combat = InCombatLockdown and InCombatLockdown()
+    frameNumber=frameNumber+1
     -- Take turns: one step of each job, round and round, until this frame's
     -- time is used up, so a long first job can't hold up the ones behind it.
-    local ranAny, progressed = false, true
-    while #jobs > 0 and progressed do
+    local ranAny, progressed, remaining = false, true, start and 32 or 1
+    local metrics = E.jobMetrics
+    while #jobs > 0 and progressed and remaining>0 do
         progressed = false
         local count = #jobs
         for _ = 1, count do
             local j = table.remove(jobs, 1)
             if not j then break end
-            if combat and j.noCombat then
+            if (j.noCombat and InCombatLockdown and InCombatLockdown()) or j.lastFrame==frameNumber then
                 jobs[#jobs + 1] = j
             else
-                E.runningJobName = j.name
-                local ok, done = pcall(j.step)
-                E.runningJobName = nil
+                local before = clockMs()
+                if ranAny and (not before or not start or before<start or before-start+0.25>budget) then
+                    table.insert(jobs,1,j); progressed=false;break
+                end
+                if j.oncePerFrame then j.lastFrame=frameNumber end
+                running, E.runningJobName = j, j.name
+                local ok,done
+                if j.complete then ok,done=true,true else ok,done=pcall(j.step) end
+                local completion
+                running, E.runningJobName = nil, nil
                 ranAny, progressed = true, true
                 j.steps = j.steps + 1
                 if not ok then
                     E:FeatureFailed(j.owner, done)
+                elseif j.cancelled or E.saveBlocked or (E.FoundationRecovery and E.FoundationRecovery.closed) then
+                    -- A running step may invalidate itself or close the session.
+                elseif done and j.done and j.noCombat and InCombatLockdown and InCombatLockdown() then
+                    -- Combat began during the step. Only the completion may
+                    -- run later. Keep its name cancellable without repeating work.
+                    j.complete,j.lastFrame=true,frameNumber
+                    jobs[#jobs+1]=j
                 elseif done then
-                    if j.done then pcall(j.done) end
+                    if j.done then
+                        if E.RuntimeHealth and E.RuntimeHealth.recording then completion=E.RuntimeHealth:Clock() end
+                        local finished, err = pcall(j.done)
+                        if not finished then E:FeatureFailed(j.owner,err) end
+                    end
                 else
                     jobs[#jobs + 1] = j
                 end
-                if clockMs() - start >= budget then progressed = false; break end
+                local now = clockMs()
+                local valid=start and before and now and before>=start and now>=before
+                local duration = valid and now-before or 0
+                if E.RuntimeHealth and E.RuntimeHealth.recording then
+                    E.RuntimeHealth:Job(j.owner,valid and duration or nil,j.queuedAt,before,completion,
+                        valid and now-start or nil,budget)
+                end
+                j.queuedAt=now
+                if not valid or duration>0.25 or now==before then j.lastFrame=frameNumber end
+                remaining = remaining-1
+                metrics.batches = metrics.batches+1
+                if not valid or now==before then metrics.clockFallbacks=metrics.clockFallbacks+1 end
+                if valid then metrics.peakFrameMs=math.max(metrics.peakFrameMs,now-start) end
+                if duration>0.25 then metrics.slowBatches = metrics.slowBatches+1 end
+                if duration>metrics.peakMs then metrics.peakMs,metrics.owner = duration,j.owner end
+                if valid and now-start>budget then metrics.overruns = metrics.overruns+1 end
+                if E.saveBlocked or (E.FoundationRecovery and E.FoundationRecovery.closed) then return end
+                if not valid or remaining==0 or now-start>=budget or now<=before then progressed = false; break end
             end
         end
-        -- Without a clock, one step per job per frame.
+        -- Without a high-resolution clock, at most one batch per frame.
         if not debugprofilestop then break end
     end
     if not ranAny and #jobs == 0 and jobFrame and jobFrame.Hide then jobFrame:Hide() end
 end
 
+-- A nested update must not spend a second frame budget or hide the
+-- running owner from cancellation. Release the guard even on host errors.
+local pumping=false
+local function RunJobs(frame,elapsed)
+    if pumping then E.jobMetrics.reentry=E.jobMetrics.reentry+1;return end
+    pumping=true
+    local ok,err=pcall(RunBatch,frame,elapsed)
+    pumping=false
+    if not ok then
+        running,E.runningJobName=nil,nil
+        pcall(E.ReportError,E,"scheduler",err)
+    end
+end
+function E:HasJob(name)
+    if running and running.name==name and not running.cancelled then return true end
+    for _,j in ipairs(jobs) do if j.name==name then return true end end
+    return false
+end
 function E:AddJob(name, step, opts)
+    if self.FoundationRecovery and self.FoundationRecovery.closed then return false,"closed" end
     assert(type(name) == "string" and type(step) == "function", "AddJob expects a name and a function")
     opts = opts or {}
+    if self.disabledFeatures[opts.owner or name] then return false,"disabled" end
     -- A running job is out of the list for a moment; don't let it be added twice.
-    if self.runningJobName == name then return false end
-    for _, j in ipairs(jobs) do if j.name == name then return false end end
-    jobs[#jobs + 1] = { name = name, step = step, owner = opts.owner or name, noCombat = opts.noCombat, done = opts.done, steps = 0 }
+    if self.saveBlocked or self:HasJob(name) then return false end
+    local job = { name = name, step = step, owner = opts.owner or name, noCombat = opts.noCombat,
+        oncePerFrame=opts.oncePerFrame,done = opts.done, steps = 0,
+        queuedAt=self.RuntimeHealth and self.RuntimeHealth.recording and clockMs() or nil }
+    -- Without C_Timer the same scheduler carries the first visible redraw.
+    -- Only that coalesced, one-shot renderer can pass background batches.
+    if name=="glassTrackerRefresh" and job.owner=="GlassTracker" then
+        table.insert(jobs,1,job)
+    else jobs[#jobs+1]=job end
+    self.jobMetrics.peakQueue=math.max(self.jobMetrics.peakQueue,#jobs)
     if CreateFrame then
         if not jobFrame then
             jobFrame = CreateFrame("Frame")
@@ -679,40 +867,67 @@ E.combatWaiting = E.combatWaiting or {}       -- key -> { fn, since }
 local combatOrder = {}
 local function InCombat() return InCombatLockdown and E.Plain(InCombatLockdown()) == true or false end
 
-function E:OutOfCombat(key, fn)
-    assert(key ~= nil and type(fn) == "function", "OutOfCombat expects a key and a function")
-    if not InCombat() then
-        self.combatWaiting[key] = nil
-        local ok, err = pcall(fn)
-        if not ok then self:ReportError("after combat " .. tostring(key), err) end
-        return true
-    end
-    if not self.combatWaiting[key] then
-        if #combatOrder >= self.COMBAT_WAIT_MAX then return false end
-        combatOrder[#combatOrder + 1] = key
-    end
-    self.combatWaiting[key] = { fn = fn, since = Now() }
-    if not self.combatHooked then
-        self.combatHooked = true
-        self:OnGameEvent("PLAYER_REGEN_ENABLED", "CombatWait", function() E:RunCombatWaiting() end)
-    end
-    return false
+local function removeWaiting(key)
+    if not E.combatWaiting[key] then return end
+    E.combatWaiting[key]=nil
+    for i,k in ipairs(combatOrder) do if k==key then table.remove(combatOrder,i);break end end
 end
 
--- Run what waited for the fight to end, oldest first (each key once).
-function E:RunCombatWaiting()
-    if InCombat() then return 0 end
-    local list = combatOrder
-    combatOrder = {}
-    local n = 0
-    for _, key in ipairs(list) do
-        local w = self.combatWaiting[key]
-        self.combatWaiting[key] = nil
-        if w then
-            n = n + 1
-            local ok, err = pcall(w.fn)
-            if not ok then self:ReportError("after combat " .. tostring(key), err) end
-        end
+local function apply(key,w)
+    if E.saveBlocked or AetherGuideCharDB~=w.character then return false,"stale" end
+    if w.current then
+        local ok,valid=pcall(w.current)
+        if not ok or not valid then return false,"stale" end
+    end
+    local ok,err=pcall(w.fn)
+    if not ok then pcall(E.ReportError,E,"after combat "..tostring(key),err);return false,"failed" end
+    return true,"applied"
+end
+
+local function resumeWaiting()
+    -- One visible update right away. The rest share the frame scheduler.
+    E:RunCombatWaiting(1)
+    if #combatOrder>0 then
+        E:AddJob("combatResume",function()
+            E:RunCombatWaiting(1)
+            return #combatOrder==0
+        end,{noCombat=true,oncePerFrame=true,owner="CombatWait"})
+    end
+end
+
+function E:OutOfCombat(key,fn,current)
+    if self.FoundationRecovery and self.FoundationRecovery.closed then return false,"closed" end
+    assert(key~=nil and type(fn)=="function","OutOfCombat expects a key and a function")
+    if self.saveBlocked then return false,"unavailable" end
+    local w={fn=fn,current=current,since=Now(),character=AetherGuideCharDB}
+    if not InCombat() then removeWaiting(key);return apply(key,w) end
+    local replacing=self.combatWaiting[key]~=nil
+    if not replacing then
+        if #combatOrder>=self.COMBAT_WAIT_MAX then return false,"full" end
+        combatOrder[#combatOrder+1]=key
+    end
+    self.combatWaiting[key]=w
+    if not self.combatHooked then
+        self.combatHooked=true
+        self:OnGameEvent("PLAYER_REGEN_ENABLED","CombatWait",resumeWaiting)
+    end
+    return false,replacing and "replaced" or "queued"
+end
+
+function E:CancelCombatWait(key)
+    if not self.combatWaiting[key] then return false end
+    removeWaiting(key)
+    return true
+end
+
+function E:RunCombatWaiting(limit)
+    local n=0
+    for i=1,math.min(#combatOrder,limit or #combatOrder) do
+        if InCombat() or not combatOrder[1] then break end
+        local key=table.remove(combatOrder,1)
+        local w=self.combatWaiting[key]
+        self.combatWaiting[key]=nil
+        if w and apply(key,w) then n=n+1 end
     end
     return n
 end
@@ -731,48 +946,87 @@ end
 -- a single run of fn, with the arguments of the latest call, delay seconds
 -- after the first. A burst that never stops still runs at least every
 -- maxWait seconds (default 4 x delay), so the state shown is never older.
--- At most COALESCE_MAX keys wait at once; past that a call runs at once.
--- Without game timers every call runs at once.
----------------------------------------------------------------------------
+-- Excess refresh requests share a bounded job instead of running inline.
 E.COALESCE_MAX = 64
-local coalesce = {}          -- key -> { pending, args, n, first, calls, runs }
-local coalesceWaiting = 0
-E.coalesceStats = coalesce
+local coalesce,overflow={},{}
+local coalesceWaiting=0
+E.coalesceStats=coalesce
 
-function E:Coalesce(key, fn, delay, maxWait)
-    assert(key ~= nil and type(fn) == "function", "Coalesce expects a key and a function")
-    delay = tonumber(delay) or 0.2
-    maxWait = tonumber(maxWait) or delay * 4
-    local c = coalesce[key] or { calls = 0, runs = 0 }
-    coalesce[key] = c
-    local function run()
-        if not c.pending then return end
-        c.pending = false
-        coalesceWaiting = math.max(0, coalesceWaiting - 1)
-        c.runs = c.runs + 1
-        local args, n = c.args, c.n
-        c.args = nil
-        local ok, err = pcall(fn, unpack(args or {}, 1, n or 0))
-        if not ok then E:FeatureFailed(tostring(key), err) end
+-- A timer may outlive a feature. Retire its token and captured arguments
+-- immediately, even if no subsequent frame or timer is delivered.
+function E:CancelOwnerRefreshes(owner)
+    for _,c in pairs(coalesce) do
+        if c.owner==owner and c.pending then
+            if c.timer then coalesceWaiting=coalesceWaiting-1 end
+            c.timer,c.pending,c.args,c.fn=nil,false,nil,nil
+        end
     end
-    return function(...)
-        c.calls = c.calls + 1
-        c.args, c.n = { ... }, select("#", ...)
-        local after = C_Timer and C_Timer.After
-        if not after or (not c.pending and coalesceWaiting >= E.COALESCE_MAX) then
-            c.pending = true; coalesceWaiting = coalesceWaiting + 1
-            return run()
-        end
-        if c.pending then
-            -- A storm that goes on: don't let what's shown fall behind.
-            if Now() - (c.first or 0) >= maxWait then return run() end
-            return
-        end
-        c.pending, c.first = true, Now()
-        coalesceWaiting = coalesceWaiting + 1
-        after(delay, run)
+    for i=#overflow,1,-1 do
+        if overflow[i].owner==owner then table.remove(overflow,i) end
     end
 end
+
+local function flush(c)
+    if not c.pending then return end
+    if c.timer then coalesceWaiting=coalesceWaiting-1 end
+    c.timer,c.pending=nil,false
+    local args,n,fn=c.args,c.n,c.fn
+    c.args,c.fn=nil,nil
+    c.runs=c.runs+1
+    if E.FoundationRecovery and E.FoundationRecovery.closed then return end
+    if not E:FeatureEnabled(c.owner) or c.epoch~=E:FeatureEpoch(c.owner) then return end
+    local ok,err=pcall(fn,unpack(args or {},1,n or 0))
+    if not ok then E:FeatureFailed(c.owner,err) end
+end
+local function deferredRefresh()
+    local c=table.remove(overflow,1)
+    if c then flush(c) end
+    return #overflow==0
+end
+
+function E:Coalesce(key,fn,delay,maxWait,owner)
+    assert(key~=nil and type(fn)=="function","Coalesce expects a key and a function")
+    delay=tonumber(delay) or 0.2
+    maxWait=tonumber(maxWait) or delay*4
+    local c=coalesce[key] or {key=key,calls=0,runs=0}
+    coalesce[key]=c
+    return function(...)
+        if E.saveBlocked or (E.FoundationRecovery and E.FoundationRecovery.closed) then return false,"unavailable" end
+        c.owner=owner or tostring(key)
+        if not E:FeatureEnabled(c.owner) then return false,"disabled" end
+        c.epoch=E:FeatureEpoch(c.owner)
+        c.calls=c.calls+1
+        c.args,c.n,c.fn={...},select("#",...),fn
+        if c.pending then
+            if c.timer and Now()-c.first>=maxWait then flush(c) end
+            return true,"merged"
+        end
+        c.pending,c.first,c.dirty=true,Now(),nil
+        if C_Timer and C_Timer.After and coalesceWaiting<E.COALESCE_MAX then
+            local token={}
+            c.timer=token
+            coalesceWaiting=coalesceWaiting+1
+            local ok=pcall(C_Timer.After,delay,function()
+                if c.timer~=token then return end
+                if E.saveBlocked then E:CancelOwnerRefreshes(c.owner) else flush(c) end
+            end)
+            if ok or c.timer~=token then return true,"timer" end
+            -- A host may have registered the callback before failing.
+            -- Retire that token before scheduling the same work once.
+            c.timer=nil
+            coalesceWaiting=coalesceWaiting-1
+            E.jobMetrics.timerFallbacks=E.jobMetrics.timerFallbacks+1
+        end
+        if #overflow>=E.COALESCE_MAX or not CreateFrame or (not E:HasJob("mergedRefresh") and
+            not E:AddJob("mergedRefresh",deferredRefresh,{owner="Refresh",oncePerFrame=true,noCombat=true})) then
+            c.pending,c.args,c.fn,c.dirty=false,nil,nil,true
+            return false,"retry"
+        end
+        overflow[#overflow+1]=c
+        return true,"deferred"
+    end
+end
+function E:RefreshNeedsRetry(key) return coalesce[key] and coalesce[key].dirty==true or false end
 
 -- { key = { calls, runs } } for /ag perf and the tests.
 function E:CoalesceCounts()

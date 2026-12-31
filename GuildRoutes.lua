@@ -23,7 +23,7 @@ Engine.GuildRoutes = GR
 Engine:RegisterSetting({
     key = "guildPushes", section = "party",
     label = "Steps your guild's officers push",
-    tooltip = "When a guild officer pushes a guide step to the guild, ask whether to go there. You're always asked first.",
+    tooltip = "When a guild officer pushes a guide step to the guild, review it under Group adventures.",
     default = true,
 })
 
@@ -52,7 +52,12 @@ function GR:PushStep()
     if not (guide and idx) then return false, L["No guide is active."] end
     local note = Engine.DescribeStep and select(2, pcall(Engine.DescribeStep, Engine, step)) or step and step.note
     if type(note) ~= "string" then note = step and step.note or "" end
-    Social:Send("GW", { "1", guide.id, GR.Key(step, idx), idx, Social.Clean(guide.title, 50), Social.Clean(note, 80) }, "GUILD", "guildPush")
+    -- 11.0: the officer asked to push this step (SharingConsent.lua). It is
+    -- the player's own send, not the "Steps your guild's officers push"
+    -- option, which is about receiving them.
+    if Engine.SharingConsent then Engine.SharingConsent:Act({ "GW" }, "GUILD") end
+    local sent = Social:Send("GW", { "1", guide.id, GR.Key(step, idx), idx, Social.Clean(guide.title, 50), Social.Clean(note, 80) }, "GUILD", "guildPush")
+    if not sent then return false, L["couldn't push your step to the guild: nothing was sent."] end
     return true
 end
 
@@ -71,6 +76,11 @@ function GR:Accept()
 end
 
 function GR:Offered(sender, f)
+    local x=Engine.ConnectedTrip and Engine.ConnectedTrip.expedition
+    if x then
+        if x:Receive(sender,f) then Say(L["Guild checkpoint available in Group adventures. Review with /ag journey trip group."]) end
+        return
+    end
     local guideId, key, idx, title, note = f[2], f[3], tonumber(f[4]), f[5], f[6]
     if not guideId or guideId == "" then return end
     local guide = Engine:GetGuide(guideId)

@@ -417,10 +417,12 @@ function GA:Ask()
     return (self:Send("A", "", true))
 end
 
-GA:Handle("H", function(body, m)
+GA:Handle("H", function(body, m, sender)
     local v, mask, proto = GA.DecodeHello(body)
     if not v then return false end
     m.version, m.mask, m.hello, m.reads = v, mask, Now(), proto
+    local partner=E.ConnectedTrip and E.ConnectedTrip.partner
+    if partner and partner.ProtocolChanged then partner:ProtocolChanged(sender,proto) end
     return true
 end)
 

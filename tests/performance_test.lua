@@ -105,9 +105,21 @@ test("/ag perf profile and /ag perf modules", function()
 end)
 
 test("a cache stays bounded, and an old profile timer can't stop a new profile", function()
+    -- v11: at the cap the least recently used entry goes, instead of the whole cache.
     local c = Engine:Cache("T_bounded", 3)
-    for i = 1, 4 do c:Get({}, function() return i end) end
-    eq(c.writes, 1, "cleared at the cap, then refilled")
+    local keys = { {}, {}, {}, {} }
+    c:Get(keys[1], function() return 1 end)
+    local clears = c.clears
+    for i = 2, 4 do c:Get(keys[i], function() return i end) end
+    eq(c.writes, 3, "bounded at the cap")
+    eq(c.evicted, 1, "one entry made room")
+    eq(c.clears, clears, "the rest are kept, not cleared")
+    eq(c:Peek(keys[1]), nil, "the oldest went")
+    eq(c:Peek(keys[2]), 2, "the next is kept"); eq(c:Peek(keys[4]), 4, "the newest is kept")
+    c:Get(keys[1], function() return 1 end)
+    eq(c:Peek(keys[3]), nil, "a read keeps an entry fresh: the least recently used goes")
+    eq(c:Peek(keys[2]), 2, "the one just read stays")
+    eq(c:Size(), 3, "still at the cap")
     local timers = {}
     local saved = C_Timer
     C_Timer = { After = function(_, fn) timers[#timers + 1] = fn end }

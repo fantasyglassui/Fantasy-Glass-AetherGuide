@@ -572,13 +572,8 @@ E:RegisterSlash("decide", function(rest)
     if n1 then
         local AD = E.AdventureDirector
         if not AD then return end
-        local last = AD.last
-        if not (last and last.list and last.list[tonumber(n1)]) then
-            local list, ctx = AD:List(nil, true)
-            AD.last = { at = GetTime and GetTime() or os.clock(), list = list, ctx = ctx }
-            last = AD.last
-        end
-        local a, b = last.list[tonumber(n1)], last.list[tonumber(n2)]
+        local a,last=AD.Picked(tonumber(n1))
+        local b=AD.Picked(tonumber(n2))
         if not (a and b) then return E:Print(L["No idea with that number: /ag next lists them."]) end
         ShowCompare(a, b, a.title, b.title, function(x) return (AD.Weigh(x, last.ctx)) end,
             L["That's how the Adventure Director ranks them with your focus."])

@@ -945,7 +945,7 @@ function SP:Command(rest)
     for _, line in ipairs(SP.HELP) do AetherGuide.Out("  " .. line) end
 end
 
-E:RegisterSlash("studio", function(rest) SP:Command(rest) end,
+E:RegisterSlash("studio", function(rest) if not (E.StudioDesk and E.StudioDesk:Command(rest)) then SP:Command(rest) end end,
     L["route studio: quest chains, batch edit, templates, merge, differences, summaries, test scenarios, reference check, translations and publishing"])
 
 -- The test run reads scenarios through this (GuideStudio.lua).

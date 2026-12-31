@@ -228,8 +228,10 @@ function DS:Flush()
     local body = DS.Encode(self:State(flag))
     pending, pendingFlag, DS.held = false, nil, false
     if not body or (flag == "s" and body == lastBody) then return false end
+    -- Remembered only once it went out: a refused send is tried again.
+    if not Comms:Send(DS.KIND, body, channel, nil, "duoSync") then return false end
     lastSent, lastBody = now, body
-    return Comms:Send(DS.KIND, body, channel, nil, "duoSync") and true or false
+    return true
 end
 
 -- Ask for a send (after a step change, quest progress, joining a group).

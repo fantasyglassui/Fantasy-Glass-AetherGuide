@@ -90,9 +90,19 @@ test("the closer step ahead and the way back are looked up again when the route 
     Engine:FireEvent("GUIDES_CHANGED")
     W:CloserNow(); RR:BestNow()
     eq(closer, 2, "closer after the guide list changed"); eq(options, 2, "way back after the guide list changed")
+    Engine:SetSetting("backOnRoute", false)
+    W:CloserNow(); RR:BestNow()
+    eq(closer, 2, "back on route off: no closer step looked up"); eq(options, 3, "way back after a setting")
     Engine:SetSetting("backOnRoute", true)
     W:CloserNow(); RR:BestNow()
-    eq(closer, 3, "closer after a setting"); eq(options, 3, "way back after a setting")
+    eq(closer, 3, "closer after a setting"); eq(options, 4, "way back after the setting again")
+    -- v11 (Registry SetSetting): saving the value a setting already has changes
+    -- nothing, so the route caches are kept.
+    local rev = Engine.routeRevision
+    Engine:SetSetting("backOnRoute", true)
+    eq(Engine.routeRevision, rev, "the same value: no route change")
+    W:CloserNow(); RR:BestNow()
+    eq(closer, 3, "closer kept"); eq(options, 4, "way back kept")
     W.Closer, RR.Options = oldCloser, oldOptions
 end)
 

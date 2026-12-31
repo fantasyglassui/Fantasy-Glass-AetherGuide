@@ -135,6 +135,7 @@ function A:Interrupt(g,i)
  return E:SelectGuide(g.id,i)
 end
 function A:Return()
+ if E.ClassProgression and E.ClassProgression:Trip() then return E.ClassProgression:Return() end
  local r=state().returnTo;if not r then return false end
  if E:SelectGuide(r.id,r.index) then state().returnTo=nil;return true end
  return false
@@ -237,12 +238,16 @@ function A:Rows(page, bridge)
  end
  return rows
 end
+function A:IsJourneyVisible()
+ return panel and panel.page=="journey" and panel:IsShown()
+end
 function A:Open(page)
  -- While a row of Concept A's inside page runs, the page it opens goes there (ConceptA.lua).
  if type(self.redirect)=='function' and self.redirect(page or 'home') then return end
  if not E.Panels then return end
  if not panel then panel=E.Panels:Create({name='AetherGuideActivityPanel',key='activities',title=L["AetherGuide: Activity center"],width=560,height=420});panel.list=E.Panels:List(panel,18,19);panel.list:SetPoint('TOPLEFT',12,-38);panel.list:SetPoint('BOTTOMRIGHT',-12,12) end
- panel.list:SetItems(self:Rows(page or 'home'));panel:Show()
+ panel.page=page or 'home'
+ panel.list:SetItems(self:Rows(panel.page));panel:Show()
 end
 E:RegisterSlash('activities',function(rest) A:Open(rest~='' and rest or 'home') end,"activity center: professions, classes, dungeons, Forever extras, raid readiness")
 E:RegisterSlash('professions',function() A:Open('professions') end,"your professions and their guides")

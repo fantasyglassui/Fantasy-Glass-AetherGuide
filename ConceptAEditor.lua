@@ -178,6 +178,7 @@ end
 
 -- Save, after checking again that nothing is left to fix.
 function C:SaveEdit()
+    if E.StudioDesk and E.StudioDesk:Attached() then E.StudioDesk:Show("desk");return true end
     local ed, why = self:Editor()
     if not (ed and ed.work) then return self:EditFail(why) end
     if #ed.work.steps == 0 then return self:EditFail(L["Add at least one step first."]) end
@@ -211,6 +212,9 @@ Pages["@routeeditor"] = function(rows)
     local ed, why = C:Editor()
     if not ed then AddRow(rows, why); Back(rows, "@studio"); return end
     local work = ed.work
+    if E.StudioDesk and E.StudioDesk:Attached() then
+        AddRow(rows,L["Private draft   /   Back to Studio"],function() E.StudioDesk:Show("desk") end)
+    end
     if not Dirty(ed) then
         AddRow(rows, L["New route"], function() C:BeginEdit(nil) end)
         local _, _, g = C:Active()
@@ -256,6 +260,10 @@ Pages["@stepedit"] = function(rows)
         return
     end
     local work = ed.work
+    if E.StudioDesk and E.StudioDesk:Attached() then
+        E.StudioDesk:Select(ed.sel)
+        AddRow(rows,L["All actions and fields"],function() E.StudioDesk:Show("deskStep") end)
+    end
     -- A click only counts for the step it was shown for.
     local function Same() local now = C:Editor(); return now and now.work == work and now:Step() == step end
     local function Do(method, ...)

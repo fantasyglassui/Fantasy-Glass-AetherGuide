@@ -201,6 +201,11 @@ function Engine:ImportGuideString(raw, persist)
         return false, err
     end
 
+    local d=self.StudioDesk
+    if persist and d and d.author then
+        local reason=d.trials.Policy(guideData)
+        if reason then return false,reason end
+    end
     guideData.autoSelect = false -- imported content always requires deliberate selection
     local ok = self:RegisterGuide(guideData)
     if not ok then

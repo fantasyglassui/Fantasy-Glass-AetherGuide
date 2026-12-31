@@ -52,8 +52,16 @@ local function Killed(guide)
 end
 
 function RC:Line(guide, step)
+    local session=Engine.ConnectedTrip and Engine.ConnectedTrip.boss
+    if session and session.Target and Engine:GetSetting("roleCards")~=false then
+        local line=session:Target()
+        if line then return line end
+    end
     if Engine:GetSetting("roleCards") == false or type(guide) ~= "table" or guide.kind ~= "walkthrough" then return nil end
     local role = DD:Role()
+    local boss=Engine.ConnectedTrip and Engine.ConnectedTrip.boss
+    local current=boss and boss:Line(guide)
+    if current then return current end
     local lines = {}
     local idx = step and step.bossIndex
     if not idx or (Engine.Walkthrough and Engine.Walkthrough:IsKilled(guide, idx)) then
@@ -64,7 +72,7 @@ function RC:Line(guide, step)
     if card and card[role] then
         lines[#lines + 1] = AetherGuide:ThemeText((L["|cffffd966%s (%s):|r "]):format(boss.name or "?", DD.ROLE_NAMES[role])) .. card[role]
     end
-    if role == "tank" and step then
+    if role == "tank" and step and not (InCombatLockdown and InCombatLockdown()) then
         local first = Engine.FindApplicableStep and Engine:FindApplicableStep(guide, 1, 1)
         local x = DD:Extras()
         local plan = x and x.tank and x.tank[tonumber(guide.instanceId)]

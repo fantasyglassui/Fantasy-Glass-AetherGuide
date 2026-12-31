@@ -1,7 +1,7 @@
 -- AetherGuide_TerrainEvidence: built by tools/build_modules.py from AetherGuide_TerrainEvidence/ (don't edit)
 local E = AetherGuide
 if not (E and E.RegisterModule) then return end
-E:RegisterModule({ name = "AetherGuide_TerrainEvidence", title = "AetherGuide - terrain evidence", loadOnDemand = true, deps = {  }, meta = { ["Notes"] = "Measured terrain evidence for AetherGuide's campaign checks; loaded only when needed.", ["Version"] = "@project-version@", ["X-AetherGuide-Data"] = "1" } })
+E:RegisterModule({ name = "AetherGuide_TerrainEvidence", title = "AetherGuide - terrain evidence", loadOnDemand = true, deps = {  }, meta = { ["X-AetherGuide-Build"] = "@project-version@", ["Notes"] = "Measured terrain evidence for AetherGuide's campaign checks; loaded only when needed.", ["Version"] = "@project-version@", ["X-AetherGuide-Data"] = "1" } })
 E:AddModuleChunk("AetherGuide_TerrainEvidence", "Evidence.lua", [[
 -- Measured terrain evidence for TerrainNavigation.lua (DEV14): authored
 -- point cells, modeled and directed leg costs, dry-search failures, live

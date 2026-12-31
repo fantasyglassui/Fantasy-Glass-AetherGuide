@@ -63,7 +63,11 @@ function M:Start(name)
     name = tostring(name or ""):gsub("^%s+", ""):gsub("%s+$", "")
     if name == "" then return false end
     name = name:sub(1, 1):upper() .. name:sub(2)
+    local SC = Engine.SharingConsent
+    if SC and self.target and self.target ~= name then SC:Withdraw({ "MS" }, "WHISPER", self.target) end
     self.target = name
+    -- 11.0: /ag mentor <name> is your choice to whisper them your step (SharingConsent.lua).
+    if SC then SC:Act({ "MS" }, "WHISPER", name, true) end
     self:SendStatus()
     return true
 end
@@ -71,6 +75,9 @@ end
 function M:Stop()
     if not self.target then return false end
     Comms:Send("MS", "1^^0^0^^0^0^", "WHISPER", self.target, "mentor")
+    local SC = Engine.SharingConsent
+    -- The stop message still goes out; nothing after it does.
+    if SC then SC:Withdraw({ "MS" }, "WHISPER", self.target, true) end
     self.target = nil
     return true
 end
@@ -129,7 +136,11 @@ Engine:RegisterSlash("mentor", function(rest)
         return Say((L["sharing your step with %s for this session (only them). /ag mentor off stops it."]):format(M.target))
     end
     if M.target then Say((L["sharing your step with %s. /ag mentor off stops it."]):format(M.target)) end
-    for name in pairs(M.mentees) do Comms:Send("MQ", "", "WHISPER", name, "mentorAsk" .. name) end
+    local SC = Engine.SharingConsent
+    for name in pairs(M.mentees) do
+        if SC then SC:Act({ "MQ" }, "WHISPER", name, true) end -- you typed /ag mentor: ask them again
+        Comms:Send("MQ", "", "WHISPER", name, "mentorAsk" .. name)
+    end
     local lines = M:Lines()
     if lines then
         Say(L["steps shared with you:"])

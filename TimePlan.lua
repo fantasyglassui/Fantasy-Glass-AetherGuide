@@ -235,11 +235,12 @@ local function Anchor(g)
 end
 
 -- The steps of g left from idx (those that apply to you, not skipped).
-function TP.Remaining(g, idx)
+function TP.Remaining(g, idx, indices)
     local out = {}
     if type(g) ~= "table" or type(g.steps) ~= "table" then return out end
     idx = idx or Anchor(g)
-    local ok, list = pcall(E.GetApplicableIndices, E, g)
+    local ok, list = true, indices
+    if not list then ok, list = pcall(E.GetApplicableIndices, E, g) end
     if not ok or type(list) ~= "table" then
         list = {}
         for i = 1, #g.steps do list[i] = i end
@@ -305,26 +306,29 @@ function TP.TerrainLegs()
     end
 end
 
-local cache = {}
+local cache, cacheCount = {}, 0
 -- The estimate for a guide (or a dashboard entry with .id / .guide).
-function TP:For(entry)
+function TP:For(entry, indices)
     if type(entry) ~= "table" or not entry.id then return nil end
     local g = entry.steps and entry or entry.guide or E:GetGuide(entry.id)
     local now = GetTime and GetTime() or 0
-    local key = tostring(entry.id) .. ":" .. tostring(g and Anchor(g) or 0)
+    -- Keep at most one anchor per guide, with a bounded number of guides.
+    local key = entry.id
+    local at = g and Anchor(g) or 0
     local c = cache[key]
-    if c and now - c.at < TP.CACHE then return c.est end
+    if not indices and c and c.anchor == at and c.revision == E.routeRevision and c.registry == E.registryRevision
+        and now >= c.at and now - c.at < TP.CACHE then return c.est end
     local GT = E.GuideTime
     local typical
     if GT and GT.RouteTotal and GT.Left then
         local m, n = GT.RouteTotal(entry.id)
-        local share = m and GT.Left(g and { id = entry.id, guide = g } or entry, n)
+        local share = m and GT.Left(g and { id = entry.id, guide = g } or entry, n, indices)
         if m and share then typical = m * share end
     end
     local est
     if g and type(g.steps) == "table" then
         local idx = Anchor(g)
-        local steps = TP.Remaining(g, idx)
+        local steps = TP.Remaining(g, idx, indices)
         local look = { pace = self:Pace(), steps = steps, typical = typical }
         if look.pace then look.legSeconds = TP.TerrainLegs() end
         if not look.pace and #steps > 0 then
@@ -337,11 +341,16 @@ function TP:For(entry)
     elseif entry.id then
         est = { source = "none" }
     end
-    cache[key] = { at = now, est = est }
+    if indices then return est end
+    if not c then
+        if cacheCount >= 64 then cache, cacheCount = {}, 0 end
+        cacheCount = cacheCount + 1
+    end
+    cache[key] = { at=now, anchor=at, revision=E.routeRevision, registry=E.registryRevision, est=est }
     return est
 end
 
-function TP:Forget() cache = {} end
+function TP:Forget() cache, cacheCount = {}, 0 end
 
 ---------------------------------------------------------------------------
 -- a. Hearthstone: the route comes back here (pure with `dist` and `secs`)

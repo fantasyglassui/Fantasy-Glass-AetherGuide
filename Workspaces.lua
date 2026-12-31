@@ -372,16 +372,22 @@ end
 -- Sharing (#7099)
 ---------------------------------------------------------------------------
 -- The flat values to share: panels, workspaces, profiles, tracker settings.
-function W:ExportValues()
+function W:ExportValues(readOnly)
     local v = {}
+    local workspaces,profiles
+    if readOnly then
+        local ws=AetherGuideCharDB.dashWorkspaces
+        workspaces=type(ws)=="table" and type(ws.list)=="table" and ws.list or {}
+        profiles=type(AetherGuideDB.trackerProfileSets)=="table" and AetherGuideDB.trackerProfileSets or {}
+    else workspaces,profiles=self:Data().list,self:Profiles() end
     local D = DP()
     if D then v.panels = W.PanelsText(D:Get()) end
-    for i, w in ipairs(self:Data().list) do
+    for i, w in ipairs(workspaces) do
         v["ws." .. i .. ".name"] = w.name
         v["ws." .. i .. ".panels"] = W.PanelsText(w.panels)
         if w.activity then v["ws." .. i .. ".for"] = w.activity end
     end
-    for a, prof in pairs(self:Profiles()) do
+    for a, prof in pairs(profiles) do
         if prof.preset then v["tp." .. a .. ".preset"] = prof.preset end
         for k, val in pairs(type(prof.settings) == "table" and prof.settings or {}) do
             if isTrackerKey[k] then v["tp." .. a .. "." .. k] = val end
@@ -391,10 +397,10 @@ function W:ExportValues()
     return v
 end
 
-function W:Export()
+function W:Export(readOnly)
     local SS = E.SettingsShare
     if not SS then return nil end
-    local text = SS.Encode(self:ExportValues(), {})
+    local text = SS.Encode(self:ExportValues(readOnly), {})
     return W.PREFIX .. text:sub(#SS.PREFIX + 1)
 end
 
@@ -597,6 +603,8 @@ E:RegisterSlash("workspace", function(rest)
         for _, w in ipairs(list) do E:Print("  " .. w.name .. (w.activity and (" (" .. W.ActivityLabel(w.activity) .. ")") or "")) end
     elseif word == "export" then
         W:ShowExport()
+    elseif E.Compatibility and (word=="import" or word=="apply" or word=="cancel") then
+        return E.Compatibility.Workspace(word,more)
     elseif word == "import" then
         local ok, n = W:Import(more)
         if ok then E:Print((L["Took %d parts of the layout."]):format(n))

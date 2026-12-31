@@ -156,6 +156,7 @@ function Recorder:Start(title, category)
         minLevel = math.max(1, lvl), maxLevel = math.min(60, math.max(1, lvl) + 5),
     }
     st.steps, st.done, st.objs, st.dropped, st.last, st.taxi = {}, {}, {}, nil, nil, nil
+    st.interrupted=nil
     st.recording = true
     self:Listen()
     Say(L["recording started. Quests you take, finish and hand in become steps. /ag rec stop ends it."])

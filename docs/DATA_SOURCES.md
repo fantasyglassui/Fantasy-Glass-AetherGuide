@@ -22,11 +22,37 @@ GPL-3.0 and carry a THIRD_PARTY_NOTICES.txt. Older notes: docs/dev6/DATA-SOURCES
 
 ## Data files
 
-112 files. Modules/ files are built from the AetherGuide_* folders (tools/build_modules.py).
+144 files. Modules/ files are built from the AetherGuide_* folders (tools/build_modules.py).
 
 | File | Sources | Shipped under | Notice |
 | --- | --- | --- | --- |
 | AdaptiveCatalog.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| AetherGuide_Content/Check.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| AetherGuide_Content/Modules/AetherGuide_Battlegrounds.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| AetherGuide_Content/Modules/AetherGuide_Campaign.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| AetherGuide_Content/Modules/AetherGuide_Campaign_Alt.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| AetherGuide_Content/Modules/AetherGuide_Campaign_Campaign.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| AetherGuide_Content/Modules/AetherGuide_Campaign_Dungeon.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| AetherGuide_Content/Modules/AetherGuide_Campaign_Duo.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| AetherGuide_Content/Modules/AetherGuide_Campaign_Gather.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| AetherGuide_Content/Modules/AetherGuide_Campaign_Group.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| AetherGuide_Content/Modules/AetherGuide_Campaign_Hardcore.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| AetherGuide_Content/Modules/AetherGuide_Campaign_Hardcoreduo.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| AetherGuide_Content/Modules/AetherGuide_Campaign_Healer.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| AetherGuide_Content/Modules/AetherGuide_Campaign_Nogrind.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| AetherGuide_Content/Modules/AetherGuide_Campaign_Pvp.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| AetherGuide_Content/Modules/AetherGuide_Campaign_Quiet.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| AetherGuide_Content/Modules/AetherGuide_Campaign_Runs.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| AetherGuide_Content/Modules/AetherGuide_Campaign_Speed.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| AetherGuide_Content/Modules/AetherGuide_DungeonsAndClasses.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| AetherGuide_Content/Modules/AetherGuide_Endgame.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| AetherGuide_Content/Modules/AetherGuide_Explorer.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| AetherGuide_Content/Modules/AetherGuide_ForeverExtras.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| AetherGuide_Content/Modules/AetherGuide_Gold.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| AetherGuide_Content/Modules/AetherGuide_MountsPets.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| AetherGuide_Content/Modules/AetherGuide_Professions.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| AetherGuide_Content/Modules/AetherGuide_Treasure.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| AetherGuide_Content/Modules/AetherGuide_WorldEvents.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
 | AetherGuide_Experimental/alliance-beam.lua | forever-xp, MacQuest | GPL-3.0 (LICENSE-GPL-3.txt) | AetherGuide_Experimental/THIRD_PARTY_NOTICES.txt |
 | AetherGuide_Experimental/alliance-xp.lua | forever-xp, MacQuest | GPL-3.0 (LICENSE-GPL-3.txt) | AetherGuide_Experimental/THIRD_PARTY_NOTICES.txt |
 | AetherGuide_Experimental/horde-beam.lua | forever-xp, MacQuest | GPL-3.0 (LICENSE-GPL-3.txt) | AetherGuide_Experimental/THIRD_PARTY_NOTICES.txt |
@@ -107,6 +133,10 @@ GPL-3.0 and carry a THIRD_PARTY_NOTICES.txt. Older notes: docs/dev6/DATA-SOURCES
 | AetherGuide_TerrainEvidence/Evidence.lua | AetherGuide (own work), MacQuest, Polestar / Leffe navigation maps (DEV14 Kalimdor pack) | GPL-3.0 (LICENSE-GPL-3.txt) | AetherGuide_TerrainEvidence/THIRD_PARTY_NOTICES.txt |
 | AetherGuide_Transport/Data.lua | OpenMap | GPL-3.0 (LICENSE-GPL-3.txt) | AetherGuide_Transport/THIRD_PARTY_NOTICES.txt |
 | AetherGuide_VendorItems/Data.lua | QuestieDB | GPL-3.0 (LICENSE-GPL-3.txt) | AetherGuide_VendorItems/THIRD_PARTY_NOTICES.txt |
+| CampaignEligibility.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| CampaignEvidence.lua | AllTheThings, AetherGuide (own work) | MIT (engine LICENSE) | - |
+| CampaignReadiness.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| CampaignSources.lua | AllTheThings | MIT (engine LICENSE) | - |
 | CommunityLibrary.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
 | DungeonLoot.lua | Published item records for Forever's new dungeons | MIT (engine LICENSE) | - |
 | GuideGatheringMetrics.lua | AetherGuide (own work), MacQuest | MIT (engine LICENSE) | - |
@@ -137,4 +167,6 @@ GPL-3.0 and carry a THIRD_PARTY_NOTICES.txt. Older notes: docs/dev6/DATA-SOURCES
 | Modules/AetherGuide_VendorItems.lua | QuestieDB | GPL-3.0 (LICENSE-GPL-3.txt) | Modules/AetherGuide_VendorItems/THIRD_PARTY_NOTICES.txt |
 | ReferenceManifest.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
 | SavedShapes.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| StudioDesk.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
 | TranslationCounts.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| TripCraft.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |

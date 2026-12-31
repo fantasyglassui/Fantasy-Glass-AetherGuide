@@ -128,11 +128,21 @@ FOLDERS = {
     "AetherGuide_VendorItems": ["questiedb"],
     **{"AetherGuide_Terrain%02d" % i: TERRAIN for i in range(1, 9)},
     "AetherGuide_TerrainEvidence": ["aetherguide", "macquest", "polestar"],
+    # 11.0: the campaign and guide packs ship from this repo; the packs are
+    # AetherGuide's own writing (campaign files name QuestieDB in their header).
+    "AetherGuide_Content": ["aetherguide"],
 }
 
 # Data the engine carries in its own files.
 ENGINE_DATA = {
     "AdaptiveCatalog.lua": ["aetherguide"],
+    # 11.0 Remastered: rule tables written for AetherGuide; Evidence reviews givers
+    # against the bundled AllTheThings snapshot.
+    "CampaignEligibility.lua": ["aetherguide"],
+    "CampaignEvidence.lua": ["allthethings", "aetherguide"],
+    "CampaignReadiness.lua": ["aetherguide"],
+    "StudioDesk.lua": ["aetherguide"],
+    "TripCraft.lua": ["aetherguide"],
     "CommunityLibrary.lua": ["aetherguide"],
     "DungeonLoot.lua": ["item-records"],
     "GuideGatheringMetrics.lua": ["aetherguide", "macquest"],

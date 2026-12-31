@@ -8,7 +8,7 @@ local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end }
 
 local DEFAULTS = {
     autoInteract = true,
-    autoPickReward = true,
+    autoPickReward = false,
     autoWaypoint = true,
     autoSuggestZone = true,
     smartOrder = true,
@@ -75,7 +75,7 @@ end
 
 -- 8959 is the step-done chime, 888 the guide-done fanfare; Sounds.lua lets
 -- the player pick others (Engine.PickSound maps the default to the choice).
-local function PlayStepChime(soundId)
+local function emitChime(soundId)
     if AetherGuideDB and AetherGuideDB.soundEnabled and PlaySound then
         if Engine.InCutscene and Engine:InCutscene() then return end -- Cutscenes.lua
         soundId = soundId or 8959
@@ -83,11 +83,16 @@ local function PlayStepChime(soundId)
         if soundId then pcall(PlaySound, soundId) end
     end
 end
+local function PlayStepChime(soundId)
+    if Engine.disabledFeatures.stepChime then return end
+    local ok,err=pcall(emitChime,soundId)
+    if not ok then pcall(Engine.FeatureFailed,Engine,"stepChime",err) end
+end
 Engine.PlayStepChime = PlayStepChime
 
 function Engine:GetActiveGuide()
     local cdb = AetherGuideCharDB
-    if not cdb or not cdb.activeGuideId then return nil end
+    if not cdb or not cdb.activeGuideId or self.reviewGuide==cdb.activeGuideId then return nil end
     return self:GetGuide(cdb.activeGuideId)
 end
 
@@ -177,6 +182,15 @@ local function ValidStepPoint(map, x, y)
 end
 function Engine:GetStepPoint(step)
     if type(step) ~= "table" then return nil end
+    if self.CampaignRecovery and AetherGuideCharDB and AetherGuideCharDB.campaignRepair then
+        local recovering,map,x,y=self.CampaignRecovery:Point(step)
+        if recovering then return map,x,y end
+    end
+    if (step.questId==5624 or step.questId==5621 or step.questId==5625) and self.ClassProgression and self.ClassProgression:Requirement(step) then return nil end
+    if step.gameWaypoint and self.CampaignNavigation then
+        local managed,m,x,y=self.CampaignNavigation:LivePoint(step)
+        if managed then return m,x,y end
+    end
     if step.gameWaypoint and step.questId and C_QuestLog and C_QuestLog.GetNextWaypoint then
         local ok, mapId, x, y = pcall(C_QuestLog.GetNextWaypoint, step.questId)
         if ok then
@@ -213,12 +227,25 @@ function Engine:ClearOwnedWaypoint()
     return matches == true
 end
 
-function Engine:SetWaypoint(step, force)
+local function placeWaypoint(self,step,force)
+    if self.CampaignNavigation and self.CampaignNavigation:Hold(step) then
+        self:ClearOwnedWaypoint()
+        return
+    end
+    if not self.CampaignNavigation and step and step.questId and self.CampaignIntelligence and not (AetherGuideCharDB and AetherGuideCharDB.campaignRepair) then
+        local g=self:GetActiveGuide()
+        local i=AetherGuideCharDB and AetherGuideCharDB.stepIndex
+        if g and g.steps[i]==step and self.CampaignIntelligence:Managed(g) and self.CampaignIntelligence:Block(g,i) then
+            self:ClearOwnedWaypoint()
+            return
+        end
+    end
     if (self.IsHardcoreProfile and self:IsHardcoreProfile())
         or (not force and AetherGuideDB and AetherGuideDB.autoWaypoint == false) then
         self:ClearOwnedWaypoint()
         return
     end
+    if not force and self.CampaignNavigation and self.CampaignNavigation:PreservePin(step) then return end
     local mapId, nx, ny = self:GetStepPoint(step)
     if not mapId or not C_Map or not C_Map.CanSetUserWaypointOnMap or not C_Map.SetUserWaypoint
         or not UiMapPoint or not UiMapPoint.CreateFromCoordinates then
@@ -234,6 +261,17 @@ function Engine:SetWaypoint(step, force)
     self.lastNativeWaypoint={map=mapId,x=nx,y=ny}
     if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then
         pcall(C_SuperTrack.SetSuperTrackedUserWaypoint,true)
+    end
+end
+
+-- The guide position is committed before navigation. An unavailable map
+-- provider must not prevent publication of that committed objective.
+function Engine:SetWaypoint(step,force)
+    if self.saveBlocked or (self.FoundationRecovery and self.FoundationRecovery.closed) then return end
+    local ok,why=pcall(placeWaypoint,self,step,force)
+    if not ok then
+        pcall(self.ClearOwnedWaypoint,self)
+        pcall(self.FeatureFailed,self,"essential:waypoint",why,"waypoint")
     end
 end
 
@@ -279,6 +317,7 @@ function Engine:FinishLoginQuiet()
         local list = waiting; waiting = {}
         for _, fn in ipairs(list) do pcall(fn) end
         Redraw()
+        if self.Startup then self.Startup:Mark("optional") end
     end
     local queued = self.AddJob and self:AddJob("loginQuiet", function()
         n = n + 1
@@ -287,7 +326,7 @@ function Engine:FinishLoginQuiet()
         elseif waiting[1] then pcall(table.remove(waiting, 1))
         else release() end
         return released
-    end, { owner = "Core" })
+    end, { owner = "Core",noCombat=true,oncePerFrame=true })
     if not queued then
         for _, f in ipairs(steps) do f() end
         self.loginQuietHint = false
@@ -351,20 +390,30 @@ local function PlayerIdentity()
     return who.class, who.race, who.faction
 end
 
-function Engine:IsStepApplicable(step)
+function Engine:IsStepApplicable(step, proposedGuide, proposedPicks)
     if type(step) ~= "table" then return false end
-    local classFile, raceFile, faction = PlayerIdentity()
-    if not (MatchesFilter(step.class, classFile)
-        and MatchesFilter(step.race, raceFile)
-        and MatchesFilter(step.faction, faction)) then
-        return false
+    -- Look-ahead visits many unrestricted steps. Only identity filters
+    -- require a player lookup. Always re-evaluate dynamic gates below.
+    if step.class ~= nil or step.race ~= nil or step.faction ~= nil then
+        local classFile, raceFile, faction = PlayerIdentity()
+        if not (MatchesFilter(step.class, classFile)
+            and MatchesFilter(step.race, raceFile)
+            and MatchesFilter(step.faction, faction)) then
+            return false
+        end
     end
+    if step.questId and self.CampaignEligibility and not self.CampaignEligibility:Allows(step) then return false end
     -- Class trainer visits, when they're turned off (TrainerVisits.lua).
     if step.action == "TRAIN" and self.TrainerVisits and self.TrainerVisits.Hidden(step) then return false end
     -- Conditions added by features (professions, route choices, reputation...).
     for field, check in pairs(self.stepConditions or {}) do
         if step[field] ~= nil then
-            local ok, applies = pcall(check, step[field], step)
+            local ok, applies
+            if field=="choice" and proposedGuide and type(proposedPicks)=="table" and self.Branches then
+                ok,applies=pcall(self.Branches.ChoiceApplies,self.Branches,step.choice,proposedGuide,proposedPicks)
+            else
+                ok,applies=pcall(check,step[field],step)
+            end
             if ok and applies == false then return false end
         end
     end
@@ -416,13 +465,22 @@ function Engine:CampaignHandoff(guide)
     end
 end
 
-function Engine:SelectGuide(guideId, stepIndex, chaining)
+function Engine:SelectGuide(guideId, stepIndex, chaining, returnAnchor, manualJump)
+    if self:RunOwnsReturn() then return false,"run" end
+    if self.FoundationRecovery and self.FoundationRecovery.closed then return false,"closed" end
+    if self.publishingStep then return self:DeferTransition("SelectGuide", guideId, stepIndex, chaining, returnAnchor, manualJump) end
+    if self.saveBlocked then return false, "save" end
+    local repair=AetherGuideCharDB and AetherGuideCharDB.campaignRepair
+    if repair and (guideId~=repair.guide or (stepIndex and stepIndex~=repair.step)) then return false,"recovery" end
+    if self.reviewGuide and self.reviewGuide==guideId and (chaining or not stepIndex) then return false,"review" end
     if not self:GetGuide(guideId) and self.EnsureGuideLoaded then self:EnsureGuideLoaded(guideId) end
     local guide = self:GetGuide(guideId)
     if not guide or (guide.experimental and not self:GetSetting("experimentalRoutes")) then return false end
 
     if guide.experimental and UnitFactionGroup and guide.faction~="Both" and guide.faction~=UnitFactionGroup("player") then return false end
-    self:ReconcileRouteLayout(guide)
+    local moving=not chaining and not returnAnchor and type(stepIndex)=="number"
+        and self:CanMoveInChapter(guide,stepIndex)
+    if not moving then self:ReconcileRouteLayout(guide) end
     if not chaining and self.Repeatable and guide.repeatable and not stepIndex and self.Repeatable.restarting ~= guideId and self.Repeatable:IsFinished(guide) then
         return self:StartGuideOver(guideId)
     end
@@ -432,6 +490,8 @@ function Engine:SelectGuide(guideId, stepIndex, chaining)
     local requestedIdx = targetIdx
     targetIdx = self:FindApplicableStep(guide, targetIdx, 1) or (#guide.steps + 1)
 
+    if moving and targetIdx~=requestedIdx then self:ReconcileRouteLayout(guide) end
+
     -- A completed or inapplicable chapter must not become an empty tracker.
     if chaining and targetIdx > #guide.steps then return false, "exhausted" end
     local minLevel = chaining and self:CampaignEntryTarget(guide)
@@ -440,9 +500,13 @@ function Engine:SelectGuide(guideId, stepIndex, chaining)
     if targetIdx <= #guide.steps and self.QuestXP and self.QuestXP.RecordCampaignEntry then
         self.QuestXP:RecordCampaignEntry(guide, requestedIdx)
     end
+    self.reviewGuide = nil
+    if manualJump and AetherGuideCharDB.activeGuideId==guideId and targetIdx>AetherGuideCharDB.stepIndex then
+        self:FireEvent("CAMPAIGN_MANUAL",guide,AetherGuideCharDB.stepIndex,"jump",targetIdx)
+    end
     AetherGuideCharDB.activeGuideId = guideId
     AetherGuideCharDB.stepIndex = targetIdx
-    AetherGuideCharDB.guideProgress[guideId] = targetIdx
+    AetherGuideCharDB.guideProgress[guideId] = returnAnchor and guide.steps[returnAnchor] and math.min(returnAnchor,targetIdx) or targetIdx
     -- Picking a step by hand keeps it in focus until it's done or you move on.
     self.holdFocus = stepIndex ~= nil
     self.pickedStep = stepIndex and targetIdx or nil
@@ -457,6 +521,9 @@ function Engine:SelectGuide(guideId, stepIndex, chaining)
 end
 
 function Engine:JumpToStep(stepIndex)
+    if self:RunOwnsReturn() then return false,"run" end
+    if AetherGuideCharDB and AetherGuideCharDB.campaignRepair then return false,"recovery" end
+    if self.publishingStep then return self:DeferTransition("JumpToStep", stepIndex) end
     local guide = self:GetActiveGuide()
     stepIndex = tonumber(stepIndex)
     if not guide or not stepIndex then return false end
@@ -464,10 +531,13 @@ function Engine:JumpToStep(stepIndex)
     -- Picking a skipped step from the list brings it back.
     local skipped = AetherGuideCharDB.skippedSteps and AetherGuideCharDB.skippedSteps[guide.id]
     if skipped then skipped[stepIndex] = nil end
-    return self:SelectGuide(guide.id, stepIndex)
+    return self:SelectGuide(guide.id, stepIndex, false, nil, true)
 end
 
 function Engine:PreviousStep()
+    if self:RunOwnsReturn() then return false,"run" end
+    if AetherGuideCharDB and AetherGuideCharDB.campaignRepair then return false,"recovery" end
+    if self.publishingStep then return self:DeferTransition("PreviousStep") end
     local _, currentIdx, activeGuide = self:GetActiveStep()
     if not activeGuide then return end
 
@@ -484,9 +554,14 @@ function Engine:PreviousStep()
     self:FireEvent("STEP_CHANGED", activeGuide, prevStep, prevIdx)
 end
 
-function Engine:SkipStep()
+function Engine:SkipStep(review)
+    if self:RunOwnsReturn() then return false,"run" end
+    if self.publishingStep then return self:DeferTransition("SkipStep") end
     local step, currentIdx, activeGuide = self:GetActiveStep()
     if not activeGuide or not step then return end
+    if self.CampaignRouteReview and self.CampaignRouteReview:Handles(activeGuide) and not review then
+        return self.CampaignRouteReview:Show(self.CampaignRouteReview:Skip(activeGuide))
+    end
     if step.walkthroughClear then -- done with the dungeon: the walkthrough finishes
         self.Walkthrough:Release(activeGuide)
         return self:FinishGuide(activeGuide)
@@ -499,8 +574,12 @@ function Engine:SkipStep()
     AetherGuideCharDB.skippedSteps[activeGuide.id] = AetherGuideCharDB.skippedSteps[activeGuide.id] or {}
     AetherGuideCharDB.skippedSteps[activeGuide.id][currentIdx] = true
     self.lastSkipped = { guide = activeGuide.id, idx = currentIdx }
+    self:FireEvent("CAMPAIGN_MANUAL",activeGuide,currentIdx,"skip",nil,plan and plan.steps)
 
-    if self:IsSmartOrderOn() then
+    if review and review.kind=="skip" then
+        if review.target then self:SelectGuide(activeGuide.id,review.target)
+        else self:FinishGuide(activeGuide) end
+    elseif self:IsSmartOrderOn() then
         self.holdFocus = false
         self:EvaluateProgress()
     else
@@ -511,6 +590,9 @@ end
 
 -- Bring back a skipped step and put it in focus: the given one, or the last skipped.
 function Engine:UnskipStep(guideId, stepIdx)
+    if self:RunOwnsReturn() then return false,"run" end
+    if AetherGuideCharDB and AetherGuideCharDB.campaignRepair then return false,"recovery" end
+    if self.publishingStep then return self:DeferTransition("UnskipStep", guideId, stepIdx) end
     if not guideId and self.lastSkipped then
         guideId, stepIdx = self.lastSkipped.guide, self.lastSkipped.idx
     end
@@ -533,14 +615,17 @@ function Engine:UnskipStep(guideId, stepIdx)
 end
 
 function Engine:IsStepSkipped(guideId, stepIdx)
-    return AetherGuideCharDB
-        and AetherGuideCharDB.skippedSteps
-        and AetherGuideCharDB.skippedSteps[guideId]
-        and AetherGuideCharDB.skippedSteps[guideId][stepIdx] == true
+    local db = AetherGuideCharDB
+    local skips = db and db.skippedSteps
+    local rows = skips and skips[guideId]
+    return rows and rows[stepIdx] == true
 end
 
 -- The Next button: move on by hand and keep that step in focus.
 function Engine:NextStep()
+    if self:RunOwnsReturn() then return false,"run" end
+    if AetherGuideCharDB and AetherGuideCharDB.campaignRepair then return false,"recovery" end
+    if self.publishingStep then return self:DeferTransition("NextStep") end
     self:ConfirmHardcoreAdvance(function()
         local cur,idx,g=self:GetActiveStep();local db=AetherGuideCharDB
         if cur and cur.walkthroughClear then self.Walkthrough:Release(g);return self:FinishGuide(g) end
@@ -554,16 +639,26 @@ function Engine:NextStep()
             self:SetWaypoint(g.steps[anchor]);self:FireEvent("STEP_CHANGED",g,g.steps[anchor],anchor)
             return
         end
+        if cur and g then self:FireEvent("CAMPAIGN_MANUAL",g,idx,cur.virtual and "level" or "next") end
         self.holdFocus=true; self:AdvanceStep()
     end)
 end
 
 function Engine:AdvanceStep()
+    if self:RunOwnsReturn() then return false,"run" end
+    if AetherGuideCharDB and AetherGuideCharDB.campaignRepair then return false,"recovery" end
+    if self.publishingStep then return self:DeferTransition("AdvanceStep") end
     local _, currentIdx, activeGuide = self:GetActiveStep()
     if not activeGuide then return end
     currentIdx = currentIdx or 0
 
     local nextIdx = self:FindApplicableStep(activeGuide, currentIdx + 1, 1)
+    local trip=self.ClassProgression and self.ClassProgression:Trip()
+    if trip and activeGuide.id==trip.destination and
+        (not nextIdx or activeGuide.steps[nextIdx].questId~=trip.quest or self.ClassProgression:Finished()) then
+        self:ClearOwnedWaypoint()
+        return false
+    end
     if nextIdx then
         AetherGuideCharDB.stepIndex = nextIdx
         AetherGuideCharDB.guideProgress[activeGuide.id] = nextIdx
@@ -581,6 +676,9 @@ end
 
 -- The guide is done: on to the next one, or finished.
 function Engine:FinishGuide(activeGuide)
+    if self:RunOwnsReturn() then return false,"run" end
+    if AetherGuideCharDB and AetherGuideCharDB.campaignRepair then return false end
+    if self.publishingStep then return self:DeferTransition("FinishGuide",activeGuide) end
     local db = AetherGuideCharDB
     if not db or not activeGuide or db.activeGuideId ~= activeGuide.id then return false end
     local finish = #activeGuide.steps + 1
@@ -589,10 +687,12 @@ function Engine:FinishGuide(activeGuide)
     PlayStepChime(888)
     if self.QuestXP and self.QuestXP.RecordCampaignFinish then self.QuestXP:RecordCampaignFinish(activeGuide) end
 
-    local resumed, id, minLevel = self:ResumeCampaign(activeGuide)
+    self:FireEvent("CAMPAIGN_EXIT",activeGuide)
+    local resumed, id, minLevel, state = self:ResumeCampaign(activeGuide)
     if resumed then return true end
     self:ClearOwnedWaypoint()
     self:FireEvent("GUIDE_COMPLETED", activeGuide)
+    if state=="loading" then return true end
     if minLevel then
         self:Print(L["The next chapter starts at level %d. When ready, use /ag campaign resume."]:format(minLevel))
     elseif id and id ~= "" then
@@ -607,6 +707,9 @@ function Engine:ResumeCampaign(activeGuide)
     local db = AetherGuideCharDB
     if not db or not activeGuide or db.activeGuideId ~= activeGuide.id
         or db.stepIndex ~= #activeGuide.steps + 1 then return false end
+    if self.CampaignJourney and self.CampaignJourney:Managed(activeGuide) and activeGuide.nextGuideId then
+        return self.CampaignJourney:Continue(activeGuide)
+    end
     -- SelectGuide reconciles changed layouts before reading saved progress.
     -- Preserve alternate branch positions. Only an explicit restart clears them.
     local seen = { [activeGuide.id] = true }
@@ -693,13 +796,20 @@ function Engine:GetStepWorldPos(step)
     return cont, world.x, world.y
 end
 
-function Engine:GetDistanceToStep(step)
+local function distanceToStep(self,step)
     local tCont, tx, ty = self:GetStepWorldPos(step)
     if not tx then return nil end
     local pCont, px, py = self:GetPlayerWorldPos()
     if not px or pCont ~= tCont then return nil end
     local dx, dy = tx - px, ty - py
     return math.sqrt(dx * dx + dy * dy)
+end
+
+function Engine:GetDistanceToStep(step)
+    -- Smart ordering can still use the authored order without a map position.
+    local ok,d=pcall(distanceToStep,self,step)
+    if ok then return d end
+    return nil
 end
 
 -- Where a step is, compared with where you are: the step's zone and continent
@@ -731,8 +841,8 @@ local function Ancestor(mapId, wantType)
 end
 
 function Engine:GetStepWhere(step)
-    local mapId = self:GetStepPoint(step)
-    if not mapId then return nil end
+    local ok,mapId=pcall(self.GetStepPoint,self,step)
+    if not ok or not mapId then return nil end
     local zoneId, zoneInfo = Ancestor(mapId, ZONE_TYPE)
     local contId, contInfo = Ancestor(mapId, CONTINENT_TYPE)
     local where = {
@@ -766,14 +876,19 @@ function Engine:LoadQuestHistory()
         for id, v in pairs(t) do if v then done[id] = true end end
     end
     self.completedQuests = done
+    if self.JourneyState then
+        for q in pairs(self.JourneyState.seen) do done[q] = true end
+    end
 end
 
-local function IsQuestDone(qid)
+local function QuestDoneFor(_, qid)
     if not qid then return false end
     if Engine.completedQuests[qid] then return true end
-    return C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted and Engine.Plain(C_QuestLog.IsQuestFlaggedCompleted(qid)) == true or false
+    local completed = C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted
+    return completed and Engine.Plain(completed(qid)) == true or false
 end
-Engine.IsQuestDone = function(_, qid) return IsQuestDone(qid) end
+Engine.IsQuestDone = QuestDoneFor
+local function IsQuestDone(qid) return QuestDoneFor(Engine, qid) end
 
 -- The quest objective a COMPLETE step covers. Matched by its English name
 -- first; on other languages the name won't match, so fall back to the
@@ -804,6 +919,7 @@ local DEFAULT_ARRIVAL_RADIUS = 25
 local function IsStepComplete(step, idx, guide)
     if not step then return false end
     local action = step.action
+    if step.questId and action=="COMPLETE" and Engine.CampaignRecovery and Engine.CampaignRecovery:Failure(step.questId) then return false end
     if Engine.Adaptive and step.stageTarget and step.skillName then
         local rank=Engine.Adaptive:Skill(step.skillName); if rank and rank>=step.stageTarget then return true end
     end
@@ -840,12 +956,12 @@ local function IsStepComplete(step, idx, guide)
     local qid = step.questId
 
     if action == "ACCEPT" then
-        return C_QuestLog.IsOnQuest(qid) or IsQuestDone(qid)
+        return IsQuestDone(qid) or (C_QuestLog and C_QuestLog.IsOnQuest and C_QuestLog.IsOnQuest(qid)) or false
     elseif action == "COMPLETE" then
         if IsQuestDone(qid) then
             return true
         end
-        if not C_QuestLog.IsOnQuest(qid) then
+        if not (C_QuestLog and C_QuestLog.IsOnQuest and C_QuestLog.IsOnQuest(qid)) then
             return false
         end
         -- objective = "Okra": this step only covers the objective whose text
@@ -857,7 +973,7 @@ local function IsStepComplete(step, idx, guide)
         if C_QuestLog.ReadyForTurnIn then
             return C_QuestLog.ReadyForTurnIn(qid)
         end
-        return C_QuestLog.IsComplete(qid)
+        return C_QuestLog.IsComplete and C_QuestLog.IsComplete(qid) or false
     elseif action == "TURNIN" then
         return IsQuestDone(qid)
     end
@@ -908,7 +1024,7 @@ local function EvaluateInOrder(self)
             done = true
         end
         if done then
-            self:AdvanceStep()
+            if self:AdvanceStep()==false then break end
             advanced = true
         else
             break
@@ -971,7 +1087,7 @@ function Engine:RefreshPassedPoint(guide)
 end
 
 local function IsOnQuest(qid)
-    return qid and C_QuestLog.IsOnQuest and C_QuestLog.IsOnQuest(qid)
+    return qid and C_QuestLog and C_QuestLog.IsOnQuest and C_QuestLog.IsOnQuest(qid)
 end
 
 local function IsReadyToTurnIn(qid)
@@ -1029,6 +1145,14 @@ end
 function Engine:QuestAvailability(step, guide)
     if type(step) ~= "table" then return "ok" end
     if step.action ~= "ACCEPT" then return self.IsWaitingForSkill and self:IsWaitingForSkill(step) and "wait" or "ok" end
+    if self.CampaignEligibility and guide and self.CampaignJourney:Managed(guide) then
+        if step.questId==90865 and guide.faction=="Alliance" and step.zoneMapId==2482
+            and step.pre and step.pre[1]==94782 then
+            if IsOnQuest(90865) or IsQuestDone(90865) then return "ok" end
+            return "wait"
+        end
+        if self.CampaignEligibility:Review(guide,step) then return "wait" end
+    end
     if type(step.excl) == "table" then
         for _, q in ipairs(step.excl) do
             if IsQuestDone(q) or IsOnQuest(q) then return "closed" end
@@ -1066,6 +1190,8 @@ local function IsStepDone(self, guide, idx)
     if not self:IsStepApplicable(step) then return true end
     if self:IsStepSkipped(guide.id, idx) then return true end
     if IsStepComplete(step, idx, guide) then return true end
+    if step.questId and self.CampaignIntelligence and self.CampaignIntelligence:Managed(guide)
+        and (step.action=="ACCEPT" or step.action=="COMPLETE" or step.action=="TURNIN") then return false end
     if self.Adaptive and self.Adaptive:IsAction(step.action) then return false end
     if self.Endgame and self.Endgame:IsAction(step.action) then return false end
     local passed = self.passedPoint[guide.id] or 0
@@ -1102,6 +1228,7 @@ Engine.IsStepDone = IsStepDone
 local SOFT = { TRAVEL = true, FLY = true, HEARTH = true, TRAIN = true }
 local MOVED_ON_LOOKAHEAD = 40
 local function MovedPast(self, guide, idx)
+    if self.CampaignIntelligence and self.CampaignIntelligence:Managed(guide) then return false end
     local step = guide.steps[idx]
     if self.Endgame and self.Endgame:IsAction(step.action) then return false end
     if self.Adaptive and self.Adaptive:IsAction(step.action) then return false end
@@ -1125,6 +1252,8 @@ Engine.MovedPast = MovedPast
 -- done, so the guide moves past it instead of waiting there. Routes keep their
 -- own rules (IsStepDone, skip chains).
 function Engine:IsUnheldQuestStep(guide, idx)
+    local trip=self.ClassProgression and self.ClassProgression:Trip()
+    if trip and guide and guide.id==trip.destination then return false end
     local step = guide and guide.steps and guide.steps[idx]
     if not step or not step.questId or (step.action ~= "COMPLETE" and step.action ~= "TURNIN") then return false end
     if self:IsRouteGuide(guide) then return false end
@@ -1256,10 +1385,14 @@ local function EvaluateSmart(self)
     if currentStillGood and best ~= current and currentDist - bestDist < SWITCH_MARGIN then
         best = current
     end
-    if self.GuideOptimization then
+    if self.CampaignIntelligence and self.CampaignIntelligence:Managed(guide) then
+        best=self.CampaignIntelligence:Pick(guide,anchor,current,candidates)
+    elseif self.GuideOptimization then
         local optimized = self.GuideOptimization:Pick(guide, anchor, candidates, current)
         if optimized then best = optimized end
     end
+    if currentStillGood and best~=current and self.CampaignJourney
+        and self.CampaignJourney:KeepFocus(guide,current) then return end
     if best == current then return end
 
     local finished = IsStepDone(self, guide, current)
@@ -1275,7 +1408,14 @@ end
 function Engine:IsPaused()
     return AetherGuideCharDB ~= nil and AetherGuideCharDB.paused == true
 end
+-- While a run owns the return, an older control cannot unpause the
+-- underlying chapter or skip a detour. The recovery page releases it first.
+function Engine:RunOwnsReturn()
+    local t=self.ConnectedTrip
+    return t and t.RunHeld and t:RunHeld()
+end
 function Engine:SetPaused(on)
+    if not on and self:RunOwnsReturn() then return false,"run" end
     if not AetherGuideCharDB then return end
     AetherGuideCharDB.paused = on and true or nil
     if not on then self:EvaluateProgress() end
@@ -1284,6 +1424,11 @@ end
 
 local function EvaluateProgress(self)
     if self:IsPaused() then return end
+    if AetherGuideCharDB and AetherGuideCharDB.campaignRepair then return end
+    if self.ClassProgression and self.ClassProgression:Finished() then
+        self:ClearOwnedWaypoint()
+        return
+    end
     if not self.holdFocus and not self:IsSmartOrderOn() then
         local _,idx,g=self:GetActiveStep();local db=AetherGuideCharDB
         local anchor=g and db and db.guideProgress and db.guideProgress[g.id]
@@ -1306,6 +1451,9 @@ end
 
 -- Time the actual evaluator only during a player-started calibration session.
 function Engine:EvaluateProgress()
+    if self.FoundationRecovery and self.FoundationRecovery.closed then return end
+    if self.publishingStep then return self:DeferTransition("EvaluateProgress") end
+    if self.saveBlocked then return end
     local perf = self.calibrationPerformance
     if not perf or not debugprofilestop then return EvaluateProgress(self) end
     local start = debugprofilestop()
@@ -1416,6 +1564,7 @@ function Engine:FindGuideForCurrentZone()
 end
 
 local function ShouldAutoInteract()
+    if AetherGuideCharDB and AetherGuideCharDB.campaignRepair then return false end
     if Engine:IsPaused() then return false end
     if Engine.Conflicts and Engine.Conflicts.Yield and Engine.Conflicts:Yield() then return false end
     local active=Engine:GetActiveGuide(); if active and (active.experimental or active.pack=="endgame" or active.pack=="forever_extras" or active.pack=="professions") then return false end
@@ -1588,8 +1737,6 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
     Engine:FireEvent("PROGRESS_INPUT_CHANGED",event)
     if event == "PLAYER_LOGOUT" then
         Engine:SaveRouteLayouts()
-        -- A character with its own settings gives the account's back before they're saved.
-        if Engine.CharacterSettings then Engine.CharacterSettings:Store() end
         return
     elseif event == "TRAINER_CLOSED" then
         FlagActiveStep("TRAIN", function(step) return not step.profession end)
@@ -1642,8 +1789,9 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
         for _, def in ipairs(Engine.settingDefs or {}) do
             if AetherGuideDB[def.key] == nil and def.default ~= nil and not def.hardcoreOnly then AetherGuideDB[def.key] = def.default end
         end
-        -- A character that keeps its own settings swaps them in now (CharacterSettings.lua).
+        -- Private settings use a detached view until the event hub closes the session.
         if Engine.CharacterSettings then Engine.CharacterSettings:Apply() end
+        if Engine.Startup then Engine.Startup:Mark("core") end
 
     elseif event == "PLAYER_LOGIN" then
         -- The first frame (6.0 final #28): the step, the arrow and the quest
@@ -1658,13 +1806,20 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
         end
         Engine:LoadQuestHistory()
         -- Tried on a copy first (Resilience.lua, 9126).
-        if Engine.Resilience and Engine.Resilience.UpgradeProgress then Engine.Resilience.UpgradeProgress()
-        else Engine:MigrateDevelopmentState() end
+        if not Engine.FoundationSaves then
+            if Engine.Resilience and Engine.Resilience.UpgradeProgress then
+                if not Engine.Resilience.UpgradeProgress() then return end
+            else Engine:MigrateDevelopmentState() end
+        end
         Engine:LoadDemandModules()
         if Engine.ReferenceWorld and Engine:GetSetting("experimentalRoutes") then Engine.ReferenceWorld:Load("AetherGuide_Experimental") end
         if Engine.ExperimentalGuideIDs and Engine.ExperimentalGuideIDs[AetherGuideCharDB.activeGuideId or ""] and not Engine:GetSetting("experimentalRoutes") then AetherGuideCharDB.activeGuideId=nil;AetherGuideCharDB.stepIndex=1 end
         if Engine.LoadSavedImports then
             Engine:LoadSavedImports()
+        end
+        local resume=Engine:GetActiveGuide()
+        if resume and Engine.JourneyState and not Engine.JourneyState:CheckResume(resume) then
+            Engine.reviewGuide=resume.id
         end
         Engine:SaveRouteLayouts()
         local saved = Engine:GetActiveGuide()
@@ -1674,16 +1829,31 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
             local idx = math.min(AetherGuideCharDB.stepIndex or 1, #saved.steps + 1)
             AetherGuideCharDB.stepIndex = Engine:FindApplicableStep(saved, idx, 1) or (#saved.steps + 1)
         end
+        if Engine.Startup and Engine:GetActiveGuide() then
+            Engine.Startup:Mark("chapter",AetherGuideCharDB.activeGuideId,AetherGuideCharDB.stepIndex)
+        end
+        if Engine.Startup and not Engine:GetActiveGuide() and AetherGuideCharDB.activeGuideId
+            and not Engine.reviewGuide and InCombatLockdown and InCombatLockdown() then
+            Engine.Startup:Retry()
+        end
         Engine:FireEvent("ENGINE_READY")
         Engine:RefreshPassedPoint(Engine:GetActiveGuide())
-        local step = Engine:GetActiveStep()
+        local step, idx, active = Engine:GetActiveStep()
+        if Engine.JourneyState and active then Engine.JourneyState:Publish(active,step,idx) end
         if step then
             Engine:SetWaypoint(step)
+        elseif Engine.reviewGuide then
+            Engine:ClearOwnedWaypoint()
+            Engine:Print(L["The saved objective changed. Restore the matching chapter or select a step to continue. Your place has been kept."])
+        elseif AetherGuideCharDB.activeGuideId and not active and not (Engine.Startup and Engine.Startup.waiting) then
+            Engine:ClearOwnedWaypoint()
+            Engine:Print(L["Saved chapter unavailable. Check the content folder. Your position has been kept."])
         end
         Engine:EvaluateProgress()
+        if Engine.Startup then Engine.Startup:Observe() end
         StartTravelTicker()
         -- One-time tip about closest task first (shown once per account).
-        if AetherGuideDB and not AetherGuideDB.smartTipShown then
+        if AetherGuideDB and not AetherGuideDB.smartTipShown and not AetherGuideCharDB.activeGuideId then
             AetherGuideDB.smartTipShown = true
             local function Tip()
                 AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. AetherGuide:ThemeText(L["the tracker reads your quest log, skips what you've done and points at the closest thing you can do. Prefer strict step-by-step order? Type |cffffd966/ag smart|r. Something looks wrong? |cffffd966/ag bug|r."]))
@@ -1693,7 +1863,7 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
 
     elseif event == "ZONE_CHANGED_NEW_AREA" then
         if Engine:GetActiveGuide() then Engine:RequestProgressEvaluation() end
-        if AetherGuideDB and AetherGuideDB.autoSuggestZone then
+        if AetherGuideDB and AetherGuideDB.autoSuggestZone and not (Engine.JourneyState and Engine.JourneyState:IsOnHold()) then
             local suggested = Engine:FindGuideForCurrentZone()
             if suggested and not (AetherGuideCharDB.dismissedZonePrompts and AetherGuideCharDB.dismissedZonePrompts[suggested.id]) then
                 Engine:FireEvent("ZONE_GUIDE_SUGGESTED", suggested)
@@ -1725,10 +1895,7 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
                 if numChoices <= 1 then
                     GetQuestReward(1)
                 else
-                    local pick = Engine:GetRewardChoice(step, numChoices)
-                    if not pick and AetherGuideDB.autoPickReward ~= false and Engine.PickBestReward then
-                        pick = Engine:PickBestReward(numChoices)
-                    end
+                    local pick = Engine.JourneyState and Engine.JourneyState:ChooseReward(step,numChoices)
                     if pick then
                         GetQuestReward(pick)
                     end
@@ -1737,9 +1904,18 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
         end
 
     elseif event == "QUEST_TURNED_IN" then
-        if Engine.GuideEvidence then local _,i,g=Engine:GetActiveStep();Engine.GuideEvidence:EventReceipt(tonumber(arg1),g,i) end
-        if Engine.Adaptive then Engine.Adaptive:RecordHandin(tonumber(arg1)) end
+        -- Optional records cannot interrupt progress after the hub accepts a receipt.
+        if Engine.GuideEvidence and not Engine.disabledFeatures.GuideEvidence then
+            local _,i,g=Engine:GetActiveStep()
+            local ok,err=pcall(Engine.GuideEvidence.EventReceipt,Engine.GuideEvidence,tonumber(arg1),g,i)
+            if not ok then pcall(Engine.FeatureFailed,Engine,"GuideEvidence",err) end
+        end
+        if Engine.Adaptive and not Engine.disabledFeatures.Adaptive then
+            local ok,err=pcall(Engine.Adaptive.RecordHandin,Engine.Adaptive,tonumber(arg1))
+            if not ok then pcall(Engine.FeatureFailed,Engine,"Adaptive",err) end
+        end
         if tonumber(arg1) then Engine.completedQuests[tonumber(arg1)] = true end
+        if Engine.RuntimeHealth then Engine.RuntimeHealth:Decision() end
         Engine:EvaluateProgress()
 
     elseif event == "UNIT_QUEST_LOG_CHANGED" then
@@ -1751,7 +1927,12 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
 end))
 
 Engine:RegisterCallback("ENGINE_READY", function()
+    if Engine.JourneyState and Engine.JourneyState:IsStopped() then return end
     if not AetherGuideCharDB.activeGuideId then
+        if Engine.CampaignJourney and Engine.CampaignJourney:Starter() then
+            Engine:Print(L["Open /ag journey to preview your starting area."])
+            return
+        end
         local playerFaction = UnitFactionGroup and UnitFactionGroup("player") or "Both"
         local zoneMatch = Engine:FindGuideForCurrentZone()
         if zoneMatch then

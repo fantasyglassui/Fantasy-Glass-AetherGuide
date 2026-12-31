@@ -101,13 +101,128 @@ function Engine:PackRequirementProblem(m)
     end
     return nil
 end
+-- Preflight dependencies before preparing the first batch. A malformed
+-- dependency graph must not leave half-prepared modules in the queue.
+function Engine:ModuleProblem(m,visiting,checked)
+    if not m then return "MISSING_MODULE" end
+    visiting,checked=visiting or {},checked or {}
+    if visiting[m] then return "CIRCULAR: "..m.name end
+    if checked[m] or m.state=="ready" then return end
+    if m.state=="failed" then return m.lastError end
+    local min=m.meta["X-AetherGuide-MinEngine"]
+    if min and (not tonumber(min) or tonumber(min)>(self.ENGINE_VERSION or 0)) then return "INCOMPATIBLE_ENGINE" end
+    local why=self:PackRequirementProblem(m)
+    if why then return "INCOMPATIBLE_PACK: "..why end
+    visiting[m]=true
+    for _,dep in ipairs(m.deps) do
+        local err=self:ModuleProblem(modules[dep],visiting,checked)
+        if err then return "DEPENDENCY "..dep..": "..err end
+    end
+    visiting[m],checked[m]=nil,true
+end
+
+-- Generated reference tables have no registrations or callbacks. Prepare them
+-- outside the live registry, then publish only the fields owned by that pack.
+-- Other modules, including Experimental, keep the full transaction below.
+local projections={
+    AetherGuide_NPC="npcs", AetherGuide_Services="services", AetherGuide_Risk="risks",
+    AetherGuide_Transport="transport", AetherGuide_QuestFacts="QuestFactsData",
+    AetherGuide_Guidance="GuidanceData", AetherGuide_VendorItems="VendorItemsData",
+    AetherGuide_Rewards="EndgameRewardCandidates", AetherGuide_QuestNames="questNames",
+}
+local function projection(m)
+    if m.meta["X-AetherGuide-Data"]~="1" or #m.deps>0 then return end
+    return projections[m.name] or (m.name:match("^AetherGuide_Terrain0[1-8]$") and "terrain")
+end
+
+local function prepare(self,m,a,i,compile)
+    local c=m.chunks[i]
+    local fn,why=compile("local AetherGuide=...\n"..c[2],"@"..m.name.."/"..c[1])
+    if not fn then error(why,0) end
+    if not a[1] then
+        local p={ReferenceWorld={}}
+        if projection(m)=="terrain" then
+            local r=p.ReferenceWorld
+            r.terrain,r.gates={},{}
+            r.RegisterTerrainCompressed=self.ReferenceWorld.RegisterTerrainCompressed
+            r.RegisterGates=self.ReferenceWorld.RegisterGates
+        elseif projection(m)=="questNames" then
+            p.questNames,p.questLevels={},{}
+            p.RegisterQuestNames=self.RegisterQuestNames
+            p.RegisterQuestLevels=self.RegisterQuestLevels
+        end
+        a[1]=p
+    end
+    fn(a[1])
+    a[i]=a[1]
+end
+
+local function merge(dest,src)
+    for k,v in pairs(src) do rawset(dest,k,v) end
+end
+
+-- This step cannot yield. Validate destinations before changing any field.
+local function publish(self,m,a)
+    local p,k,r=a[1],projection(m),self.ReferenceWorld
+    local w=p.ReferenceWorld
+    local data=p[k] or w[k]
+    assert(type(data)=="table" and next(data),"missing data for "..k)
+    if k=="QuestFactsData" or k=="GuidanceData" then
+        local fields=k=="GuidanceData" and "mailboxes zoneLevels questMobs escorts wanderers gather"
+            or "questFacts questItems questObjects escortPaths escortFoes questRep questLinks"
+        for f in fields:gmatch("%S+") do assert(type(data[f])=="table","missing "..f) end
+    elseif k=="VendorItemsData" then
+        assert(type(data.sets)=="string" and type(data.items)=="string")
+    end
+    if k=="terrain" then
+        assert(type(r.terrain)=="table" and type(r.gates)=="table" and type(w.gates)=="table")
+        for mid,gates in pairs(w.gates) do
+            assert(type(gates)=="table" and (not r.gates[mid] or type(r.gates[mid])=="table"))
+        end
+        merge(r.terrain,data)
+        for mid,gates in pairs(w.gates) do
+            if r.gates[mid] then merge(r.gates[mid],gates) else rawset(r.gates,mid,gates) end
+        end
+    elseif k=="questNames" then
+        assert(type(self.questNames)=="table" and type(self.questLevels)=="table" and next(p.questLevels))
+        merge(self.questNames,data)
+        merge(self.questLevels,p.questLevels)
+    elseif k=="EndgameRewardCandidates" then
+        assert(type(p.GuideRewardIndex)=="table")
+        self.EndgameRewardCandidates,self.GuideRewardIndex=data,p.GuideRewardIndex
+    elseif k=="services" then
+        -- Older development projections lack the repair index. TownVisit
+        -- can look up full NPC flags when the index is absent.
+        assert(w.repairNPCs==nil or type(w.repairNPCs)=="table")
+        r.services,r.repairNPCs=data,w.repairNPCs
+    elseif k=="risks" then
+        assert(type(w.patrols)=="table")
+        r.risks,r.patrols=data,w.patrols
+    elseif k=="transport" or k=="npcs" then
+        r[k]=data
+    elseif self[k] then
+        assert(type(self[k])=="table")
+        merge(self[k],data)
+    else
+        self[k]=data
+    end
+end
+
 function Engine:LoadModule(name,seen)
+    if self.saveBlocked then return false,"SAVE_BLOCKED" end
     local m=modules[name];if not m then return false,"MISSING: "..tostring(name) end
     if m.state=="ready" then return true end
     if m.state=="failed" then return false,m.lastError end
     if m.state=="loading" or (seen and seen[name]) then return false,"CIRCULAR: "..name end
     if self.moduleTransaction then return false,"NESTED_MODULE_EXECUTION: "..name end
     if InCombatLockdown and InCombatLockdown() then return false,"COMBAT" end
+    if m.chapters then
+        for _,id in ipairs(m.chapters) do
+            local ok,why=self:LoadChapter(id)
+            if not ok then return false,why end
+        end
+        return true
+    end
     local min=m.meta["X-AetherGuide-MinEngine"]
     if min and (not tonumber(min) or tonumber(min)>(self.ENGINE_VERSION or 0)) then return fail(self,m,"INCOMPATIBLE_ENGINE") end
     local packProblem=self:PackRequirementProblem(m)
@@ -123,37 +238,51 @@ function Engine:LoadModule(name,seen)
     if #m.chunks==0 then return fail(self,m,"EMPTY_MODULE") end
     local start=clock();local compiled=m.compiled or {}
     local memBefore=collectgarbage and collectgarbage("count") or 0
-    -- Compile every chunk before executing any of them (chunks the staged
-    -- loader compiled in earlier frames are already there).
-    for i,c in ipairs(m.chunks) do
-        if not compiled[i] then
-            local ok,fn,err=pcall(compile,c[2],"@"..name.."/"..c[1])
-            if not ok or not fn then m.compiled=nil;return fail(self,m,ok and err or fn) end
-            compiled[i]=fn
-        end
-    end
     m.compiled=nil
-    -- A data module only adds reference tables: the saved variables are
-    -- snapshotted at their top level, not table by table (9042).
-    local began,tx=pcall(self.BeginModuleTransaction,self,{data=m.meta["X-AetherGuide-Data"]=="1"})
-    if not began then return fail(self,m,tx) end
-    m.compileMs=math.max(0,clock()-start)
-    local executeStart=clock()
-    for i,fn in ipairs(compiled) do
-        local ok,err=pcall(fn,name,m);compiled[i]=false
-        if not ok then self:EndModuleTransaction(tx,false);return fail(self,m,err) end
+    local tx,executeStart
+    if projection(m) then
+        -- Synchronous demand may arrive between two prepared batches.
+        for i=#compiled+1,#m.chunks do
+            local ok,why=pcall(prepare,self,m,compiled,i,compile)
+            if not ok then return fail(self,m,why) end
+        end
+        executeStart=clock()
+        m.compileMs=math.max(0,executeStart-start)
+        local ok,why=pcall(publish,self,m,compiled)
+        if not ok then return fail(self,m,why) end
+    else
+        -- Compile every chunk before executing any of them (chunks the staged
+        -- loader compiled in earlier frames are already there).
+        for i,c in ipairs(m.chunks) do
+            if not compiled[i] then
+                local ok,fn,err=pcall(compile,c[2],"@"..name.."/"..c[1])
+                if not ok or not fn then m.compiled=nil;return fail(self,m,ok and err or fn) end
+                compiled[i]=fn
+            end
+        end
+        -- A data module only adds reference tables: the saved variables are
+        -- snapshotted at their top level, not table by table (9042).
+        local began
+        began,tx=pcall(self.BeginModuleTransaction,self,{data=m.meta["X-AetherGuide-Data"]=="1"})
+        if not began then return fail(self,m,tx) end
+        m.compileMs=math.max(0,clock()-start)
+        executeStart=clock()
+        for i,fn in ipairs(compiled) do
+            local ok,err=pcall(fn,name,m);compiled[i]=false
+            if not ok then self:EndModuleTransaction(tx,false);return fail(self,m,err) end
+        end
+        -- 9.0 (9119): staged activation. The guides the module brought are
+        -- checked before they count; one that fails undoes the whole module, so
+        -- whatever was there before (an older copy of the pack) stays as it was.
+        local checked,bad=pcall(self.ValidateStagedGuides,self,tx)
+        if not checked or bad then self:EndModuleTransaction(tx,false);return fail(self,m,"VALIDATION: "..tostring(bad)) end
     end
-    -- 9.0 (9119): staged activation. The guides the module brought are
-    -- checked before they count; one that fails undoes the whole module, so
-    -- whatever was there before (an older copy of the pack) stays as it was.
-    local bad=self:ValidateStagedGuides(tx)
-    if bad then self:EndModuleTransaction(tx,false);return fail(self,m,"VALIDATION: "..bad) end
     m.state="ready";m.loaded=true;m.ran=true;m.durationMs=math.max(0,clock()-start)
     self.dataRevision=(self.dataRevision or 0)+1 -- reference data changed; derived results are stale
     m.executeMs=math.max(0,clock()-executeStart);m.releasedSourceBytes=m.sourceBytes
     m.memoryKB=math.max(0,(collectgarbage and collectgarbage("count") or 0)-memBefore)
     m.chunks={};m.sourceBytes=0
-    self:EndModuleTransaction(tx,true)
+    if tx then self:EndModuleTransaction(tx,true) end
     return true
 end
 -- The first problem with a guide registered since tx began (nil: all fine).
@@ -173,9 +302,8 @@ end
 -- frame's time budget and never in combat; each keeps its own transaction.
 -- Staged (9042): each step does one piece of work, in dependency order: it
 -- compiles one chunk of the first module (or dependency) that isn't ready,
--- and once all of a module's chunks are compiled, runs them (in order, in
--- its transaction). So a big module (the NPC data: 30 chunks) is compiled
--- over many frames instead of in one. Engine.moduleStages counts the steps.
+-- preparing pure data privately. It commits only when all chunks are ready.
+-- Ordinary modules still run all functions in order inside a transaction.
 local pending = {}
 Engine.moduleStages = { compiles = 0, runs = 0 }
 -- The first module in dependency order that isn't ready (deps first).
@@ -193,24 +321,42 @@ local function NextToStage(name, seen)
 end
 -- One piece of work for module `name`; true when it is loaded (or failed).
 function Engine:StageModule(name)
+    if self.saveBlocked then return true,false,"SAVE_BLOCKED" end
     local m = modules[name]
     if not m then return true, false, "MISSING: " .. tostring(name) end
     if m.state == "ready" then return true, true end
     if m.state == "failed" then return true, false, m.lastError end
     if InCombatLockdown and InCombatLockdown() then return false end
+    local why=self:ModuleProblem(m)
+    if why then return true,false,why end
     local target = NextToStage(name) or m
+    if target.chapters then
+        local done,ok,err=self.Chapters:StageFamily(target)
+        if target~=m and done and ok then return false end
+        return done,ok,err
+    end
     local compile = _G.loadstring or _G.load
-    target.compiled = target.compiled or {}
-    for i, c in ipairs(target.chunks) do
-        if not target.compiled[i] then
-            if not compile then break end
-            local ok, fn = pcall(compile, c[2], "@" .. target.name .. "/" .. c[1])
-            if ok and fn then
-                target.compiled[i] = fn
-                self.moduleStages.compiles = self.moduleStages.compiles + 1
-                return false
+    local a=target.compiled or {}
+    target.compiled=a
+    local i=#a+1
+    if i<=#target.chunks and compile then
+        local c=target.chunks[i]
+        local ok,value
+        if projection(target) then
+            ok,value=pcall(prepare,self,target,a,i,compile)
+            if not ok then
+                target.compiled=nil
+                local _,err=fail(self,target,value)
+                if target~=m then err="DEPENDENCY "..target.name..": "..err end
+                return true,false,err
             end
-            break -- LoadModule reports the error
+        else
+            ok,value=pcall(compile,c[2],"@"..target.name.."/"..c[1])
+            if ok and value then a[i]=value end
+        end
+        if a[i] then
+            self.moduleStages.compiles=self.moduleStages.compiles+1
+            return false
         end
     end
     self.moduleStages.runs = self.moduleStages.runs + 1
@@ -222,26 +368,116 @@ function Engine:StageModule(name)
     if why == "COMBAT" then return false end
     return true, ok, why
 end
-local function step()
-    local job = pending[1]
-    if not job then return true end
-    local finished, ok, why = Engine:StageModule(job.name)
-    if finished then
-        table.remove(pending, 1)
-        if job.done then pcall(job.done, ok, why) end
-    end
-    return #pending == 0
+-- One queue entry per subject. Tickets distinguish independent subscribers,
+-- including a view that closes while another one still needs the same data.
+local subscribers={}
+local function remove(job)
+    for i,v in ipairs(pending) do if v==job then table.remove(pending,i); return end end
 end
-function Engine:QueueModule(name, done)
-    if not modules[name] or (done ~= nil and type(done) ~= "function") then return false, "INVALID_REQUEST" end
-    if not self.AddJob then return false, "TIMER_UNAVAILABLE" end
-    if #pending >= 64 then return false, "QUEUE_FULL" end
-    for _, job in ipairs(pending) do
-        if job.name == name and not done then return true end      -- already on its way
+local function notify(job,ok,why)
+    remove(job)
+    local readers=job.readers
+    job.readers={}
+    for _,s in ipairs(readers) do
+        if subscribers[s] then
+            subscribers[s]=nil
+            if s.done then pcall(s.done,ok,why) end
+        end
     end
-    pending[#pending + 1] = { name = name, done = done }
-    self:AddJob("modules", step, { owner = "Modules", noCombat = true })
+end
+
+local function speculative(job)
+    for _,s in ipairs(job.readers) do if not s.idle then return false end end
     return true
+end
+local function step()
+    local job=pending[1]
+    if not job then return true end
+    if speculative(job) then
+        if not debugprofilestop or Engine:JobBudget()<1 then
+            Engine.Chapters:Discard(job.name)
+            notify(job,false,"PREFETCH_CANCELLED")
+            return #pending==0
+        end
+        for i=2,#pending do
+            if not speculative(pending[i]) then
+                table.insert(pending,1,table.remove(pending,i))
+                job=pending[1]
+                break
+            end
+        end
+    end
+    local fn=job.chapter and Engine.StageChapter or Engine.StageModule
+    local ran,finished,ok,why=pcall(fn,Engine,job.name,job.chapter==true)
+    if not ran then notify(job,false,tostring(finished))
+    elseif finished then notify(job,ok,why)
+    elseif pending[1]==job then
+        table.remove(pending,1)
+        pending[#pending+1]=job
+    end
+    return #pending==0
+end
+
+local function enqueue(name,done,chapter,idle)
+    if Engine.FoundationRecovery and Engine.FoundationRecovery.closed then return false,"CLOSED" end
+    if Engine.saveBlocked then return false,"SAVE_BLOCKED" end
+    if type(name)~="string" or (done~=nil and type(done)~="function") then return false,"INVALID_REQUEST" end
+    if chapter then
+        if not Engine.Chapters or not Engine.Chapters:Info(name) then return false,"MISSING_CHAPTER" end
+    elseif not modules[name] then return false,"INVALID_REQUEST" end
+    if not Engine.AddJob or not CreateFrame then return false,"TIMER_UNAVAILABLE" end
+    local job
+    for _,item in ipairs(pending) do
+        if item.name==name and item.chapter==chapter then job=item;break end
+    end
+    local status=job and "joined" or "queued"
+    if not job then
+        if #pending>=64 and not idle then
+            for _,old in ipairs(pending) do
+                if speculative(old) then
+                    Engine.Chapters:Discard(old.name)
+                    notify(old,false,"PREFETCH_CANCELLED")
+                    break
+                end
+            end
+        end
+        if #pending>=64 then return false,"QUEUE_FULL" end
+        if #pending==0 and Engine.runningJobName~="modules" and
+            not Engine:AddJob("modules",step,{owner="Modules",noCombat=true,oncePerFrame=true}) then
+            return false,"SCHEDULER_UNAVAILABLE"
+        end
+        job={name=name,chapter=chapter,readers={}}
+        pending[#pending+1]=job
+    end
+    if #job.readers>=64 then return false,"TOO_MANY_READERS" end
+    local ticket={done=done,idle=idle}
+    subscribers[ticket]=job
+    job.readers[#job.readers+1]=ticket
+    return true,status,ticket
+end
+
+function Engine:QueueModule(name,done) return enqueue(name,done,false,false) end
+function Engine:QueueChapter(id,done,idle) return enqueue(id,done,true,idle) end
+
+function Engine:CancelLoad(ticket)
+    local job=subscribers[ticket]
+    if not job then return false end
+    subscribers[ticket]=nil
+    for i,v in ipairs(job.readers) do if v==ticket then table.remove(job.readers,i);break end end
+    if #job.readers==0 then
+        remove(job)
+        if job.chapter then self.Chapters:Discard(job.name)
+        elseif modules[job.name] then modules[job.name].compiled=nil end
+        if #pending==0 and self.runningJobName~="modules" then self:CancelJob("modules") end
+    end
+    return true
+end
+function Engine:PendingLoads() return #pending end
+-- During teardown do not notify old readers or begin a replacement load.
+function Engine:CancelPendingLoads()
+    local tickets={}
+    for ticket in pairs(subscribers) do tickets[#tickets+1]=ticket end
+    for _,ticket in ipairs(tickets) do self:CancelLoad(ticket) end
 end
 function Engine:ModuleHealth()
     local rows={};for _,name in ipairs(order) do local m=modules[name];rows[#rows+1]={name=name,state=m.state,memoryKB=m.memoryKB,sourceBytes=m.sourceBytes,durationMs=m.durationMs,compileMs=m.compileMs,executeMs=m.executeMs,releasedSourceBytes=m.releasedSourceBytes,error=m.lastError} end;return rows

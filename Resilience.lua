@@ -106,8 +106,9 @@ function R.PreviewUpgrade(db, cdb)
     db = type(db) == "table" and db or {}
     cdb = type(cdb) == "table" and cdb or {}
     local result = { supported = true, account = {}, character = {} }
-    local saved = tonumber(cdb.developmentSaveSchema) or tonumber(db.developmentSaveSchema)
-    if saved and saved > (E.SAVE_SCHEMA_VERSION or 0) then
+    if (E.FoundationSaves and E.FoundationSaves:Inspect(db,cdb,AetherGuideCalibrationDB))
+        or (tonumber(cdb.developmentSaveSchema) or 0) > (E.SAVE_SCHEMA_VERSION or 0)
+        or (tonumber(db.developmentSaveSchema) or 0) > (E.SAVE_SCHEMA_VERSION or 0) then
         result.supported = false
         return result
     end
@@ -127,7 +128,7 @@ end
 function R.UpgradeProgress()
     local cdb = AetherGuideCharDB
     if type(cdb) ~= "table" then return false end
-    local preview = R.PreviewUpgrade({}, cdb)
+    local preview = R.PreviewUpgrade(AetherGuideDB, cdb)
     R.lastPreview = preview
     if not preview.supported or preview.error then return false end
     E:MigrateDevelopmentState(cdb)
