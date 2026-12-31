@@ -148,13 +148,195 @@ local function prepareRewards(store)
     store.autoPickReward, store.rewardConsent = false, false
 end
 
-function Gate:Stage(account, character, calibration)
-    local converting = type(character)=="table" and character.remasterSchema==nil
-    local issue = self:Inspect(account,character,calibration,converting)
+-- 11.0: only a schema number above what this version reads is a save from a
+-- newer AetherGuide. Anything else that isn't a version this version knows
+-- ("NaN", a list, -1, 2.5, 99.5) is damage: it is set aside and the save upgraded.
+local function newer(value, max)
+    local n = type(value)=="number" and value or (type(value)=="string" and tonumber(value)) or nil
+    return n ~= nil and n == n and n ~= math.huge and n % 1 == 0 and n > max
+end
+local function markers(name)
+    return {
+        {"developmentSaveSchema", E.SAVE_SCHEMA_VERSION},
+        {"remasterSchema", Gate.version},
+        {"schema", name == "calibration" and 1 or E.SAVE_SCHEMA_VERSION},
+    }
+end
+
+-- The store that holds a save from a newer AetherGuide, or nil.
+function Gate:Newer(account, character, calibration)
+    for _, name in ipairs({"account","character","calibration"}) do
+        local store = ({account=account, character=character, calibration=calibration})[name]
+        if type(store) == "table" then
+            for _, m in ipairs(markers(name)) do
+                if newer(store[m[1]], m[2]) then return name .. " version" end
+            end
+        end
+    end
+end
+
+-- Where each value Inspect refuses lives on the character, so the repair
+-- can set it aside (Quarantine.lua): a field name, or { record, field }.
+local REJECTED = {
+    ["workshop orders"]="craftOrders", ["workshop order"]="craftOrders",
+    ["leveling profile"]="levelingPlan", ["class trip"]={"adaptive","returnTo"},
+    ["zone review"]="campaignZoneScope", ["quest recovery"]="campaignRepair",
+    ["stop marker"]="journeyStopped", ["checkpoint list"]="checkpoints",
+    ["checkpoint record"]="checkpoints", ["saved objective"]="journeyCheckpoint",
+    ["quest receipts"]="journeyReceipts", ["quest receipt"]="journeyReceipts",
+    ["private settings"]="ownSettings", ["guide identity"]="activeGuideId",
+    ["step position"]="stepIndex",
+    guideProgress="guideProgress", routeChoices="routeChoices", skippedSteps="skippedSteps",
+    pathProgress="pathProgress", checkpoints="checkpoints", routeLayouts="routeLayouts",
+}
+Gate.REJECTED = REJECTED
+
+-- Repairs on the detached candidate, before the upgrade list reads it:
+-- what can't be read is set aside (account.quarantine, said in chat and
+-- listed by /ag repair), then 10.1.3's checks (Quarantine.lua, then
+-- DataRepair.lua) run. Returns the records set aside, the repairs made
+-- (plain words) and, for something no repair can make readable, the issue.
+local function record(found, now, where, who, sub, key, value)
+    found[#found+1] = {at=now, where=where, who=who, sub=sub, key=key, whole=key==nil or nil, value=value}
+end
+
+function Gate:SetAsideRejected(a, c, calibration, converting, who, now, found)
+    for _ = 1, 64 do
+        local issue = self:Inspect(a, c, calibration, converting)
+        if not issue then return end
+        local spot = REJECTED[issue]
+        if issue == "character owner" and type(c.owner) ~= "string" then spot = "owner" end
+        if issue == "saved guide position" then
+            -- Only a position that isn't a step number (Inspect's own test).
+            for id, v in pairs(c.guideProgress) do
+                local n = tonumber(v)
+                if type(id) ~= "string" or not n or n < 1 or n % 1 ~= 0 then
+                    record(found, now, "character", who, "guideProgress", id, v)
+                    c.guideProgress[id] = nil
+                end
+            end
+        elseif type(spot) == "table" then
+            local holder = c[spot[1]]
+            record(found, now, "character", who, spot[1], spot[2], holder[spot[2]])
+            holder[spot[2]] = nil
+        elseif spot and c[spot] ~= nil then
+            record(found, now, "character", who, spot, nil, c[spot])
+            c[spot] = nil
+        else
+            return issue
+        end
+    end
+    return "saved data repair"
+end
+
+-- The gate's own records go into the candidate's set-aside list.
+local function keep(a, records)
+    if #records == 0 then return end
+    local q = type(a.quarantine) == "table" and a.quarantine or {}
+    for _, r in ipairs(records) do q[#q+1] = r end
+    if E.Quarantine and E.Quarantine.Trim then E.Quarantine.Trim(q) end
+    a.quarantine = q
+end
+
+function Gate:Repair(candidate, account, character, converting)
+    local a, c = candidate.account, candidate.character
+    local who, now = E.CharacterKey and E:CharacterKey(), time and time() or 0
+    local found, fixes = {}, {} -- found: what the gate itself sets aside
+    -- Saved variables that aren't tables (a cut-off file) start afresh; what
+    -- was there is kept in the set-aside list.
+    if account ~= nil and type(account) ~= "table" then record(found, now, "file", who, "AetherGuideDB", nil, account) end
+    if character ~= nil and type(character) ~= "table" then record(found, now, "file", who, "AetherGuideCharDB", nil, character) end
+    -- A broken set-aside list is rebuilt from the records in it; anything
+    -- else in it is kept as a record of its own.
+    local q = a.quarantine
+    if q ~= nil then
+        local kept, keys, ok = {}, {}, type(q) == "table"
+        if ok then
+            for k, v in pairs(q) do
+                if type(k) == "number" and k % 1 == 0 and k >= 1 and type(v) == "table" then keys[#keys+1] = k
+                else ok = false; record(found, now, "file", who, "quarantine", k, v) end
+            end
+            table.sort(keys)
+            for i, k in ipairs(keys) do kept[i] = q[k] end
+            if #kept ~= #keys or #keys ~= #q then ok = false end
+        else
+            record(found, now, "file", who, "quarantine", nil, q)
+        end
+        if not ok then a.quarantine = kept end
+    end
+    -- Schema markers that aren't a version this version knows.
+    for name, store in pairs({account=a, character=c}) do
+        for _, m in ipairs(markers(name)) do
+            if not compatible(store[m[1]], m[2]) then
+                record(found, now, name, who, m[1], nil, store[m[1]])
+                store[m[1]] = nil
+            end
+        end
+    end
+    -- Calibration is development telemetry: a broken file starts afresh.
+    local cal = candidate.calibration
+    if cal ~= nil and type(cal) ~= "table" then
+        record(found, now, "file", who, "AetherGuideCalibrationDB", nil, cal)
+        candidate.calibration, candidate.calibrationChanged = nil, true
+    elseif cal ~= nil and (not compatible(cal.schema, 1) or (cal.sessions ~= nil and type(cal.sessions) ~= "table")) then
+        local copy = {}
+        for k, v in pairs(cal) do copy[k] = v end
+        for _, key in ipairs({"schema","sessions"}) do
+            if (key == "schema" and not compatible(copy.schema, 1)) or (key == "sessions" and copy.sessions ~= nil and type(copy.sessions) ~= "table") then
+                record(found, now, "file", who, "AetherGuideCalibrationDB", key, copy[key])
+                copy[key] = nil
+            end
+        end
+        candidate.calibration, candidate.calibrationChanged = copy, true
+    end
+    -- Positions saved as text ("5") are positions; keep them as numbers.
+    if type(c.guideProgress) == "table" then
+        for id, v in pairs(c.guideProgress) do
+            local n = tonumber(v)
+            if type(v) == "string" and type(id) == "string" and n and n >= 1 and n % 1 == 0 then c.guideProgress[id] = n end
+        end
+    end
+    -- 10.1.3's repairs: wrong entries set aside first, then put right.
+    local Q, more = E.Quarantine, {}
+    if Q and Q.Check then
+        -- (Quarantine lists its records in the candidate itself.)
+        local problem
+        more, problem = Q.Check(a, c, who, now, nil, nil, true)
+        if problem then
+            more = {}
+            if E.Print then E:Print("AetherGuide / " .. problem .. ". Keep your backup.") end
+        end
+    end
+    local DR = E.DataRepair
+    if DR and DR.RepairAccount then
+        -- No step saved yet is step 1 (Core.lua's defaults), not damage.
+        if c.stepIndex == nil then c.stepIndex = 1 end
+        for _, f in ipairs(DR.RepairAccount(a, E.settingDefs)) do fixes[#fixes+1] = f end
+        for _, f in ipairs(DR.RepairCharacter(c, DR.StepCount)) do fixes[#fixes+1] = f end
+    end
+    -- Whatever Inspect would still refuse is set aside too.
+    local issue = self:SetAsideRejected(a, c, candidate.calibration, converting, who, now, found)
     if issue then return nil, issue end
-    local a, c = account or {}, character or {}
+    keep(a, found)
+    for _, r in ipairs(more) do found[#found+1] = r end
+    return found, fixes
+end
+
+function Gate:Stage(account, character, calibration)
+    local issue = self:Newer(account, character, calibration)
+    if issue then return nil, issue end
+    local tables = (account == nil or type(account) == "table") and (character == nil or type(character) == "table")
+    local converting = type(character)=="table" and character.remasterSchema==nil
+    local damaged = not tables or self:Inspect(account,character,calibration,converting) ~= nil
+    if not damaged and type(account) == "table" and account.quarantine ~= nil then
+        local q = account.quarantine
+        damaged = not denseList(q)
+        for _, r in ipairs(type(q) == "table" and q or {}) do if type(r) ~= "table" then damaged = true end end
+    end
+    local a = type(account) == "table" and account or {}
+    local c = type(character) == "table" and character or {}
     local oldAccount, oldCharacter = a.remasterSchema ~= self.version, c.remasterSchema ~= self.version
-    if not oldAccount and not oldCharacter and c.developmentSaveSchema == E.SAVE_SCHEMA_VERSION then
+    if not damaged and not oldAccount and not oldCharacter and c.developmentSaveSchema == E.SAVE_SCHEMA_VERSION then
         return {account=a, character=c, calibration=calibration, changed=false}
     end
     local function copy(store)
@@ -162,19 +344,12 @@ function Gate:Stage(account, character, calibration)
     end
     local candidate = {account=copy(a), character=copy(c), calibration=calibration, changed=true}
     a, c = candidate.account, candidate.character
-    -- Old migrations round bad positions to plausible steps. Preserve those
-    -- records before migration, on the detached candidate only.
-    if converting and c.guideProgress and E.Quarantine then
-        for id,v in pairs(c.guideProgress) do
-            local n=tonumber(v)
-            if type(id)=="string" and n and n>=1 and n%1==0 then c.guideProgress[id]=n end
-        end
-        local progress = {account={},character={guideProgress=E.Quarantine.SCHEMA.character.guideProgress}}
-        local found, problem = E.Quarantine.Check(a,c,E.CharacterKey and E:CharacterKey(),
-            time and time() or 0,progress)
-        if problem then return nil, problem end
-        candidate.setAside=found
-    end
+    -- Repair first, on the detached candidate only: old migrations round bad
+    -- positions to plausible steps and can't read damaged values.
+    local found, fixes = self:Repair(candidate, account, character, converting)
+    if not found then return nil, fixes end
+    candidate.setAside, candidate.repaired = found, fixes
+    oldAccount, oldCharacter = a.remasterSchema ~= self.version, c.remasterSchema ~= self.version
     if oldAccount then prepareRewards(a) end
     if oldCharacter and c.ownSettings then
         local inherited = c.ownSettings.autoPickReward==nil and a.rewardReviewPending==true
@@ -184,20 +359,45 @@ function Gate:Stage(account, character, calibration)
     -- Run the upgrade list on the candidate only. No writes to calibration.
     if E.Resilience then
         for _, upgrade in ipairs(E.Resilience.UPGRADES) do
-            if account or upgrade.id ~= "look" then upgrade.run(a,c) end
+            if type(account) == "table" or upgrade.id ~= "look" then upgrade.run(a,c) end
         end
     else
         E:MigrateDevelopmentState(c)
     end
-    if not account then
+    if type(account) ~= "table" then
         a.firstRun, a.seenNews, a.lookVersion = true, "3.6", 2
         a.glass = {bgColor={0.04,0.035,0.03},themeKey="goldtrim"}
     end
     if c.developmentSaveSchema ~= E.SAVE_SCHEMA_VERSION then return nil,"incomplete conversion" end
-    issue = self:Inspect(a,c,calibration)
+    -- Anything the upgrades left that can't be used is set aside as well.
+    local late = {}
+    issue = self:SetAsideRejected(a, c, candidate.calibration, false,
+        E.CharacterKey and E:CharacterKey(), time and time() or 0, late)
     if issue then return nil,issue end
+    keep(a, late)
+    for _, r in ipairs(late) do found[#found+1] = r end
     a.remasterSchema, c.remasterSchema = self.version, self.version
     return candidate
+end
+
+-- What /ag repair does while AetherGuide is paused: the same repair, on a
+-- copy. Only a save it can make readable is written back, and AetherGuide
+-- stays paused until the next /reload.
+function Gate:RepairPaused()
+    local ok, nextState, reason = pcall(self.Stage,self,AetherGuideDB,AetherGuideCharDB,AetherGuideCalibrationDB)
+    if not ok or not nextState then
+        local why = ok and reason or "conversion failed"
+        if print then print(L["AetherGuide paused (%s). Keep your backup and check the matching version."]:format(why)) end
+        return false
+    end
+    AetherGuideDB, AetherGuideCharDB = nextState.account, nextState.character
+    if nextState.calibrationChanged then AetherGuideCalibrationDB = nextState.calibration end
+    local DR, Q = E.DataRepair, E.Quarantine
+    if DR and DR.Tell then DR:Tell(nextState.repaired or {}, false) end
+    local line = Q and Q.Summary and Q.Summary(nextState.setAside)
+    if line and E.Print then E:Print(line) end
+    if E.Print then E:Print(L["Saved data repaired. Type /reload to start AetherGuide."]) end
+    return true
 end
 
 function Gate:Open()
@@ -206,12 +406,17 @@ function Gate:Open()
     if ok and nextState and Q and Q.Check then
         local ran,found,problem=pcall(Q.Check,nextState.account,nextState.character,
             E.CharacterKey and E:CharacterKey(),time and time() or 0)
-        if not ran or problem then
-            nextState,reason=nil,ran and problem or "quarantine check"
-        else
-            for _,record in ipairs(nextState.setAside or {}) do found[#found+1]=record end
-            Q.checked,Q.found=true,found
+        -- The data passed the check above; a full set-aside list only means
+        -- nothing more is set aside (as 10.1.3 did), not a pause.
+        if not ran then
+            if E.ReportError then pcall(E.ReportError,E,"checking saved data",found) end
+            found={}
+        elseif problem then
+            if E.Print then E:Print("AetherGuide / "..problem..". Keep your backup.") end
+            found={}
         end
+        for _,record in ipairs(nextState.setAside or {}) do found[#found+1]=record end
+        Q.checked,Q.found=true,found
     end
     if not ok or not nextState then
         E.saveBlocked = ok and reason or "conversion failed"
@@ -219,6 +424,8 @@ function Gate:Open()
         return false
     end
     AetherGuideDB, AetherGuideCharDB = nextState.account, nextState.character
+    if nextState.calibrationChanged then AetherGuideCalibrationDB = nextState.calibration end
+    if E.DataRepair and nextState.repaired and #nextState.repaired > 0 then E.DataRepair.staged = nextState.repaired end
     self.open, self.converted = true, nextState.changed
     return true
 end

@@ -158,7 +158,10 @@ local function scan(db,cdb,who,now,schema,shapes)
     return found
 end
 
-function Q.Check(db,cdb,who,now,schema,preview)
+-- trim: the 11.0 load check (FoundationSaves.lua) repairs a detached copy
+-- before anything reads it, so an overflow can't refuse the repair there:
+-- as in 10.1.3, the list then keeps its newest Q.MAX records.
+function Q.Check(db,cdb,who,now,schema,preview,trim)
     schema=schema or Q.SCHEMA
     local shapes=((schema==Q.SCHEMA) and E.SavedShapes or schema.shapes) or {}
     local q=type(db)=="table" and db.quarantine
@@ -171,7 +174,7 @@ function Q.Check(db,cdb,who,now,schema,preview)
     if q and count~=#q then return {},"quarantine gaps" end
     local found=scan(shadow(db,schema.account,shapes.account),shadow(cdb,schema.character,shapes.character),
         who,now,schema,shapes)
-    if #found>0 and (type(db)~="table" or count+#found>Q.MAX) then
+    if #found>0 and (type(db)~="table" or (count+#found>Q.MAX and not trim)) then
         return {},"quarantine full",#found
     end
     if preview then return found end
@@ -180,9 +183,17 @@ function Q.Check(db,cdb,who,now,schema,preview)
     if #found>0 then
         q=q or {}
         for _,r in ipairs(found) do q[#q+1]=r end
+        if trim then Q.Trim(q) end
         db.quarantine=q
     end
     return found
+end
+
+-- Keep the newest Q.MAX records of a set-aside list (the oldest go first).
+function Q.Trim(q)
+    local over = #q - Q.MAX
+    if over <= 0 then return end
+    for i = 1, #q do q[i] = q[i + over] end
 end
 
 -- Put set-aside records back (this account's, and this character's).

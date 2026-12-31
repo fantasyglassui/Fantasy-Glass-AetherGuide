@@ -228,11 +228,24 @@ local function child(name, svPath)
     end
 
     check("loads and logs in without an error", #UI.errors == 0, table.concat(UI.errors, " | "))
+    -- 11.0 (FoundationSaves.lua): saved data the add-on can't use pauses the
+    -- whole add-on (Engine.saveBlocked) before anything reads it. Only data
+    -- from a newer AetherGuide should do that; anything else must run.
+    if name == "newer" then
+        check("data from a newer AetherGuide pauses the add-on and says so", Engine.saveBlocked ~= nil and saidAny("paused"), tostring(Engine.saveBlocked))
+    else
+        check("the add-on runs (it didn't pause itself)", Engine.saveBlocked == nil, Engine.saveBlocked)
+    end
     check("saved variables are tables", type(AetherGuideDB) == "table" and type(AetherGuideCharDB) == "table")
-    local cdb, adb = AetherGuideCharDB or {}, AetherGuideDB or {}
+    -- Damaged saves may still hold the wrong kinds of values here: report
+    -- them as failures rather than stopping the session.
+    local cdb = type(AetherGuideCharDB) == "table" and AetherGuideCharDB or {}
+    local adb = type(AetherGuideDB) == "table" and AetherGuideDB or {}
+    local glass = type(adb.glass) == "table" and adb.glass or nil
     check("progress lists are tables", type(cdb.guideProgress) == "table" and type(cdb.skippedSteps) == "table")
     check("step number is a whole number from 1", type(cdb.stepIndex) == "number" and cdb.stepIndex >= 1 and cdb.stepIndex % 1 == 0, cdb.stepIndex)
-    check("look settings are sane", type(adb.glass) == "table" and type(adb.glass.bgAlpha) == "number" and adb.glass.bgAlpha <= 1, adb.glass and adb.glass.bgAlpha)
+    check("look settings are sane", glass and type(glass.bgAlpha) == "number" and glass.bgAlpha <= 1, glass and glass.bgAlpha or adb.glass)
+    local progress = type(cdb.guideProgress) == "table" and cdb.guideProgress or {}
     local allOk = true
     for _, d in ipairs(Engine.settingDefs) do
         if adb[d.key] ~= nil and not Engine:SettingValueOK(d, adb[d.key]) then allOk = false; check("setting " .. d.key .. " is valid", false, adb[d.key]) end
@@ -257,13 +270,13 @@ local function child(name, svPath)
         end
         for id, saved in pairs(before.guideProgress) do
             if type(id) == "string" and type(saved) == "number" and saved >= 1 and saved % 1 == 0 then
-                check("progress kept for " .. id, (cdb.guideProgress[id] or 0) >= saved, cdb.guideProgress[id])
+                check("progress kept for " .. id, (progress[id] or 0) >= saved, progress[id])
             end
         end
         if type(before.skippedSteps) == "table" then
             for id, list in pairs(before.skippedSteps) do
                 for i in pairs(list) do
-                    check("skipped step " .. i .. " of " .. id .. " kept", cdb.skippedSteps[id] and cdb.skippedSteps[id][i] == true)
+                    check("skipped step " .. i .. " of " .. id .. " kept", type(cdb.skippedSteps) == "table" and type(cdb.skippedSteps[id]) == "table" and cdb.skippedSteps[id][i] == true)
                 end
             end
         end
@@ -280,7 +293,7 @@ local function child(name, svPath)
         check("own choices are kept (waypoints off)", adb.autoWaypoint == false and adb.autoPickReward == false)
         check("tracker place and lock kept", type(adb.point) == "table" and adb.point[4] == 120 and adb.locked == true)
         check("the tracker is tall enough for the chips", adb.size and adb.size.h >= 200, adb.size and adb.size.h)
-        check("progress of a guide no longer shipped is kept at login", cdb.guideProgress[GONE] == 12)
+        check("progress of a guide no longer shipped is kept at login", progress[GONE] == 12)
         check("save schema brought up to date", cdb.developmentSaveSchema == Engine.SAVE_SCHEMA_VERSION, cdb.developmentSaveSchema)
         check("dismissed zone prompts kept", cdb.dismissedZonePrompts[OTHER] == true)
     elseif name == "v40" then
@@ -298,7 +311,7 @@ local function child(name, svPath)
         check("a broken tracker place was reset", adb.point == nil or type(adb.point) == "table")
         check("saved routes that aren't routes were dropped", adb.importedGuides.broken == nil and adb.importedGuides.worse == nil)
         check("the imported route is kept and loaded", adb.importedGuides.my_route == IMPORTED and Engine:GetGuide("my_route") ~= nil)
-        check("broken progress marks were removed", cdb.guideProgress.bogus == nil and cdb.guideProgress.half == nil and cdb.guideProgress[42] == nil)
+        check("broken progress marks were removed", progress.bogus == nil and progress.half == nil and progress[42] == nil)
         check("the repairs were said in chat, once", saidAny("repaired"))
         check("the crash was noticed", saidAny("didn't close normally"))
     elseif name == "v50" then
@@ -331,7 +344,7 @@ local function child(name, svPath)
     elseif name == "v45broken" then
         check("an unreadable active guide was cleared", cdb.activeGuideId == nil or type(cdb.activeGuideId) == "string", cdb.activeGuideId)
         check("a broken skip list was emptied", type(cdb.skippedSteps) == "table")
-        check("progress for the guide is kept", (cdb.guideProgress[GUIDE] or 0) >= 5, cdb.guideProgress[GUIDE])
+        check("progress for the guide is kept", (progress[GUIDE] or 0) >= 5, progress[GUIDE])
         check("the repairs were said in chat", saidAny("repaired") or saidAny("set aside"))
     end
     for _, r in ipairs(results) do realPrint(r) end
