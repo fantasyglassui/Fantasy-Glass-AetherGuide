@@ -173,6 +173,8 @@ Engine:RegisterSlash("signup", function(rest)
             if title == "" then return Say(L["type the raid and when, e.g. /ag signup new Molten Core, Friday 8pm"]) end
             local now = ServerNow()
             local r = SU:Add({ id = ("%x%x"):format(now, math.random and math.random(0, 255) or 0), title = title, by = Social:Me(), at = now })
+            -- 11.0: an officer posting a raid is their own choice (SharingConsent.lua).
+            if Engine.SharingConsent and Engine.SharingConsent.Act then Engine.SharingConsent:Act({ "GU" }, "GUILD") end
             SU:SendRaid(r)
             return Say((L["raid posted: %s."]):format(title))
         end

@@ -379,6 +379,9 @@ E:RegisterSlash("groupsync", function(rest)
         if not On() then return Say(L["Group sync is off. /ag groupsync on turns it on."]) end
         if not DS:Here() then return Say(L["Group sync works inside a dungeon that has a walkthrough."]) end
         if not Comms:GroupChannel() then return Say(L["you're not in a group."]) end
+        -- 11.0: asking to send now is the player's own choice (SharingConsent.lua).
+        local SC = E.SharingConsent
+        if SC and SC.Act then SC:Act({ "WK", "WQ" }, Comms:GroupChannel()) end
         DS:SendKills(true); DS:SendQuests(true)
         return Say(L["Your dungeon progress was sent to your group."])
     end

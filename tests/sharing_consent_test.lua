@@ -331,4 +331,15 @@ test("/ag gpush step: an officer's push goes out, though they never touched the 
     assert(all:find("couldn't push your step", 1, true), all)
 end)
 
+test("/ag groupsync now sends what you asked for, even when the setting only came from the saves", function()
+    quiet(function() fire("PLAYER_LOGOUT") end) -- a new session
+    eq(SC:Chosen("dungeonGroupSync"), false, "carried over from the saves, not chosen")
+    assert(Dungeon:Here(), "inside the test dungeon")
+    fresh(); said = {}
+    quiet(function() Engine.slashCommands.groupsync.fn("now") end)
+    assert(table.concat(said, "\n"):find("Your dungeon progress was sent to your group.", 1, true), table.concat(said, "\n"))
+    eq(#of("WK") > 0, true, "the kills went out")
+    eq(SC:Chosen("dungeonGroupSync"), false, "asking once doesn't choose the setting")
+end)
+
 H.done()

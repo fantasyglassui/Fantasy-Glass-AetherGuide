@@ -735,6 +735,9 @@ function DP:GroupCommand(rest)
     if not On() then return Say(L["Preparation sharing is off. /ag groupsync prep on turns it on."]) end
     if word == "send" then
         if not (Comms and Comms:GroupChannel()) then return Say(L["you're not in a group."]) end
+        -- 11.0: asking to send is the player's own choice (SharingConsent.lua).
+        local SC = E.SharingConsent
+        if SC and SC.Act then SC:Act({ "WP" }, Comms:GroupChannel()) end
         self:Ask()
         return Say(L["Your preparation was sent to your group."])
     end
