@@ -21,6 +21,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "Modules"
 TOC = ROOT / "AetherGuide.toc"
 STARTER = "AetherGuide_Starter"
+# A separate add-on shipped next to AetherGuide (its own TOC and modules), not a data folder.
+SEPARATE = ("AetherGuide_Content",)
 BEGIN = "# Modules (tools/build_modules.py; don't edit by hand)"
 END = "# End of modules"
 KEEP_META = ("Version", "X-Part-Of", "X-AetherGuide-Data", "X-AetherGuide-MinEngine", "X-AetherGuide-Family", "Notes")
@@ -96,6 +98,15 @@ def compact_npcs(text):
 # with `for k,v in pairs({...}) do NAME[k]=v end`. Anything else (a guide,
 # a terrain line) is never cut. Chunks are named Data.lua, Data.lua#2, ...
 SPLIT_BYTES = 64 * 1024
+# 11.0: the quest facts (13,000 one-line entries in seven tables) come in
+# smaller pieces, 28 KB of entries each, so one frame's compile stays short.
+# Only the entries count, each as its line plus CR LF (the package's line
+# ends), and a piece takes entries until it reaches the limit (the entry
+# that crosses it goes in too). These pieces carry no "(continued ...)" line.
+# Every other module keeps the 64 KB pieces above.
+FINE_SPLIT = {"AetherGuide_QuestFacts": 28 * 1024}
+# Every module says which AetherGuide build it was made for (FileCheck.lua).
+BUILD = "@project-version@"
 ADDITIVE_CALLS = ("AetherGuide:RegisterQuestNames", "AetherGuide:RegisterQuestLevels")
 _ENTRY = re.compile(r'^\s*(\[[^\]]+\]|[A-Za-z_]\w*)\s*=')
 _ASSIGN_OPEN = re.compile(r'^([A-Za-z_][\w.]*)\s*=\s*\{\s*$')
@@ -173,8 +184,15 @@ def _plain_statement(line):
     return opens == closes
 
 
-def split_chunk(text, limit=SPLIT_BYTES):
-    """[text, ...]: one file as chunks of about `limit` bytes (just [text] when small or not cuttable)."""
+def _crlf_size(line):
+    return len(line.encode("utf-8")) + 2
+
+
+def split_chunk(text, limit=SPLIT_BYTES, fine=False):
+    """[text, ...]: one file as chunks of about `limit` bytes (just [text] when small or not cuttable).
+
+    fine=True is the FINE_SPLIT rule: only entries count (with CR LF), a piece
+    fills until it reaches `limit`, and no "(continued ...)" line is added."""
     if len(text.encode("utf-8")) <= limit:
         return [text]
     lines = text.split("\n")
@@ -197,6 +215,45 @@ def split_chunk(text, limit=SPLIT_BYTES):
         cur, size = [], 0
 
     prelude_at_start = []
+    if fine:
+        for u in units:
+            if u[0] in ("line", "whole"):
+                ulines = u[1]
+                if cur and size >= limit and any(x.strip() and not x.lstrip().startswith("--") for x in cur):
+                    flush()
+                    prelude_at_start = list(prelude)
+                cur.extend(ulines)
+                if ulines[0].startswith("local "):
+                    prelude.extend(ulines)
+                elif not ulines[0].lstrip().startswith("--"):
+                    size += sum(_crlf_size(x) for x in ulines)
+                continue
+            _, head, body, close, (how, name) = u
+            first, k = True, 0
+            while k < len(body):
+                take = []
+                while k < len(body) and size < limit:
+                    take.append(body[k])
+                    size += _crlf_size(body[k])
+                    k += 1
+                if first:
+                    opener, closer = head, close
+                elif how == "assign":
+                    opener, closer = "for k,v in pairs({", "}) do %s[k]=v end" % name
+                else:
+                    opener, closer = head, close
+                if take:
+                    cur.extend([opener] + take + [closer])
+                    first = False
+                if k < len(body):
+                    flush()
+                    prelude_at_start = list(prelude)
+            if size >= limit:
+                flush()
+                prelude_at_start = list(prelude)
+        flush()
+        return ["\n".join(([] if i == 0 else pre) + body) + ("\n" if trailing_newline else "")
+                for i, (pre, body) in enumerate(pieces)]
     for u in units:
         if u[0] in ("line", "whole"):
             ulines = u[1]
@@ -242,6 +299,17 @@ def split_chunk(text, limit=SPLIT_BYTES):
     return out
 
 
+def repair_line():
+    """11.0: the repair index the Services module carries (Modules.lua, TownVisit.lua):
+    every NPC in AetherGuide_NPC/Data.lua with the repair flag (npcFlags 16384),
+    sorted. Added after the 64 KB split, as the 11.0.0 Remastered build has it."""
+    ids = []
+    for m in re.finditer(r'^R\.npcs\[(\d+)\]=\{.*?\["npcFlags"\]=(\d+)', (ROOT / "AetherGuide_NPC" / "Data.lua").read_text(encoding="utf-8"), re.M):
+        if int(m.group(2)) & 16384:
+            ids.append(int(m.group(1)))
+    return "R.repairNPCs={" + ",".join(f"[{i}]=true" for i in sorted(ids)) + "}"
+
+
 def module_source(folder):
     name = folder.name
     meta, files = read_toc(folder / f"{name}.toc")
@@ -255,12 +323,21 @@ def module_source(folder):
            "E:RegisterModule({ name = %s, title = %s, loadOnDemand = %s, deps = { %s }, meta = { %s } })" % (
                lua_str(name), lua_str(title), "true" if lod else "false",
                ", ".join(lua_str(d) for d in deps),
-               ", ".join(f"[{lua_str(k)}] = {lua_str(v)}" for k, v in sorted(keep.items())))]
+               ", ".join([f"[{lua_str('X-AetherGuide-Build')}] = {lua_str(BUILD)}"]
+                         + [f"[{lua_str(k)}] = {lua_str(v)}" for k, v in sorted(keep.items())]))]
     for f in files:
         text = (folder / f).read_text(encoding="utf-8")
         if folder.name == "AetherGuide_NPC" and f == "Data.lua":
             text = compact_npcs(text)
-        for i, part in enumerate(split_chunk(text) if lod else [text]):
+        if not lod:
+            parts = [text]
+        elif name in FINE_SPLIT:
+            parts = split_chunk(text, FINE_SPLIT[name], fine=True)
+        else:
+            parts = split_chunk(text)
+        if name == "AetherGuide_Services" and f == "Data.lua":
+            parts[0] = parts[0].replace("R.services={}\n", "R.services={}\n" + repair_line() + "\n", 1)
+        for i, part in enumerate(parts):
             chunk = f if i == 0 else f"{f}#{i + 1}"
             out.append(f"E:AddModuleChunk({lua_str(name)}, {lua_str(chunk)}, {long_str(part)})")
     return "\n".join(out) + "\n"
@@ -275,7 +352,7 @@ def build():
     """{path: text} for every file this script owns, and the new TOC text."""
     out = {}
     folders = sorted(p for p in ROOT.glob("AetherGuide_*") if p.is_dir() and (p / f"{p.name}.toc").exists()
-                     and p.name != STARTER)
+                     and p.name != STARTER and p.name not in SEPARATE)
     names = []
     for folder in folders:
         out[OUT / f"{folder.name}.lua"] = module_source(folder)
@@ -289,8 +366,8 @@ def build():
         f"-- {STARTER}: the starter routes are plain files in AetherGuide.toc; this only names them\n"
         "-- as a module, for /ag packs and old-folder checks (tools/build_modules.py).\n"
         "local E = AetherGuide\nif not (E and E.RegisterModule) then return end\n"
-        "E:RegisterModule({ name = %s, title = %s, loadOnDemand = false, meta = { [\"X-Part-Of\"] = \"AetherGuide\", Version = %s } })\n"
-        % (lua_str(STARTER), lua_str(re.sub(r"\|c[0-9a-fA-F]{8}|\|r", "", smeta.get("Title", STARTER))),
+        "E:RegisterModule({ name = %s, title = %s, loadOnDemand = false, meta = { [\"X-AetherGuide-Build\"] = %s, [\"X-Part-Of\"] = \"AetherGuide\", Version = %s } })\n"
+        % (lua_str(STARTER), lua_str(re.sub(r"\|c[0-9a-fA-F]{8}|\|r", "", smeta.get("Title", STARTER))), lua_str(BUILD),
            lua_str(smeta.get("Version", "@project-version@"))))
     lines = [BEGIN, f"Modules/{STARTER}.lua"] + starter_files() + [f"Modules/{n}.lua" for n in names] + [END]
     toc = TOC.read_text(encoding="utf-8")
