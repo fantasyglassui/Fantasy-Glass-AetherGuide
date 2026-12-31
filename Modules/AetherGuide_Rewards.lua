@@ -1,7 +1,7 @@
 -- AetherGuide_Rewards: built by tools/build_modules.py from AetherGuide_Rewards/ (don't edit)
 local E = AetherGuide
 if not (E and E.RegisterModule) then return end
-E:RegisterModule({ name = "AetherGuide_Rewards", title = "AetherGuide - Reward reference", loadOnDemand = true, deps = {  }, meta = { ["Notes"] = "Possible endgame quest rewards for the gear comparison; loaded only when needed.", ["Version"] = "@project-version@", ["X-AetherGuide-Data"] = "1" } })
+E:RegisterModule({ name = "AetherGuide_Rewards", title = "AetherGuide - Reward reference", loadOnDemand = true, deps = {  }, meta = { ["X-AetherGuide-Build"] = "@project-version@", ["Notes"] = "Possible endgame quest rewards for the gear comparison; loaded only when needed.", ["Version"] = "@project-version@", ["X-AetherGuide-Data"] = "1" } })
 E:AddModuleChunk("AetherGuide_Rewards", "RewardCandidates.lua", [[
 -- Reference candidates from Forever XP snapshot 1fcb6684dd1cecfea439a421f5537f0a0c4de5b9. Not guaranteed reward choices.
 AetherGuide.EndgameRewardCandidates = {

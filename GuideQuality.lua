@@ -13,7 +13,9 @@ local function db()local d=AetherGuideCharDB;if not d then return end;d.guideQua
 local function bag(id)return call(C_Item and C_Item.GetItemCount or GetItemCount,id,false)end
 local function mapName(id)local m=call(C_Map and C_Map.GetMapInfo,id);return type(m)=='table' and m.name or (L['Map %d']):format(tonumber(id) or 0)end
 function Q:Reference(id)
- local raw=E.GuideQuestReference and E.GuideQuestReference[id];if not raw then return end
+ local raw
+    if E.QuestReferenceValue then raw=E.QuestReferenceValue(id)
+    elseif E.GuideQuestReference then raw=E.GuideQuestReference[id] end;if not raw then return end
  local level,side,pre=raw:match('^(%d+)|([^|]*)|(.*)$');local out={level=tonumber(level),side=side,pre={}}
  for q in (pre or ''):gmatch('%d+') do out.pre[#out.pre+1]=tonumber(q) end;return out
 end

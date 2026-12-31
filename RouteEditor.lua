@@ -120,7 +120,12 @@ end
 
 function Editor:Step(i) return self.work and self.work.steps[i or self.sel or 0] end
 
-local function Touch(self) self.dirty = true end
+local function Touch(self)
+    self.dirty=true
+    local d=Engine.StudioDesk
+    if d and d:Attached() then return d:Capture() end
+    return true
+end
 
 -- Undo for the list: adding, deleting and moving steps can be taken back
 -- (the last UNDO_MAX of them, for the route being edited).
@@ -136,6 +141,7 @@ end
 
 -- Take back the last add, delete or move. Returns true, or false and why.
 function Editor:Undo()
+    if Engine.StudioDesk and Engine.StudioDesk:Attached() then return Engine.StudioDesk:Undo() end
     if not self.work or self.undoOf ~= self.work or not self.undoStack or #self.undoStack == 0 then
         return false, L["Nothing to undo."]
     end
@@ -240,6 +246,9 @@ function Editor:Set(i, field, value)
     local step = self:Step(i)
     if not step then return false, L["Pick a step first."] end
     if field == "action" then
+        if not ACTION_OK[value] and Engine.GuideFormat then
+            for _,k in ipairs(Engine.GuideFormat.ACTIONS) do if value==k then ACTION_OK[k]=true;break end end
+        end
         if not ACTION_OK[value] then return false, L["That step type can't be used here."] end
         step.action = value
     elseif field == "questId" then
@@ -320,6 +329,10 @@ end
 -- Save: the route is written as AG2 text and loaded from that text, so what
 -- you play is exactly what you'd share.
 function Editor:Save()
+    if Engine.StudioDesk and Engine.StudioDesk:Attached() then
+        Engine.StudioDesk:Show("desk")
+        return true
+    end
     local work = self.work
     if not work then return false, L["Nothing to save."] end
     if #work.steps == 0 then return false, L["Add at least one step first."] end
@@ -331,19 +344,26 @@ function Editor:Save()
     local imported, recorded = Saved()
     local activeId = AetherGuideCharDB and AetherGuideCharDB.activeGuideId
     if Engine:GetGuide(parsed.id) and not self:IsOwn(parsed.id) then return false, L["Guide ID already exists."] end
+    -- Check the previous edition before detaching the registered guide.
+    -- A duplicate of the most recent snapshot is already recoverable.
+    local GS = Engine.GuideStudio
+    local before = imported[self.originalId or parsed.id] or recorded[self.originalId or parsed.id]
+    if GS and before ~= nil then
+        if type(before)=="table" then before=Engine:ExportGuideToString(before) end
+        if before~=text then
+            local prior=type(before)=="string" and Engine:ParseGuideString(before)
+            local history=GS:Versions(parsed.id)
+            if not prior or not (history[#history] and history[#history].text==before)
+                and not GS:Snapshot(parsed.id,before,prior.title,#prior.steps) then
+                return false,"The previous edition could not be saved. Keep the original and use a separate project."
+            end
+        end
+    end
     -- Your place in the route moves with its steps (Development.lua, 9034).
     local carry = false
     if Engine:GetGuide(parsed.id) then
         carry = Engine:NoteRouteLayoutBeforeEdit(Engine:GetGuide(parsed.id))
         Engine:UnregisterGuide(parsed.id)
-    end
-    -- Version history (GuideStudio.lua): keep the route as it was before.
-    local GS = Engine.GuideStudio
-    local before = imported[self.originalId or parsed.id] or recorded[self.originalId or parsed.id]
-    if GS and before ~= nil then
-        if type(before) == "table" then before = Engine:ExportGuideToString(before) end
-        local old = type(before) == "string" and before ~= text and Engine:ParseGuideString(before)
-        if old then GS:Snapshot(parsed.id, before, old.title, #old.steps) end
     end
     if self.originalId and self.originalId ~= parsed.id then
         imported[self.originalId], recorded[self.originalId] = nil, nil
@@ -434,6 +454,12 @@ function Editor:AcceptOffer()
     if not offer then return false end
     local guide = offer.guide
     local text = offer.text
+    local d=Engine.StudioDesk
+    if d and d.author then
+        local ok,why=d.shelf:Stage(text)
+        if ok then d:Show("shelfReview") else Engine:Print(why or "Review unavailable.") end
+        return ok
+    end
     if Engine:GetGuide(guide.id) or self:IsOwn(guide.id) then
         guide.id = self:UniqueId(guide.id)
         text = Engine:ExportGuideToString(guide)

@@ -44,6 +44,7 @@ local function ValidText(v) return type(v) == "string" and #v <= C.MAX_EXCHANGE 
 local W, H = 560, 320
 
 function C:CloseExchange()
+    if E.StudioDesk then E.StudioDesk.shelf.pasting=nil end
     local d = self.exchange
     if not d then return end
     d.box:ClearFocus()
@@ -154,6 +155,14 @@ function C:ExchangeAction()
         d.status:SetText(L["Paste AG1 or AG2 strings (one per line)"])
         return false
     end
+    local shelf=E.StudioDesk and E.StudioDesk.shelf
+    if shelf and shelf.pasting then
+        local ok,why=shelf:Stage(v)
+        if not ok then d.status:SetText(why or L["Review unavailable."]);return false end
+        self:CloseExchange()
+        E.StudioDesk:Show("shelfReview")
+        return true
+    end
     if self.exchangePending ~= v then
         local preview = C.PreviewImport(v)
         if preview.tooMany then d.status:SetText(L["More than 100 routes: use the import window for these."]); return false end
@@ -166,15 +175,18 @@ function C:ExchangeAction()
     end
     self.exchangePending = nil
     d.primary:SetText(L["Check"])
+    if shelf and not shelf:BulkCheck(v) then
+        d.status:SetText(L["Check each guide in Community Library. No routes were added."])
+        return false
+    end
     local n, g, errs = Safe(E.ImportBulkGuideStrings, E, v, true)
     if type(n) ~= "number" or n <= 0 or type(g) ~= "table" then
         d.status:SetText(L["Error:"] .. " " .. Str(g))
         return false
     end
-    -- As the import window does: the last one loaded is the one you follow.
-    Safe(E.SelectGuide, E, g.id)
+    -- Importing never selects a replacement for the active route.
     d.box:SetText("")
-    d.status:SetText((L["Loaded %d routes. Following: %s"]):format(n, Str(g.title)) .. ((type(errs) == "table" and #errs > 0) and ("  " .. (L["Errors: %d"]):format(#errs)) or ""))
+    d.status:SetText((L["Kept %d routes. Last copy   /   %s"]):format(n, Str(g.title)) .. ((type(errs) == "table" and #errs > 0) and ("  " .. (L["Errors: %d"]):format(#errs)) or ""))
     return true
 end
 

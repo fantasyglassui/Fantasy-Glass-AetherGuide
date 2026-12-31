@@ -210,5 +210,7 @@ end, function()
         PR.read = true
         Engine.Branches:ReadProfessions()
     end
+    local R = Engine.ReferenceWorld
+    if R and R.DataReady and not R:DataReady("services") then return end
     PR:CheckTrainers()
 end)

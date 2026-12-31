@@ -530,16 +530,35 @@ end)
 E:OnGameEvent("ZONE_CHANGED_NEW_AREA", "ZoneShop", function()
     if ZS.ready then ZS:Arrived() end
 end)
+-- Several bag events may arrive in one frame. Read the live card when
+-- the frame ends, and never publish a result for an earlier destination.
+local queued,dirty=false,false
+local function RefreshBags()
+    queued=false
+    if not dirty or Fighting() then return end
+    dirty=false
+    local card=ZS.card
+    if not card or card.dismissed then return end
+    local guide,idx=Active()
+    if guide~=card.guide then return end
+    local list=ZS:Build(guide,idx,card.run,card.key)
+    if card~=ZS.card or card.dismissed then return end
+    -- Preserve the existing list while source data is unavailable.
+    card.list=list or card.list
+    Changed()
+end
 E:OnGameEvent("PLAYER_REGEN_ENABLED", "ZoneShop", function()
     if ZS.pending then ZS:Check(nil, nil) end
     if ZS.pendingArrival then ZS:Arrived() end
-    if ZS.card then Changed() end
+    if dirty and not queued then RefreshBags()
+    elseif ZS.card then Changed() end
 end)
 E:OnGameEvent("BAG_UPDATE_DELAYED", "ZoneShop", function()
-    local card = ZS.card
-    if not card or card.dismissed or Fighting() then return end
-    local guide, idx = Active()
-    if guide ~= card.guide then return end
-    card.list = ZS:Build(guide, idx, card.run, card.key) or card.list
-    Changed()
+    if not ZS.card or ZS.card.dismissed then return end
+    dirty=true
+    if queued or Fighting() then return end
+    if C_Timer and C_Timer.After then
+        queued=true
+        C_Timer.After(0,E:Guard("ZoneShop",RefreshBags))
+    else RefreshBags() end
 end)

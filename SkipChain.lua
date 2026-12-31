@@ -288,6 +288,7 @@ function SkipChain:BeforeSkip(step, idx, guide)
     if step and step.virtual then
         -- Skipping a moved-up level stop: carry on without it.
         Dismissed(true)[step.key] = true
+        Engine:FireEvent("CAMPAIGN_MANUAL",guide,idx,"level")
         -- Preserve the previous show key so SyncShown detects the dismissal.
         shownKey = step.showKey
         SkipChain:SyncShown()

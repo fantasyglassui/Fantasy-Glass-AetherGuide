@@ -411,11 +411,12 @@ function GE:Checkpoint(g, idx, why)
     if not (g and idx and g.steps and g.steps[idx]) then return end
     local list = Checkpoints()
     local last = list[#list]
-    if last and last.guide == g.id and last.index == idx then return end
     local s = g.steps[idx]
     -- 9.0 (9127): the step's content identity too, so a step without a
     -- lasting id is still found after the guide's steps move.
-    local okId, ident = pcall(E.StableStepIdentity, E, s)
+    local okId, ident = pcall(E.RouteStepIdentity, E, g, idx)
+    if last and not last.cleared and last.guide==g.id and last.index==idx
+        and okId and last.ident==ident and last.quest==s.questId then return end
     list[#list + 1] = { guide = g.id, index = idx, stepId = type(s.stepId) == "string" and s.stepId or nil,
         ident = okId and type(ident) == "string" and ident or nil,
         quest = s.questId, level = PlayerLevel(), at = (time and time()) or os.time(), why = why }
@@ -453,21 +454,48 @@ end
 -- to end. A guide you stopped following yourself (STEP_CHANGED without a
 -- guide) isn't brought back.
 function GE:RecoverInterrupted()
+    if E.JourneyState and E.JourneyState:IsStopped() then return false end
     local db = AetherGuideCharDB
     if not db or db.activeGuideId ~= nil then return false end
     local list = Checkpoints()
     local cp = list[#list]
-    if not cp or cp.cleared then return false end
-    local g, idx = GE:Resolve(cp)
-    if not (g and idx) then return false end
+    if type(cp)~="table" or cp.cleared then return false end
+    local id,ident,stepID,quest=cp.guide,cp.ident,cp.stepId,cp.quest
+    if type(id)~="string" or not (ident or stepID) then return false end
+    local revision=E.JourneyState and E.JourneyState.revision
+    local function unique()
+        local g=E:GetGuide(id)
+        if not g then return end
+        local found
+        for i,s in ipairs(g.steps) do
+            local same=stepID and s.stepId==stepID
+            if not stepID and ident and E.StableStepIdentity then same=E:StableStepIdentity(s)==ident end
+            if same then
+                if found or (quest and quest~=s.questId) then return end
+                found=i
+            end
+        end
+        if found and E:FindApplicableStep(g,found,1)==found then return g,found end
+    end
     local function restore()
-        if AetherGuideCharDB.activeGuideId ~= nil then return end
+        if E.JourneyState and E.JourneyState:IsStopped() then return end
+        if db~=AetherGuideCharDB or db.activeGuideId~=nil or db.checkpoints~=list
+            or cp~=list[#list] or cp.cleared or cp.ident~=ident or cp.guide~=id
+            or cp.stepId~=stepID or cp.quest~=quest then return end
+        if E.JourneyState and revision~=E.JourneyState.revision then return end
+        if not E:GetGuide(id) and E.EnsureGuideLoaded then E:EnsureGuideLoaded(id) end
+        local g,idx=unique()
+        if not g then return end
         if E:SelectGuide(g.id, idx) then
             E:Print((L["Your guide was interrupted last time. Back to %s, step %d."]):format(g.title or g.id, idx))
         end
     end
-    if E.OutOfCombat then E:OutOfCombat("checkpointRestore", restore) else restore() end
-    return true
+    if E.OutOfCombat then
+        local ran,why=E:OutOfCombat("checkpointRestore",restore)
+        return (ran and db.activeGuideId==id) or why=="queued" or why=="replaced",why
+    end
+    restore()
+    return db.activeGuideId==id
 end
 -- Started with the features (Foundation.lua's startup graph, 9123): only
 -- once the checkpoints' service is there.

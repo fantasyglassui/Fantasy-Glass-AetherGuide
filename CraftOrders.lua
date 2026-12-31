@@ -62,11 +62,18 @@ function CO.Add(store, who, id, count, now)
     if who == "" or not id then return nil, L["Type who it's for and the item: /ag workshop orders add Mira Silk Bag 2"] end
     if count < 1 or count > 1000 then return nil, L["Type how many, up to 1000."] end
     if #store.list >= CO.MAX then
-        -- Make room by letting go of the oldest finished order.
-        local drop
-        for i, o in ipairs(store.list) do if o.done then drop = i; break end end
-        if not drop then return nil, (L["You have %d open orders. Finish one first."]):format(#store.list) end
-        table.remove(store.list, drop)
+        -- A migrated book can exceed the normal limit. Do not discard an
+        -- open order or its associated material records to admit another.
+        local needed=#store.list-CO.MAX+1
+        local discard={}
+        for i,o in ipairs(store.list) do
+            if (o.done==true or type(o.done)=="number") and not (o.supplied or o.locked or o.reservations or o.unresolved) then
+                discard[#discard+1]=i
+                if #discard==needed then break end
+            end
+        end
+        if #discard<needed then return nil,(L["You have %d open orders. Finish one first."]):format(#store.list-#discard) end
+        for i=#discard,1,-1 do table.remove(store.list,discard[i]) end
     end
     local o = { who = who, id = id, count = math.floor(count), added = now }
     store.list[#store.list + 1] = o

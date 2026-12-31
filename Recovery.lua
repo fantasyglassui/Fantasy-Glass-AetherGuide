@@ -160,6 +160,7 @@ Engine:RegisterSlash("fix", function() R:Fix() end, L["turn on a route pack Aeth
 
 -- At login: the guide you were on should still be there.
 Engine:RegisterCallback("ENGINE_READY", function()
+    if Engine.Startup and (Engine.Startup.waiting or Engine.reviewGuide) then return end
     local id = AetherGuideCharDB and AetherGuideCharDB.activeGuideId
     if type(id) ~= "string" or Engine:GetGuide(id) then return end
     if Engine.EnsureGuideLoaded and Engine:EnsureGuideLoaded(id) then return end

@@ -98,12 +98,21 @@ function R:ZoneReady(mid,done)
     self.waiting=self.waiting or {}
     local w=self.waiting[mid]
     if not w then w={};self.waiting[mid]=w end
-    if done then w[#w+1]=done end
+    -- One notification per subscriber and map. Repeated tracker reads
+    -- while decoding must not cause a burst of identical full redraws.
+    if done and not w[done] then w[done]=true;w[#w+1]=done end
+    if E.HasJob and E:HasJob("terrain "..mid) then return nil end
     local co
-    E:AddJob("terrain "..mid,function()
+    local accepted=E:AddJob("terrain "..mid,function()
         if not co then
             local t=self.terrain[mid]
-            if not t and E.ReferenceMapPacks[mid] then self:Load(E.ReferenceMapPacks[mid]);t=self.terrain[mid] end
+            if not t and E.ReferenceMapPacks[mid] then
+                local name=E.ReferenceMapPacks[mid]
+                if E.StageModule and E.GetModule and E:GetModule(name) then
+                    if not E:StageModule(name) then return false end
+                else self:Load(name) end
+                t=self.terrain[mid]
+            end
             if not t or t.invalid then return true end
             if t.packed or (self.decoded and self.decoded[mid]) then return true end
             co=coroutine.create(function() return self:DecodeTerrain(t,R.DECODE_SLICE) end)
@@ -114,10 +123,11 @@ function R:ZoneReady(mid,done)
         if coroutine.status(co)~="dead" then return false end
         self:Remember(mid,self.terrain[mid],packed)
         return true
-    end,{owner="referenceTerrain",done=function()
+    end,{owner="referenceTerrain",oncePerFrame=true,noCombat=true,done=function()
         local list=self.waiting[mid];self.waiting[mid]=nil
         if self.decoded and self.decoded[mid] then for _,fn in ipairs(list or {}) do pcall(fn,mid) end end
     end})
+    if not accepted then self.waiting[mid]=nil end
     return nil
 end
 function R:TerrainMemory()
@@ -143,7 +153,7 @@ function R:DataReady(kind,done)
         if not E:StageModule(name) then return false end
         pcall(self.Load,self,name)
         return true
-    end,{owner="referenceData",done=function() if done then pcall(done) end end})
+    end,{owner="referenceData",oncePerFrame=true,noCombat=true,done=function() if done then pcall(done) end end})
     return false
 end
 function R:Risk(q) local d=self:Data("risks"); return d and d[tonumber(q)] end
@@ -176,18 +186,24 @@ function R:PlayerPoint()
 end
 function R:TransportContext(ctx)
     local t=self:Data("transport"); if not t then return end
-    local side=faction(); local mask=side=="Alliance" and 1 or side=="Horde" and 2 or 0
-    local _,class; if UnitClass then _,class=UnitClass("player") end
-    local allowed,edges={},{}
-    local money=GetMoney and GetMoney() or nil
-    for _,n in ipairs(t.flightNodes) do if mask>0 and (n.factionMask==mask or n.factionMask==3) and (not n.class or n.class==class) and (n.continentId==0 or n.continentId==1 or n.continentId==2991) then allowed[n.id]=n end end
-    local known={}; local list={}
-    for _,n in ipairs(ctx.taxi or {}) do if n.id and allowed[n.id] then
-        local ref=allowed[n.id]; if n.cont==ref.continentId and ((n.x-ref.worldX)^2+(n.y-ref.worldY)^2)<=250^2 then known[n.id]=true; list[#list+1]=n end
-    end end
-    for _,p in ipairs(t.flightPaths) do if known[p.from] and known[p.to] and p.accessReview==false and (p.factionMask==mask or p.factionMask==3) and money and p.copper<=money then
-        edges[p.from]=edges[p.from] or {}; edges[p.from][p.to]={seconds=p.lengthYards/32+20,copper=p.copper}
-    end end
+    local side=faction()
+    -- No known taxi nodes means no usable flight edge. Ship approvals
+    -- are independent and must still be evaluated for this character.
+    local list,edges={},{}
+    if ctx.taxi and ctx.taxi[1] then
+        local mask=side=="Alliance" and 1 or side=="Horde" and 2 or 0
+        local _,class; if UnitClass then _,class=UnitClass("player") end
+        local allowed={}
+        local money=GetMoney and GetMoney() or nil
+        for _,n in ipairs(t.flightNodes) do if mask>0 and (n.factionMask==mask or n.factionMask==3) and (not n.class or n.class==class) and (n.continentId==0 or n.continentId==1 or n.continentId==2991) then allowed[n.id]=n end end
+        local known={}
+        for _,n in ipairs(ctx.taxi) do if n.id and allowed[n.id] then
+            local ref=allowed[n.id]; if n.cont==ref.continentId and ((n.x-ref.worldX)^2+(n.y-ref.worldY)^2)<=250^2 then known[n.id]=true; list[#list+1]=n end
+        end end
+        for _,p in ipairs(t.flightPaths) do if known[p.from] and known[p.to] and p.accessReview==false and (p.factionMask==mask or p.factionMask==3) and money and p.copper<=money then
+            edges[p.from]=edges[p.from] or {}; edges[p.from][p.to]={seconds=p.lengthYards/32+20,copper=p.copper}
+        end end
+    end
     -- Ships require per-character explicit review; directional, measured legs only.
     local ships={}; local approvals=AetherGuideCharDB and AetherGuideCharDB.referenceTransport or {}
     for i,p in ipairs(t.transportLegs) do local a=approvals[i]; if type(a)=="table" and a.faction==side and type(a.seconds)=="number" and a.seconds>0 then

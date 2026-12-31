@@ -17,7 +17,7 @@ local L = E.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local Q = {}
 E.Quarantine = Q
-Q.MAX = 200 -- records kept; the oldest go first
+Q.MAX = 200 -- refuse an overflow before moving a single original
 
 -- What each sub-table holds. list: entries 1..n of type `entry`; map: keys of
 -- type `key` (when given) with values of type `entry`.
@@ -32,7 +32,7 @@ Q.SCHEMA = {
         caveImports = { kind = "map", key = "string", entry = "table" },
     },
     character = {
-        guideProgress = { kind = "map", key = "string", entry = "number" },
+        guideProgress = { kind = "map", key = "string", entry = "number", position = true },
         skippedSteps = { kind = "map", entry = "table" },
         finishedGuides = { kind = "list", entry = "table" },
         goals = { kind = "list", entry = "table" },
@@ -55,8 +55,9 @@ local function Sorted(t)
 end
 
 local function BadEntry(rule, k, v)
-    if rule.kind == "list" then return type(k) ~= "number" or type(v) ~= rule.entry end
+    if rule.kind == "list" then return type(k)~="number" or k<1 or k%1~=0 or type(v)~=rule.entry end
     return (rule.key and type(k) ~= rule.key) or type(v) ~= rule.entry
+        or (rule.position and (v<1 or v%1~=0))
 end
 
 -- Check one saved table (db) against a schema part; wrong entries go into
@@ -72,17 +73,17 @@ function Q.CheckTable(db, part, where, who, now, out)
             db[sub] = nil
         elseif t ~= nil then
             if rule.kind == "list" then
-                local keep, n = {}, 0
-                for k in pairs(t) do if type(k) == "number" and k >= 1 and k == math.floor(k) then n = math.max(n, k) end end
+                -- Walk stored indices, never the largest supplied index.
+                local keep, keys = {}, {}
                 for k, v in pairs(t) do
                     if BadEntry(rule, k, v) then
                         out[#out + 1] = { at = now, where = where, who = who, sub = sub, key = k, value = v }
+                    else
+                        keys[#keys+1]=k
                     end
                 end
-                for i = 1, n do
-                    local v = t[i]
-                    if v ~= nil and type(v) == rule.entry then keep[#keep + 1] = v end
-                end
+                table.sort(keys)
+                for i,k in ipairs(keys) do keep[i]=t[k] end
                 local changed = false
                 for k in pairs(t) do if keep[k] ~= t[k] then changed = true end end
                 if changed then
@@ -132,23 +133,54 @@ function Q.CheckShapes(db, shapes, where, who, now, out)
     return out
 end
 
--- Check both saved tables; what's set aside is added to db.quarantine.
--- Returns the new records. Pure apart from the tables given.
-function Q.Check(db, cdb, who, now, schema)
-    schema = schema or Q.SCHEMA
-    local shapes = (schema == Q.SCHEMA) and E.SavedShapes or schema.shapes
-    local found = {}
-    if type(shapes) == "table" then
-        Q.CheckShapes(db, shapes.account, "account", who, now, found)
-        Q.CheckShapes(cdb, shapes.character, "character", who, now, found)
+-- Inspect a detached root. CheckShapes edits only immediate fields and
+-- CheckTable edits only the affected list/map, so deeper originals stay shared.
+local function shadow(db,part,shapes)
+    if type(db)~="table" then return end
+    local root={}
+    for key,v in pairs(db) do
+        local shape=shapes and shapes[key]
+        if type(v)=="table" and (part[key] or (shape and shape.fields)) then
+            local copy={}
+            for k,x in pairs(v) do copy[k]=x end
+            root[key]=copy
+        else root[key]=v end
     end
-    Q.CheckTable(db, schema.account, "account", who, now, found)
-    Q.CheckTable(cdb, schema.character, "character", who, now, found)
-    if #found > 0 and type(db) == "table" then
-        if type(db.quarantine) ~= "table" then db.quarantine = {} end
-        local q = db.quarantine
-        for _, r in ipairs(found) do q[#q + 1] = r end
-        while #q > Q.MAX do table.remove(q, 1) end
+    return root
+end
+
+local function scan(db,cdb,who,now,schema,shapes)
+    local found={}
+    Q.CheckShapes(db,shapes.account,"account",who,now,found)
+    Q.CheckShapes(cdb,shapes.character,"character",who,now,found)
+    Q.CheckTable(db,schema.account,"account",who,now,found)
+    Q.CheckTable(cdb,schema.character,"character",who,now,found)
+    return found
+end
+
+function Q.Check(db,cdb,who,now,schema,preview)
+    schema=schema or Q.SCHEMA
+    local shapes=((schema==Q.SCHEMA) and E.SavedShapes or schema.shapes) or {}
+    local q=type(db)=="table" and db.quarantine
+    if q~=nil and type(q)~="table" then return {},"quarantine format" end
+    local count=0
+    for k,v in pairs(q or {}) do
+        if type(k)~="number" or k%1~=0 or k<1 or k>#q or type(v)~="table" then return {},"quarantine format" end
+        count=count+1
+    end
+    if q and count~=#q then return {},"quarantine gaps" end
+    local found=scan(shadow(db,schema.account,shapes.account),shadow(cdb,schema.character,shapes.character),
+        who,now,schema,shapes)
+    if #found>0 and (type(db)~="table" or count+#found>Q.MAX) then
+        return {},"quarantine full",#found
+    end
+    if preview then return found end
+    -- Keep list normalization and object identity for existing readers.
+    found=scan(db,cdb,who,now,schema,shapes)
+    if #found>0 then
+        q=q or {}
+        for _,r in ipairs(found) do q[#q+1]=r end
+        db.quarantine=q
     end
     return found
 end
@@ -162,7 +194,7 @@ function Q.Restore(db, cdb, who)
     for _, r in ipairs(db.quarantine) do
         local target = type(r) == "table" and (r.where == "account" and db or (r.where == "character" and r.who == who and cdb)) or nil
         local done = false
-        if type(target) == "table" and type(r.sub) == "string" then
+        if type(target) == "table" and type(r.sub) == "string" and r.value~=nil and (r.whole or r.key~=nil) then
             if r.whole then
                 if target[r.sub] == nil or (type(target[r.sub]) == "table" and next(target[r.sub]) == nil) then
                     target[r.sub] = r.value; done = true
@@ -171,7 +203,9 @@ function Q.Restore(db, cdb, who)
                 local t = target[r.sub]
                 if t == nil then t = {}; target[r.sub] = t end
                 if type(t) == "table" then
-                    if type(r.key) == "number" and r.key >= 1 and r.key == math.floor(r.key) then
+                    local part=Q.SCHEMA[r.where]
+                    local rule=part and part[r.sub]
+                    if rule and rule.kind=="list" and type(r.key) == "number" and r.key >= 1 and r.key == math.floor(r.key) then
                         table.insert(t, math.min(r.key, #t + 1), r.value); done = true
                     elseif t[r.key] == nil then
                         t[r.key] = r.value; done = true
@@ -208,7 +242,11 @@ local function Who() return E.CharacterKey and E:CharacterKey() or nil end
 local function Now() return time and time() or os.time() end
 
 function Q:Run()
-    local ok, found = pcall(Q.Check, AetherGuideDB, AetherGuideCharDB, Who(), Now())
+    local ok, found, reason = pcall(Q.Check, AetherGuideDB, AetherGuideCharDB, Who(), Now())
+    if ok and reason then
+        E:Print("AetherGuide / "..reason..". Keep your backup.")
+        return {},reason
+    end
     if not ok then
         if E.ReportError then E:ReportError("checking saved data", found) end
         return {}

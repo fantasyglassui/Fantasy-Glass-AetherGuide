@@ -131,12 +131,14 @@ function C.Enabled() return Setting("conceptADashboard") == true end
 function C.TrackerEnabled() return Setting("conceptATracker") == true end
 
 function C:Contrast()
+    if E.RemasterStyle then return E.RemasterStyle:Contrast() end
     return E.Access and E.Access.HighContrast and E.Access:HighContrast() and true or false
 end
 
 -- Decorative art (ornaments, corners, sheen, header pictures): off with
 -- high contrast or the art setting.
 function C:ArtOn()
+    if E.RemasterStyle then return E.RemasterStyle:Art() end
     return not self:Contrast() and Setting("conceptAArt") ~= false
 end
 
@@ -407,6 +409,7 @@ function C:OpenEmbedded(key, title)
     end
     local A = E.Adaptive
     if key:sub(1, 1) ~= "@" and not (A and type(A.Rows) == "function") then return self:Activity(key) end
+    if E.CompanionNav then E.CompanionNav:Remember(key) end
     if self.embedded ~= key then self.pageStatus = nil end
     self.embedded, self.embedTitle, self.embedPage, self.embedRows = key, title, 1, nil
     if not (C.EDIT_PAGES and C.EDIT_PAGES[key]) then self.editStatus = nil end
@@ -416,6 +419,7 @@ function C:OpenEmbedded(key, title)
 end
 
 function C:CloseEmbedded()
+    if E.CompanionNav then E.CompanionNav:Clear() end
     self.embedded, self.embedTitle, self.embedRows = nil, nil, nil
     if self.scroll then self.scroll:SetVerticalScroll(0) end
     self:Render()
@@ -664,7 +668,7 @@ E:RegisterSlash("concepta", function(rest)
     local cmd = (Str(rest):match("^%s*(%S*)") or ""):lower()
     if cmd == "classic" then cmd = "off" elseif cmd == "guided" or cmd == "advanced" then cmd = "" end
     return OpenModern(cmd)
-end, nil, true)
+end, L["the Modern Glass dashboard: on, off, or a view (home, guides, tools...)"], true)
 
 ---------------------------------------------------------------------------
 -- Keeping it current

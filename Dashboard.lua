@@ -2331,15 +2331,6 @@ local function GuideRow(parent)
     r.star:SetPoint("LEFT", r, "LEFT", 8, 0)
     r.btn = Pill(r, 84, 26, "")
     r.btn:SetPoint("RIGHT", r, "RIGHT", -8, 0)
-    r.btn:SetScript("OnClick", function(self)
-        -- A Knowledge Center result (7.0): do what it points to.
-        if self.know then
-            local KC = Engine.KnowledgeCenter
-            if KC then KC:Act(self.know) end
-            return
-        end
-        D:Press(self.entry, parts.note, self.hit)
-    end)
     ButtonTip(r.btn)
     r.levels = Muted(Text(r, "GameFontHighlightSmall", 11))
     r.levels:SetPoint("BOTTOMRIGHT", r.btn, "LEFT", -10, 1)
@@ -2379,7 +2370,37 @@ function D.BadgeOf(e)
     return nil
 end
 
+-- Native frames stay allocated. Drop the row's data and revoke callbacks
+-- when it leaves the viewport, changes purpose or the dashboard closes.
+local function ReleaseRow(r)
+    r.lease,r.entry,r.know=nil,nil,nil
+    r.btn.know,r.btn.hit,r.btn.entry,r.btn.what=nil,nil,nil,nil
+    r.btn:SetScript("OnClick",nil)
+    r.star:SetScript("OnClick",nil)
+    r.star.entryId=nil
+    r.star:SetStarred(false)
+    r.title:SetText("");r.blurb:SetText("");r.state:SetText("");r.levels:SetText("");r.btn:SetText("")
+    r:Hide()
+end
+local function BindRow(r)
+    local lease={}
+    r.lease=lease
+    r.btn:SetScript("OnClick",function(self)
+        if r.lease~=lease then return end
+        if self.know then
+            if Engine.KnowledgeCenter then Engine.KnowledgeCenter:Act(self.know) end
+        elseif self.entry then D:Press(self.entry,parts.note,self.hit) end
+    end)
+    r.star:SetScript("OnClick",function(self)
+        if r.lease==lease and self.entryId then self:SetStarred(D:ToggleStar(self.entryId)) end
+    end)
+end
+local function ReleaseList(v)
+    for _,r in ipairs(v.rows) do if r.lease then ReleaseRow(r) end end
+    v.visibleRows=0
+end
 local function FillRow(r, e, line, hit)
+    BindRow(r)
     r.know, r.btn.know = nil, nil
     r.star:Show()
     r.entry, r.btn.entry = e, e
@@ -2399,6 +2420,9 @@ end
 -- is, a line about it and a button that does what it points to.
 local function FillKnowRow(r, k)
     local KC = Engine.KnowledgeCenter
+    BindRow(r)
+    r.btn.what,r.star.entryId=nil,nil
+    r.star:SetStarred(false)
     r.entry, r.btn.entry, r.btn.hit = nil, nil, nil
     r.know, r.btn.know = k, k
     r.star:Hide()
@@ -3306,6 +3330,8 @@ local function Build()
         end
     end)
     frame:SetScript("OnHide", function()
+        if parts.list then ReleaseList(parts.list) end
+        if Engine.Atlas and Engine.Atlas.Forget then Engine.Atlas:Forget() end
         if parts.focusRing then parts.focusRing:Hide() end
         D.focusRegion = nil
         if parts.search then parts.search:ClearFocus() end
@@ -4349,7 +4375,7 @@ function D:RefreshList()
             y = y - H(l)
         end
     end
-    for i = nr + 1, #v.rows do v.rows[i].entry, v.rows[i].btn.entry, v.rows[i].know, v.rows[i].btn.know = nil, nil, nil, nil; v.rows[i]:Hide() end
+    for i = nr + 1, #v.rows do if v.rows[i].lease then ReleaseRow(v.rows[i]) end end
     for i = ng + 1, #v.groups do v.groups[i]:Hide() end
     v.visibleRows = nr
     if parts.note and not (parts.note:GetText() or ""):find(D.PACK_SITE, 1, true) then
@@ -4559,6 +4585,7 @@ function D:RefreshMain()
     local view = self:Searching() and "list" or self:View()
     if view ~= "foryou" and view ~= "characters" and view ~= "settings" and view ~= "getmore" then view = "list" end -- a kind, a search or a pack's guides
     parts.home:SetShown(view == "foryou")
+    if view~="list" then ReleaseList(parts.list) end
     parts.list:SetShown(view == "list")
     parts.characters:SetShown(view == "characters")
     parts.getmore:SetShown(view == "getmore")

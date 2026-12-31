@@ -93,25 +93,59 @@ local function Identity(g, i)
     return ok and type(id) == "string" and id or nil
 end
 
--- cdb, getGuide -> { { id, index, step } }, sorted by id. Pure on its inputs.
-function PC.Collect(cdb, getGuide)
-    local out = {}
-    local prog = type(cdb) == "table" and type(cdb.guideProgress) == "table" and cdb.guideProgress or {}
-    local places = {}
-    for id, idx in pairs(prog) do if type(id) == "string" and tonumber(idx) then places[id] = tonumber(idx) end end
-    if type(cdb) == "table" and type(cdb.activeGuideId) == "string" and tonumber(cdb.stepIndex) then places[cdb.activeGuideId] = tonumber(cdb.stepIndex) end
-    for id, idx in pairs(places) do
-        local step = Identity(getGuide(id), idx)
-        if step then out[#out + 1] = { id = id, index = idx, step = step } end
+PC.MAX_BYTES = 65536
+PC.Identity = Identity
+local function Wire(r)
+    return ("%s|%d|%s"):format(Enc(r.id), r.index, Enc(r.step))
+end
+local function Valid(i)
+    return i and i>=1 and i<10000000 and math.floor(i)==i
+end
+
+-- Budget the final sealed wire format, including separators and escaped IDs.
+function PC.Collect(cdb,getGuide)
+    local out, omitted, places, ids = {}, {}, {}, {}
+    cdb=type(cdb)=="table" and cdb or {}
+    local function add(id,i)
+        if type(id)~="string" then return end
+        if places[id]==nil then ids[#ids+1]=id end
+        places[id]=tonumber(i) or false
     end
-    table.sort(out, function(a, b) return a.id < b.id end)
-    while #out > PC.MAX_GUIDES do table.remove(out) end
-    return out
+    for id,i in pairs(type(cdb.guideProgress)=="table" and cdb.guideProgress or {}) do add(id,i) end
+    local active=cdb.activeGuideId
+    add(active,cdb.stepIndex)
+    table.sort(ids,function(a,b)
+        if a==b or b==active then return false end
+        return a==active or a<b
+    end)
+    local bytes=#Engine.SettingsShare.Seal(PC.PREFIX,"")
+    for _,id in ipairs(ids) do
+        local i=places[id]
+        local g=getGuide(id)
+        local r={id=id,index=i}
+        local why
+        if id=="" or id:find("%c") or not Valid(i) then why="invalid"
+        elseif not (g and type(g.steps)=="table" and #g.steps>0) then why="unresolved"
+        elseif i>#g.steps+1 then why="past end"
+        else
+            r.step=Identity(g,i)
+            if not r.step or r.step=="" or r.step:find("%c") then why="identity"
+            elseif #out>=PC.MAX_GUIDES then why="row limit"
+            else
+                local size=#Wire(r)+(#out>0 and 1 or 0)
+                if bytes+size>PC.MAX_BYTES then why="byte limit"
+                else bytes=bytes+size;out[#out+1]=r end
+            end
+        end
+        if why then omitted[#omitted+1]={id=id,reason=why} end
+    end
+    table.sort(out,function(a,b)return a.id<b.id end)
+    return out,omitted,bytes
 end
 
 function PC.Encode(rows)
     local parts = {}
-    for _, r in ipairs(rows) do parts[#parts + 1] = ("%s|%d|%s"):format(Enc(r.id), r.index, Enc(r.step)) end
+    for _, r in ipairs(rows) do parts[#parts + 1] = Wire(r) end
     local SS = Engine.SettingsShare
     return SS.Seal(PC.PREFIX, table.concat(parts, ";"))
 end
@@ -119,51 +153,66 @@ end
 -- text -> rows, or nil and why ("prefix", "corrupt", "nothing"). Pure.
 function PC.Decode(text)
     local SS = Engine.SettingsShare
-    if type(text) ~= "string" or #text > 65536 then return nil, "prefix" end
+    if type(text) ~= "string" or #text > PC.MAX_BYTES then return nil, "prefix" end
     local body, why = SS.Unseal(PC.PREFIX, text)
     if not body then return nil, why end
-    local rows = {}
+    if body:match("^;") or body:match(";$") or body:find(";;",1,true) then return nil,"corrupt" end
+    local rows, seen = {}, {}
     for part in body:gmatch("[^;]+") do
         local id, idx, step = part:match("^([^|]+)|(%d+)|([^|]+)$")
         if not id then return nil, "corrupt" end
-        rows[#rows + 1] = { id = Dec(id), index = tonumber(idx), step = Dec(step) }
+        id,idx,step=Dec(id),tonumber(idx),Dec(step)
+        if #rows>=PC.MAX_GUIDES or seen[id] or not Valid(idx) or id:find("%c") or step:find("%c") then return nil,"corrupt" end
+        seen[id]=true
+        rows[#rows+1]={id=id,index=idx,step=step}
     end
     if #rows == 0 then return nil, "nothing" end
     return rows
 end
 
--- Check each row against the guides here: row.state = same | moved |
--- changed | missing, row.to = the place to use (same and moved only). Pure.
-function PC.Check(rows, getGuide)
-    local counts = { same = 0, moved = 0, changed = 0, missing = 0 }
-    for _, r in ipairs(rows) do
-        local g = getGuide(r.id)
-        if not (g and g.steps) then r.state = "missing"
-        elseif Identity(g, r.index) == r.step then r.state, r.to = "same", r.index
+-- AGP1 contains no layout proof. An old end is historical information.
+function PC.Check(rows,getGuide)
+    local counts={same=0,moved=0,changed=0,missing=0,ambiguous=0,finished=0}
+    for _,r in ipairs(rows) do
+        local g=getGuide(r.id)
+        r.to=nil
+        if not (g and type(g.steps)=="table" and #g.steps>0) then r.state="missing"
+        elseif r.step=="end" then r.state="finished"; r.length=#g.steps
         else
-            local found, n = nil, 0
-            if r.step == "end" then found, n = #g.steps + 1, 1 end
-            for i = 1, #g.steps do if Identity(g, i) == r.step then found, n = i, n + 1 end end
-            if n == 1 then r.state, r.to = "moved", found else r.state = "changed" end
+            local found
+            r.state="changed"
+            for i=1,#g.steps do
+                if Identity(g,i)==r.step then
+                    if found then found=nil;r.state="ambiguous";break end
+                    found=i
+                end
+            end
+            if found then r.to=found;r.state=found==r.index and "same" or "moved" end
         end
-        counts[r.state] = counts[r.state] + 1
+        counts[r.state]=counts[r.state]+1
     end
     return counts
 end
 
 local function Guide(id) return Engine.GetGuide and Engine:GetGuide(id) or nil end
 
-function PC:Export() return PC.Encode(PC.Collect(AetherGuideCharDB, Guide)) end
+function PC:Export()
+    local rows,omitted=PC.Collect(AetherGuideCharDB, Guide)
+    return PC.Encode(rows),omitted
+end
 
 function PC:Plan(text)
     local rows, why = PC.Decode(text)
     if not rows then return nil, why end
-    return { rows = rows, counts = PC.Check(rows, Guide) }
+    local plan = { rows = rows, counts = PC.Check(rows, Guide) }
+    if self.Review then self:Review(plan,text) end
+    return plan
 end
 
 -- Take the places that matched (same or moved). The active guide and step
 -- aren't changed. Returns how many were taken.
-function PC:Apply(plan, cdb)
+function PC:Apply(plan, cdb, selection)
+    if self.ApplyReview then return self:ApplyReview(plan,cdb or AetherGuideCharDB,selection) end
     cdb = cdb or AetherGuideCharDB
     if not (plan and type(cdb) == "table") then return 0 end
     cdb.guideProgress = type(cdb.guideProgress) == "table" and cdb.guideProgress or {}
@@ -178,6 +227,7 @@ function PC.Command(rest)
     local word, more = tostring(rest or ""):match("^%s*(%S*)%s*(.-)%s*$")
     word = word:lower()
     local function Say(t) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. t) end
+    if PC.ReviewCommand and PC.ReviewCommand(word,more,Say) then return end
     if word == "export" then
         local text = PC:Export()
         if Engine.OpenCopyText then Engine.OpenCopyText(L["Your guide progress"], text) else Say(text) end
@@ -189,6 +239,7 @@ function PC.Command(rest)
             return
         end
         PC.pending = plan
+        if PC.ShowReview then return PC.ShowReview(plan,Say) end
         local c = plan.counts
         Say((L["snapshot checked: %d places match, %d found again after the guide moved them, %d gone because the guide changed, %d guides not installed. Nothing has changed yet."]):format(c.same, c.moved, c.changed, c.missing))
         if c.same + c.moved > 0 then AetherGuide.Out("  " .. L["/ag savedata progress apply takes the places that match."]) end

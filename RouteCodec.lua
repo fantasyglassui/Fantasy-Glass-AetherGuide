@@ -5,21 +5,43 @@ local byte=string.byte
 local legacy=E.ParseGuideString
 local MAX_BYTES,MAX_NODES,MAX_DEPTH=8*1024*1024,400000,24
 local function finite(n) return type(n)=="number" and n==n and n~=math.huge and n~=-math.huge end
-local function escape(s) return (s:gsub("[%%%z\001-\032\127]",function(c) return ("%%%02X"):format(c:byte()) end)) end
+-- Fixed byte escapes avoid a closure and a format operation per space
+-- when projecting a whole chapter. No player or route strings are retained.
+local escaped={["%"]="%25",[string.char(127)]="%7F"}
+for i=0,32 do escaped[string.char(i)]=("%%%02X"):format(i) end
+local function escape(s) return (s:gsub("[%%%z\001-\032\127]",escaped)) end
+-- Only intern fixed, printable protocol words. No route text or imported
+-- value enters a persistent cache. Keep the original AG2 node limits.
+local tokens={}
+for word in ("action questId zoneMapId note choice class race vendor minLevel pre preNeed "..
+    "optional warn section radius x y level object objectName objective objectiveType "..
+    "objectiveSlot npcId stepId ACCEPT COMPLETE TURNIN TRAVEL TRAIN GRIND FLY"):gmatch("%S+") do
+    tokens[word]="s"..#word..":"..word
+end
+local function less(a,b)
+    if type(a)==type(b) then return a<b end
+    return type(a)<type(b)
+end
 local function encode(value)
     local out,seen,nodes={}, {},0
     local function put(v,d)
         nodes=nodes+1; assert(nodes<=MAX_NODES and d<=MAX_DEPTH,"Route complexity limit")
         local t=type(v)
-        if t=="string" or t=="number" then
+        if t=="string" and tokens[v] then
+            out[#out+1]=tokens[v]
+        elseif t=="string" or t=="number" then
             assert(t~="number" or finite(v),"Nonfinite number")
             local s=t=="string" and escape(v) or ("%.17g"):format(v)
             out[#out+1]=(t=="string" and "s" or "n")..#s..":"..s
         elseif t=="boolean" then out[#out+1]=v and "t" or "f"
         elseif t=="table" then
             assert(not seen[v],"Cyclic route data"); seen[v]=true
-            local keys={}; for k in pairs(v) do assert(type(k)=="string" or finite(k),"Unsupported key"); keys[#keys+1]=k end
-            table.sort(keys,function(a,b) if type(a)==type(b) then return a<b end return type(a)<type(b) end)
+            local keys,strings={},true
+            for k in pairs(v) do
+                if type(k)~="string" then assert(finite(k),"Unsupported key");strings=false end
+                keys[#keys+1]=k
+            end
+            if strings then table.sort(keys) else table.sort(keys,less) end
             out[#out+1]="m"..#keys..":"
             for _,k in ipairs(keys) do put(k,d+1); put(v[k],d+1) end
             seen[v]=nil
@@ -81,14 +103,14 @@ function E:StepContentFingerprint(step)
     local i=1
     for _=1,(n-n%8)/8 do
         local v1,v2,v3,v4,v5,v6,v7,v8=byte(body,i,i+7); i=i+8
-        a=(a*131+v1)%2147483647; b=(b*137+v1)%2147483629
-        a=(a*131+v2)%2147483647; b=(b*137+v2)%2147483629
-        a=(a*131+v3)%2147483647; b=(b*137+v3)%2147483629
-        a=(a*131+v4)%2147483647; b=(b*137+v4)%2147483629
-        a=(a*131+v5)%2147483647; b=(b*137+v5)%2147483629
-        a=(a*131+v6)%2147483647; b=(b*137+v6)%2147483629
-        a=(a*131+v7)%2147483647; b=(b*137+v7)%2147483629
-        a=(a*131+v8)%2147483647; b=(b*137+v8)%2147483629
+        -- Preserve both original rolling sums. Reducing after at most
+        -- three bytes keeps every integer below 2^53 on Lua 5.1 doubles.
+        a=(((a*131+v1)*131+v2)*131+v3)%2147483647
+        b=(((b*137+v1)*137+v2)*137+v3)%2147483629
+        a=(((a*131+v4)*131+v5)*131+v6)%2147483647
+        b=(((b*137+v4)*137+v5)*137+v6)%2147483629
+        a=((a*131+v7)*131+v8)%2147483647
+        b=((b*137+v7)*137+v8)%2147483629
     end
     for j=i,n do local v=byte(body,j); a=(a*131+v)%2147483647; b=(b*137+v)%2147483629 end
     return ("data:%d:%08x:%08x"):format(n,a,b)
@@ -130,7 +152,7 @@ local function validate(g,old)
         end
     end
     for i,s in ipairs(g.steps) do
-        local function check(ok,msg) assert(ok,"Step "..i..": "..msg) end
+        local function check(ok,msg) if not ok then error("Step "..i..": "..msg,2) end end
         check(type(s)=="table" and actions[s.action],"invalid action")
         check(s.stepId==nil or (type(s.stepId)=="string" and #s.stepId>0 and #s.stepId<=200),"invalid stable step ID")
         local quest=s.action=="ACCEPT" or s.action=="COMPLETE" or s.action=="TURNIN"

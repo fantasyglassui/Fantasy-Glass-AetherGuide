@@ -54,10 +54,15 @@ function BL.Kind(record, bind, vendor)
 end
 
 -- The count a guide note gives: "Collect 8 × Goretusk Liver." Pure.
+-- Lua 5.1's locale-aware lower() can rewrite individual UTF-8 bytes,
+-- including the first byte of the multiplication sign.
+local function fold(s)
+    return (s:gsub("[A-Z]",function(c) return string.char(c:byte()+32) end))
+end
 function BL.NoteCount(note, name)
     if type(note) ~= "string" or type(name) ~= "string" or name == "" then return nil end
-    local low = note:lower()
-    local pat = "(%d+) \195\151 " .. name:lower():gsub("(%W)", "%%%1")
+    local low = fold(note)
+    local pat = "(%d+) \195\151 " .. fold(name):gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1")
     local init = 1
     while true do
         local s, e, n = low:find(pat, init)
@@ -166,6 +171,18 @@ local function Finish(out, rows, look, cap)
     return out
 end
 
+-- The guide's notes for one quest (counts like "Collect 8 x Goretusk Liver").
+local function QuestNotes(guide, q)
+    local type, tonumber = type, tonumber
+    local out = {}
+    for _, s in ipairs(type(guide) == "table" and type(guide.steps) == "table" and guide.steps or {}) do
+        if type(s) == "table" and tonumber(s.questId) == q and type(s.note) == "string" and s.note:find("\195\151", 1, true) then
+            out[#out + 1] = s.note
+        end
+    end
+    return out
+end
+
 -- The list for quests, first needed first. quests = { { q, step } };
 -- notes[q] = { guide notes }; look = { facts(q), item(id) -> record,
 -- itemName(id), gameName(id), bind(id) -> bind, loaded, request(id),
@@ -175,7 +192,7 @@ end
 -- kind, step, quests, need, unknown, have, missing, source, price, days,
 -- vendors, bank, fromBank, spot }; look.bank(id) and look.spot(id) -> {
 -- npc, name, map, x, y } are optional. Pure on look.
-function BL.FromQuests(quests, look, cap, notes)
+function BL.FromQuests(quests, look, cap, notes, noteGuide)
     cap = cap or BL.CAP
     notes = notes or {}
     local out = NewList()
@@ -202,6 +219,9 @@ function BL.FromQuests(quests, look, cap, notes)
                 local names = { row.name }
                 local game = look.gameName and look.gameName(item)
                 if game and game ~= row.name then names[2] = game end
+                -- Only an item that survived classification can use a note.
+                -- At most one guide scan per quest in this request.
+                if noteGuide and not notes[q] then notes[q] = QuestNotes(noteGuide, q) end
                 local n = BL.QuestItemNeed(item, names, log, facts, notes[q])
                 row.quests[#row.quests + 1] = q
                 if n then row.need = row.need + n else row.unknown = true end
@@ -689,18 +709,8 @@ function BL.LineText(list)
     return table.concat(parts, "; ")
 end
 
--- The guide's notes for one quest (counts like "Collect 8 x Goretusk Liver").
-local function QuestNotes(guide, q)
-    local out = {}
-    for _, s in ipairs(type(guide) == "table" and type(guide.steps) == "table" and guide.steps or {}) do
-        if type(s) == "table" and tonumber(s.questId) == q and type(s.note) == "string" and s.note:find("\195\151", 1, true) then
-            out[#out + 1] = s.note
-        end
-    end
-    return out
-end
-
 local lineCache = {}
+local lineGuide = setmetatable({}, { __mode = "kv" })
 function BL:StepLine(step, guide, idx)
     if E:GetSetting("questBuyLine") == false then return nil end
     local q = type(step) == "table" and tonumber(step.questId)
@@ -711,14 +721,16 @@ function BL:StepLine(step, guide, idx)
     if QM.Done(q) then return nil end
     local now = GetTime and GetTime() or 0
     local c = lineCache[q]
-    if c and now - c.at < BL.LINE_KEEP then return c.text end
-    local list = BL.FromQuests({ { q = q, step = 1 } }, BL.QuestLook(data), BL.LINE_ITEMS + 8, { [q] = QuestNotes(guide, q) })
+    if c and lineGuide[c] == guide and c.revision == E.registryRevision and now >= c.at and now - c.at < BL.LINE_KEEP then return c.text end
+    local list = BL.FromQuests({ { q = q, step = 1 } }, BL.QuestLook(data), BL.LINE_ITEMS + 8, nil, guide)
     BL:Wait("line", list.waiting, tostring(q), function()
         lineCache[q] = nil
         if E.RedrawTracker and not (InCombatLockdown and InCombatLockdown()) then pcall(E.RedrawTracker) end
     end)
     local text = BL.LineText(list)
-    E.BoundedSet(lineCache, q, { at = now, text = text }, 32)
+    local entry = { at = now, text = text, revision = E.registryRevision }
+    lineGuide[entry] = guide
+    E.BoundedSet(lineCache, q, entry, 32)
     return text
 end
 

@@ -265,7 +265,8 @@ end
 -- 9299 Own ids for community routes
 ---------------------------------------------------------------------------
 local function Slug(s)
-    s = tostring(s or ""):lower():gsub("[^%w_%-]+", "-"):gsub("^%-+", ""):gsub("%-+$", "")
+    s = tostring(s or ""):gsub("[^A-Za-z0-9_%-]+", "-"):gsub("^%-+", ""):gsub("%-+$", "")
+    s = s:gsub("[A-Z]",function(c) return string.char(c:byte()+32) end)
     if s == "" then s = "unknown" end
     return s:sub(1, 32)
 end

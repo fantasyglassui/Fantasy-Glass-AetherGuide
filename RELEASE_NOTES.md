@@ -1,138 +1,61 @@
-# AetherGuide 10.1.3
+# AetherGuide 11.0.0 Remastered for Forever
 
-Another fix for the "script ran too long" error.
+Build `v11.0.0` targets Forever, interface 16001. Install both folders from the same download. Keep a backup of the previous pair and saves.
 
-* **Fix:** no more "script ran too long" error from the "Worth doing now" line under the step. Its suggestions are now gathered in the background, a few at a time, and monster data loads in small pieces instead of all at once.
+## Find a guide
 
----
+Choose **Guides** on the tracker or dashboard. Select a category such as **Dungeons** or **Professions**. The highlighted category controls the list. Use **All guides**, **In progress** or **Favorites** to change views. Your character determines which guides are available.
 
-# AetherGuide 10.1.2
+Enter a name or zone and press Enter to search across categories. **Filters** opens pack and level options. **Clear filters** removes those limits. Choose a row to inspect a guide. If needed, use **Load to preview**. Your active guide and saved step stay in place until you select or resume a guide.
 
-A fix for an error some players saw when the guide moved to a new step.
+## What changes for players
 
-* **Fix:** no more "script ran too long" error when the guide moves to a new step. The water tip and the "rules out" line for a quest no longer do their slow setup during the step change: they are worked out in the background and appear a moment later.
+- **Journey** keeps leveling at the center. Preview route changes and return to a saved chapter after a gathering trip or group activity. At level 60, you can choose a new goal and keep unfinished chapters.
+- **Atlas and Character** bring travel choices, class milestones, role comparisons, talents and training into the guide. Check travel costs before agreeing to a different route.
+- **Workshop and Economy** track project materials and protected savings. Bank stock, observed listings and unsold loot need separate review before you treat them as available materials or spendable gold.
+- **Group and endgame tools** show preparations and reported group progress separately from your character’s credit. Your own quest log and completed objectives determine personal progress.
+- **Studio and Collections** let you review shared guides, plan collection goals and choose whether to hide spoilers. Review imports before using them. Old sharing settings do not authorize new broadcasts.
+- **Fantasy Glass** is the default theme. Parchment and Minimal offer the same main controls. FantasyGlassUI is optional.
 
----
+This version reduces the work involved in opening chapters and saving route layouts. Individual client performance remains under review.
 
-# AetherGuide 10.1.1
+## Install or update the two folders
 
-A fix for an error some players saw while following the arrow.
+1. Exit Forever normally before making a backup so the files on disk reflect your last session. Keep the current `AetherGuide` and `AetherGuide_Content` folders together **outside** `Interface\AddOns`.
+2. Also copy the matching AetherGuide saved variables from the account and character `SavedVariables` folders under `_forever_\WTF\Account`. Include any `.bak` companions. Keep the directory structure so each character gets its own files back. A clean installation may have none.
+3. Extract the two folders from `AetherGuide-v11.0.0-Remastered-Merge.zip` directly into `_forever_\Interface\AddOns`. On unmodified RC11 and Guides Preview 1 installations, merge both folders and replace matching files. For an older or customized installation, move the previous two folders to your backup first. Leave unrelated add-ons and saves in place.
+4. Check the two manifest locations. There should be no extra wrapper directory.
 
-* **Fix:** no more "Unknown palette role: warning" error when the arrow can't take you straight to the next step. The arrow and its distance show in the warning colour again, and follow the colour-blind palettes.
+```text
+_forever_\Interface\AddOns\AetherGuide\AetherGuide.toc
+_forever_\Interface\AddOns\AetherGuide_Content\AetherGuide_Content.toc
+```
 
----
+5. Enable both add-ons. Start Forever and run `/ag files`. A clean check reports both names, `v11.0.0` and 45 bundled modules. If already installed and enabled, `/reload` refreshes the interface. A reload cannot fix a missing or mismatched folder.
+6. Open `/ag journey`. Check the active chapter, next objective, paused detour and profile. Check another character separately. Use `/ag resume` to return to a paused place. Review materials, savings and drafts before changing them.
 
-# AetherGuide 10.1.0
+Offline checks use simulated characters. Check existing progress after updating, especially if your previous installation was customized. Keep newer saves with the version that created them.
 
-AetherGuide is free. The add-on, the 12–60 campaign and every guide pack now come in this one download.
+## Rewards and controls
 
-* **Free:** the campaign (levels 12 to 60, Alliance and Horde) and every guide pack (professions, endgame, dungeons and classes, Forever extras, gold, battlegrounds, mounts and pets, explorer, treasure and world events) are in the `AetherGuide_Content` folder of this download. Nothing to buy, no account.
-* **New logo:** cut like a Fantasy Glass gem.
+Multi-choice rewards start in manual mode. A legacy auto-pick setting alone does not authorize automatic selection in v11. Use `/ag rewards plan` to review recommendations. **Running `/ag rewards` alone toggles automatic picking.** Leave it off if you want to choose each reward yourself.
 
-Updating by hand? Replace both folders, `AetherGuide` and `AetherGuide_Content`. Your progress and settings are kept.
+| Command | Use |
+| --- | --- |
+| `/ag files` | Check the engine and content together. |
+| `/ag compat` and `/ag features` | Inspect compatibility and unavailable capabilities. |
+| `/ag keys` | Review bindings before changing them. |
+| `/ag changes` and `/ag changes issues` | Review changes and client-specific issues. |
+| `/ag savedata preview` | Inspect proposed data changes before taking action. |
 
----
+## Limits and recovery
 
-# AetherGuide 10.0.1
+**An objective is unavailable.** Some pickups depend on faction, quest order, escort state or dungeon hand-ins. Both complete 1–60 journeys and 25 specific pickup cases still need client confirmation. Check the actual quest log and NPC. Keep the current checkpoint and avoid claiming completion or following an uncertain direction. A missing signal cannot establish eligibility.
 
-Every mark on the world map is small again, at any zoom.
+**The guide pauses on loading or near a quest pickup.** Earlier tests showed variable startup times for Dashboard and Studio, and a slower return to Westfall step 88 with hints enabled. Actual client performance can vary. If it recurs, note the view, guide, step and hint setting. Avoid repeatedly clicking through the same action.
 
-* **Small map marks everywhere:** herb and ore nodes, the best kill spot and wanderers are small round dots instead of big squares. The gathering heat and hardcore incidents are dots too. Places, map secrets, recipe vendors, boats, the safe spot and hazards keep their pin size on screen however far you zoom.
+**A folder or module is outdated.** Stop relying on the route. Check for a nested directory and replace the two folders from the same download. Recheck `/ag files`. If the client cannot report all optional add-ons, use `/ag features` to inspect available functionality.
 
----
+**To roll back**, exit normally and keep the newer folders and saves in a separate location. Restore the older folders **and their own matching saved files** from the same backup. Verify both characters, the chapter and the paused return before continuing. Rollback can remove local progress since the backup. It cannot undo server-side quest credit, purchases, trades or a character death.
 
-# AetherGuide 10.0.0
-
-Smaller map marks, objective steps that point where you do them, a gentler start for new players, smarter shopping and better group play. `/ag help` lists every command by topic.
-
-Highlights:
-
-* **Map marks:** small round marks that keep their size on screen at any zoom. Vendors and trainers only when you search for one, or always (`/ag map`); the guide's next 15 steps with overlapping marks merged; quest objective marks instead of the green squares (Off, Current step or All my quests); smaller item-start markers.
-* **Objective spots:** 250 "do the objectives" steps that pointed at the quest giver now point where the objective is done, from Murkdeep in Darkshore to Riverglades, Mount Hyjal and Shen'dralas, with notes that say what to do.
-* **New players:** a short tour of the Glass look, a start-here choice, picking up where your character already is, help on every Glass page, settings in Basic and Advanced, and a "What's new" card.
-* **Shopping:** what each vendor sells, bank items counted in every list, "remind me at the next town", vendors grouped by town (click one for a waypoint), the zone list when you arrive, and food and ammo top-ups that can just suggest.
-* **Map and travel:** dungeon entrance maps, a route preview over the zone's art, an arrow size option, and flight tips and "time left" that count the wait and the walk.
-* **Group play:** shared progress on kill and collect steps, a catch-up tip, a group shopping list for the next zone, and "Level together" with duo sync.
-* **Quicker and easier to read:** faster logins (each client loads only its own language), German and Russian checked to fit at 1280x720, and the current step read aloud (`/ag speak`).
-
-Saved variables from 7.0, 8.0 and 9.0 upgrade with your progress and settings kept.
-
----
-
-# AetherGuide 9.0.0
-
-260 items: 60 corrections to the 8.0 Legacy features and 200 new ones. Anything that records your play or shares it is off until you turn it on, stays on your computer and is capped in size. `/ag help` lists every command by topic.
-
-Highlights:
-
-* **Modern Glass:** a new, calmer look for the dashboard and tracker: Today (your current objective, guide sections, route preview, up next), Guides (the leveling campaign in order, previews, short chapter names and descriptions) and Tools (Play, Plan, Review). `/ag glass off` brings back the classic look.
-* **The tracker:** smaller and clearer, one danger line per risk, the arrow just above it, a menu to move, lock, snap and resize it, and a shopping list when the guide takes you into a new zone.
-* **What to buy:** every list of things to buy says how many you need and where: a vendor, or the Auction House with the last price you saw.
-* **Helpful hints:** bag space before a zone, several turn-ins in one place, time left at your pace, hearthstone and flight tips, a dungeon when you have its quests, and your duo partner's step. All of it only advises, and each can be turned off.
-* **Easier to use:** larger text up to 1.5x, keyboard use, colours checked for contrast, and a short bug report to paste (`/ag bug`).
-* **Guides you can check:** what backs each step and where it came from (`/ag report evidence`), step reports without your name, and a fix tried on a copy first (`/ag report fix`).
-* **Steadier and quicker:** big data loads a piece at a time, a feature that keeps failing turns itself off, and `/ag perf live` measures your logins, memory and frame times.
-* **Leveling:** the experience of the hand-ins ahead (`/ag pace range`), checkpoints that keep your place when the route changes (`/ag campaign checkpoints`) and careful Hardcore plans (`/ag risk lock`).
-* **Professions and gold:** materials set aside for your projects (`/ag reserve`), fishing and gathering tools (`/ag fishing`) and endgame plans for your role (`/ag endgame`).
-* **Your data:** its size, how long history is kept and your progress to export or bring back (`/ag savedata`); settings by section (`/ag settings export`).
-* **Community and support:** shared routes keep their author, licence and game build (`/ag studio community`); known issues and help after an update (`/ag changes issues`).
-
-Saved variables from 7.0 and 8.0 upgrade with your progress and settings kept, and damaged ones are repaired.
-
----
-
-# AetherGuide 8.0.0 "Legacy"
-
-250 new features in four parts: 8.0 Foundation, 8.1 Mastery, 8.2 World Progression and 8.3 Living Adventure. Anything that records your play or shares it is off until you turn it on, stays on your computer and is capped in size. `/ag help` lists every command by topic.
-
-Highlights:
-
-* **Guides you can trust:** every fact says how sure it is, guides are checked and scored, and the studio repairs and compares guide versions (`/ag studio`).
-* **Leveling:** the Leveling Lab simulates routes and compares ways to level (`/ag lab`); your rested XP (`/ag rested`) and the chapters of the guide you're on (`/ag chapters`).
-* **Your class and safety:** class lessons (`/ag academy`), enemies and how to get ready (`/ag combat`), and how risky the next stretch is on Hardcore (`/ag risk`).
-* **Professions and supplies:** the workshop (`/ag workshop`), your bags by purpose (`/ag inventory`) and your errands in town in the best order (`/ag town`).
-* **Help:** setup, tours and help in one place (`/ag setup`), and more about any step (`/ag explain`).
-* **Other add-ons** can extend AetherGuide through a documented API (`/ag extensions`).
-
-The version is now the same everywhere (it said 7.0.2), and `/ag version` and the bug report give the exact build you have installed, so a test build such as 8.0.0-test13 can be told apart from the release.
-
----
-
-# AetherGuide 7.0.2
-
-Fixes for 7.0.1:
-
-* The bug report showed the race and class as "nil", and "Campaign 4.5.0" instead of the 7.0 content's version.
-* When the game blocks something AetherGuide does, the bug report now says where in AetherGuide the call came from, so a block the game names UNKNOWN() can be traced. The chat message no longer says "in combat" when you weren't.
-
----
-
-# AetherGuide 7.0.1
-
-Fixes for 7.0.0 "Ascension":
-
-* An error loop after logging in ("C stack overflow"), set off by reading the game's calendar for world events.
-* The Talents button on the dashboard's class card did nothing on some game clients; when it can't open the talent window it now says to press N.
-* An error about a "secret" value while going the wrong way: the game hides the player's speed on newer clients.
-
----
-
-# AetherGuide 7.0.0 "Ascension"
-
-100 new features in ten areas. Anything that records your play or shares it with your group is off until you turn it on, stays on your computer and is capped in size. `/ag help` lists every command by topic.
-
-Highlights:
-
-* **What to do next:** the Adventure Director ranks everything worth doing now and says why (`/ag next`); what holds you back (`/ag blockers`), your own campaign (`/ag mycampaign`) and your week (`/ag calendar`).
-* **Quests:** one card for everything about a quest (`/ag quest`), a quest map, conflicts, a quest log plan, reputation and XP ahead, and help when a quest fails.
-* **The world:** encyclopedia, town directory, regions, world events, a passport, terrain, gathering, where to explore next and world feats.
-* **Your character:** development tree, gear paths and sets, power over time, abilities, talent builds, resistances, preparation checklists, alts and a portfolio (`/ag character`).
-* **Reputation and collections:** reputation center (`/ag reps`), mounts, pets and rare drops (`/ag collect`), an equipment journal and a recipe atlas.
-* **Dungeons and raids:** your dungeon plan, an instance knowledge center (`/ag instance`), boss preparation, role readiness, what to bring, a loot plan, run stats and a raid journal.
-* **Market:** how sure each price is, gold to make (`/ag market`), a balance sheet, crafting portfolio, break-even, farming mix and price replay.
-* **Your story:** chronicle, memory book, zone stories, your own feats, a legacy across characters and statistics cards.
-* **Route studio:** chains, batch edits, templates, merge, differences, test players, a reference check and publishing (`/ag studio`).
-* **Interface:** one search and a Knowledge Center (`/ag know`), suggestion feedback, notice rules, workspaces and Getting started (`/ag tour start`).
-* Translated into all nine languages the add-on supports.
-
-The full list is on the website's changelog page.
+For a written issue report, include the build, client, faction, guide, step, expected result, observed result and whether the issue repeats. Remove character names, account details, chat, personal pins and raw saves. No recording is needed.

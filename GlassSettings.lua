@@ -185,7 +185,7 @@ function GS.HomeCards()
         return cards
     end
     -- Basic: the buttons three to a row (the window's card buttons).
-    local basic = {}
+    local basic = {{label=L["Appearance and accessibility"],run=function() E.RemasterStyle:Open() end}}
     for _, r in ipairs(GS.Basic()) do GS.Lines(r, basic) end
     local first = Card(L["Basic"], { L["The settings most players change. Click one to change it."] }, basic, nil, nil, "settings-basic")
     first.kicker = L["Settings"]

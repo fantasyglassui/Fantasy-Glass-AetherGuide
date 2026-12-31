@@ -193,10 +193,17 @@ end
 
 function EC:Session() return AetherGuideCharDB and AetherGuideCharDB.farmSession end
 
+local lastMoney
+local function cash()
+    local value=GetMoney and E.Plain(GetMoney())
+    if type(value)=="number" and value>=0 then return value end
+end
+
 function EC:StartSession(name)
+    lastMoney=cash()
     AetherGuideCharDB = AetherGuideCharDB or {}
     AetherGuideCharDB.farmSession = { name = name ~= "" and name or nil, at = self.Now(), items = {},
-        money = (GetMoney and GetMoney()) or 0, spent = 0, coins = 0 }
+        money = lastMoney, spent = 0, coins = 0, attributed = true, excluded = 0, unresolved = 0 }
 end
 
 function EC:Loot(itemId, count)
@@ -221,7 +228,9 @@ function EC.Summary(s, now, worth)
     local value, unknown = EC.Worth(s.items, worth)
     local gain = value + (s.coins or 0) - (s.spent or 0)
     return { name = s.name, minutes = math.floor(secs / 60 + 0.5), worth = value, coins = s.coins or 0,
-        spent = s.spent or 0, perHour = gain * 3600 / secs, unknown = unknown }
+        spent = s.spent or 0, perHour = (s.attributed and gain-value or gain) * 3600 / secs, unknown = unknown,
+        excluded = s.excluded, unresolved = s.unresolved, attributed = s.attributed,
+        netPerHour = ((s.coins or 0) - (s.spent or 0)) * 3600 / secs }
 end
 
 function EC:StopSession()
@@ -238,24 +247,47 @@ end
 
 local function SessionLine(sum)
     local text = (L["%s: %d min, loot worth %s, %s in coins, %s spent: %s an hour."]):format(
-        tostring(sum.name or L["Farming"]), sum.minutes, Money(sum.worth), Money(sum.coins), Money(sum.spent), Money(sum.perHour))
+        tostring(sum.name or L["Farming"]), sum.minutes, Money(sum.worth), Money(sum.coins), Money(sum.spent), Money(sum.netPerHour or sum.perHour))
+    if sum.attributed then
+        text = "Estimated trip earnings   /   " .. text .. " Excluded movements " .. Money(sum.excluded)
+            .. ". Unclassified " .. Money(sum.unresolved) .. ". Loot estimates excluded."
+    elseif sum.netPerHour then
+        text = "Net cash change   /   " .. text .. " Loot estimates excluded. Transfers can affect cash."
+    else
+        text = "Historical estimate including loot   /   " .. text
+    end
     if sum.unknown > 0 then text = text .. " " .. (L["(%d kinds without a price yet)"]):format(sum.unknown) end
     return text
 end
 EC.SessionLine = SessionLine
 
--- Money changes while a session runs: up is coins, down is spending.
-local lastMoney
+-- Wallet changes include transfers and unrelated quest rewards. Suppress
+-- ambiguous sources even when a recent merchant event could explain the gain.
+function EC.ClassifyTrip(s,delta,ctx)
+    if delta==0 then return end
+    local recentQuest=ctx.questAt and ctx.now and ctx.now>=ctx.questAt and ctx.now-ctx.questAt<=2
+    local field="unresolved"
+    if ctx.mail or ctx.trade or ctx.bank or ctx.auction or ctx.trainer or ctx.quest or recentQuest then
+        field="excluded"
+    elseif delta>0 and (ctx.loot or ctx.merchant) then field="coins"
+    elseif delta<0 and (ctx.merchant or ctx.taxi or ctx.repair) then field="spent" end
+    s[field]=(s[field] or 0)+math.abs(delta)
+end
 E:OnGameEvent("PLAYER_MONEY", "Economy", function()
-    local now = (GetMoney and GetMoney()) or 0
-    local s = EC:Session()
-    if s and lastMoney then
-        local d = now - lastMoney
-        if d > 0 then s.coins = (s.coins or 0) + d elseif d < 0 then s.spent = (s.spent or 0) - d end
+    local prev=lastMoney
+    lastMoney=cash()
+    local s=EC:Session()
+    if not s or not prev or not lastMoney then return end
+    local d=lastMoney-prev
+    if not s.attributed then
+        if d>0 then s.coins=(s.coins or 0)+d else s.spent=(s.spent or 0)-d end
+        return
     end
-    lastMoney = now
+    local source=E.Spending or E.MoneyTrend
+    local ctx=source and source.Context and source:Context(EC.Now()) or {}
+    EC.ClassifyTrip(s,d,ctx)
 end)
-E:OnGameEvent("PLAYER_ENTERING_WORLD", "Economy", function() lastMoney = (GetMoney and GetMoney()) or 0 end)
+E:OnGameEvent("PLAYER_ENTERING_WORLD", "Economy", function() lastMoney=cash() end)
 E:OnGameEvent("CHAT_MSG_LOOT", "Economy", function(_, msg)
     if not EC:Session() then return end
     local RP = E.RouteProfit
@@ -292,10 +324,10 @@ function EC:GoldHourRows()
     local RP = E.RouteProfit
     for _, r in ipairs(RP and RP.List and RP:List() or {}) do
         local g = E:GetGuide(r.id)
-        rows[#rows + 1] = { what = g and g.title or r.id, perHour = r.perHour, kind = L["loop"] }
+        rows[#rows + 1] = { what = g and g.title or r.id, perHour = r.perHour, kind = L["loop"] .. " (estimate)" }
     end
     for _, s in ipairs(Sessions()) do
-        rows[#rows + 1] = { what = s.name or L["Farming"], perHour = s.perHour, kind = L["session"] }
+        rows[#rows + 1] = { what = s.name or L["Farming"], perHour = s.netPerHour or s.perHour, kind = s.netPerHour and "cash change" or "historical estimate" }
     end
     local MT = E.MoneyTrend
     local snap = MT and MT.Snapshot and MT:Snapshot()

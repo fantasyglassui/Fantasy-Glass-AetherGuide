@@ -424,7 +424,7 @@ function AF:WhatIf(arg)
     local perDay = tonumber(arg:match("^(%d+)%s*m?i?n?%s*$"))
     if (n or skip) and AD then
         local list, ctx = AD:List(nil, true)
-        AD.last = { at = Clock(), list = list, ctx = ctx }
+        -- A forecast must never replace the numbered choices in chat.
         local k = n or skip
         if not list[k] then return E:Print(L["No idea with that number: /ag next lists them."]) end
         local minutes = ctx.minutes or ctx.session or 60

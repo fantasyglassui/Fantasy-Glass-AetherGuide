@@ -123,7 +123,11 @@ Asc.budgets = Asc.budgets or {}
 Asc.budgetIndex = Asc.budgetIndex or {}
 
 function Asc.ClockMs()
-    if debugprofilestop then return debugprofilestop() end
+    if debugprofilestop then
+        local ok,ms=pcall(debugprofilestop)
+        if ok and finite(ms) and ms>=0 then return ms end
+        return 0
+    end
     if GetTime then return GetTime() * 1000 end
     return os and os.clock and os.clock() * 1000 or 0
 end
@@ -208,7 +212,10 @@ function E:RegisterOpportunitySource(id, fn, opts)
     if type(id) ~= "string" or id == "" or type(fn) ~= "function" then return false end
     if Asc.ReservedId(id, opts) then E:NoteProviderProblem("opportunity", id, "rejected", "ids starting ext: belong to extensions"); return false end
     if not Asc.MayRegister("opportunity", Asc.sources, id, fn, opts) then return false end
+    local previous=Asc.sources[id]
     Asc.sources[id] = fn
+    local director=E.AdventureDirector
+    if director and director.Forget and previous~=fn then director:Forget() end
     return true
 end
 
@@ -261,19 +268,41 @@ function Asc.Score(o)
     return s
 end
 
+-- A provider may reuse its own records between calls. Ranking a later
+-- request must never rewrite a previously displayed command or explanation.
+local function offerCopy(raw)
+    if type(raw)~="table" then return nil,"not a table" end
+    local record,n={},0
+    for k,v in next,raw do
+        n=n+1
+        if n>64 then return nil,"oversized record" end
+        if type(k)=="string" then record[k]=v end
+    end
+    return Asc.ValidOpportunity(record)
+end
+local function sourceNames()
+    local ids={}
+    for id in pairs(Asc.sources) do ids[#ids+1]=id end
+    table.sort(ids)
+    return ids
+end
 function E:Opportunities(ctx)
     ctx = ctx or {}
     local out, seen = {}, {}
-    for id, fn in pairs(Asc.sources) do
+    for _,id in ipairs(sourceNames()) do
+        local fn=Asc.sources[id]
         local began = Asc.ClockMs()
         local ok, list = pcall(fn, ctx)
-        local took, before = Asc.ClockMs() - began, #out
+        local took, before = math.max(0,Asc.ClockMs() - began), #out
         if not ok then
-            E:NoteProviderProblem("opportunity", id, "error", list)
+            E:NoteProviderProblem("opportunity", id, "error", type(list)=="string" and list or "provider failed")
         elseif type(list) == "table" then
             local bad, why = 0, nil
-            for _, raw in ipairs(list) do
-                local o, reason = Asc.ValidOpportunity(raw)
+            -- Public providers also have their own smaller input cap.
+            for i=1,64 do
+                local raw=rawget(list,i)
+                if raw==nil then break end
+                local o,reason=offerCopy(raw)
                 if not o then
                     bad, why = bad + 1, why or reason
                 else
@@ -285,6 +314,9 @@ function E:Opportunities(ctx)
                         out[#out + 1] = o
                     end
                 end
+            end
+            if rawget(list,65)~=nil then
+                E:NoteProviderProblem("opportunity",id,"rejected","more than 64 suggestions")
             end
             if bad > 0 then E:NoteProviderProblem("opportunity", id, "rejected", ("%d left out: %s"):format(bad, why)) end
         elseif list ~= nil then

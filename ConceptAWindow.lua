@@ -396,8 +396,16 @@ end
 -- Views
 ---------------------------------------------------------------------------
 function C:SetTab(id)
+    if E.CompanionNav and id=="atlas" then
+        E.CompanionNav:Clear()
+        self.tab,self.embedded,self.embedRows,self.embedTitle="atlas",nil,nil,nil
+        if self.scroll then self.scroll:SetVerticalScroll(0) end
+        self:Render()
+        return true
+    end
     for _, t in ipairs(C.TABS) do
         if t[1] == id then
+            if E.CompanionNav then E.CompanionNav:Clear() end
             self.tab = id
             self.embedded, self.embedRows, self.embedTitle = nil, nil, nil
             if self.scroll then self.scroll:SetVerticalScroll(0) end
@@ -488,6 +496,8 @@ function C:FocusActivate()
     for _, item in ipairs(self:FocusList()) do
         if item.region == r then
             if item.edit then r:SetFocus(); return true end
+            if self.focusLabel~=item.label then self:ShowFocus(nil);return false end
+            r.pressLabel,r.pressAction=nil,nil
             local click = r.GetScript and r:GetScript("OnClick")
             if click then
                 local ok, err = pcall(click, r, "LeftButton")

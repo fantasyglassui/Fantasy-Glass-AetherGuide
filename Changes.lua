@@ -13,6 +13,11 @@ Engine.Changes = CH
 
 -- Newest first. Short lines, in a player's words.
 CH.VERSIONS = {
+    { "11.0", {
+        "Remastered 11.0. Open Guides on the tracker to browse by category.",
+        "Duplicate hand-ins are ignored. Multi-choice rewards start in manual mode.",
+        "Old sharing settings do not authorize new broadcasts.",
+    } },
     { "10.1", {
         "AetherGuide is free: the 12–60 campaign and every guide pack now come in the same download.",
         "A new logo, cut like a Fantasy Glass gem.",

@@ -39,6 +39,7 @@ HB.MAX_AGE_DAYS = 730         -- entries with a date older than this go (two yea
 -- `age` names the entry field holding a time() stamp, so old entries go too.
 HB.RULES = {
     -- Per character
+    { scope = "char", path = "raidVisits", kind = "list", cap = 8, newest = "first", src = "JourneyGoals.VISITS" },
     { scope = "char", path = "abandonLog", kind = "list", cap = 20, newest = "last", src = "QuestRecovery.CAP" },
     { scope = "char", path = "closeCalls", kind = "list", cap = 20, newest = "first", src = "HardcoreCompanion.KEEP" },
     { scope = "char", path = "discoveryLog", kind = "list", cap = 300, newest = "last", src = "Discovery.MAX" },
@@ -100,6 +101,7 @@ HB.RULES = {
     { scope = "char", path = "adventureLearned.events", kind = "list", cap = 30, newest = "last", age = "at", src = "AdventureLearning.KEEP_EVENTS" },
     { scope = "char", path = "adventureLearned.rates", kind = "map", cap = 30, age = "at", src = "AdventureLearning.KEEP_RATES" },
     -- Account wide
+    { scope = "account", path = "townTransfers", kind = "list", cap = 64, newest = "last", src = "ConnectedTrip.TRANSFERS" },
     { scope = "account", path = "deathReports", kind = "list", cap = 10, newest = "first", src = "DeathReport.KEEP" },
     { scope = "account", path = "reports", kind = "list", cap = 200, newest = "last", src = "StepReport.MAX" },
     -- 10.0 (10-108): the pace log's last steps timed one by one (three small fields each).
@@ -145,7 +147,8 @@ HB.RULES = {
     { scope = "account", path = "repHistory", kind = "each", child = "log", cap = 200, maxChildren = 30, src = "RepHistory.KEEP" },
     { scope = "account", path = "gatherObs", kind = "map", cap = 120, age = "last", src = "GatheringIntel.MAX_MAPS" },
     { scope = "account", path = "gatherRoutes", kind = "list", cap = 10, newest = "first", age = "at", src = "GatheringIntel.MAX_ROUTES" },
-    { scope = "char", path = "craftOrders.list", kind = "list", cap = 40, newest = "last", src = "CraftOrders.MAX" },
+    -- The workshop owns its order limit. Generic history pruning cannot
+    -- determine whether a customer's materials or reservations are settled.
     -- 8.1 phase 10: the encounter journal (off by default) and the bosses you marked as learned.
     { scope = "char", path = "encounterObservations", kind = "map", cap = 150, age = "at", src = "InstanceMastery.JOURNAL_MAX" },
     { scope = "char", path = "encounterStudied", kind = "map", cap = 300, age = "at", src = "InstanceMastery.STUDIED_MAX" },
@@ -187,6 +190,21 @@ HB.RULES = {
 -- (anything registered with RegisterSetting) is exempt without being listed.
 local S, U, K = "state", "yours", "keyed"
 HB.EXEMPT = {
+    walkthroughRuns = K, -- One current run per walkthrough, keyed by authored boss index.
+    companionDisplay = U, -- Fixed display fields and one prior copy for account or character.
+    longPlans = U, -- One commitment, two cycles, outing, private supplies and rank samples.
+    supplyDispatch = U, -- One opt-in, locally matched supply transfer.
+    journeyGoals = U, -- Up to 24 explicit goals, including completed goals. The player chooses which to retire.
+    studioDrafts = U, -- Eight private working drafts and bounded release copies.
+    townPlan = S, -- One editable itinerary, up to eight stops and 24 unit values.
+    tripAtlas = S, tripStanding = S, tripSeats = S, tripRunNote = S, -- One character, bounded plans, no roster history.
+    tripIncoming = S, -- Current character's bounded, manually marked auction receipts.
+    connectedTrip = S, tripSavings = S, tripFunds = S, -- One paused chapter and bounded local goals.
+    campaignField = S, -- Opt-in per-character observations, capped in CampaignField.lua.
+    campaignRepair = S, -- Current recovery target and saved rejoin context.
+    campaignZoneScope = S, -- Last reviewed zone, bounded aggregate only.
+    levelingPlan = U, -- Named preferences belong to this character.
+    craftOrders = U, -- Player-owned open orders survive history cleanup.
     -- Progress and place: one entry per guide the character has opened. SavedData.lua lets go of the
     -- ones no installed pack has, half a year after the last visit.
     activeGuideId = S, stepIndex = S, guideProgress = S, skippedSteps = S, routeChoices = S, pathProgress = S,
@@ -212,6 +230,10 @@ HB.EXEMPT = {
     myCampaign = U,
     dashHidden = S, dashLength = S, dashMoney = S, dashPanels = S, dashSeenVersions = S, dashTags = S,
     -- Account state, look and first-run flags
+    -- Remastered has two schema stamps, one objective, two choice flags,
+    -- one stop flag and a rolling window of up to 32 character-local IDs.
+    remasterSchema = S, rewardConsent = S, rewardReviewPending = S,
+    journeyCheckpoint = S, journeyStopped = S, journeyReceipts = S,
     arrowPoint = S, arrowScale = S, arrowSize = S, autoInteract = S, autoPickReward = S, autoSuggestZone = S, autoWaypoint = S,
     bagSlots = S, bagWarnFree = S, compact = S, developmentSaveSchema = S, favoriteGuides = U, firstRun = S, focusSaved = S,
     focusStep = S, focusUntil = S, gamepadOffered = S, gearAdvisor = S, glass = S, guidance = S, guideLikes = U,
@@ -292,7 +314,7 @@ HB.CATEGORY_OF = {
     escortWalks = "travel",
     closeCalls = "combat", survivalHistory = "combat", dangerCalibration = "combat", combatFights = "combat", combatEnemies = "combat",
     deathReports = "combat", deathSkips = "combat", hcIncidents = "combat", hcMilestones = "combat", encounterObservations = "combat",
-    raidKillLog = "combat", dungeonRuns = "combat", pvpWeeks = "combat",
+    raidVisits = "combat", raidKillLog = "combat", dungeonRuns = "combat", pvpWeeks = "combat",
     spending = "economy", investments = "economy", wealthLog = "economy", profLedger = "economy", craftLog = "economy",
     recipeStock = "economy", farmSessions = "economy", fishSessions = "economy", logisticsTransfers = "economy",
     abandonLog = "activity", notices = "activity", adventureLog = "activity", recFeedback = "activity", adventureLearned = "activity",
@@ -304,7 +326,7 @@ HB.CATEGORY_OF = {
     recentGuides = "guides", guideTrail = "guides", stepHistory = "guides", zoneShopSeen = "guides", slowSteps = "guides", reports = "guides", guideDrafts = "guides",
     dataSightings = "data", dataCorrections = "data", dataHistory = "data", perfLive = "data", itemStacks = "data",
     checkpoints = "yours", craftOrders = "yours", hcRetreats = "yours", hcZoneNotes = "yours", challengeRuns = "yours",
-    challengeDefs = "yours", tradeDesk = "yours", extensionChoices = "yours", settingsPoints = "yours",
+    townTransfers = "yours", challengeDefs = "yours", tradeDesk = "yours", extensionChoices = "yours", settingsPoints = "yours",
     hcGuideSafety = "guides", campaignCheckpoints = "guides", collectClaims = "data", collectConfirmed = "yours",
 }
 HB.CATEGORIES = { "exploration", "travel", "combat", "economy", "activity", "guides", "data", "yours" }

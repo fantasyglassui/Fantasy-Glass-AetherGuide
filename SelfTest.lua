@@ -62,29 +62,41 @@ function ST.Summary(t)
     return (L["%d passed, %d failed, %d skipped."]):format(t.pass, t.fail, t.skip)
 end
 
--- What the run must not change: the guide you're on, your step and your
--- progress, as one string to compare before and after.
-function ST.ProgressKey(cdb)
-    if type(cdb) ~= "table" then return "" end
-    local parts = { tostring(cdb.activeGuideId), tostring(cdb.stepIndex), tostring(cdb.paused) }
-    for _, k in ipairs({ "guideProgress", "skippedSteps", "skipGroups", "choiceProgress" }) do
-        local t, keys = cdb[k], {}
-        if type(t) == "table" then
-            for id in pairs(t) do keys[#keys + 1] = tostring(id) end
-            table.sort(keys)
-            for _, id in ipairs(keys) do
-                local v = t[id]
-                if type(v) == "table" then
-                    local inner = {}
-                    for i, x in pairs(v) do inner[#inner + 1] = tostring(i) .. "=" .. tostring(x) end
-                    table.sort(inner)
-                    v = "{" .. table.concat(inner, ",") .. "}"
-                end
-                parts[#parts + 1] = k .. "." .. id .. "=" .. tostring(v)
-            end
+-- Only compare state the diagnostic must never touch. Canonical, typed
+-- encoding catches nested and numeric-key edits. Do not print or save it.
+-- Unknown shapes, cycles and excessive work leave this check unverified.
+local charKeys="activeGuideId stepIndex paused owner levelingPlan guideProgress skippedSteps skipGroups choiceProgress routeChoices pathProgress journeyCheckpoint connectedTrip tripRunNote craftProjects craftReserves tripSavings tripFunds journeyGoals longPlans"
+local accountKeys="autoPickReward rewardConsent autoRepair partyQuestShare groupAdventureShare groupShareQuests groupShareMaterials groupShareCollections groupShareOffers duoSyncShare dungeonGroupSync keyPreset"
+function ST.ProgressKey(cdb,db)
+    if type(cdb)~="table" then return "" end
+    local seen,left,bytes={},8192,262144
+    local function encode(v,depth)
+        if left<=0 or depth>20 or bytes<0 then return end
+        left=left-1
+        if type(v)~="table" then
+            local s=tostring(v)
+            bytes=bytes-#s
+            if bytes<0 then return end
+            return type(v)..#s.."/"..s
         end
+        if seen[v] then return end
+        seen[v]=true
+        local rows={}
+        for k,x in pairs(v) do
+            local a,b=encode(k,depth+1),encode(x,depth+1)
+            if not a or not b then return end
+            rows[#rows+1]=a..b
+        end
+        table.sort(rows)
+        seen[v]=nil
+        return "{"..table.concat(rows).."}"
     end
-    return table.concat(parts, ";")
+    local state={}
+    for k in charKeys:gmatch("%S+") do state[k]=cdb[k] end
+    if type(db)=="table" then
+        for k in accountKeys:gmatch("%S+") do state[k]=db[k] end
+    end
+    return encode(state,0)
 end
 
 -- Names (like "C_Map.SetUserWaypoint") that aren't there. Pure on env.
@@ -263,7 +275,8 @@ Area("professions", L["Professions"], {
         if not shown then return nil, L["open a profession window to check this"] end
         local A = E.Adaptive
         if not (A and A.CaptureRecipes) then return false, L["not loaded"] end
-        local recipes, why = A:CaptureRecipes()
+        local probe=setmetatable({},{__index=A})
+        local recipes, why = probe:CaptureRecipes()
         if type(recipes) ~= "table" or #recipes == 0 then return false, why or L["no recipes found"] end
         return true, #recipes
     end },
@@ -296,15 +309,17 @@ function ST:Report(area)
         E:Print((L["No such area. Try one of: %s."]):format(ST.AreaIds()))
         return nil
     end
-    local before = ST.ProgressKey(AetherGuideCharDB)
+    local before = ST.ProgressKey(AetherGuideCharDB,AetherGuideDB)
     checks[#checks + 1] = { name = L["Your progress didn't change"], fn = function()
-        return ST.ProgressKey(AetherGuideCharDB) == before
+        local after=ST.ProgressKey(AetherGuideCharDB,AetherGuideDB)
+        if not before or not after then return nil,"State exceeds the bounded comparison. Review manually." end
+        return after==before
     end }
     local results, totals = ST.Run(checks)
     E:Print(L["Self test (read-only):"])
     for _, r in ipairs(results) do AetherGuide.Out(ST.Line(r)) end
     E:Print(ST.Summary(totals))
-    return totals
+    return totals,results
 end
 
 E:RegisterSlash("selftest", function(rest) ST:Report(rest) end,

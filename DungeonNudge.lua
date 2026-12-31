@@ -228,7 +228,16 @@ function DN:Fitting()
     local all = {}
     for _, set in pairs(index.byKey) do for q in pairs(set) do all[q] = true end end
     for _, set in pairs(index.byIid) do for q in pairs(set) do all[q] = true end end
-    return DN.Candidates(DN.Dungeons(), Level(), index, DN.Log(all))
+    -- One quest can appear under several names for the same dungeon.
+    -- Count distinct log matches before sorting the entire catalogue.
+    local log, n = DN.Log(all), 0
+    for q in pairs(all) do
+        if log[q] then
+            n = n + 1
+            if n >= DN.MIN_QUESTS then return DN.Candidates(DN.Dungeons(), Level(), index, log) end
+        end
+    end
+    return {}
 end
 
 -- The one dungeon to offer on Today: fits, not answered yet.

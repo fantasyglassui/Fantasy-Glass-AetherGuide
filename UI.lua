@@ -1282,10 +1282,18 @@ DialogPart(function()
 confirmImportBtn = CreateGlassButton(importDialog, 90, 22, L["Load guide"])
 confirmImportBtn:SetPoint("BOTTOMRIGHT", -12, 10)
 confirmImportBtn:SetScript("OnClick", function()
+    if Engine.StudioDesk then
+        local ok,why=Engine.StudioDesk.shelf:Stage(importBox:GetText())
+        if ok then
+            importDialog:Hide()
+            Engine.StudioDesk:Show("shelfReview")
+        else importStatus:SetText(why or "Review unavailable.") end
+        return
+    end
     local count, lastGuide, errs = Engine:ImportBulkGuideStrings(importBox:GetText(), true)
     if count > 0 and lastGuide then
         importStatus:SetText(AetherGuide:ThemeText(L["|cff66ff99Loaded %d route(s). Active:|r %s"]):format(count, lastGuide.title))
-        Engine:SelectGuide(lastGuide.id)
+        -- Keep the current route selected.
         importBox:SetText("")
         RefreshSavedImportsList()
         if count == 1 and (not errs or #errs == 0) then
@@ -2020,6 +2028,11 @@ local function RefreshUI(guide, step, idx)
     RefreshStepDrawer()
     AW:Sync()
     Engine:RefreshTimeLeft()
+    if Engine.Startup then Engine.Startup:Tracker(guide,step,idx) end
+    if Engine.RuntimeHealth and Engine.RuntimeHealth.active and built and frame:IsShown()
+        and not GlassTrackerOwns() and not (AW.ArrowOnly and AW:ArrowOnly()) then
+        Engine.RuntimeHealth:Tracker(guide,step,idx)
+    end
 end
 
 -- Resizing: drag the grip in the bottom-right corner. The full tracker keeps
@@ -2259,6 +2272,7 @@ end)
 SLASH_AETHERGUIDE1 = "/ag"
 SLASH_AETHERGUIDE2 = "/aetherguide"
 SlashCmdList["AETHERGUIDE"] = function(msg)
+    if Engine.saveBlocked then return end
     local raw = (msg or ""):gsub("^%s+", ""):gsub("%s+$", "")
     local lower = raw:lower()
 
@@ -2271,7 +2285,7 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
     elseif lower == "config" or lower == "settings" then
         OpenSettingsDialog()
     elseif lower == "rewards" then
-        AetherGuideDB.autoPickReward = AetherGuideDB.autoPickReward == false
+        Engine:SetRewardConsent(AetherGuideDB.autoPickReward ~= true)
         AetherGuide.Out(L["AetherGuide auto-pick quest rewards:"], OnOff(AetherGuideDB.autoPickReward))
     elseif lower == "smart" then
         AetherGuideDB.smartOrder = AetherGuideDB.smartOrder == false
@@ -2432,8 +2446,9 @@ end
 
 Engine:RegisterCallback("STEP_CHANGED", function()
     local step, idx, guide = Engine:GetActiveStep()
-    RefreshUI(guide, step, idx)
-end)
+    if Engine.FoundationRecovery then Engine.FoundationRecovery:Draw("UI",RefreshUI,guide,step,idx)
+    else RefreshUI(guide,step,idx) end
+end,"UI")
 -- Draw the tracker again for the step it's on (a look setting changed).
 Engine.RedrawTracker = function()
     local step, idx, guide = Engine:GetActiveStep()

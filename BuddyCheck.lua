@@ -80,6 +80,9 @@ local function Hardcore()
 end
 
 function BC:Line()
+    local s=Engine.ConnectedTrip and Engine.ConnectedTrip.safety
+    if s and s.hold then return "Hardcore Duo   /   "..s.hold end
+    if s and s.warning and Engine.ConnectedTrip.partner.plan then return s.warning end
     if not Engine:HardcoreOnly("buddyCheck") then return nil end
     local unit = BC.Partner()
     if not unit then return nil end

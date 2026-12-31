@@ -626,7 +626,7 @@ end
 GI.Routes = Routes
 
 -- Design a route and keep it: the route, or nil and why.
-function GI:Make(map, names)
+function GI:Make(map, names, previewOnly)
     if not map then return nil, L["Couldn't find that zone. Try /ag resources route Elwynn Forest: Peacebloom, Silverleaf"] end
     if #names == 0 then return nil, L["Name the nodes to gather, separated by commas."] end
     local spots, mine = GI.Spots(map, names)
@@ -641,6 +641,7 @@ function GI:Make(map, names)
         route.stops[i] = { x = math.floor(s.x * 10 + 0.5) / 10, y = math.floor(s.y * 10 + 0.5) / 10, label = GI.StopLabel(s) }
     end
     route.mine = next(mine) ~= nil or nil
+    if previewOnly then return route end
     local list = Routes()
     table.insert(list, 1, route)
     while #list > GI.MAX_ROUTES do table.remove(list) end

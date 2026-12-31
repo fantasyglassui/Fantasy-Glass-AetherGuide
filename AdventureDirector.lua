@@ -269,14 +269,24 @@ end
 -- when what they're made from moves on: the guides, the route (step, zone,
 -- level, settings), the reference data or the merged entity records.
 AD.CACHE_MAX = 16
+-- A map, named profile or temporary destination can change before
+-- the next route event. Discard results computed for the old context.
+local function location()
+    local c=AetherGuideCharDB or {}
+    local t=c.connectedTrip
+    local plan=c.levelingPlan
+    local ok,map=pcall(C_Map and C_Map.GetBestMapForUnit or function()end,"player")
+    return tostring(ok and E.Plain(map)).."/"..tostring(type(plan)=="table" and plan.active)
+        .."/"..tostring(t).."/"..tostring(type(t)=="table" and t.pin).."/"..tostring(c.tripRunNote)
+end
 function AD.Revision()
     local Leg = E.DataLayer
-    return tostring(E.routeRevision or 0) .. "/" .. tostring(E.dataRevision or 0) .. "/" .. tostring(Leg and Leg.generation or 0)
+    return location() .. "/" .. tostring(E.routeRevision or 0) .. "/" .. tostring(E.dataRevision or 0) .. "/" .. tostring(Leg and Leg.generation or 0)
 end
 local cache
 local function Cache()
-    if not cache then
-        cache = E.Cache and E:Cache("recommendations", AD.CACHE_MAX, { ttl = AD.CACHE, revision = AD.Revision })
+    if not cache or cache.released then
+        cache = E.Cache and E:Cache("recommendations", AD.CACHE_MAX, { ttl = AD.CACHE, revision = AD.Revision, owner="adventureDirector" })
         if not cache then -- without Performance.lua: a plain table, emptied at the cap
             local data, n = {}, 0
             cache = { Peek = function(_, k) local e = data[k]; return e and Clock() - e.at < AD.CACHE and e.v or nil end,
@@ -287,51 +297,105 @@ local function Cache()
     return cache
 end
 AD.RecommendationCache = Cache
-function AD:Forget() Cache():Clear() end
+local generation = 0
+local pendingKey, ready, panel
+local panelNumber = 0
+local function usable()
+    return not E.saveBlocked and not (E.FoundationRecovery and E.FoundationRecovery.closed)
+        and not (E.disabledFeatures and E.disabledFeatures.adventureDirector)
+end
+local function Current(ctx)
+    if not usable() or not ctx or ctx.offerGeneration~=generation or not ctx.offerAt
+        or ctx.offerRevision~=AD.Revision() then return false end
+    local age=Clock()-ctx.offerAt
+    return age>=0 and age<AD.LAST_FOR
+end
+local function offerKey(minutes,focus,hardcore)
+    return tostring(tonumber(minutes)).."|"..tostring(focus).."|"..tostring(hardcore)
+end
+function AD:Forget()
+    generation = generation+1
+    panel = nil
+    self.lastReady, self.last, pendingKey, ready = nil, nil, nil, nil
+    if E.CancelJob then E:CancelJob("directorList") end
+    if cache and not cache.released then cache:Clear() end
+end
 
 -- The ranked list: ideas, ctx. Kept a few seconds per (minutes, focus).
 function AD:List(minutes, fresh, stepwise)
+    if not usable() then return {},{} end
+    local started,route,place = generation,E.routeRevision,location()
     local ctx = self:Context(minutes)
     ctx.stepwise = stepwise
-    local key = tostring(ctx.minutes) .. "|" .. tostring(ctx.focus) .. "|" .. tostring(ctx.hardcore)
+    local key = offerKey(ctx.minutes,ctx.focus,ctx.hardcore)
     local c = not fresh and Cache():Peek(key)
-    if c then return c.list, c.ctx end
+    if c and Current(c.ctx) then return c.list, c.ctx end
     local list = E:Opportunities(ctx)
     AD.Rank(list, ctx)
     for _, f in ipairs(AD.AFTER) do
         local ok, l = pcall(f, list, ctx)
         if ok and type(l) == "table" then list = l end
     end
+    if generation~=started or route~=E.routeRevision or place~=location() or not usable() then return {},ctx end
+    -- Loading the underlying reference tables can itself increment dataRevision.
+    -- Stamp the resulting list only after those reads, never after an invalidation.
+    ctx.offerGeneration,ctx.offerRevision,ctx.offerAt = started,AD.Revision(),Clock()
     Cache():Put(key, { list = list, ctx = ctx })
     return list, ctx
 end
 
 -- 10.1.2: the ranked list if it's ready now, without asking every source
--- on the spot (that took long enough to stall the tracker). Otherwise the
--- last list, while a fresh one is put together in the background, a source
--- a frame; the tracker draws again when it's ready.
+-- on the spot. Hide the old offer while a new list is being assembled.
 function AD:ListIfReady(minutes)
-    local ctx = self:Context(minutes)
-    local key = tostring(ctx.minutes) .. "|" .. tostring(ctx.focus) .. "|" .. tostring(ctx.hardcore)
-    local c = Cache():Peek(key)
-    if c then AD.lastReady = c.list; return c.list end
+    if not usable() then return end
+    -- Do not build goals, world context or source inputs on a tracker cache hit.
+    local focus,hc=E:GetSetting("directorFocus") or "balanced",Hardcore()
+    if E.LevelingProfiles and E.LevelingProfiles.OfferPolicy then
+        focus,hc=E.LevelingProfiles:OfferPolicy(focus,hc)
+    end
+    local key=offerKey(minutes,focus,hc)
+    if pendingKey and pendingKey~=key then self:Forget() end
+    if ready and ready.key==key and Current(ready.ctx) and Clock()-ready.ctx.offerAt<AD.CACHE then
+        self.lastReady=ready.list
+        return ready.list
+    end
+    local c=Cache():Peek(key)
+    if c and Current(c.ctx) then self.lastReady=c.list;return c.list end
     if not (E.AddJob and coroutine and coroutine.create) then return (self:List(minutes)) end
+    self.lastReady,ready=nil,nil
+    if pendingKey==key and E.HasJob and E:HasJob("directorList") then return end
+    local started,rev,route,place=generation,AD.Revision(),E.routeRevision,location()
     local co
-    E:AddJob("directorList", function()
-        -- The monster data several sources use first, a chunk a frame.
-        local RW = E.ReferenceWorld
-        if not co and RW and RW.DataReady and not RW:DataReady("npcs") then return false end
-        co = co or coroutine.create(function() return self:List(minutes, true, true) end)
-        local ok, list = coroutine.resume(co)
-        if not ok then error(list, 0) end
-        if coroutine.status(co) ~= "dead" then return false end
-        AD.lastReady = type(list) == "table" and list or AD.lastReady
+    pendingKey=key
+    local added=E:AddJob("directorList",function()
+        if generation~=started or pendingKey~=key or not usable() then return true end
+        -- Data can load inside a single provider. A revision change between
+        -- two resumptions, however, invalidates the unfinished list.
+        if place~=location() or route~=E.routeRevision or (co and rev~=AD.Revision()) then return true end
+        local RW=E.ReferenceWorld
+        if not co and RW and RW.DataReady and not RW:DataReady("npcs") then
+            rev=AD.Revision()
+            return false
+        end
+        co=co or coroutine.create(function() return self:List(minutes,true,true) end)
+        local ok,list,ctx=coroutine.resume(co)
+        if not ok then error(list,0) end
+        rev=AD.Revision()
+        if coroutine.status(co)~="dead" then return false end
+        if generation==started and pendingKey==key and Current(ctx)
+            and key==offerKey(ctx.minutes,ctx.focus,ctx.hardcore) then
+            self.lastReady=list
+            ready={key=key,ctx=ctx,list=list}
+        end
         return true
-    end, { owner = "adventureDirector", done = function()
+    end,{owner="adventureDirector",oncePerFrame=true,noCombat=true,done=function()
+        if started~=generation or key~=pendingKey then return end
+        pendingKey=nil
         if E.MarkNoteLinesDirty then E.MarkNoteLinesDirty() end
         if E.RedrawTracker then E.RedrawTracker() end
-    end })
-    return AD.lastReady
+    end})
+    if not added then pendingKey=nil end
+    return self.lastReady
 end
 
 function AD:Top(minutes)
@@ -364,9 +428,9 @@ function AD:Act(o)
     local X = E.Extensions
     if type(o.addon) == "string" and X and X.IsOn and not X:IsOn(o.addon) then self:Forget(); return false end
     if type(o.act) == "function" then
+        self:Forget()
         local ok, err = pcall(o.act)
         if not ok then E:ReportError("adventure director", err) end
-        self:Forget()
         return ok
     end
     local word, rest = AD.ParseCommand(o.command)
@@ -389,8 +453,20 @@ AD.Line = Line
 ---------------------------------------------------------------------------
 AD.last = nil -- { at, list, ctx }
 
+-- Keep the exact actions whose numbers appeared. A filtered summary can
+-- show a sparse subset of the ranking. Simulations never populate this map.
+function AD.Remember(list,ctx,max)
+    local seen={}
+    local shown=setmetatable({}, {__newindex=function(t,n,o)
+        seen[n]={o.id,o.title,o.command,o.act,o.addon}
+        rawset(t,n,o)
+    end})
+    AD.last={seen=seen,at=Clock(),list=list,ctx=ctx,shown=shown}
+    for i=1,math.min(max or 0,#list) do shown[i]=list[i] end
+    return shown
+end
 local function Show(list, ctx, max)
-    AD.last = { at = Clock(), list = list, ctx = ctx }
+    AD.Remember(list,ctx,max)
     if #list == 0 then
         E:Print(L["Nothing to suggest right now. Pick a guide on the dashboard, or set a goal with /ag goals."])
         return
@@ -405,13 +481,13 @@ end
 -- The list /ag next go <n> means: the one you saw, if it's recent.
 local function Picked(n)
     local last = AD.last
-    if not (last and Clock() - last.at < AD.LAST_FOR) then
-        local list, ctx = AD:List(nil, true)
-        AD.last = { at = Clock(), list = list, ctx = ctx }
-        last = AD.last
-    end
-    return last.list[n], last
+    if not last or not Current(last.ctx) then return end
+    local o=last.shown and last.shown[n]
+    local p=last.seen and last.seen[n]
+    if not o or not p or p[1]~=o.id or p[2]~=o.title or p[3]~=o.command or p[4]~=o.act or p[5]~=o.addon then return end
+    return o,last
 end
+AD.Picked=Picked
 
 local FOCUS_NAMES = { balanced = L["Balanced"], quick = L["Quick things first"], reward = L["Biggest rewards first"], safe = L["Safest first"] }
 
@@ -447,12 +523,10 @@ E:RegisterSlash("next", function(rest)
         return E:Print(L["Everything you left out for now is back."])
     end
     if word == "why" or word == "go" or word == "skip" or word == "top" then
-        local n = word == "top" and 1 or tonumber(arg) or 1
+        local n = word=="top" and 1 or (arg=="" and 1 or tonumber(arg:match("^%d+$") or ""))
         local o, last
         if word == "top" then
-            local list, ctx = AD:List(nil, true)
-            AD.last = { at = Clock(), list = list, ctx = ctx }
-            o, last = list[1], AD.last
+            if panel and tonumber(arg)==panel.number and Current(panel.ctx) then o=panel.item end
             word = "go"
         else
             o, last = Picked(n)
@@ -467,6 +541,7 @@ E:RegisterSlash("next", function(rest)
             E:Print((L["Left out for now: %s. /ag next clear brings it back."]):format(tostring(o.title)))
             if AD.OnSkipped then pcall(AD.OnSkipped, o, last) end
         else
+            AD:Forget()
             if not AD:Act(o) then
                 E:Print((L["%s: nothing to run for this one. %s"]):format(tostring(o.title), tostring(o.why or "")))
             end
@@ -487,7 +562,7 @@ function AD:NowLines(minutes, max)
     for _, o in ipairs(all) do if o.source ~= "route" then list[#list + 1] = o end end
     local out = {}
     for i = 1, math.min(max or 3, #list) do out[#out + 1] = Line(i, list[i]) end
-    if #out > 0 then AD.last = { at = Clock(), list = list, ctx = ctx } end
+    if #out > 0 then AD.Remember(list,ctx,#out) end
     return out
 end
 
@@ -496,6 +571,7 @@ end
 ---------------------------------------------------------------------------
 E:RegisterNoteLine("adventureDirector", function()
     if not (On() and E:GetSetting("directorNote") == true) then return nil end
+    if E.CampaignIntelligence and not E.CampaignIntelligence:SuggestionsAllowed() then return end
     local list = AD:ListIfReady()
     local top = list and list[1]
     if not top or top.source == "route" then return nil end
@@ -529,9 +605,12 @@ function AD.Items()
                 return tostring(o.title), lines
             end,
             click = function()
+                if not Current(ctx) then return end
+                AD:Forget()
                 if not AD:Act(o) then E:Print((L["%s: %s"]):format(tostring(o.title), tostring(o.why or ""))) end
             end,
             rightClick = function()
+                if not Current(ctx) then return end
                 AD:Dismiss(o)
                 local D = E.Dashboard
                 if D and D.RefreshMain and D.IsShown and D:IsShown() then D:RefreshMain() end
@@ -547,10 +626,15 @@ if D and D.AddHomeSection then
 end
 
 -- The side panel: the best thing now, when you're questing or traveling.
-function AD.PanelRows(context, top)
+function AD.PanelRows(context, top, ctx)
+    panel = nil
     if not top or (context ~= "questing" and context ~= "traveling") then return nil end
     local rows = { { text = (L["Next: %s"]):format(tostring(top.title)) } }
-    if top.act or AD.ParseCommand(top.command) then rows[#rows + 1] = { word = "next", rest = "top", label = L["Do it"] } end
+    if Current(ctx) and (top.act or AD.ParseCommand(top.command)) then
+        panelNumber=panelNumber+1
+        panel={item=top,ctx=ctx,number=panelNumber}
+        rows[#rows + 1] = { word = "next", rest = "top "..panelNumber, label = L["Do it"] }
+    end
     rows[#rows + 1] = { word = "next", label = L["More to do"] }
     return rows
 end
@@ -567,6 +651,16 @@ local function Forget() AD:Forget() end
 E:RegisterCallback("STEP_CHANGED", Forget)
 E:OnGameEvent("PLAYER_LEVEL_UP", "AdventureDirector", Forget)
 E:OnGameEvent("QUEST_TURNED_IN", "AdventureDirector", Forget)
+E:OnGameEvent("BAG_UPDATE_DELAYED", "AdventureDirector", Forget)
+E:RegisterCallback("CRAFT_ORDERS_CHANGED", Forget)
+E:RegisterCallback("CRAFT_PROJECTS_CHANGED", Forget)
+E:RegisterCallback("PAUSE_CHANGED", Forget)
+E:RegisterCallback("PLANS_CHANGED", Forget)
+E:RegisterCallback("TRIP_PARTNER_CHANGED", Forget)
+E:OnGameEvent("PLAYER_MONEY", "AdventureDirector", Forget)
+E:OnGameEvent("GROUP_ROSTER_UPDATE", "AdventureDirector", Forget)
+E:RegisterCallback("ROUTE_CHOICE_CHANGED", Forget)
+E:RegisterCallback("SETTING_CHANGED", Forget)
 E:OnGameEvent("ZONE_CHANGED_NEW_AREA", "AdventureDirector", Forget)
 
 ---------------------------------------------------------------------------

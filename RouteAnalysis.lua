@@ -308,7 +308,7 @@ local function HearthLeft()
     return math.max(0, start + duration - Now())
 end
 
-function RA:Facts(me, goal, goalAt, ctx, plan)
+function RA:Facts(me, goal, goalAt, ctx, plan, forHint)
     local Tr = T()
     local known = {}
     for _, n in ipairs(Tr:KnownTaxi()) do if n.id then known[n.id] = true end end
@@ -317,10 +317,18 @@ function RA:Facts(me, goal, goalAt, ctx, plan)
     if ZL and ZL.Range then low, high = ZL:Range(goalAt.map) end
     local d = Tr.Dist(me, goal)
     local s = self:Speeds()
+    local walking = d and d / (ctx.speed or 7) or math.huge
+    -- Access requires a strictly positive saving over FLIGHT_SAVING.
+    -- A nonnegative flight cannot beat a trip that already costs less.
+    -- The full planner still gets a complete context on request.
+    local all
+    if not forHint or (plan and plan.cost or walking) > RA.FLIGHT_SAVING then
+        all = self:AllFlightsContext(ctx)
+    end
     return {
         start = me, goal = goal, plan = plan, ctx = ctx,
-        walkCost = d and d / (ctx.speed or 7) or math.huge,
-        allCtx = self:AllFlightsContext(ctx), known = known,
+        walkCost = walking,
+        allCtx = all, known = known,
         money = GetMoney and Plain(GetMoney()) or nil,
         otherShips = self:OtherShips(),
         hearthSpot = Tr:HearthSpot(), hearthLeft = Tr:HearthReady() and 0 or HearthLeft(),
@@ -604,7 +612,7 @@ function RA:AdviceFor(step)
         local busy = RK:BusyOnPlan(plan, me, goal)[1]
         if busy then return L["Contested lately: "] .. RK.SpotWords(busy, time and time() or 0) .. "." end
     end
-    local facts = self:Facts(me, goal, goalAt, ctx, plan)
+    local facts = self:Facts(me, goal, goalAt, ctx, plan, true)
     local list = RA.Access(Tr, facts)
     self:Remember(plan, ctx, facts, list)
     for _, a in ipairs(list) do

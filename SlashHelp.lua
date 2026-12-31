@@ -66,9 +66,9 @@ Help.TOPICS = {
     { id = "professions", label = "Professions", words = { "professions", "recipes", "recipeplan", "recipevendors",
         "saverecipes", "mats", "materials", "materialprice", "craftprices", "craftqueue", "crafts", "cooldowns", "nodes", "workshop", "tree", "project", "reserve", "makeorbuy",
         "ways", "collection", "unlocks", "investment" } },
-    { id = "dungeons", label = "Dungeons and raids", words = { "dungeonroute", "dungeonprogress", "bosses", "bosscard",
+    { id = "dungeons", label = "Dungeons and raids", words = { "dungeonroute", "dungeonprogress", "bosses", "bosscard", "phase",
         "tanktips", "master", "prerun", "briefing", "checklist", "dungeonatlas", "encounter", "afterrun", "lootnotes", "observedloot", "resetdungeon", "runs", "medals", "role", "raidcheck",
-        "ready", "resets", "attunements", "signup", "council", "endgame", "reps", "preraid", "consumables", "instance", "raidjournal" } },
+        "ready", "resets", "attunements", "signup", "council", "endgame", "plans", "reps", "preraid", "consumables", "instance", "raidjournal" } },
     { id = "group", label = "Group and guild", words = { "party", "duo", "sendstep", "groupsync", "lfg", "ghelp", "mentor", "tip", "tips",
         "friends", "gboard", "grace", "gevent", "gpush" } },
     { id = "events", label = "PvP, events and rares", words = { "honor", "plan", "rank", "events", "eventhistory", "rares",
@@ -79,9 +79,9 @@ Help.TOPICS = {
     { id = "routes", label = "Make and share routes", words = { "import", "export", "share", "edit", "compare", "rec", "tryroute", "versions", "studio" } },
     { id = "routemaker", label = "Route-maker tools", hidden = true, words = { "experimental", "routeopt",
         "routeverify", "markdiscovery", "referencepoint", "inspect", "validate" } },
-    { id = "settings", label = "Settings and help", words = { "help", "config", "settings", "tracker", "undo", "lite", "theme", "see",
+    { id = "settings", label = "Settings and help", words = { "help", "config", "settings", "display", "tracker", "undo", "lite", "theme", "see",
         "sound", "cues", "keys", "streamer", "lock", "minimap", "fgui", "reset", "tour", "faq", "welcome", "news",
-        "changes", "credits", "translate", "discord", "bug", "version", "features", "setup", "extensions", "perf", "combatcheck", "conflicts", "safemode", "repair", "savedata", "selftest",
+        "changes", "credits", "translate", "discord", "bug", "version", "features", "setup", "extensions", "compat", "perf", "combatcheck", "conflicts", "safemode", "repair", "savedata", "selftest",
         "wipe" } },
 }
 Help.MORE = { id = "more", label = "More" }

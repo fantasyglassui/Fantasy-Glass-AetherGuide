@@ -131,9 +131,12 @@ function HC:OnHealth()
     local P = AetherGuide.Plain
     local hp, max = P(UnitHealth and UnitHealth("player")), P(UnitHealthMax and UnitHealthMax("player"))
     if not hp or not max or max <= 0 then return end
-    if UnitIsDeadOrGhost and AetherGuide.Plain(UnitIsDeadOrGhost("player")) then self.low = nil return end
+    local share = hp / max
+    -- Capture the incident location only on entry, never on ordinary heals.
+    if not self.low and share > HC.LOW then return end
+    if UnitIsDeadOrGhost and P(UnitIsDeadOrGhost("player")) then self.low = nil return end
     local done
-    self.low, done = HC.Watch(self.low, hp / max, self.low or self:Where())
+    self.low, done = HC.Watch(self.low, share, self.low or self:Where())
     -- What brought you low (5.0 #82): the hardest hitter from just before
     -- your health dropped until you're safe again.
     local DE = Engine.DangerEvidence
@@ -169,8 +172,7 @@ Engine:RegisterSlash("closecalls", function(rest)
     end
 end, L["where your health dropped under 20% and you lived (/ag closecalls clear empties it)"])
 
-local events = AetherGuide:EventFrame("HardcoreCompanion")
-AetherGuide.SafeRegister(events, "UNIT_HEALTH")
-events:SetScript("OnEvent", Engine:Guard("hardcoreCompanion", function(_, _, unit)
-    if unit == "player" then HC:OnHealth() end
-end))
+-- The shared event hub filters other units and isolates callback failures.
+Engine:OnPlayerHealth("HardcoreCompanion", function(_, unit)
+    if not Engine.saveBlocked and Engine.Plain(unit) == "player" then HC:OnHealth() end
+end, function(share) return HC.low ~= nil or share <= HC.LOW end)

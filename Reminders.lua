@@ -168,6 +168,10 @@ Engine:RegisterNoteLine("paused", function()
     end
 end, 1)
 Engine:RegisterSlash("pause", function()
+    if Engine.RunOwnsReturn and Engine:RunOwnsReturn() then
+        Engine:Print("Review the saved run and its return first. Use /ag journey trip recover.")
+        return
+    end
     Engine:SetPaused(not Engine:IsPaused())
     AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. (Engine:IsPaused() and L["paused. Type /ag pause again to carry on."] or L["carrying on from where you were."]))
 end, L["pause the guide without losing your place, or carry on"])

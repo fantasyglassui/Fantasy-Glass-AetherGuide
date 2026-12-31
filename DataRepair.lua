@@ -150,6 +150,7 @@ function DR:Tell(fixes, crashed)
 end
 
 Engine:RegisterSlash("repair", function(rest)
+    if Engine.Compatibility then return Engine.Compatibility.Repair(rest) end
     local Q = Engine.Quarantine
     if Q and Q:Slash(rest) then return end -- /ag repair restore
     local fixes = DR:Run()

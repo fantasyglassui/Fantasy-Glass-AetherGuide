@@ -175,6 +175,20 @@ function J:Lines(count)
 end
 
 E:RegisterSlash("journey", function(rest)
+    if E.ConnectedTrip and E.ConnectedTrip:Command(rest) then return end
+    if E.CampaignEvidence and tostring(rest):lower():match("^%s*checks%s*$") then return E.CampaignJourney:Open("questChecks") end
+    if E.CampaignPlaytest and tostring(rest):lower():match("^%s*playtest%s+1%s*$") then return E.CampaignPlaytest:TryOffer() end
+    if E.CampaignPlaytest and tostring(rest):lower():match("^%s*playtest%s*$") then return E.CampaignPlaytest:Open() end
+    if E.CampaignField and E.CampaignField:Command(rest) then return end
+    if E.CampaignNavigation and tostring(rest):lower():match("^%s*navigation%s*$") then return E.CampaignJourney:Open("navigation") end
+    if E.CampaignReadiness and tostring(rest):lower():match("^%s*readiness%s*$") then return E.CampaignJourney:Open("readiness") end
+    if E.CampaignChains and tostring(rest):lower():match("^%s*chain%s*$") then return E.CampaignChains:Open() end
+    if E.CampaignZones and E.CampaignZones:Command(rest) then return end
+    if E.CampaignRouteReview and tostring(rest or ""):lower()=="routes" then return E.CampaignRouteReview:Open(E:GetActiveGuide()) end
+    if E.CampaignRecovery and tostring(rest or ""):lower()=="recover" then return E.CampaignRecovery:Open() end
+    if E.LevelingProfiles and E.LevelingProfiles:Command(rest) then return end
+    if E.ClassProgression and tostring(rest or ""):lower()=="class" then return E.ClassProgression:Open() end
+    if E.CampaignJourney and not tostring(rest or ""):match("%S") then return E.CampaignJourney:Open() end
     local n = tonumber(tostring(rest or ""):match("(%d+)"))
     if n then n = math.max(5, math.min(J.MAX, n)) end
     E:Print(L["Your journey ahead:"])
@@ -188,6 +202,14 @@ local JOURNEY_ICON = "Interface\\Icons\\INV_Misc_Map02"
 
 function J.HomeItems()
     local out = {}
+    if E.CampaignJourney then
+        local s,i,g=E:GetActiveStep()
+        local start=not g and E.CampaignJourney:Starter()
+        local text=g and (g.shortTitle or g.title) or (start and start.title)
+        out[1]={text="Journey"..(text and "  /  "..text or ""),icon=JOURNEY_ICON,
+            tip=function() return "Journey",{text or "Preview a starting point or resume your route."} end,
+            click=function() E.CampaignJourney:Open() end}
+    end
     local ok, stretches = pcall(J.Plan, J)
     if not ok or not stretches then return out end
     for i, s in ipairs(stretches) do

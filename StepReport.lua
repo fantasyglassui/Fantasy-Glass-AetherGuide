@@ -185,7 +185,7 @@ SR.CORRECTIONS_URL = "https://aetherguide.fantasyglassui.com/corrections/"
 
 -- Percent-encode everything but the unreserved characters (RFC 3986).
 function SR.Encode(s)
-    return (tostring(s or ""):gsub("[^%w%-%._~]", function(c) return ("%%%02X"):format(c:byte()) end))
+    return (tostring(s or ""):gsub("[^A-Za-z0-9%-%._~]", function(c) return ("%%%02X"):format(c:byte()) end))
 end
 
 local function IssueTitle(n)

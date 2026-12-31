@@ -51,6 +51,10 @@ function Speech.Shorten(text, limit)
     limit = limit or Speech.MAX_CHARS
     if #text <= limit then return text end
     local cut = text:sub(1, limit)
+    -- Keep the last code point whole when the byte limit lands inside it.
+    if text:byte(limit+1) and text:byte(limit+1)>=128 and text:byte(limit+1)<192 then
+        cut=cut:gsub("[\192-\255][\128-\191]*$","")
+    end
     local last = cut:match("^.*()[%.!?]%s")
     if last and last > limit / 3 then return cut:sub(1, last) end
     return cut
@@ -124,12 +128,14 @@ end
 function Speech:TextFor(step, idx, guide)
     if type(step) ~= "table" then return nil end
     local text = Engine:StepPlainLine(step, idx, guide) or ""
-    text = self.Shorten(text)
+    local x=Engine.ConnectedTrip and Engine.ConnectedTrip.expedition
+    text = self.Shorten(x and x:Safe(text,step) or text)
     return text ~= "" and text or nil
 end
 
 -- Read the current step now (/ag speak, the "Read the step aloud" key).
 function Speech:ReadNow()
+    if Engine.RemasterStyle and Engine.RemasterStyle.Announce then return Engine.RemasterStyle:Announce("step") end
     local step, idx, guide = Engine:GetActiveStep()
     local text = self:TextFor(step, idx, guide)
     if not (text and self:Say(text)) then
@@ -173,17 +179,25 @@ end
 
 -- True when the client took the text.
 function Speech:Say(text)
+    local x=Engine.ConnectedTrip and Engine.ConnectedTrip.expedition
+    if x then text=x:Safe(text) end
     if not text or text == "" then return false end
-    if C_VoiceChat and C_VoiceChat.StopSpeakingText then pcall(C_VoiceChat.StopSpeakingText) end
+    if self.Stop then self:Stop()
+    elseif C_VoiceChat and C_VoiceChat.StopSpeakingText then pcall(C_VoiceChat.StopSpeakingText) end
     if TextToSpeech_Speak and TextToSpeech_GetSelectedVoice and Enum and Enum.TtsVoiceType then
-        local ok = pcall(TextToSpeech_Speak, text, TextToSpeech_GetSelectedVoice(Enum.TtsVoiceType.Standard))
-        if ok then return true end
+        local good,id=pcall(TextToSpeech_GetSelectedVoice,Enum.TtsVoiceType.Standard)
+        if good then
+            local ok,v=pcall(TextToSpeech_Speak,text,id)
+            if ok and v~=false then return true end
+        end
     end
     if C_VoiceChat and C_VoiceChat.SpeakText then
         local local_ = Enum and Enum.VoiceTtsDestination and Enum.VoiceTtsDestination.LocalPlayback or 1
         -- Older clients: (voice, text, destination, rate, volume); newer: (voice, text, rate, volume, overlap).
-        if pcall(C_VoiceChat.SpeakText, Voice(), text, local_, Rate(), Volume()) then return true end
-        if pcall(C_VoiceChat.SpeakText, Voice(), text, Rate(), Volume(), false) then return true end
+        local ok,v=pcall(C_VoiceChat.SpeakText,Voice(),text,local_,Rate(),Volume())
+        if ok then return v~=false end
+        ok,v=pcall(C_VoiceChat.SpeakText,Voice(),text,Rate(),Volume(),false)
+        if ok and v~=false then return true end
     end
     return false
 end
@@ -191,11 +205,15 @@ end
 local warned = false
 local lastSpoken
 function Speech:OnStep(step, idx)
-    if not Engine:GetSetting("speakSteps") or not step then return end
+    if not Engine:GetSetting("speakSteps") or not step then
+        if self.Stop then self:Stop() end
+        lastSpoken=nil;return
+    end
     if Engine.InCutscene and Engine:InCutscene() then return end -- Cutscenes.lua
     local key = tostring(idx) .. ":" .. tostring(step)
     if key == lastSpoken then return end
     lastSpoken = key
+    if Engine.RemasterStyle and Engine.RemasterStyle.Announce then Engine.RemasterStyle:Announce("step",true);return end
     if not self:Say(self:TextFor(step, idx)) and not warned then
         warned = true
         AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["this game client has no text-to-speech, so steps can't be read aloud."])
@@ -206,6 +224,12 @@ Engine:RegisterCallback("STEP_CHANGED", function(_, step, idx) Speech:OnStep(ste
 
 Engine:RegisterSlash("speak", function(rest)
     rest = (rest or ""):lower()
+    if rest=="stop" and Speech.Stop then Speech:Stop();return end
+    if (rest=="focus" or rest=="warning" or rest=="text") and Engine.RemasterStyle then
+        local d=Engine.RemasterStyle
+        if rest=="text" then Engine:Print(d:Reading("step") or L["No active guide selected."]) else d:Announce(rest) end
+        return
+    end
     if rest == "on" or rest == "off" then
         Engine:SetSetting("speakSteps", rest == "on")
         AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. (rest == "on" and L["steps will be read aloud."] or L["steps won't be read aloud."]))

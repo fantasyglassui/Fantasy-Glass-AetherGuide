@@ -5,12 +5,12 @@ local function copy(t)
     if type(t) ~= "table" then return t end
     local out = {}; for k,v in pairs(t) do out[k] = copy(v) end; return out
 end
-function E:GetApplicableProgress(g, anchor)
+function E:GetApplicableProgress(g, anchor, indices)
     if not g then return 0,0 end
     local db = AetherGuideCharDB or {}
     anchor = anchor or (db.guideProgress or {})[g.id] or 1
     local done, total = 0,0
-    for _,i in ipairs(self:GetApplicableIndices(g)) do
+    for _,i in ipairs(indices or self:GetApplicableIndices(g)) do
         total=total+1
         if i<anchor or self:IsStepSkipped(g.id,i) then done=done+1 end
     end
@@ -111,49 +111,192 @@ function E:MigrateDevelopmentState(db)
     for id,v in pairs(db.guideProgress) do db.guideProgress[id]=math.max(1,math.floor(tonumber(v) or 1)) end
     db.developmentSaveSchema=self.SAVE_SCHEMA_VERSION
 end
--- The identity of every step of a guide, kept while the guide is as it was
--- (6.0 final #28): the same revision, the same step tables in the same places
--- with the same number of fields. Working them out is the dearest part of
--- logging in and of picking a guide, so a second ask in a session is free. A
--- copy is returned: callers keep it in the saved variables.
-local layoutMemo=setmetatable({}, {__mode="k"})
-function E:RouteLayoutOf(g)
-    local memo=layoutMemo[g]
+-- Cache the data that determines an unkeyed step's identity. Counting
+-- fields alone misses substitutions and in-place edits to prerequisites.
+-- Rows in the same guide usually share their field names. Share just
+-- the key order while building, never the values. No guide or player data
+-- is interned globally. A different iteration order forces a fresh check.
+local shapeKey={}
+local function snapshot(row,shapes)
+    local values,node,n={},shapes,0
+    for key,value in pairs(row) do
+        local child=node[key]
+        if not child then child={};node[key]=child end
+        node=child
+        n=n+1
+        values[n]=type(value)=="table" and snapshot(value,shapes) or value
+    end
+    local keys=node[shapeKey]
+    if not keys then
+        keys={}
+        for key in pairs(row) do keys[#keys+1]=key end
+        node[shapeKey]=keys
+    end
+    -- Put the shared key list last. Each field and its key now use
+    -- the same index when we check a saved position.
+    values[n+1]=keys
+    return values
+end
+local function matches(row,fields)
+    local keys,n=fields[#fields],0
+    for k,v in pairs(row) do
+        n=n+1
+        if keys[n]~=k then return false end
+        local before=fields[n]
+        if before~=v and not (type(v)=="table" and type(before)=="table" and matches(v,before)) then
+            return false
+        end
+    end
+    return #keys==n
+end
+-- Keep verified layouts for visited Standard chapters. Only the 19
+-- bundled chapter records can own these entries. The weak keys allow
+-- released guides to go away. Other guides keep the two-entry policy.
+local visited=setmetatable({}, {__mode="k"})
+local function owned(self,g)
+    return self.Chapters and self.Chapters.Owns and self.Chapters:Owns(g)
+end
+local layoutMemo=setmetatable({}, {__mode="kv"})
+local latest,previous
+local function touch(g,memo)
+    if latest and latest[g]==memo then return end
+    if previous and previous[g]==memo then latest,previous=previous,latest;return end
+    previous,latest=latest,setmetatable({[g]=memo},{__mode="k"})
+end
+local function remember(self,step,shapes,fields)
+    local id=self:StableStepIdentity(step)
+    if type(step.stepId)=="string" and step.stepId~="" then
+        -- Sticky until a full rebuild. A removed or changed ID must still
+        -- invalidate a jump even when it lies between its endpoints.
+        fields.hasIds=true
+        return id,step.stepId
+    end
+    return id,snapshot(step,shapes or {})
+end
+local function current(step,data)
+    if step.stepId and type(step.stepId)=="string" and step.stepId~="" then return data==step.stepId end
+    return type(data)=="table" and matches(step,data)
+end
+-- Checkpoints can use the already computed identity after checking this
+-- row. Never trust a saved layout, a table reference or an index alone.
+function E:RouteStepIdentity(g,i)
+    local step=g.steps[i]
+    if not step then return end
+    local m=visited[g] or layoutMemo[g]
+    if m and m.revision==self.registryRevision and m.steps==g.steps and m.refs[i]==step
+        and current(step,m.fields[i]) then return m.ids[i] end
+    return self:StableStepIdentity(step)
+end
+-- A direct jump within a registered campaign chapter replaces the
+-- cursor. There is no other progress to remap on this path. Check the
+-- complete saved order, both endpoints and any dynamic destination.
+-- Editors, restores, changed registrations and skips always reconcile.
+function E:CanMoveInChapter(g,idx)
+    local m=visited[g] or layoutMemo[g]
+    local db=AetherGuideCharDB
+    local id=g.id
+    if not m or m.steps~=g.steps or m.n~=#g.steps or m.revision~=self.registryRevision
+        or not db or db.activeGuideId~=id or not db.guideProgress or db.guideProgress[id]~=db.stepIndex
+        or not self.Chapters or not self.Chapters.Info or not self.Chapters:Info(id) or self.reviewGuide
+        or (AetherGuideDB and AetherGuideDB.importedGuides and AetherGuideDB.importedGuides[id])
+        or (db.skippedSteps and db.skippedSteps[id]~=nil)
+        or (db.skipGroups and db.skipGroups[id]~=nil)
+        or (db.choiceProgress and db.choiceProgress[id]~=nil) then return false end
+    local old=db.routeLayouts and db.routeLayouts[id]
+    if type(old)~="table" or #old~=m.n or not g.steps[idx] or not g.steps[db.stepIndex] then return false end
+    local refs,ids,fields=m.refs,m.ids,m.fields
+    local keyed=fields.hasIds
+    for i,s in ipairs(g.steps) do
+        if refs[i]~=s or ids[i]~=old[i] then return false end
+        if (s.stepId or (keyed and type(fields[i])=="string")) and not current(s,fields[i]) then return false end
+    end
+    return current(g.steps[db.stepIndex],m.fields[db.stepIndex]) and current(g.steps[idx],m.fields[idx])
+end
+local function layoutIds(self,g,saved,persist)
+    local memo=visited[g] or layoutMemo[g]
     local steps=g.steps
-    local valid=memo and memo.revision==self.registryRevision and memo.steps==steps and memo.n==#steps
+    -- Registrations elsewhere no longer invalidate this entire chapter.
+    -- Always compare every live field before adopting the new revision.
+    local bundled=owned(self,g)
+    local valid=memo and (memo.revision==self.registryRevision or bundled)
+        and memo.steps==steps and memo.n==#steps
     if valid then
+        touch(g,memo)
+        local ids,refs,fields=memo.ids,memo.refs,memo.fields
+        local same=type(saved)=="table" and #saved==memo.n
         for i,step in ipairs(steps) do
-            if memo.refs[i]~=step then valid=false;break end
-            local k=0; for _ in pairs(step) do k=k+1 end
-            if memo.fields[i]~=k then valid=false;break end
+            if refs[i]~=step then valid=false;break end
+            if not current(step,fields[i]) then
+                -- A changed field count means a structural edit. Recheck
+                -- the layout. For substitutions only re-encode the changed row.
+                if type(fields[i])=="table" then
+                    local n=0
+                    for _ in pairs(step) do n=n+1 end
+                    if not bundled and n+1~=#fields[i] then valid=false;break end
+                end
+                ids[i],fields[i]=remember(self,step,nil,fields)
+            end
+            if same and saved[i]~=ids[i] then same=false end
+        end
+        if valid then
+            memo.revision=self.registryRevision
+            if bundled and persist then visited[g]=memo end
+            return ids,same
         end
     end
-    if not valid then
-        local ids,refs,fields={}, {}, {}
-        for i,step in ipairs(steps) do
-            ids[i]=self:StableStepIdentity(step); refs[i]=step
-            local k=0; for _ in pairs(step) do k=k+1 end
-            fields[i]=k
-        end
-        memo={revision=self.registryRevision,steps=steps,n=#steps,ids=ids,refs=refs,fields=fields}
-        layoutMemo[g]=memo
+    local ids,refs,fields,shapes={}, {}, {}, {}
+    for i,step in ipairs(steps) do
+        ids[i],fields[i]=remember(self,step,shapes,fields)
+        refs[i]=step
     end
+    layoutMemo[g]={revision=self.registryRevision,steps=steps,n=#steps,ids=ids,refs=refs,fields=fields}
+    if bundled and (persist or visited[g]) then visited[g]=layoutMemo[g] end
+    touch(g,layoutMemo[g])
+    return ids
+end
+-- Prepare identity work alongside each batch of a queued handoff.
+-- An unpublished draft owns its private state until registration succeeds.
+function E:PrepareChapterLayout(g,first,state)
+    state=state or {steps=g.steps,ids={},refs={},fields={},shapes={}}
+    for i=first,#g.steps do
+        local step=g.steps[i]
+        state.ids[i],state.fields[i]=remember(self,step,state.shapes,state.fields)
+        state.refs[i]=step
+    end
+    state.n=#g.steps
+    return state
+end
+function E:AdoptChapterLayout(g,state)
+    if not state or state.steps~=g.steps or state.n~=#g.steps or not owned(self,g) then return end
+    state.shapes=nil
+    state.revision=self.registryRevision
+    layoutMemo[g]=state
+    touch(g,state)
+end
+local function copyLayout(ids)
     local out={}
-    for i,id in ipairs(memo.ids) do out[i]=id end
+    for i,id in ipairs(ids) do out[i]=id end
     return out
+end
+function E:RouteLayoutOf(g)
+    return copyLayout(layoutIds(self,g))
 end
 -- Stable identities persist independently of array position. Rewind at the first
 -- changed position rather than declaring newly inserted tasks completed.
 function E:ReconcileRouteLayout(g)
+    if g and self.reviewGuide==g.id then return end
     local db=AetherGuideCharDB
     if not db or not self.StableStepIdentity or not g then return end
     db.routeLayouts=db.routeLayouts or {}
-    local old=db.routeLayouts[g.id]; local new=self:RouteLayoutOf(g)
-    db.routeLayouts[g.id]=new
-    if type(old)~="table" then return end
+    local old=db.routeLayouts[g.id]
+    local new,unchanged=layoutIds(self,g,old,true)
+    if unchanged then return end
+    if type(old)~="table" then db.routeLayouts[g.id]=copyLayout(new);return end
     local first=1
     while first<=#old and first<=#new and old[first]==new[first] do first=first+1 end
     if first>#old and first>#new then return end
+    db.routeLayouts[g.id]=copyLayout(new)
+    if self.Compatibility then self.Compatibility.BeforeRemap(db,g.id,first) end
     if self.InvalidateApplicableIndices then self:InvalidateApplicableIndices(g) end
     local locations,counts,oldCounts={},{},{}
     for i,key in ipairs(new) do locations[key]=i; counts[key]=(counts[key] or 0)+1 end
@@ -217,10 +360,17 @@ end
 -- frame: a C_Timer ticker (an OnUpdate on frame only where there are no timers).
 -- Returns a handle with :Cancel().
 function E.Every(seconds,fn,frame)
-    if C_Timer and C_Timer.NewTicker then local t=C_Timer.NewTicker(seconds,fn); return t end
+    local function tick(...)
+        if E.saveBlocked or (E.FoundationRecovery and E.FoundationRecovery.closed) then return end
+        return fn(...)
+    end
+    if C_Timer and C_Timer.NewTicker then
+        local ticker=C_Timer.NewTicker(seconds,tick)
+        return ticker
+    end
     frame=frame or (CreateFrame and AetherGuide:EventFrame("Development")); if not frame then return {Cancel=function() end} end
     local acc=0
-    frame:SetScript("OnUpdate",function(_,e) acc=acc+(e or 0); if acc>=seconds then acc=0; fn() end end)
+    frame:SetScript("OnUpdate",function(_,e) acc=acc+(e or 0); if acc>=seconds then acc=0; tick() end end)
     return {Cancel=function() frame:SetScript("OnUpdate",nil) end}
 end
 -- Shared bounded navigation scheduler: no catch-up burst after a long frame.
@@ -265,6 +415,7 @@ local function RunTask(task,dt,onTaxi)
     end
 end
 function E:RunNavigationTasks(dt)
+    if self.saveBlocked or (self.FoundationRecovery and self.FoundationRecovery.closed) then return end
     local onTaxi=UnitOnTaxi and AetherGuide.Plain(UnitOnTaxi("player"))
     factorAge=factorAge+(dt or 0)
     if factorAge>=0.5 then
@@ -297,7 +448,7 @@ function E:GetApplicableIndices(g)
     if not r or r.key~=key or r.revision~=self.registryRevision or r.steps~=g.steps or r.len~=#g.steps then
         r={key=key,revision=self.registryRevision,steps=g.steps,len=#g.steps,static={},dynamic={},all={}};staticCache[g]=r
         for i,step in ipairs(g.steps) do
-            local dynamic=false; for field in pairs(self.stepConditions or {}) do if step[field]~=nil then dynamic=true;break end end
+            local dynamic=self.CampaignEligibility and self.CampaignEligibility:Dynamic(step); for field in pairs(self.stepConditions or {}) do if step[field]~=nil then dynamic=true;break end end
             if dynamic then r.dynamic[#r.dynamic+1]=i elseif self:IsStepApplicable(step) then r.static[#r.static+1]=i end
         end
     end
@@ -323,6 +474,11 @@ function E:NeedsCampaignForResume()
     return id and not self:GetGuide(id) or false
 end
 function E:IsHardcoreProfile(g)
+    if self.LevelingProfiles and self.LevelingProfiles:Hardcore() then return true end
+    if C_GameRules and C_GameRules.IsHardcoreActive then
+        local ok,hc=pcall(C_GameRules.IsHardcoreActive)
+        if ok and E.Plain(hc)==true then return true end
+    end
     g=g or self:GetActiveGuide()
     return self:GetSetting("hardcoreConservative")~=false and g and (g.category=="Hardcore-safe route (12-60)" or g.category=="Hardcore duo route (12-60)") or false
 end

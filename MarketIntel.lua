@@ -304,10 +304,19 @@ local function MaterialCost(r)
     return cost
 end
 
-function MI:OnLoot(msg)
+-- Chat line IDs distinguish a repeated event from a second identical craft.
+-- Do not collapse messages by their text or timing on clients without IDs.
+local recent,nextLine={},1
+function MI:OnLoot(msg,line)
     if E:GetSetting("recordCrafts") ~= true then return end
     local id, n = MI.ParseCreated(Plain(msg))
     if not id then return end
+    line=Plain(line)
+    if type(line)=="number" and line>0 and line<math.huge then
+        for _,seen in ipairs(recent) do if seen==line then return end end
+        recent[nextLine]=line
+        nextLine=nextLine%32+1
+    end
     local value, cost = MI.SaleOf(id), nil
     local r = RecipeOf(id)
     if r then
@@ -316,7 +325,7 @@ function MI:OnLoot(msg)
     end
     MI.NoteCraft(CraftLog(), id, n, value, cost, Today())
 end
-E:OnGameEvent("CHAT_MSG_LOOT", "MarketIntel", function(_, msg) MI:OnLoot(msg) end)
+E:OnGameEvent("CHAT_MSG_LOOT", "MarketIntel", function(_,msg,...) MI:OnLoot(msg,select(10,...)) end)
 
 ---------------------------------------------------------------------------
 -- Crafting portfolio (7062)

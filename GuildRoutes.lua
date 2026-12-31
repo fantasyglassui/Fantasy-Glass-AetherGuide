@@ -23,7 +23,7 @@ Engine.GuildRoutes = GR
 Engine:RegisterSetting({
     key = "guildPushes", section = "party",
     label = "Steps your guild's officers push",
-    tooltip = "When a guild officer pushes a guide step to the guild, ask whether to go there. You're always asked first.",
+    tooltip = "When a guild officer pushes a guide step to the guild, review it under Group adventures.",
     default = true,
 })
 
@@ -71,6 +71,11 @@ function GR:Accept()
 end
 
 function GR:Offered(sender, f)
+    local x=Engine.ConnectedTrip and Engine.ConnectedTrip.expedition
+    if x then
+        if x:Receive(sender,f) then Say("Guild checkpoint available in Group adventures. Review with /ag journey trip group.") end
+        return
+    end
     local guideId, key, idx, title, note = f[2], f[3], tonumber(f[4]), f[5], f[6]
     if not guideId or guideId == "" then return end
     local guide = Engine:GetGuide(guideId)

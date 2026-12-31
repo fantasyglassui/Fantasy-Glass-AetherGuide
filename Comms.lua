@@ -118,8 +118,13 @@ function Comms:Pump()
     if #queue > 0 and Comms.Held() then return #queue end
     while #queue > 0 and tokens >= 1 do
         local msg = table.remove(queue, 1)
-        tokens = tokens - 1
-        if C_ChatInfo and C_ChatInfo.SendAddonMessage then
+        local policy = Engine.SharingConsent
+        -- Revoking sends one empty forget request after disabling data sharing.
+        -- It still requires the same session and the original audience grant.
+        local forget = msg.kind=="GA" and msg.text:match("^GA:2%^U%^%x+z%x+%^$")
+        if (forget or self:Allowed(msg.kind)) and (not policy or (msg.grant and policy:Check(msg.kind,msg.channel,msg.target,msg.text:sub(#msg.kind+2))==msg.grant))
+            and C_ChatInfo and C_ChatInfo.SendAddonMessage then
+            tokens = tokens - 1
             pcall(C_ChatInfo.SendAddonMessage, self.PREFIX, msg.text, msg.channel, msg.target)
         end
     end
@@ -141,18 +146,21 @@ end
 -- one still waiting (so only the latest step update goes out).
 function Comms:Send(kind, payload, channel, target, replaceKey)
     if not self:Available() or not channel or not self:Allowed(kind) then return false end
+    local policy = Engine.SharingConsent
+    local grant = policy and policy:Check(kind,channel,target,payload)
+    if policy and not grant then return false end
     local text = kind .. ":" .. (payload or "")
     if #text > self.MAX_LEN then return false end
     if replaceKey then
         for _, msg in ipairs(queue) do
             if msg.key == replaceKey then
-                msg.text, msg.channel, msg.target = text, channel, target
+                msg.text, msg.channel, msg.target, msg.kind, msg.grant = text, channel, target, kind, grant
                 return true
             end
         end
     end
     if #queue >= 500 then return false end
-    queue[#queue + 1] = { text = text, channel = channel, target = target, key = replaceKey }
+    queue[#queue + 1] = { text = text, channel = channel, target = target, key = replaceKey, kind=kind, grant=grant }
     self:Pump()
     EnsureTicker()
     return true

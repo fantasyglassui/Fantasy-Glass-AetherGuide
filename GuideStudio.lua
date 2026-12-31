@@ -28,7 +28,7 @@ E.GuideStudio = GS
 
 GS.KEEP = 10         -- versions kept per route
 GS.ROUTES = 30       -- routes with versions kept
-GS.MAX_TEXT = 262144 -- a version bigger than this isn't kept
+GS.MAX_TEXT = 1048576 -- a version bigger than this isn't kept
 GS.DIFF_CELLS = 400000
 
 local function Say(text)
@@ -280,6 +280,7 @@ function GS:PlaceAt(mapId, nx, ny, move)
     local step = ED:Step(i)
     step.zoneMapId, step.x, step.y, step.coordUnit = mapId, x, y, "percent"
     ED.sel, ED.dirty = i, true
+    if E.StudioDesk and E.StudioDesk:Attached() then E.StudioDesk:Capture() end
     if ED.Refresh then ED.Refresh() end
     return true, i
 end
@@ -712,8 +713,8 @@ function GS.SimApplies(sim, step, ignoreQuests)
     if not ignoreQuests and type(step.pre) == "table" and #step.pre > 0 then
         local have = 0
         for _, q in ipairs(step.pre) do
-            -- A quest the route never hands in is taken as done before it.
-            if sim.done[q] or not sim.inRoute[q] then have = have + 1 end
+            -- Only explicit scenario evidence or a simulated hand-in counts.
+            if sim.done[q] then have = have + 1 end
         end
         if have < (tonumber(step.preNeed) or #step.pre) then return false end
     end

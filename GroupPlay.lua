@@ -330,15 +330,14 @@ function GP.GroupProgress(questId, mine, partners)
     table.sort(names)
     local rows = {}
     for i, o in ipairs(mine) do
-        local need = o[2]
-        local have = math.min(o[1], need)
-        local total = need
-        for _, name in ipairs(names) do
-            local po = partners[name].objectives[i]
-            have = have + math.min(po[1], po[2])
-            total = total + po[2]
+        -- DY carries counts by position, not stable objective identifiers.
+        -- Keep personal progress authoritative and qualify ambiguous matches.
+        local r={have=math.min(o[1],o[2]),need=o[2],label=o.label,kind=o.kind,others={}}
+        for _,name in ipairs(names) do
+            local pair=partners[name].objectives[i]
+            r.others[#r.others+1]={name=name,have=math.min(pair[1],pair[2]),need=pair[2]}
         end
-        rows[#rows + 1] = { have = have, need = total, label = o.label, kind = o.kind }
+        rows[#rows+1]=r
     end
     return { names = names, rows = rows }
 end
@@ -365,8 +364,7 @@ GP.KIND_NOTE = {
     item = L["Items: drops are per player, so each of you needs your own."],
 }
 
--- Lines for the tracker: { "Group: 6 of 8", ... } and the notes. nil when
--- there's nothing to add up.
+-- Separate counts for a shared quest. A position is not proof of matching goals.
 function GP:ProgressLines()
     if E:GetSetting("duoSyncShare") == "off" then return nil end
     local step = E:GetActiveStep()
@@ -376,10 +374,18 @@ function GP:ProgressLines()
     local prog = GP.GroupProgress(q, mine, DS.partners)
     if not prog then return nil end
     local lines, notes, seen = {}, {}, {}
-    for _, r in ipairs(prog.rows) do
+    for i, r in ipairs(prog.rows) do
         local label = type(r.label) == "string" and r.label ~= "" and Clean(r.label, 40) or nil
-        lines[#lines + 1] = (#prog.rows > 1 and label) and (L["Group: %d of %d (%s)"]):format(r.have, r.need, label)
-            or (L["Group: %d of %d"]):format(r.have, r.need)
+        local text=(#prog.rows>1 and label) and (L["You %d/%d (%s)"]):format(r.have,r.need,label)
+            or (L["You %d/%d"]):format(r.have,r.need)
+        for n,peer in ipairs(r.others) do
+            if n>2 then text=text.."  +"..(#r.others-2);break end
+            local who=Clean(peer.name,24)
+            if #prog.rows>1 or peer.need~=r.need then
+                text=text.."  /  "..who.." #"..i.." "..peer.have.."/"..peer.need.." ?"
+            else text=text.."  /  "..who.." "..peer.have.."/"..peer.need end
+        end
+        lines[#lines+1]=text
     end
     for _, o in ipairs(mine) do
         local kind = GP.DataKind(q, o)

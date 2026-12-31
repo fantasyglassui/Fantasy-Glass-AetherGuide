@@ -50,6 +50,11 @@ local function Today() local d = date or (os and os.date); return d and d("%Y-%m
 ---------------------------------------------------------------------------
 function LB.Snapshot()
     local s = { t = Now(), version = E.PRODUCT_VERSION }
+    if E.FileCheck and E.FileCheck.BundleIssue and #E.FileCheck.bundled>0 then
+        s.engineBuild=E.FileCheck.build
+        s.contentBuild=E.contentBuild
+        s.pairReady=E.FileCheck:BundleIssue()==nil
+    end
     s.level = UnitLevel and P(UnitLevel("player")) or nil
     s.rested = tonumber(P(GetXPExhaustion and GetXPExhaustion())) or 0
     s.maxXP = tonumber(P(UnitXPMax and UnitXPMax("player"))) or 0

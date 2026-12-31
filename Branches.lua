@@ -227,10 +227,10 @@ end
 -- place for each combination. Saves from before this have no pathProgress;
 -- their place (guideProgress) is the place on the path they're on, so
 -- nothing needs converting. Anything that isn't a table is started over.
-function Branches:PathKey(guide)
+function Branches:PathKey(guide, proposed)
     local parts = {}
     for i, group in ipairs(guide.choices or {}) do
-        parts[#parts + 1] = tostring(group.group or i) .. "=" .. tostring(self:GetChoice(guide, group))
+        parts[#parts + 1] = tostring(group.group or i) .. "=" .. tostring((proposed and proposed[group.group]) or self:GetChoice(guide, group))
     end
     return table.concat(parts, ";")
 end
@@ -335,7 +335,7 @@ function Engine:CountsForPassedPoint(guide, step)
     return not SharedPathQuests(guide)[step.questId]
 end
 
-function Branches:SetChoice(guide, groupKey, optionId)
+function Branches:SetChoice(guide, groupKey, optionId, review)
     local group = FindGroup(guide, groupKey)
     if not group then return false end
     local found
@@ -350,11 +350,31 @@ function Branches:SetChoice(guide, groupKey, optionId)
         return true
     end
 
+    local rr=Engine.CampaignRouteReview
+    if rr and rr:Handles(guide) and not review then
+        rr:Show(rr:Branch(guide,groupKey,optionId))
+        return false,"preview"
+    end
     local cdb = AetherGuideCharDB
     local active = Engine:GetActiveGuide()
     local isActive = active and active.id == guide.id
     local anchor = cdb and type(cdb.guideProgress) == "table" and tonumber(cdb.guideProgress[guide.id])
     if not anchor and isActive then anchor = tonumber(cdb.stepIndex) end
+    if review then
+        if not isActive or review.g~=guide or review.option~=found or review.group~=group.group then return false end
+        local saved=SavedChoices(guide.id,true)
+        local places=PathPlaces(guide.id,true)
+        local oldPick,oldRecord=saved[group.group],places[review.path]
+        places[review.path]={step=review.anchor,identity=guide.steps[review.anchor] and
+            Engine:StableStepIdentity(guide.steps[review.anchor]) or "end"}
+        saved[group.group]=found
+        if not Engine:SelectGuide(guide.id,review.target) then
+            saved[group.group],places[review.path]=oldPick,oldRecord
+            return false
+        end
+        Engine:FireEvent("ROUTE_CHOICE_CHANGED",guide,group.group,found)
+        return true
+    end
     local oldApplies = {}
     for i, step in ipairs(guide.steps) do oldApplies[i] = Engine:IsStepApplicable(step) end
     -- Remember your place on the path you're leaving.
@@ -388,14 +408,29 @@ end
 
 -- Does the step's choice match what this character picked? An option id
 -- that isn't in any group of its guide always shows (so a typo hides nothing).
-local one = {} -- a single option id, without a new table for every step checked
-function Branches:ChoiceApplies(value, guide)
+function Branches:ChoiceApplies(value, guide, proposed)
     if not self:GuideHasChoices(guide) then return true end
+    -- A scalar is the common case. An unknown option remains visible.
+    -- A proposed pick still has to name an actual option in its group.
+    if type(value) ~= "table" then
+        local known=false
+        for _, group in ipairs(guide.choices) do
+            local proposal=proposed and proposed[group.group]
+            if not proposal and value~=nil and self:GetChoice(guide,group)==value then return true end
+            for _, option in ipairs(group.options or {}) do
+                if option.id==value and value~=nil then
+                    if proposal==value then return true end
+                    known=true
+                    break
+                end
+            end
+        end
+        return not known
+    end
     local wanted = value
-    if type(value) ~= "table" then one[1] = value; wanted = one end
     local known = false
     for _, group in ipairs(guide.choices) do
-        local pick = self:GetChoice(guide, group)
+        local pick = (proposed and proposed[group.group]) or self:GetChoice(guide, group)
         for _, o in ipairs(group.options or {}) do
             for _, w in ipairs(wanted) do
                 if o.id == w then
@@ -465,6 +500,9 @@ end
 -- a name too long for one line wraps onto a second.
 local PICKER_W, OPTION_H, OPTION_GAP, LABEL_H = 460, 30, 4, 18
 function Branches:OpenPicker(guide)
+    if Engine.CampaignRouteReview and Engine.CampaignRouteReview:Handles(guide or Engine:GetActiveGuide()) then
+        return Engine.CampaignRouteReview:Open(guide or Engine:GetActiveGuide())
+    end
     guide = guide or Engine:GetActiveGuide()
     if not self:GuideHasChoices(guide) then
         AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["this guide has no choices to make."])
@@ -589,7 +627,9 @@ Engine:RegisterSlash("path", function(rest)
     end
     local g, o = rest:match("^(%S+)%s+(%S+)")
     if g then
-        if Branches:SetChoice(guide, g, o) then
+        local changed,why=Branches:SetChoice(guide,g,o)
+        if why=="preview" then return end
+        if changed then
             AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["path changed."])
         else
             AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["no such choice. Type /ag path to see them."])

@@ -116,7 +116,11 @@ end
 -- The line under the step
 ---------------------------------------------------------------------------
 local cache = { at = -100 }
-function W.TerrainReady()
+function W.TerrainReady(mid)
+    if mid then
+        local step=Engine:GetActiveStep()
+        if not step or not Engine:GetSetting("waterTips") or Engine:GetStepPoint(step)~=mid then return end
+    end
     cache.step = nil
     if Engine.RedrawTracker then Engine.RedrawTracker() end
 end

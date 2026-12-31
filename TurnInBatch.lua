@@ -177,8 +177,24 @@ function TB.Hub(guide, idx, look)
     local steps = type(guide) == "table" and guide.steps
     idx = Num(idx)
     if type(steps) ~= "table" or not idx then return nil end
-    local sections = TB.SectionsOf(steps)
-    local function Spot(i) return (look.spot or function(s, _, sec) return TB.Spot(s, sec) end)(steps[i], i, sections[i]) end
+    -- A movement step often ends the search before a single spot is needed.
+    -- Find the section at the requested spot without walking from step 1.
+    -- Reuse it for nearby requests, including a fallback to an earlier anchor.
+    local through, cur
+    local function Spot(i)
+        local lower = through and through <= i and through or 0
+        if lower == 0 then cur = nil end
+        for j = i, lower + 1, -1 do
+            local s = steps[j]
+            if type(s) == "table" and type(s.section) == "string" and s.section ~= "" then
+                cur = s.section
+                break
+            end
+        end
+        through = i
+        if look.spot then return look.spot(steps[i], i, cur) end
+        return TB.Spot(steps[i], cur)
+    end
     -- The anchor: the first turn-in a few steps ahead, else the step you're on
     -- when it is at a quest giver.
     local anchor
@@ -192,9 +208,10 @@ function TB.Hub(guide, idx, look)
     local hub = { quests = {}, steps = {}, also = {} }
     local seen = {}
     local last = idx
-    local here
+    local here, anchorSection
     if anchor then
         here = Spot(anchor)
+        anchorSection = cur
         last = anchor
         for j = anchor, #steps do
             local s = steps[j]
@@ -217,6 +234,7 @@ function TB.Hub(guide, idx, look)
         local s = steps[idx]
         if not (type(s) == "table" and ANCHORS[s.action or ""]) then return nil end
         here = Spot(idx)
+        anchorSection = cur
         if not here then return nil end
     end
     hub.anchor = anchor or idx
@@ -224,7 +242,7 @@ function TB.Hub(guide, idx, look)
     for j = last + 1, #steps do
         local s = steps[j]
         local q = type(s) == "table" and s.action == "TURNIN" and Num(s.questId)
-        if q and not seen[q] and look.applicable(s, j) and look.complete(q) then
+        if q and not seen[q] and look.complete(q) and look.applicable(s, j) then
             local spot = Spot(j)
             if spot and TB.SameHub(here, spot, look.dims) then
                 seen[q] = true
@@ -233,7 +251,7 @@ function TB.Hub(guide, idx, look)
         end
     end
     -- Its name: the section, else the quest giver all hand-ins share.
-    local sec = sections[hub.anchor]
+    local sec = anchorSection
     if sec then
         hub.name = sec
     else

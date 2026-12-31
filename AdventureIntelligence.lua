@@ -568,12 +568,12 @@ end
 -- /ag next changes, bundles, low, instead
 ---------------------------------------------------------------------------
 local function Muted(text) return E:ThemeText("|cff99aabb") .. text .. "|r" end
-local function Remember(list, ctx) AD.last = { at = Clock(), list = list, ctx = ctx } end
+local Remember=AD.Remember
 
 AD.SUB.changes = function()
     if AI.dirty then AI:Refresh() end
     local list, ctx = AD:List(nil, true)
-    Remember(list, ctx)
+    local shown=Remember(list,ctx)
     local now = {}
     for _, k in ipairs(AI.ORDER) do if AI.circ[k] then now[#now + 1] = AI.REASONS[k] end end
     if #now == 0 then return E:Print(L["Nothing special going on: ideas are ranked as usual."]) end
@@ -583,6 +583,7 @@ AD.SUB.changes = function()
         for _, a in ipairs(o.adjusts or {}) do
             if a.why and n < AD.SHOW then
                 n = n + 1
+                shown[i]=o
                 AetherGuide.Out("  " .. (a.factor > 1 and L["%d. %s: moved up (%s)"] or L["%d. %s: moved down (%s)"]):format(i, tostring(o.title), tostring(a.why)))
                 break
             end
@@ -594,7 +595,7 @@ end
 AD.SUB.bundles = function(arg)
     local minutes = tonumber(tostring(arg or ""):match("(%d+)"))
     local list, ctx = AD:List(nil, true)
-    Remember(list, ctx)
+    AD.last=nil -- bundle numbers refer to groups, not ranked actions
     AI.LowValue(list)
     minutes = minutes or ctx.session or 60
     local plan, used = AI.Session(list, ctx, minutes)
@@ -615,13 +616,14 @@ end
 
 AD.SUB.low = function()
     local list, ctx = AD:List(nil, true)
-    Remember(list, ctx)
+    local shown=Remember(list,ctx)
     local low = AI.LowValue(list)
     if #low == 0 then return E:Print(L["Every idea now is worth its time."]) end
     E:Print(L["Little to gain for the time they take:"])
     for _, r in ipairs(low) do
         local n
         for i, o in ipairs(list) do if o == r.o then n = i end end
+        if n then shown[n]=r.o end
         AetherGuide.Out(("  %d. %s - %s"):format(n or 0, tostring(r.o.title), table.concat(r.why, ", ")))
     end
     AetherGuide.Out("  " .. Muted(L["/ag next skip <n> leaves one out for now."]))
@@ -629,19 +631,17 @@ end
 
 AD.SUB.instead = function(arg)
     local n = tonumber(tostring(arg or ""):match("(%d+)")) or 1
-    local last = AD.last
-    if not (last and last.list and Clock() - last.at < AD.LAST_FOR) then
-        local list, ctx = AD:List(nil, true)
-        Remember(list, ctx)
-        last = AD.last
-    end
-    local o = last.list[n]
+    local o,last=AD.Picked(n)
     if not o then return E:Print(L["No idea with that number: /ag next lists them."]) end
     local subs = AI.Substitutes(o, last.list, AI.MAX_INSTEAD)
     if o.unavailable then E:Print((L["%s: not possible right now (%s)."]):format(tostring(o.title), tostring(o.unavailable))) end
     if #subs == 0 then return E:Print((L["Nothing close to %s right now."]):format(tostring(o.title))) end
     E:Print((L["Instead of %s:"]):format(tostring(o.title)))
-    for i, x in ipairs(subs) do AetherGuide.Out("  " .. AD.Line(i, x)) end
+    for _,x in ipairs(subs) do
+        for i,v in ipairs(last.list) do
+            if x==v then last.shown[i]=x;AetherGuide.Out("  "..AD.Line(i,x));break end
+        end
+    end
 end
 
 AD.OnSkipped = function(o, last)

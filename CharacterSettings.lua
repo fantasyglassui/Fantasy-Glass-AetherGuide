@@ -1,16 +1,7 @@
 -- AetherGuide/CharacterSettings.lua
--- Same settings on every character, or kept apart (roadmap #67).
---
--- Settings and the tracker's look live in AetherGuideDB, shared by every
--- character on the account. A character can keep its own instead
--- (/ag settings own): from then on its copies are swapped into AetherGuideDB
--- when it logs in and swapped back out when it logs out, so every part of
--- the add-on reads and writes settings as it always has, and the account's
--- shared values come back untouched for the other characters.
---
--- What swaps: every registered setting and the tracker's look (LOOK_KEYS).
--- What never swaps: guides you imported or recorded, your characters' list,
--- learned experience per level, and other account records.
+-- A character can keep private preferences with /ag settings own. A
+-- session view isolates nested edits while preserving direct legacy reads.
+-- Account records, imports and calibration stay shared.
 local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
@@ -28,6 +19,7 @@ CS.LOOK_KEYS = {
     "bagWarnFree", "rewardRuleList",
     -- Core's own preferences (DEFAULTS in Core.lua) that have no settings row.
     "autoInteract", "autoPickReward", "autoWaypoint", "autoSuggestZone", "smartOrder", "smartTravel", "gearAdvisor",
+    "rewardConsent", "rewardReviewPending",
 }
 
 -- Account records that are never one character's.
@@ -36,8 +28,6 @@ CS.SHARED_KEYS = {
     questVerification = true, smartTipShown = true, calibration = true,
 }
 
-local backup        -- the account's own values while a character's are swapped in
-local swappedKeys   -- which keys were swapped at login
 
 function CS:Keys()
     local keys, seen = {}, {}
@@ -56,51 +46,75 @@ function CS:IsOwn()
     return type(AetherGuideCharDB) == "table" and AetherGuideCharDB.ownSettingsOn == true
 end
 
--- At login (Core, right after the saved variables load): put this
--- character's own values in place of the account's.
+local function Copy(v,seen)
+    if type(v)~="table" then return v end
+    seen=seen or {}
+    if seen[v] then return seen[v] end
+    local result={}
+    seen[v]=result
+    for k,x in pairs(v) do result[k]=Copy(x,seen) end
+    return result
+end
+
+local function same(a,b,seen)
+    if a==b then return true end
+    if type(a)~="table" or type(b)~="table" then return false end
+    seen=seen or {}
+    if seen[a] then return seen[a]==b end
+    seen[a]=b
+    for k,v in pairs(a) do if not same(v,b[k],seen) then return false end end
+    for k in pairs(b) do if a[k]==nil then return false end end
+    return true
+end
+
+-- Legacy components read and write the global directly. Build a session view
+-- with detached preferences, leaving the original shared values untouched.
+local session
 function CS:Apply()
-    backup, swappedKeys = nil, nil
-    if not (self:IsOwn() and type(AetherGuideDB) == "table") then return end
-    local own = AetherGuideCharDB.ownSettings
-    if type(own) ~= "table" then own = {}; AetherGuideCharDB.ownSettings = own end
-    backup, swappedKeys = {}, self:Keys()
-    for _, k in ipairs(swappedKeys) do
-        backup[k] = AetherGuideDB[k]
-        -- A setting added since this character last saved keeps the account's value.
-        if own[k] ~= nil then AetherGuideDB[k] = own[k] end
+    if Engine.saveBlocked or not self:IsOwn() or type(AetherGuideDB)~="table" then return end
+    if session and session.view==AetherGuideDB then return end
+    local account,c=AetherGuideDB,AetherGuideCharDB
+    local own=c.ownSettings or {}
+    local view,personal={},{}
+    for k,v in pairs(account) do view[k]=v end
+    for _,k in ipairs(self:Keys()) do
+        personal[k]=true
+        local v=own[k]
+        if v==nil then v=account[k] end
+        view[k]=Copy(v)
     end
+    session={account=account,character=c,view=view,personal=personal}
+    c.ownSettings=own
+    AetherGuideDB=view
 end
 
--- At logout (Core, first thing): keep this character's values and give the
--- account its own back, so they're what's saved.
+-- Finalize after all logout observers, even if a layout writer failed. Publish
+-- private edits together and leave untouched inherited settings inherited.
 function CS:Store()
-    if not (backup and swappedKeys and type(AetherGuideDB) == "table") then return end
-    local own = AetherGuideCharDB.ownSettings or {}
-    AetherGuideCharDB.ownSettings = own
-    for _, k in ipairs(swappedKeys) do
-        own[k] = AetherGuideDB[k]
-        AetherGuideDB[k] = backup[k]
+    local s=session
+    if not s then return end
+    session=nil
+    if s.view~=AetherGuideDB then return end
+    AetherGuideDB=s.account
+    if s.character~=AetherGuideCharDB or Engine.saveBlocked then return end
+    for k in pairs(s.account) do
+        if not s.personal[k] and s.view[k]==nil then s.account[k]=nil end
     end
-    backup, swappedKeys = nil, nil
+    for k,v in pairs(s.view) do if not s.personal[k] then s.account[k]=v end end
+    local old=s.character.ownSettings or {}
+    local own={}
+    for k,v in pairs(old) do own[k]=v end
+    for k in pairs(s.personal) do
+        if old[k]~=nil or not same(s.view[k],s.account[k]) then own[k]=s.view[k] end
+    end
+    s.character.ownSettings=own
 end
 
-local function Copy(v)
-    if type(v) ~= "table" then return v end
-    local t = {}
-    for k, x in pairs(v) do t[k] = Copy(x) end
-    return t
-end
-
--- Start keeping this character's own settings: they begin as a copy of the
--- shared ones, so nothing changes until you change something.
 function CS:MakeOwn()
-    if self:IsOwn() then return false end
-    AetherGuideCharDB.ownSettingsOn = true
-    AetherGuideCharDB.ownSettings = AetherGuideCharDB.ownSettings or {}
-    backup, swappedKeys = {}, self:Keys()
-    for _, k in ipairs(swappedKeys) do
-        backup[k] = Copy(AetherGuideDB[k])
-    end
+    if Engine.saveBlocked or self:IsOwn() then return false end
+    local c=AetherGuideCharDB
+    c.ownSettingsOn=true
+    self:Apply()
     return true
 end
 
@@ -108,7 +122,7 @@ end
 -- back. The shared values return right away in the saved data; the tracker
 -- shows them after a /reload.
 function CS:MakeShared()
-    if not self:IsOwn() then return false end
+    if Engine.saveBlocked or not self:IsOwn() then return false end
     self:Store()
     AetherGuideCharDB.ownSettingsOn = false
     return true

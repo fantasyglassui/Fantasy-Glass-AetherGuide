@@ -93,6 +93,8 @@ end
 -- Watched rares: your list, plus rares that carry a drop you want.
 function RA:Watched()
     local out = {}
+    local a=AetherGuideCharDB and AetherGuideCharDB.tripAtlas
+    if type(a)=="table" and type(a.rare)=="number" and a.rare>0 and a.rare%1==0 then out[a.rare]=true end
     local d = self:DB()
     for npc, name in pairs(d and d.watch or {}) do out[tonumber(npc)] = type(name) == "string" and name or true end
     local rw = RW()
@@ -115,6 +117,14 @@ end
 -- Last known spot: your (or your guild's) last sighting, else the pack's spawn point.
 function RA:Where(npc)
     local e = RW() and RW():Log()[npc]
+    local r=e and e.report
+    local social=Engine.ConnectedTrip and Engine.ConnectedTrip.social
+    if type(r)=="table" and r.kind=="S" and type(r.map)=="number" and type(r.x)=="number" and type(r.y)=="number"
+        and type(r.at)=="number" and r.at>(e.lastKill or 0) and r.at>(e.seen or 0)
+        and Engine.Now()>=r.at and Engine.Now()-r.at<=600 and Engine:GetSetting("guildRares")
+        and Engine:GetSetting("mapSecrets")~=false and (not social or r.guild and social.Guild()==r.guild) then
+        return r.map,r.x,r.y
+    end
     if e and e.map then return e.map, e.x, e.y end
     local s = self:Spawns()[npc]
     if s and s.map then return s.map, s.x, s.y end
@@ -202,14 +212,10 @@ end
 if RW() then
     local base = RW().Heard
     function Engine.RareWatch:Heard(payload, sender, channel)
-        local room = self:Room(tonumber((payload or ""):match("^[SK]:(%d+):")))
-        base(self, payload, sender, channel)
-        if not room then return end
-        if channel ~= "GUILD" or not Engine:PackInstalled(self.PACK) then return end
-        local kind, npc, map, x, y, name = (payload or ""):match("^([SK]):(%d+):(%d*):([%d.]*):([%d.]*):(.*)$")
-        if kind ~= "S" then return end
-        RA:Heard(tonumber(npc), name ~= "" and name or nil, sender,
-            tonumber(map) and { map = tonumber(map), x = tonumber(x), y = tonumber(y) } or nil)
+        local npc,r=base(self,payload,sender,channel)
+        if r and r.kind=="S" and Engine:GetSetting("mapSecrets")~=false then
+            RA:Heard(npc,r.name~="" and r.name or nil,sender,r.map and r or nil)
+        end
     end
     -- RareWatch's Comms handler calls RW:Heard by name, so guild messages come through here.
 end
