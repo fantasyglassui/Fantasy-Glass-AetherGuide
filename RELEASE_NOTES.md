@@ -47,6 +47,8 @@ Multi-choice rewards start in manual mode. A legacy auto-pick setting alone does
 | `/ag keys` | Review bindings before changing them. |
 | `/ag changes` and `/ag changes issues` | Review changes and client-specific issues. |
 | `/ag savedata preview` | Inspect proposed data changes before taking action. |
+| `/ag sharing` and `/ag sharing confirm` | List sharing settings carried over from before, and confirm them for this session. Turning a sharing option on again also confirms it. |
+| `/ag repair` | Repair damaged saved data. It also works while AetherGuide is paused. |
 
 ## Limits and recovery
 

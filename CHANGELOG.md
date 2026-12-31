@@ -9,6 +9,9 @@
 * **Studio and Collections:** review shared guides, plan collection goals and hide spoilers. Old sharing settings do not authorize new broadcasts.
 * **Looks:** Fantasy Glass is the default theme; Parchment and Minimal offer the same main controls.
 * **Rewards:** duplicate hand-ins are ignored, and multi-choice rewards start in manual mode (`/ag rewards plan` to review).
+* **Sharing:** a group or guild sharing option sends only after you turn it on in this session; `/ag sharing` lists options carried over from before and `/ag sharing confirm` confirms them.
+* **Saved data:** damaged saved values are repaired and set aside at login, as before; only saved data from a newer AetherGuide pauses the add-on. `/ag repair` works while paused.
+* **What's new:** players updating from 10.x see What's new in 11.0 once.
 * **Checks:** `/ag files` checks that the engine and content folders match; `/ag compat`, `/ag features`, `/ag keys` and `/ag savedata preview` help after an update.
 
 ## v10.1.3
