@@ -259,8 +259,11 @@ test("Glass tracker and Today: one line each, under the objective and in Up next
     complete = { [102] = true, [153] = true, [12] = true }
     Go(15)
     local T = Layout()
+    -- v11 (TrackerFocus:Tip): the tracker keeps one tip under the objective,
+    -- the first in the providers' order; Today's Up next keeps them all.
     eq(T.advice[1], "2 turn-ins at Sentinel Hill", "the batch on the tracker")
-    eq(T.advice[2], "Also hand in The People's Militia here (completed).", "the advice")
+    eq(#T.advice, 1, "one tip on the tracker")
+    eq(T.tipKey, "bagturnin_test/15", "the tip can be dismissed for this step")
     eq(C.GLASS_TRACKER_W, 340, "the tracker's width")
     local cards = C:GlassToday(G, 15, G.steps[15])
     local nextCard
@@ -268,6 +271,7 @@ test("Glass tracker and Today: one line each, under the objective and in Up next
     assert(nextCard and nextCard.advice, "advice on Up next")
     eq(nextCard.advice[1].text, "2 turn-ins at Sentinel Hill", "the batch on Today")
     eq(nextCard.advice[1].tipTitle, "Hand in here", "with a tooltip")
+    eq(nextCard.advice[2] and nextCard.advice[2].text, "Also hand in The People's Militia here (completed).", "the advice on Today")
 end)
 
 test("turn-in setting: on by default; off: no lines", function()

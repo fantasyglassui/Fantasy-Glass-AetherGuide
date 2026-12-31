@@ -34,25 +34,46 @@ test("a storm that never stops still shows fresh state every maxWait", function(
     assert(runs >= 2 and runs <= 6, "bounded and regular: " .. runs)
 end)
 
-test("at most COALESCE_MAX keys wait; past that a call runs at once", function()
+-- v11: a call past the cap, or without game timers, no longer runs inline in
+-- the event handler: it joins one bounded "mergedRefresh" job that runs a
+-- waiting key per frame, out of combat, with the latest arguments.
+test("at most COALESCE_MAX keys wait; past that a call waits for the shared job", function()
     local max = Engine.COALESCE_MAX
     Engine.COALESCE_MAX = 3
-    local ran = {}
-    for i = 1, 5 do Engine:Coalesce("t_k" .. i, function() ran[#ran + 1] = i end, 1)() end
-    eq(#ran, 2, "the two past the cap ran at once")
+    local ran, how = {}, {}
+    local ok, err = pcall(function()
+        for i = 1, 5 do how[i] = select(2, Engine:Coalesce("t_k" .. i, function() ran[#ran + 1] = i end, 1)()) end
+    end)
+    Engine.COALESCE_MAX = max
+    assert(ok, err)
+    eq(how[1], "timer", "under the cap: a timer"); eq(how[3], "timer", "the third: a timer")
+    eq(how[4], "deferred", "past the cap: the shared job"); eq(how[5], "deferred", "the fifth too")
+    eq(#ran, 0, "nothing runs inside the event")
+    eq(Engine:HasJob("mergedRefresh"), true, "one shared job")
+    Engine:RunJobsOnce(0.016)
+    eq(#ran, 1, "one waiting key a frame"); eq(ran[1], 4, "the first past the cap")
+    Engine:RunJobsOnce(0.016)
+    eq(#ran, 2, "then the next"); eq(ran[2], 5, "the fifth")
     advance(1.1)
     eq(#ran, 5, "the rest after their delay")
-    Engine.COALESCE_MAX = max
 end)
 
-test("without game timers every call runs at once", function()
+test("without game timers calls wait for the shared job, merged", function()
     local timer = C_Timer
     C_Timer = nil
-    local runs = 0
-    local f = Engine:Coalesce("t_now", function() runs = runs + 1 end, 1)
-    f(); f()
-    eq(runs, 2, "two runs")
+    local runs, last, how1, how2 = 0, nil, nil, nil
+    local ok, err = pcall(function()
+        local f = Engine:Coalesce("t_now", function(v) runs = runs + 1; last = v end, 1)
+        how1 = select(2, f(1)); how2 = select(2, f(2))
+    end)
     C_Timer = timer
+    assert(ok, err)
+    eq(how1, "deferred", "the first call: the shared job"); eq(how2, "merged", "the second joins it")
+    eq(runs, 0, "nothing runs inside the event")
+    Engine:RunJobsOnce(0.016)
+    eq(runs, 1, "one run"); eq(last, 2, "the latest arguments")
+    Engine:RunJobsOnce(0.016)
+    eq(runs, 1, "and only one")
 end)
 
 test("a failing run is charged to its key, not to whoever fired the event", function()
