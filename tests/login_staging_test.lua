@@ -50,6 +50,11 @@ test("the first frame keeps back the terrain hint and the note lines, then they 
     E.ReferenceWorld.DecodeTerrain = function(...) decodes = decodes + 1; return realDecode(...) end
     local realLoad = E.LoadModule
     E.LoadModule = function(self, name, ...) loads[#loads + 1] = name; return realLoad(self, name, ...) end
+    -- 11.0 (Core.lua ENGINE_READY): a new character gets the journey preview
+    -- and no guide is picked for it, so log in as a character that saved its
+    -- place in the starter guide last time: the tracker must have that step
+    -- in the login frame.
+    AetherGuideDB, AetherGuideCharDB = nil, { activeGuideId = "starter_alliance_elwynn_1_12", stepIndex = 1 }
     UI.fire("ADDON_LOADED", "AetherGuide")
     UI.fire("PLAYER_LOGIN")
     eq(E.loginQuiet, true, "note lines held back")
@@ -60,6 +65,7 @@ test("the first frame keeps back the terrain hint and the note lines, then they 
     eq(data, 0, "no reference data compiled in the login frame (loaded: " .. table.concat(loads, ",") .. ")")
     local step = E:GetActiveStep()
     assert(step, "the tracker has its step"); eq(E:GetTravelHint(step), nil, "no route hint yet")
+    eq(AetherGuideCharDB.activeGuideId, "starter_alliance_elwynn_1_12", "on the saved guide")
     UI.runTimers(1)                                   -- the 0.3 s wait
     eq(E.loginQuiet, true, "still filling in")
     local frames = 0

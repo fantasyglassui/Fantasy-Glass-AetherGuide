@@ -23,6 +23,14 @@ function UnitFactionGroup() return "Alliance" end
 AetherGuideDB = nil
 UI.login()
 local C, G = E.ConceptA, E.GlassFrame
+-- 11.0 (Core.lua ENGINE_READY): a new character is offered the journey
+-- preview instead of having a starter guide picked for it, so pick the
+-- starter guide here, as the player would, for the trackers to have steps.
+local STARTER = "starter_alliance_elwynn_1_12"
+local pickedAtLogin = AetherGuideCharDB.activeGuideId
+E:SelectGuide(STARTER)
+UI.runTimers(2)
+for _ = 1, 20 do E:RunJobsOnce(0.016) end
 
 -- The chips under the classic tracker: buttons with a dot and a text.
 local function Chips()
@@ -39,6 +47,8 @@ end
 
 test("logs in without an error, Glass tracker on screen", function()
     assert(#UI.errors == 0, table.concat(UI.errors, "\n"))
+    eq(pickedAtLogin, nil, "no guide picked for a new character at login")
+    eq(AetherGuideCharDB.activeGuideId, STARTER, "the starter guide once picked")
     eq(C:GlassTrackerActive(), true, "Glass tracker")
 end)
 

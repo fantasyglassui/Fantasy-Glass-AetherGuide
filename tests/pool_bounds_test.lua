@@ -16,10 +16,22 @@ test("BoundedSet keeps a cache at its cap and never drops a key it is only repla
     for round = 1, 20 do for i = 1, 5 do Engine.BoundedSet(u, i, round, 5) end end
     eq(count(u), 5, "replacing a key never empties the table")
     eq(Engine.BoundedSet(u, "x", 7, 5), 7, "gives the value back")
+    -- 11.0 (Foundation.lua): at the cap only enough entries are retired to
+    -- make space for the new key, instead of emptying the whole table.
+    eq(count(t), 50, "a full cache stays full at its cap")
     -- A table that was filled by hand before still counts.
     local w = { a = 1, b = 2, c = 3 }
     Engine.BoundedSet(w, "d", 4, 3)
-    eq(count(w), 1, "emptied at the cap, then the new key")
+    eq(count(w), 3, "one entry retired at the cap to make space for the new key")
+    eq(w.d, 4, "the new key is in")
+    local left = (w.a and 1 or 0) + (w.b and 1 or 0) + (w.c and 1 or 0)
+    eq(left, 2, "the other old entries are kept")
+    -- Setting a key to nil takes it out and frees its place.
+    Engine.BoundedSet(w, "d", nil, 3)
+    eq(w.d, nil, "removed"); eq(count(w), 2, "one fewer")
+    Engine.BoundedSet(w, "e", 5, 3)
+    eq(count(w), 3, "the freed place is used without retiring anything")
+    eq(left + 1, (w.a and 1 or 0) + (w.b and 1 or 0) + (w.c and 1 or 0) + (w.e and 1 or 0), "nothing else was retired")
 end)
 
 test("a pool keeps at most maxFree frames and lets at most maxUsed out", function()
