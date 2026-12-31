@@ -62,7 +62,8 @@ local H = dofile("tests/harness.lua")({ "Locales.lua", "Locales/enUS.lua", "Rout
     "Comms.lua", "SharingConsent.lua", "Party.lua", "Extras.lua", "Walkthrough.lua", "PreRun.lua", "RunHistory.lua", "DungeonData.lua",
     "DungeonLoot.lua", "DungeonGear.lua", "RoleCards.lua", "Social.lua", "GuildBoard.lua", "PackData.lua", "RareWatch.lua",
     "Mentor.lua", "VersionFriends.lua", "DungeonAtlas.lua", "DungeonBriefing.lua", "DungeonSync.lua",
-    "QuestState.lua", "BuyList.lua", "DuoSync.lua", "GroupPlay.lua" })
+    "QuestState.lua", "BuyList.lua", "DuoSync.lua", "GroupPlay.lua", "StepNotes.lua", "GuildRoutes.lua",
+    "ProductSystems.lua" })
 local test, eq, fire, Engine = H.test, H.eq, H.fire, H.Engine
 local SC, Comms = Engine.SharingConsent, Engine.Comms
 local Dungeon, Duo, GP, Board, RW = Engine.DungeonSync, Engine.DuoSync, Engine.GroupPlay, Engine.GuildBoard, Engine.RareWatch
@@ -271,6 +272,63 @@ test("a refused send says once a session how to confirm", function()
     local hints = 0
     for _, s in ipairs(said) do if s:find("/ag sharing confirm", 1, true) then hints = hints + 1 end end
     eq(hints, 1, "one hint")
+end)
+
+-- The first-run setup and its undo (ProductExperience.lua). Its help pages
+-- need the knowledge search, which this test doesn't load.
+Engine.RegisterKnowledgeProvider = Engine.RegisterKnowledgeProvider or function() end
+for _, file in ipairs({ "ProductHelp.lua", "ProductExperience.lua" }) do assert(loadfile(file))("AetherGuide", {}) end
+local PX = Engine.ProductExperience
+
+test("/ag setup undo puts sharing back as it was, but never chooses it", function()
+    quiet(function() fire("PLAYER_LOGOUT") end) -- a new session
+    quiet(function()
+        Engine:SetSetting("duoSyncShare", "off")
+        Engine:SetSetting("guildBoard", true); Engine:SetSetting("partySteps", true)
+    end)
+    eq(SC:Chosen("guildBoard"), true, "board chosen before the setup")
+    AetherGuideDB.onboardingUndo = nil
+    eq(PX:KeepBeforeSetup(), true, "the setup keeps what was there")
+    -- The setup turns both off.
+    quiet(function() Engine:SetSetting("guildBoard", false); Engine:SetSetting("partySteps", false) end)
+    eq(SC:Chosen("guildBoard"), false, "off in the setup")
+    local n
+    quiet(function() n = PX:UndoSetup() end)
+    assert(n and n >= 2, "settings put back: " .. tostring(n))
+    eq(Engine:GetSetting("guildBoard"), true, "board shows on again")
+    eq(Engine:GetSetting("partySteps"), true, "group play shows on again")
+    eq(SC:Chosen("guildBoard"), false, "board: not a choice")
+    eq(SC:Chosen("partySteps"), false, "group play: not a choice")
+    eq(sends(features[4]), false, "board: nothing sent")
+    eq(sends(features[3]), false, "group play: nothing sent")
+    -- /ag sharing lists them, and confirming turns them on.
+    local waiting = table.concat(SC:Waiting(), ",")
+    assert(waiting:find("guildBoard", 1, true) and waiting:find("partySteps", 1, true), waiting)
+    quiet(function() Engine.slashCommands.sharing.fn("confirm") end)
+    eq(sends(features[4]), true, "confirmed: board sends")
+    quiet(function() Engine:SetSetting("guildBoard", false); Engine:SetSetting("partySteps", false) end)
+end)
+
+test("/ag gpush step: an officer's push goes out, though they never touched the receive option", function()
+    quiet(function() fire("PLAYER_LOGOUT") end) -- a new session
+    eq(Engine:GetSetting("guildPushes"), true, "receiving pushes is on by default")
+    eq(SC:Chosen("guildPushes"), false, "never chosen")
+    Engine:SelectGuide("wt_dm", 1)
+    fresh(); said = {}
+    quiet(function() Engine.slashCommands.gpush.fn("step") end)
+    eq(#of("GW"), 1, "the step went to the guild")
+    eq(of("GW")[1].channel, "GUILD", "on the guild channel")
+    assert(table.concat(said, "\n"):find("pushed your step to the guild", 1, true), table.concat(said, "\n"))
+    eq(SC:Chosen("guildPushes"), false, "pushing doesn't choose the receive option")
+    -- A refused send is not reported as sent.
+    local send = Comms.Send
+    Comms.Send = function() return false end
+    fresh(); said = {}
+    quiet(function() Engine.slashCommands.gpush.fn("step") end)
+    Comms.Send = send
+    local all = table.concat(said, "\n")
+    assert(not all:find("pushed your step to the guild", 1, true), "refused, yet reported as pushed: " .. all)
+    assert(all:find("couldn't push your step", 1, true), all)
 end)
 
 H.done()
