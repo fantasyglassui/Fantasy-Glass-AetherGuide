@@ -169,7 +169,7 @@ Engine:RegisterNoteLine("paused", function()
 end, 1)
 Engine:RegisterSlash("pause", function()
     if Engine.RunOwnsReturn and Engine:RunOwnsReturn() then
-        Engine:Print("Review the saved run and its return first. Use /ag journey trip recover.")
+        Engine:Print(L["Review the saved run and its return first. Use /ag journey trip recover."])
         return
     end
     Engine:SetPaused(not Engine:IsPaused())

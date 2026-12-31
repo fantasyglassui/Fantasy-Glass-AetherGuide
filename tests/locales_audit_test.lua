@@ -54,7 +54,8 @@ end
 
 -- Every string literal in Lua source, with "a" .. "b" joined (settings
 -- tooltips are often split over lines). Comments are skipped.
-local function StringLiterals(src)
+local StringLiterals
+function StringLiterals(src)
     local out, i, n = {}, 1, #src
     local lastEnd
     local function add(value, s, e)
@@ -88,6 +89,12 @@ local function StringLiterals(src)
                 local e1, e2 = src:find("]" .. eqs .. "]", open, true)
                 local body = src:sub(open, (e1 or n + 1) - 1):gsub("^\r?\n", "")
                 add(body, s, e2 or n)
+                -- v11 ships some code as Lua source in a long string, compiled
+                -- when first used (StudioWorkshop.lua's Defer chunks, content
+                -- modules): a body that compiles is code, and its strings are used.
+                if loadstring(body) then
+                    for _, inner in ipairs(StringLiterals(body)) do out[#out + 1] = inner end
+                end
                 i = (e2 or n) + 1
             else
                 i = s + 1

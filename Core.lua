@@ -1930,7 +1930,7 @@ Engine:RegisterCallback("ENGINE_READY", function()
     if Engine.JourneyState and Engine.JourneyState:IsStopped() then return end
     if not AetherGuideCharDB.activeGuideId then
         if Engine.CampaignJourney and Engine.CampaignJourney:Starter() then
-            Engine:Print("Open /ag journey to preview your starting area.")
+            Engine:Print(L["Open /ag journey to preview your starting area."])
             return
         end
         local playerFaction = UnitFactionGroup and UnitFactionGroup("player") or "Both"

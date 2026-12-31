@@ -206,7 +206,7 @@ function SP.TourOrder(places, visits, isDone, max)
 end
 
 function SP:Tour(arg)
-    if E:GetSetting("mapSecrets")==false then return Say("Story places hidden.") end
+    if E:GetSetting("mapSecrets")==false then return Say(L["Story places hidden."]) end
     arg = tostring(arg or ""):gsub("^%s+", ""):gsub("%s+$", "")
     local DJ = E.Discovery
     local places, head
@@ -243,7 +243,7 @@ end
 -- 8209 Story places and the challenge
 ---------------------------------------------------------------------------
 function SP:Show(arg)
-    if E:GetSetting("mapSecrets")==false then return Say("Story places hidden.") end
+    if E:GetSetting("mapSecrets")==false then return Say(L["Story places hidden."]) end
     arg = tostring(arg or ""):gsub("^%s+", ""):gsub("%s+$", "")
     if arg:lower() == "clear" then
         if type(AetherGuideCharDB) == "table" then AetherGuideCharDB.loreVisits = nil end

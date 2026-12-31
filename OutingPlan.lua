@@ -232,7 +232,7 @@ E.ActivityPages.outing=function(_,rows,open)
             local old=T.run
             if T:Compare(r.name,r.fare,r.prep) and T.run.g.id==r.id then return "tripRun" end
             T.run=old
-            E:Print("Check dungeon content. Your plan is retained.")
+            E:Print(E.L["Check dungeon content. Your plan is retained."])
         end))
         row("Agree on any extra stops with the group first",go("expShared"))
         row("Clear this itinerary only",act(function() s.outing=nil;A:Save(s) end))

@@ -149,7 +149,7 @@ local function actions(rows,open)
     local function row(text,fn) rows[#rows+1]={text=text,onClick=fn} end
     local function act(fn)
         return function()
-            if not fn() then E:Print("The roster, time or seat changed. Review the current plan.") end
+            if not fn() then E:Print(E.L["The roster, time or seat changed. Review the current plan."]) end
             open("tripGuild")
         end
     end

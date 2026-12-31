@@ -11,7 +11,7 @@ local function action(fn,page)
     local c=AetherGuideCharDB
     return function()
         if not T:Available() or c~=AetherGuideCharDB then return end
-        if not fn() then E:Print("This plan is unavailable or changed. Review the current details.") end
+        if not fn() then E:Print(E.L["This plan is unavailable or changed. Review the current details."]) end
         refresh(page)
     end
 end
@@ -102,7 +102,7 @@ local function project(row,t,open)
                                         or t.pin or T:RunHeld() then return false end
                                     local map=E.MyPins:Here()
                                     local route=map and E.GatheringIntel:Make(map,{name},true)
-                                    if not route then E:Print("No mapped loop here. Continue manually.");return true end
+                                    if not route then E:Print(E.L["No mapped loop here. Continue manually."]);return true end
                                     E.GatheringIntel:PrintRoute(route)
                                     return true
                                 end))
@@ -269,11 +269,11 @@ function T:Command(rest)
     local word,args=tostring(rest or ""):match("^%s*(%S*)%s*(.-)%s*$")
     word=word:lower()
     if word=="field" or word=="playtest" or word=="checks" then
-        E:Print("Field recording is retired. Use /ag journey trip.")
+        E:Print(E.L["Field recording is retired. Use /ag journey trip."])
         return true
     end
     if word~="trip" then return false end
-    if not self:Available() then E:Print("Review your trip after loading and outside combat.");return true end
+    if not self:Available() then E:Print(E.L["Review your trip after loading and outside combat."]);return true end
     local op,a=args:match("^(%S*)%s*(.-)$")
     local t=AetherGuideCharDB.connectedTrip
     local ok,page=false,nil
@@ -317,7 +317,7 @@ function T:Command(rest)
     elseif op=="ready" and a:match("^%d+$") then ok=P:Ready(P.plan,tonumber(a))
     elseif op=="revoke" and a=="" then ok=P:Revoke()
     end
-    if not ok then E:Print("Unable to apply that request. Check the trip details.") end
+    if not ok then E:Print(E.L["Unable to apply that request. Check the trip details."]) end
     refresh(page)
     return true
 end

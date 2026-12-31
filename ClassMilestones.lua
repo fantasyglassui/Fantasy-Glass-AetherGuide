@@ -111,7 +111,7 @@ function M:Rows(row,action)
         row("Unlocked  /  #"..v.quest.."  /  "..v.guide.steps[v.index].note)
         if v.warning then row("Warning  /  "..v.warning) end
         row("Continue this trip and keep step "..v.trip.index.." saved",action(function()
-            if not self:Continue(p) then E:Print("Review the class quest again.") end
+            if not self:Continue(p) then E:Print(E.L["Review the class quest again."]) end
         end))
     end
 end

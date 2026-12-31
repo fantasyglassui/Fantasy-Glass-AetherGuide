@@ -247,7 +247,7 @@ function Q:Rows(row,open)
         end)
     else
         row("Resume leveling",function()
-            if not self:Return(r) then E:Print("Check your saved objective outside combat.") end
+            if not self:Return(r) then E:Print(E.L["Check your saved objective outside combat."]) end
             open("journey")
         end)
     end
@@ -293,7 +293,7 @@ E.ActivityPages.repair=function(_,rows,open)
             if E:IsHardcoreProfile() and (v.warning or v.npc) then row("Hardcore  /  Verify this step manually.")
             else
                 row("Track and return to step "..p.i,function()
-                    if not Q:Start(p,pick) then E:Print("Requirements changed. Review again outside combat.") end
+                    if not Q:Start(p,pick) then E:Print(E.L["Requirements changed. Review again outside combat."]) end
                     open("journey")
                 end)
             end

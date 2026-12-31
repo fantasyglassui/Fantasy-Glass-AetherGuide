@@ -225,13 +225,13 @@ E.ActivityPages.tripVisit=function(_,rows,open)
         local goal=co:IsGoal(e.key)
         row(goal and "Remove wish" or "Save wish",function()
             if T:Available() and A.preview==p and co:IsGoal(e.key)==goal then
-                if co.Toggle(AetherGuideCharDB.collectGoals,e.key)==nil then E:Print("The wish list is full.") end
+                if co.Toggle(AetherGuideCharDB.collectGoals,e.key)==nil then E:Print(E.L["The wish list is full."]) end
                 if a.pin==e.key then a.pin=nil end
             end
             open("tripVisit")
         end)
         row(a.pin==e.key and "Unpin this goal" or "Pin this goal",function()
-            if p==A.preview and not A:Pin(e) then E:Print("Check the wish list limit.") end
+            if p==A.preview and not A:Pin(e) then E:Print(E.L["Check the wish list limit."]) end
             open("tripVisit")
         end)
         if e.rep and e.rep.factionId then

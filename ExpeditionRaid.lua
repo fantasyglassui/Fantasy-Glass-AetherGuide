@@ -95,7 +95,7 @@ function X:Cue()
     return "Onyxia   /   "..p.key.."   /   "..cues[p.key][p.role]
 end
 E:RegisterSlash("phase",function(rest)
-    if not X:Phase((rest or ""):lower()) then E:Print("Check the current Onyxia visit. Use ground, air, landing or clear.") end
+    if not X:Phase((rest or ""):lower()) then E:Print(E.L["Check the current Onyxia visit. Use ground, air, landing or clear."]) end
 end,"role cue for Onyxia (/ag phase ground, air, landing or clear)")
 for _,event in ipairs({"ENCOUNTER_START","ENCOUNTER_END","PLAYER_DEAD","PLAYER_REGEN_ENABLED","PLAYER_LOGOUT"}) do
     E:OnGameEvent(event,"ExpeditionPhase",function() if R.phase then X:Phase("clear") end end)

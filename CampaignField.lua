@@ -653,12 +653,12 @@ end
 function F:Command(rest)
     local word=tostring(rest or ""):lower():match("^%s*(.-)%s*$")
     if word~="field" and not word:match("^field%s") then return false end
-    if not safe() then E:Print("Review your field log outside combat.");return true end
+    if not safe() then E:Print(E.L["Review your field log outside combat."]);return true end
     local r=AetherGuideCharDB.campaignField
     if word=="field start" then
         local ok,reason=self:Start()
         if not ok then E:Print(reason or "Choose a campaign step with no existing field log.") end
-    elseif word=="field mark" and not self:Snapshot("mark") then E:Print("Start or resume the field log first.")
+    elseif word=="field mark" and not self:Snapshot("mark") then E:Print(E.L["Start or resume the field log first."])
     elseif word=="field pause" and active() then self:Toggle()
     elseif word=="field resume" and valid(r) and not r.enabled then self:Toggle()
     elseif word=="field clear confirm" and r and not active() then

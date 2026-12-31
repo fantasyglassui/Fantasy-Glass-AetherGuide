@@ -140,7 +140,7 @@ E.ActivityPages.tripRun=function(_,rows,open)
         else
             row("Pauses the current campaign or detour. Check blockers before entering.")
             row("Save return point for this run",function()
-                if T.recovery:Pause(r,v) then open("tripRecover") else E:Print("The run changed. Check the route and costs again.");open("tripRun") end
+                if T.recovery:Pause(r,v) then open("tripRecover") else E:Print(E.L["The run changed. Check the route and costs again."]);open("tripRun") end
             end)
         end
     end

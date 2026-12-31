@@ -193,7 +193,7 @@ function P:Decline(p)
     local delivered=send("Z",p)
     self.plan=nil
     if T.safety then T.safety:Clear() end
-    if not delivered then E:Print("Meeting ended locally. Confirm with your partner.") end
+    if not delivered then E:Print(E.L["Meeting ended locally. Confirm with your partner."]) end
     changed()
     return true
 end
@@ -228,7 +228,7 @@ function P:Receive(kind,body,sender)
         self.draft=nil
         watch(expires)
         changed()
-        E:Print("Your partner suggested a meeting. Review it in Journey.")
+        E:Print(E.L["Your partner suggested a meeting. Review it in Journey."])
         return true
     end
     if not p or p.id~=id or p.untilAt~=expires or p.anchor~=key then return false end
@@ -248,7 +248,7 @@ function P:Receive(kind,body,sender)
     elseif p.state=="waiting" and kind=="N" then p.state="agreed"
     else return false end
     changed()
-    E:Print("Meeting agreed. Keep your own quest and safety checks.")
+    E:Print(E.L["Meeting agreed. Keep your own quest and safety checks."])
     return true
 end
 if GA then

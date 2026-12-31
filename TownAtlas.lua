@@ -63,11 +63,11 @@ function B.Page(name,build)
             local function click()
                 if not T:Available() or c~=AetherGuideCharDB or B:State()~=p or rev~=p.rev
                     or anchor~=T:Anchor() or trip~=c.connectedTrip or T:RunHeld() then
-                    E:Print("Plan changed. Review Journey again.")
+                    E:Print(E.L["Plan changed. Review Journey again."])
                     return
                 end
                 local page=fn()
-                if page==false then E:Print("This choice changed. Review the current plan.") end
+                if page==false then E:Print(E.L["This choice changed. Review the current plan."]) end
                 if page~=true then open(page or name) end
             end
             rows[#rows+1]={text=text,onClick=fn and click or nil}

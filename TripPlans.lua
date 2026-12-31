@@ -21,7 +21,7 @@ E.ActivityPages.tripLooks=function(_,rows,open)
         return function()
             if not T:Available() or U.set~=set.key or W:IsGoal(set.key)~=expected then return end
             local ok=E.Collections.Toggle(AetherGuideCharDB.wardrobeGoals,set.key,W.MAX_GOALS)
-            if ok==nil then E:Print("The outfit wish list is full.") end
+            if ok==nil then E:Print(E.L["The outfit wish list is full."]) end
             open("tripLooks")
         end
     end
@@ -72,6 +72,6 @@ E.ActivityPages.tripBrief=function(_,rows,open)
     row("Check personal entry, roles and rewards   /   No costs entered",function()
         if not valid() then return end
         if T:Compare(b.p.title,0,0) then open("tripRun")
-        else E:Print("No matching dungeon. Review the name and compare a run manually.") end
+        else E:Print(E.L["No matching dungeon. Review the name and compare a run manually."]) end
     end)
 end

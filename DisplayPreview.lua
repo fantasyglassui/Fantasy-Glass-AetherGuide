@@ -82,7 +82,7 @@ function D:Open(recover)
     if self.preview and not recover and C.embedded=="@appearance" then return end
     if not C:IsShown() then C:Show() end
     if not self:Begin(recover and "character" or "account",recover) then
-        E:Print("Display settings unavailable. Your previous values were kept.")
+        E:Print(L["Display settings unavailable. Your previous values were kept."])
         return
     end
     C:OpenEmbedded("@appearance",L["Appearance and accessibility"])
@@ -183,6 +183,6 @@ C.CARD_PAGES["@appearance"]=function()
     return view
 end
 E:RegisterSlash("display",function(arg)
-    if not safe() then E:Print("Open display preferences outside combat.");return end
+    if not safe() then E:Print(L["Open display preferences outside combat."]);return end
     D:Open(tostring(arg):lower():match("^%s*recovery%s*$")~=nil)
 end,"preview themes and accessibility or use /ag display recovery")

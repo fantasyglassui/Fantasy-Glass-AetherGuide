@@ -241,7 +241,7 @@ E.ActivityPages.classplan=function(_,rows,open)
         if p.risk then row(tostring(p.risk)) end
         row("Return  /  "..p.source.title.."  /  "..p.sourceIndex.."  /  "..p.profile)
         row("Start class trip",function()
-            if p~=C.review or not C:Start(p) then E:Print("The class trip changed. Check your quest log and preview again.") end
+            if p~=C.review or not C:Start(p) then E:Print(E.L["The class trip changed. Check your quest log and preview again."]) end
             C.review=nil
             open("journey")
         end)
@@ -257,7 +257,7 @@ E.ActivityPages.classplan=function(_,rows,open)
             if x.block then row(x.block.text)
             elseif not x.source or x.missed then row("Preview class trip",function()
                 C.review=C:Preview(x.quest)
-                if not C.review then E:Print("Resolve the current requirement or finish the active trip first.") end
+                if not C.review then E:Print(E.L["Resolve the current requirement or finish the active trip first."]) end
                 open("classplan")
             end) end
         end

@@ -168,7 +168,7 @@ E.ActivityPages.supplyPlan=function(_,rows,open)
     local function change(fn)
         return act(function()
             local fresh=A:Dispatch()
-            if not fresh or fresh.rev~=rev or not fn() then E:Print("Review the request, reserved items and exact bag change.") end
+            if not fresh or fresh.rev~=rev or not fn() then E:Print(E.L["Review the request, reserved items and exact bag change."]) end
         end)
     end
     row(d.enabled and "Hide account supplies and pause matching" or "Show last known supplies on this account",change(function() return A:PrivateToggle() end))

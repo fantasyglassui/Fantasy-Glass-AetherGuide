@@ -929,7 +929,7 @@ function AC:ReserveCommand(rest)
     local T = TD()
     if rest:match("^%s*off") then
         store.reserve = nil
-        if AC.Reserve() then return Say("Account reserve cleared. Character savings still apply.") end
+        if AC.Reserve() then return Say(L["Account reserve cleared. Character savings still apply."]) end
         return Say(L["No gold reserve."])
     end
     local check = rest:match("^%s*check%s+(.+)$")

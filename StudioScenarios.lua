@@ -24,7 +24,7 @@ function D:CoreDraft()
     if not T:Available() then return false end
     local steps=template(E.JourneyGoals.Side())
     if not steps or not self:New("Attunement to the Core") then
-        E:Print("Check the Endgame pack, faction, draft slots and any unsaved editor changes.")
+        E:Print(E.L["Check the Endgame pack, faction, draft slots and any unsaved editor changes."])
         return false
     end
     self.work.minLevel=55

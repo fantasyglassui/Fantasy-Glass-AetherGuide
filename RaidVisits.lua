@@ -170,7 +170,7 @@ local function lock(g)
 end
 local function refresh(row,open,page)
     row("Request saved instances from the game",function()
-        if not R:Refresh() then E:Print("Refresh unavailable or just requested. Check the in-game raid panel.") end
+        if not R:Refresh() then E:Print(E.L["Refresh unavailable or just requested. Check the in-game raid panel."]) end
         open(page)
     end)
 end

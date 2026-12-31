@@ -157,7 +157,7 @@ function FC:Report(always)
     if #lines == 0 then
         if always then
             Say(L["guide files checked: every pack you have is complete and up to date."])
-            if #self.bundled>0 then Say("AetherGuide + AetherGuide_Content  /  "..self.build.."  /  "..#self.bundled.." bundled modules") end
+            if #self.bundled>0 then Say(L["AetherGuide + AetherGuide_Content  /  %s  /  %d bundled modules"]:format(self.build,#self.bundled)) end
         end
         return lines
     end

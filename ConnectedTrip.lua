@@ -99,7 +99,7 @@ function T:Point(t)
         if validPin(p) and saved.mapId==p.mapId and saved.x==p.x and saved.y==p.y then
             local function arrived()
                 if t.pin==saved and T:Back(t) then
-                    E:Print("At your pin. Gathering is active again.")
+                    E:Print(E.L["At your pin. Gathering is active again."])
                     E.CampaignJourney:Refresh()
                 end
             end

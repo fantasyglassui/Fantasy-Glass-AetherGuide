@@ -142,7 +142,7 @@ E.ActivityPages.tripRecover=function(_,rows,open)
     if not p or not T:Available() then row("No checkpoint available.");return end
     local function action(fn)
         return function()
-            if R:Note()~=p or not T:Available() or not fn() then E:Print("Recheck the run and your saved chapter.") end
+            if R:Note()~=p or not T:Available() or not fn() then E:Print(E.L["Recheck the run and your saved chapter."]) end
             open(R:Note() and "tripRecover" or "trip")
         end
     end

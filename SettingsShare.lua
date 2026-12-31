@@ -537,8 +537,8 @@ end
 function SS:ShowPlan()
     local plan = self.pending
     if not plan then Say(L["no import waiting. /ag settings import <text> starts one."]); return end
-    Say("Settings destination / "..plan.scope)
-    for _,k in ipairs(plan.omitted) do Say("Unknown or protected, skipped / "..k:gsub("[^%w_.-]","?"):sub(1,80)) end
+    Say(L["Settings destination / %s"]:format(plan.scope))
+    for _,k in ipairs(plan.omitted) do Say(L["Unknown or protected, skipped / %s"]:format(k:gsub("[^%w_.-]","?"):sub(1,80))) end
     if #plan.rows == 0 then Say(L["the text's settings are the same as yours: nothing to change."]); self.pending = nil; return end
     Say((L["the text would change %d settings (nothing has changed yet):"]):format(#plan.rows))
     if plan.checked == false then AetherGuide.Out("  " .. L["This is an older text without a checksum, so damage can't be ruled out."]) end

@@ -253,15 +253,15 @@ function Z:Locate(g,i,q)
     end
     local map=next(matches)
     if map and not next(matches,map) then return self:Open(map,q) end
-    E:Print("No single eligible pickup in the bundled zone lists. Check your log and the quest giver.")
+    E:Print(E.L["No single eligible pickup in the bundled zone lists. Check your log and the quest giver."])
 end
 function Z:Open(map,q)
     if blocked() then return end
     local s,i,g=E:GetActiveStep()
-    if not g or not E.CampaignJourney:Managed(g) then E:Print("Choose a starter or campaign chapter first.");return end
+    if not g or not E.CampaignJourney:Managed(g) then E:Print(E.L["Choose a starter or campaign chapter first."]);return end
     if AetherGuideCharDB.campaignRepair then return E.CampaignJourney:Open() end
     map=map or (C_Map and C_Map.GetBestMapForUnit and E.Plain(C_Map.GetBestMapForUnit("player"))) or (s or g.steps[#g.steps]).zoneMapId
-    if type(map)~="number" or map<=0 or map%1~=0 then E:Print("Choose a known map ID.");return end
+    if type(map)~="number" or map<=0 or map%1~=0 then E:Print(E.L["Choose a known map ID."]);return end
     if E.LoadAdaptivePack then E:LoadAdaptivePack("AetherGuide_Explorer") end
     self.map,self.tab,self.page,self.focus,self.guide=map,"character",1,q,g
     E.CampaignJourney:Open("zoneQuests")
@@ -273,7 +273,7 @@ function Z:Command(rest)
     local cmd,arg=tostring(rest or ""):lower():match("^%s*(%S+)%s*(.-)%s*$")
     if cmd=="audit" then E.CampaignJourney:Open("audit");return true end
     if cmd~="zone" then return false end
-    if arg~="" and not arg:match("^%d+$") then E:Print("Use /ag journey zone or /ag journey zone 1429.");return true end
+    if arg~="" and not arg:match("^%d+$") then E:Print(E.L["Use /ag journey zone or /ag journey zone 1429."]);return true end
     self:Open(tonumber(arg))
     return true
 end
@@ -300,7 +300,7 @@ local function focus(row,z,v,go)
     if p then
         row("Optional stop  /  Return to "..z.g.title.." at step "..p.i)
         row("Track this objective",function()
-            if not Z:Track(p) then E:Print("The objective changed. Check your zone and quest log again.") end
+            if not Z:Track(p) then E:Print(E.L["The objective changed. Check your zone and quest log again."]) end
             go("journey")
         end)
     end

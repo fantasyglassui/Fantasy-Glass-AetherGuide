@@ -276,7 +276,7 @@ function C:Open()
     local r=AetherGuideCharDB.campaignRepair
     if r and (not r.chainRoot or not E.CampaignRecovery:Matches(r,g,i)) then return E.CampaignJourney:Open() end
     if not s or not s.questId or s~=g.steps[i] or not E.CampaignJourney:Managed(g) then
-        E:Print("Choose a campaign quest first.")
+        E:Print(E.L["Choose a campaign quest first."])
         return
     end
     local b=E.CampaignIntelligence:Block(g,i)
@@ -310,7 +310,7 @@ E.ActivityPages.chain=function(_,rows,open)
     if p.message then row(p.message) end
     if p.watchKey then
         row("Watch quest log without a waypoint  /  Keep step "..i,function()
-            if not C:Watch(p) then E:Print("Review the updated quest conditions first.") end
+            if not C:Watch(p) then E:Print(E.L["Review the updated quest conditions first."]) end
             open("journey")
         end)
     end
@@ -318,7 +318,7 @@ E.ActivityPages.chain=function(_,rows,open)
         row(("Next stop  /  Map %d  /  %.1f, %.1f"):format(p.map,p.x*100,p.y*100))
         if p.map~=s.zoneMapId then row("Cross-zone trip. Review the travel and return before leaving.") end
         row("Track this leg and keep step "..i,function()
-            if not C:Start(p) then E:Print("The route or quest log changed. Review again.") end
+            if not C:Start(p) then E:Print(E.L["The route or quest log changed. Review again."]) end
             open("journey")
         end)
     end

@@ -416,7 +416,7 @@ function J:Rows(rows,open)
     local function action(fn)
         return function()
             if not live() or c~=AetherGuideCharDB or rev~=E.JourneyState.revision then
-                E:Print("Your route changed. Check Journey again.")
+                E:Print(E.L["Your route changed. Check Journey again."])
             elseif combat() then E:Print(reasons.combat);return
             else fn() end
             refresh()
@@ -519,7 +519,7 @@ function J:Rows(rows,open)
                 if lesson then row(lesson) end
             end
             row("Return to "..label(trip.id),action(function()
-                if not cls:Return() then E:Print("Review your saved chapter and branch before returning.") end
+                if not cls:Return() then E:Print(E.L["Review your saved chapter and branch before returning."]) end
             end))
         elseif cls and self:Managed(g) then
             local tip=not blocked and cls:Tip(s)

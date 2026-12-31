@@ -187,7 +187,7 @@ function R:Apply(p)
     return true
 end
 function R:Show(p)
-    if not p then E:Print("Check Journey for an active trip, pause or objective before changing the route.");return false end
+    if not p then E:Print(E.L["Check Journey for an active trip, pause or objective before changing the route."]);return false end
     self.review=p
     E.CampaignJourney:Open("campaignRouteReview")
     return true
@@ -252,7 +252,7 @@ E.ActivityPages.campaignRouteReview=function(_,rows,open)
         ids("Quests leaving the route",p.leaving)
         ids("Quests opening",p.opening)
         if not p.blocked then row(p.kind=="branch" and "Confirm path" or "Confirm skip",function()
-            if R.review~=p or not R:Apply(p) then E:Print("The route changed. Preview again.") end
+            if R.review~=p or not R:Apply(p) then E:Print(E.L["The route changed. Preview again."]) end
             cancel()
         end) end
     end

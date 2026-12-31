@@ -205,7 +205,7 @@ E.ActivityPages.profiles=function(_,rows,open)
             row("Return to trip",function() P.review=nil;open("trip") end)
         else
         row("Apply "..p.name,function()
-            if P.review~=r or not P:Apply(r) then E:Print("Review this profile again outside combat. Your route is unchanged.") end
+            if P.review~=r or not P:Apply(r) then E:Print(E.L["Review this profile again outside combat. Your route is unchanged."]) end
             open("journey")
         end)
         end
@@ -223,14 +223,14 @@ E.ActivityPages.profiles=function(_,rows,open)
 end
 function P:Help()
     E:Print("/ag journey custom Name, Base, pace, detail, on/off")
-    E:Print("Example  /ag journey custom Roamer, Adventure, explore, detailed, on")
-    E:Print("Pace  standard, quick, explore, thorough, careful, shared. Detail  standard, brief, detailed.")
+    E:Print(E.L["Example  /ag journey custom Roamer, Adventure, explore, detailed, on"])
+    E:Print(E.L["Pace  standard, quick, explore, thorough, careful, shared. Detail  standard, brief, detailed."])
 end
 function P:Command(rest)
     local cmd,arg=tostring(rest or ""):match("^%s*(%S+)%s*(.-)%s*$")
     cmd=cmd and cmd:lower()
     if cmd~="profiles" and cmd~="profile" and cmd~="custom" then return false end
-    if inCombat() or not AetherGuideCharDB or E.saveBlocked then E:Print("Review profiles after combat or recovery.");return true end
+    if inCombat() or not AetherGuideCharDB or E.saveBlocked then E:Print(E.L["Review profiles after combat or recovery."]);return true end
     self.review=nil
     if cmd=="custom" then
         local a,b,c,d,e=arg:match("^([^,]+),([^,]+),([^,]+),([^,]+),([^,]+)$")
@@ -240,7 +240,7 @@ function P:Command(rest)
         self.review=self:Preview(p)
     elseif arg~="" then
         self.review=self:Preview(arg)
-        if not self.review then E:Print("Unknown profile. Use /ag journey profiles.");return true end
+        if not self.review then E:Print(E.L["Unknown profile. Use /ag journey profiles."]);return true end
     end
     E.CampaignJourney:Open("profiles")
     return true

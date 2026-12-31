@@ -144,7 +144,7 @@ function L:Details(r,row,open)
         local a=D.Data()
         a.inbox=a.inbox or {}
         for _,entry in ipairs(a.inbox) do if entry==r.payload then open("libraryHome");return end end
-        if #a.inbox>=4 then E:Print("Review or remove one of the four pending texts first.");return end
+        if #a.inbox>=4 then E:Print(E.L["Review or remove one of the four pending texts first."]);return end
         table.insert(a.inbox,r.payload)
         L.review=nil;open("libraryHome")
     end)

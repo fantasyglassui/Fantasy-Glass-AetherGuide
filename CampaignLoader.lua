@@ -278,7 +278,7 @@ Engine:RegisterSlash("campaign", function(rest)
     end
     if word == "resume" then
         local ok, id, minLevel, state = Engine:ResumeCampaign()
-        if state=="loading" then Engine:Print("Preparing your next chapter.");return end
+        if state=="loading" then Engine:Print(L["Preparing your next chapter."]);return end
         if minLevel then
             Engine:Print(L["The next chapter starts at level %d. When ready, use /ag campaign resume."]:format(minLevel))
         elseif not ok then

@@ -127,7 +127,7 @@ E.ActivityPages.readiness=function(_,rows,open)
         R.offer=p and p.missing>0 and p or nil
         if R.offer then
             row("Review project shortage  /  "..p.missing.." missing",function()
-                if not R:Review(p) then E:Print("Requirements changed. Check your project again.");open("readiness") end
+                if not R:Review(p) then E:Print(E.L["Requirements changed. Check your project again."]);open("readiness") end
             end)
         elseif p then row("Selected project  /  No direct item shortage") end
     end

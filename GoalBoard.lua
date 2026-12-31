@@ -245,6 +245,6 @@ E:RegisterSlash("plans",function(rest)
         end
     end
     if x and P:Preview(x) then page="planReview" end
-    if not page then E:Print("Check your plan and values with /ag plans.");return end
+    if not page then E:Print(E.L["Check your plan and values with /ag plans."]);return end
     E.CampaignJourney:Open(page)
 end,"open Journey goals, weekly preparation and raid visits")

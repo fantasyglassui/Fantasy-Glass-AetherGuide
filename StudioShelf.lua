@@ -116,19 +116,19 @@ function L:Prepare()
     if not D:Attached() or not T:Available() then return false end
     local p=D.project
     if not p.test or p.test.edit~=p.edit or p.test.err then
-        E:Print("Run and review tests on the current draft first.")
+        E:Print(E.L["Run and review tests on the current draft first."])
         return false
     end
     if D.author and (not p.test.exact or p.test.stamp~=E:StepContentFingerprint(p.doc.guide)
         or E.ShareCodec.encode(D.work)~=E.ShareCodec.encode(p.doc.guide)) then
-        E:Print("Draft or test version changed. Run the tests again.")
+        E:Print(E.L["Draft or test version changed. Run the tests again."])
         return false
     end
     local g=E:CopyRouteData(p.doc.guide)
     if type(p.prior)=="table" then
         local a=E.CommunityContent.Attribution({publish=p.prior})
         if a.sharing=="none" or a.sharing=="ask" then
-            E:Print("The original has sharing restrictions. Keep this copy private.")
+            E:Print(E.L["The original has sharing restrictions. Keep this copy private."])
             return false
         end
     end
@@ -267,6 +267,6 @@ E.ActivityPages.shelfReview=function(_,rows,open)
     end
     if r.block or r.existing then return end
     row("Import as separate copy   /   "..safe(r.slot),function()
-        if L:Keep(r) then open("shelf") else E:Print("The library changed. Check the guide again.") end
+        if L:Keep(r) then open("shelf") else E:Print(E.L["The library changed. Check the guide again."]) end
     end)
 end

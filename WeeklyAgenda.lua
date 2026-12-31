@@ -192,7 +192,7 @@ function A.commands.guildmeet(text) return A:Meeting(text,true) end
 function A.commands.agenda() return "agenda" end
 function A.commands.weekly(text)
     if A:Cycle("week","week",text) then return "agenda" end
-    E:Print("Check weekly reset data, existing reminder and task name.")
+    E:Print(E.L["Check weekly reset data, existing reminder and task name."])
     return "agenda"
 end
 local function show(row,m)
@@ -259,7 +259,7 @@ E.ActivityPages.agenda=function(_,rows,open)
         row(s.meeting and "Review replacement. This retires the prior reminder." or "Review personal commitment")
         show(row,d.m)
         row("Accept time and role privately",act(function()
-            if not A:Accept(d) then E:Print("Check the current plan and realm date.") end
+            if not A:Accept(d) then E:Print(E.L["Check the current plan and realm date."]) end
         end))
         row("Discard proposal",act(function() A.proposal=nil end))
     end

@@ -69,7 +69,7 @@ function P:Preview(spec)
     for i,y in ipairs(a.list) do
         if equal(spec,y) then x,index=y,i;break end
     end
-    if not index and #a.list>=24 then E:Print("Goal list full. Retire a goal before adding another.");return false end
+    if not index and #a.list>=24 then E:Print(E.L["Goal list full. Retire a goal before adding another."]);return false end
     local c=AetherGuideCharDB
     self.preview={x=x,i=index,c=c,rev=a.rev,guide=c.activeGuideId,step=c.stepIndex,trip=c.connectedTrip,
         pin=c.connectedTrip and c.connectedTrip.pin,paused=E:IsPaused(),anchor=T:Anchor()}

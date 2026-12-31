@@ -93,14 +93,14 @@ function D:Capture(restoring)
             local index=src and now[src.stepId]
             if not index or index>i then
                 load(p,p.doc)
-                E:Print("That edit would break the gathering loop. Move or change the loop first.")
+                E:Print(E.L["That edit would break the gathering loop. Move or change the loop first."])
                 return false
             end
             s.loopStart=index
         end
     end
     local ok,fresh=pcall(copy,w)
-    if not ok or #w.steps>1000 then load(p,p.doc);E:Print("Draft limit reached. Previous version restored.");return false end
+    if not ok or #w.steps>1000 then load(p,p.doc);E:Print(E.L["Draft limit reached. Previous version restored."]);return false end
     push(self.undo,p.doc)
     self.redo={}
     p.doc={guide=fresh,sel=ed.sel}
@@ -168,7 +168,7 @@ local function rowsFor(rows,open)
         local rev,owner=p and p.edit,AetherGuideCharDB
         return function()
             if not T:Available() or owner~=AetherGuideCharDB or p~=D.project or (p and p.edit~=rev) then return end
-            if not fn() then E:Print("Review the current draft, step and project limit.") end
+            if not fn() then E:Print(E.L["Review the current draft, step and project limit."]) end
             open(page or "desk")
         end
     end
@@ -265,16 +265,16 @@ function D:Command(rest)
         end
         return true
     end
-    if word=="" then E:Print("Use /ag studio library for imports, /ag studio data for reference tools or /ag studio help for more commands.")
+    if word=="" then E:Print(E.L["Use /ag studio library for imports, /ag studio data for reference tools or /ag studio help for more commands."])
     elseif word=="library" then
         if #arg>64 or arg:find("[|%c]") then return true end
         self.shelf.filter=arg:lower()
         page="shelf"
     elseif word=="new" then
-        if not self:New(arg) then E:Print("Enter a guide name and check the draft limit.") end
+        if not self:New(arg) then E:Print(E.L["Enter a guide name and check the draft limit."]) end
     elseif word=="set" then
         local k,v=arg:match("^(%S+)%s*(.*)$")
-        if not self:Field(k,v) then E:Print("Select a step and check the field name and value.") end
+        if not self:Field(k,v) then E:Print(E.L["Select a step and check the field name and value."]) end
         page="deskStep"
     elseif word=="trial" and self.trials:Run() then page="deskTest"
     elseif word~="" and word~="projects" then return false end
