@@ -13638,7 +13638,7 @@ AetherGuide:RegisterLocale("esES", {
     ["Appearance and accessibility"] = "Apariencia y accesibilidad",
     ["preview themes and accessibility or use /ag display recovery"] = "ver temas y accesibilidad o usar /ag display recovery",
     ["open Journey goals, weekly preparation and raid visits"] = "Abre los objetivos del viaje, la preparación semanal y las visitas a bandas",
-    ["%s: Check lockout"] = "%s: Comprueba el bloqueo",
+    ["%s: Check lockout"] = "%s: Comprueba el bloqueo de banda",
     ["%s: the daily reset is in %s (from the game)"] = "%s: el reinicio diario es en %s (según el juego)",
     ["%s: the weekly reset is in %s (from the game)"] = "%s: el reinicio semanal es en %s (según el juego)",
     ["%s: no supported schedule. AetherGuide doesn't guess when it comes back."] = "%s: sin calendario compatible. AetherGuide no adivina cuándo vuelve.",

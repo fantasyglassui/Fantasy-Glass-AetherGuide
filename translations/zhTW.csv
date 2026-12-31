@@ -2103,6 +2103,7 @@ eb7aa8e2b9,%s (officer) asks the guild to go to step %d of %s: %s. Go there?,%s�
 db44b9dcd1,sent %s to the guild. Guildmates are asked before it's added.,已將 %s 傳送給公會。新增前會先詢問公會成員。,machine,
 090c1674c5,only routes you made can be sent; pushing the step you're on instead.,只能傳送你製作的路線；改為推送你目前的步驟。,machine,
 f0f61246a3,pushed your step to the guild. Guildmates with this guide are asked to go there.,已將你的步驟推送給公會。擁有這份指南的公會成員會被詢問是否前往。,machine,
+480ef02408,couldn't push your step to the guild: nothing was sent.,無法將你的步驟推送給公會：沒有傳送任何內容。,machine,
 6c7a5bf89d,Steps your guild's officers push,公會幹部推送的步驟,machine,
 3c7b6787dc,"When a guild officer pushes a guide step to the guild, review it under Group adventures.",在團隊冒險中查看公會幹部分享的步驟。,machine,
 247ace5736,"role cue for Onyxia (/ag phase ground, air, landing or clear)",奧妮克希亞職責提示（/ag phase ground、air、landing 或 clear）,machine,

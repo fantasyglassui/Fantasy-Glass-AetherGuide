@@ -14979,10 +14979,10 @@ AetherGuide:RegisterLocale("ruRU", {
     -- Remastered display and controls
     ["Parchment"] = "Пергамент",
     ["Edit this character"] = "Настроить персонажа",
-    ["Edit account"] = "Настроить уч. запись",
+    ["Edit account"] = "Настроить учётную запись",
     ["Restore previous"] = "Вернуть прежние настройки",
     ["Display preview"] = "Просмотр интерфейса",
-    ["Pending"] = "Ожидает",
+    ["Pending"] = "Ожидает применения",
     ["Character overrides"] = "Настройки персонажа",
     ["Reading preferences"] = "Параметры чтения",
     ["Plain type"] = "Простой шрифт",

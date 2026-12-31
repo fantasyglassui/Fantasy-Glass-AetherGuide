@@ -180,7 +180,7 @@ e568f1bf94,Click to jump to this step.,"Щёлкните, чтобы перей�
 865f5839a9,Hand in,Сдать,machine,,UI.lua:1918,15,1
 99adcab287,Craft,Создать,machine,,UI.lua:1918 ProfessionPrecision.lua:556,13,1
 d85fb4eb9b,Gather,Собрать,machine,,UI.lua:1918 ProfessionPrecision.lua:556,14,1
-b048378ee8,Learn,Выучить,machine,,UI.lua:1919 ProductExperience.lua:584,13,1
+b048378ee8,Learn,Выучить,machine,,UI.lua:1919 ProductExperience.lua:590,13,1
 ec9f630c86,Skill,Навык,machine,,UI.lua:1919 FishingIntel.lua:249,13,1
 1dcda804c9,Recipe,Рецепт,machine,,UI.lua:1919 StudioWorkshop.lua:1251,14,1
 ad8919ace0,Event,Событие,machine,,UI.lua:1920,13,1
@@ -432,8 +432,8 @@ f7495d4c8c,%s is on your watchlist already.,%s уже в списке наблю
 840268677a,Your watchlist is full (%d items). Take one off first: /ag market watch remove <item>.,Список отслеживания заполнен (предметов: %d). Сначала уберите один: /ag market watch remove <item>.,machine,,ConceptAWorkspaces.lua:190 TradingDesk.lua:712,,1
 9f8c9e7b9e,Nothing on your watchlist. Add an item: /ag market watch <item>.,Ваш список наблюдения пуст. Добавьте предмет: /ag market watch <item>.,machine,,ConceptAWorkspaces.lua:151 TradingDesk.lua:717,,1
 eccbcdceae,The guide generator isn't loaded.,Генератор руководств не загружен.,machine,,ConceptAFactory.lua:142 RepMastery.lua:783,,1
-46fc1adf6f,Help center,Справочный центр,machine,,GlassHelp.lua:46 ProductExperience.lua:586 ProductHelp.lua:436,20,1
-07ca6ef18f,What changed for you,Что изменилось для вас,machine,,GlassWelcome.lua:425 ProductExperience.lua:956,36,1
+46fc1adf6f,Help center,Справочный центр,machine,,GlassHelp.lua:46 ProductExperience.lua:592 ProductHelp.lua:436,20,1
+07ca6ef18f,What changed for you,Что изменилось для вас,machine,,GlassWelcome.lua:425 ProductExperience.lua:962,36,1
 5acbacb561,Rares,Редкие,machine,,ConceptACards.lua:1881,13,1
 4b5e84be0e,Check,Проверить,machine,,ConceptAExchange.lua:96 GuideGenerator.lua:470,13,1
 958fc6b331,What a bug report sends,Что отправляет отчёт об ошибке,machine,,UI.lua:2346,43,1
@@ -1612,8 +1612,8 @@ d14d9d6efc,Reward selection is now manual. Use /ag rewards to opt in to automati
 0ab603f1c4,"Your rules, class or sale value favor %s.","С учётом ваших правил, класса или цены продажи лучше выбрать %s.",machine,,JourneyState.lua:188,,3
 d8e16836ce,The saved objective changed. Restore the matching chapter or select a step to continue. Your place has been kept.,Сохранённая цель изменилась. Восстановите подходящую главу или выберите шаг. Ваш прогресс сохранён.,machine,,Core.lua:1847,,3
 6536ed1708,Saved chapter unavailable. Check the content folder. Your position has been kept.,Сохранённая глава недоступна. Проверьте папку с данными. Ваша позиция сохранена.,machine,,Core.lua:1850,,3
-e151e746aa,AetherGuide paused (%s). Keep your backup and check the matching version.,AetherGuide приостановлен (%s). Сохраните резервную копию и проверьте соответствие версии.,machine,,FoundationSaves.lua:390,,3
-f9b8e3e6a0,Saved data repaired. Type /reload to start AetherGuide.,"Сохранённые данные восстановлены. Введите /reload, чтобы запустить AetherGuide.",machine,,FoundationSaves.lua:399,,3
+e151e746aa,AetherGuide paused (%s). Keep your backup and check the matching version.,AetherGuide приостановлен (%s). Сохраните резервную копию и проверьте соответствие версии.,machine,,FoundationSaves.lua:432,,3
+f9b8e3e6a0,Saved data repaired. Type /reload to start AetherGuide.,"Сохранённые данные восстановлены. Введите /reload, чтобы запустить AetherGuide.",machine,,FoundationSaves.lua:441,,3
 7b864b3437,Buy %dx %s,Купите %dx %s,machine,,Core.lua:132,19,3
 b1ee17098a,item #%s,предмет №%s,machine,,Core.lua:118 Logistics.lua:58 ProfessionData.lua:59,16,3
 c32c2214ee,Use item: %s,Использовать предмет: %s,machine,,Core.lua:147,22,3
@@ -1691,7 +1691,7 @@ aff6171d5b,You're not in a guild.,Вы не в гильдии.,machine,,GuildBoa
 eed8549e71,This route is too long to send. Copy its share text instead.,Маршрут слишком длинный для отправки. Скопируйте текст для обмена.,machine,,RouteEditor.lua:411,,3
 0ffead38ac,"%s wants to share the route ""%s"" (%d steps) with you. Add it?",%s хочет поделиться с вами маршрутом «%s» (шагов: %d). Добавить?,machine,,RouteEditor.lua:420,,3
 826b418dbb,Add route,Добавить,machine,,RouteEditor.lua:436 RoutePreview.lua:84,17,3
-6d745b302e,No thanks,"Нет, спасибо",machine,,GuildRoutes.lua:94 RouteEditor.lua:437 ShareStep.lua:131,17,3
+6d745b302e,No thanks,"Нет, спасибо",machine,,GuildRoutes.lua:99 RouteEditor.lua:437 ShareStep.lua:131,17,3
 8e0d3fc74e,added the route %s. Pick it from the guide list.,маршрут %s добавлен. Выберите его в списке гидов.,machine,,RouteEditor.lua:471,,3
 b5366c7509,No place yet,Места пока нет,machine,,GuideStudio.lua:783 RouteEditor.lua:503,22,3
 66905680ee,Share text,Текст для обмена,machine,,RouteEditor.lua:552,17,3
@@ -1907,7 +1907,7 @@ b2f883cb54, Picked from , Выбрано по ,machine,,StartAnywhere.lua:441,24
 8de027e071,Welcome! Start here?,Добро пожаловать! Начать здесь?,machine,,StartAnywhere.lua:442,38,3
 807a962653,Best place to start:,Лучше всего начать здесь:,machine,,StartAnywhere.lua:443,38,3
 2326c81c47,You look off route. Start here?,"Похоже, вы сошли с маршрута. Начать здесь?",machine,,StartAnywhere.lua:443,,3
-cf4d8a2515,Go there,Идти туда,machine,,GuildRoutes.lua:94 KnowledgeCenter.lua:151 ShareStep.lua:131,16,3
+cf4d8a2515,Go there,Идти туда,machine,,GuildRoutes.lua:99 KnowledgeCenter.lua:151 ShareStep.lua:131,16,3
 e3f60ad2c0,"%s %s. Click |cffffd966Go there|r above the tracker, or type |cffffd966/ag start|r any time.",%s %s. Нажмите |cffffd966Идти туда|r над трекером или введите |cffffd966/ag start|r в любой момент.,machine,,StartAnywhere.lua:456,,3
 b2c89ac438,"no guide fits this character yet. Load a guide pack, or pick one from the list.",для этого персонажа пока нет подходящего руководства. Загрузите пакет руководств или выберите из списка.,machine,,StartAnywhere.lua:517,,3
 be5efc68ff,|cff66d9ffAetherGuide:|r you're on the best route already: %s.,|cff66d9ffAetherGuide:|r вы уже на лучшем маршруте: %s.,machine,,StartAnywhere.lua:522,,3
@@ -1978,7 +1978,7 @@ c82ae9f03f,Try outside combat,Попробуйте вне боя,machine,,Adapti
 ecb22b61f2,Quest active,Задание активно,machine,,AdaptiveProgress.lua:104,22,3
 0c6dfb5ba3,In your bags. Check you can hand it in.,"В ваших сумках. Проверьте, можно ли это сдать.",machine,,AdaptiveProgress.lua:104,,3
 7e7c4f561b,Pack unavailable,Пакет недоступен,machine,,AdaptiveProgress.lua:158,30,3
-538f7d81dc,‹ Activity center,‹ Центр занятий,machine,,AdaptiveProgress.lua:166 ProductExperience.lua:566,32,3
+538f7d81dc,‹ Activity center,‹ Центр занятий,machine,,AdaptiveProgress.lua:166 ProductExperience.lua:572,32,3
 05aab144b6,Continue: %s,Продолжить: %s,machine,,AdaptiveProgress.lua:171 Storytelling.lua:919,22,3
 945f1c01d3,Return to previous guide,Вернуться к прежнему руководству,machine,,AdaptiveProgress.lua:172,45,3
 a1670b1e7e,Professions & materials,Профессии и материалы,machine,,AdaptiveProgress.lua:173,43,3
@@ -2819,7 +2819,7 @@ edc0bd4ae4,"%s: race to level %d (%s), started by %s","%s: гонка до %d у
 31dabc1965,"%d. %s, level %d","%d. %s, уровень %d",machine,,GuildEvents.lua:176,30,3
 5bb6af3ec2,checkpoint %d after %s,контрольная точка %d через %s,machine,,GuildEvents.lua:178,41,3
 89234bec66,"%s started a guild event: %s, race to level %d. /ag gevent join to take part.","%s начал событие гильдии: %s, гонка до %d уровня. /ag gevent join — принять участие.",machine,,GuildEvents.lua:195,,3
-c7b25fcd80,only guild officers can do that.,это могут делать только офицеры гильдии.,machine,,GuildEvents.lua:227 GuildRoutes.lua:120 LootCouncil.lua:281,,3
+c7b25fcd80,only guild officers can do that.,это могут делать только офицеры гильдии.,machine,,GuildEvents.lua:227 GuildRoutes.lua:125 LootCouncil.lua:281,,3
 a24c523cbe,"guild events are off. Turn on ""Guild leveling events"" in the settings.",события гильдии выключены. Включите «События гильдии по прокачке» в настройках.,machine,,GuildEvents.lua:236,,3
 539be773cf,"type /ag gevent start <level 2-60> <hours> <name>, e.g. /ag gevent start 20 3 Friday dash","введите /ag gevent start <уровень 2-60> <часы> <название>, например /ag gevent start 20 3 Пятничный рывок",machine,,GuildEvents.lua:243,,3
 1ffb7b646a,Guild race,Гонка гильдии,machine,,GuildEvents.lua:246,19,3
@@ -2836,20 +2836,21 @@ c02bc7f36d,No raids posted. Officers post one with /ag signup new <raid and time
 18f29816de,"%s posted a raid: %s. Sign up with /ag signup yes, maybe or no.","%s объявил рейд: %s. Запишитесь: /ag signup yes, maybe или no.",machine,,RaidSignup.lua:139,,3
 81e4417956,"raid sign-ups are off. Turn on ""Raid sign-ups"" in the settings.",запись в рейд выключена. Включите «Запись в рейд» в настройках.,machine,,RaidSignup.lua:166,,3
 88bbddb8bd,"type the raid and when, e.g. /ag signup new Molten Core, Friday 8pm","введите рейд и время, например /ag signup new Огненные Недра, пятница 20:00",machine,,RaidSignup.lua:173,,3
-bc6d366793,raid posted: %s.,рейд объявлен: %s.,machine,,RaidSignup.lua:177,30,3
-bfc8543d54,no such raid.,такого рейда нет.,machine,,RaidSignup.lua:181,24,3
-fc54bacfa8,sign-ups closed for %s.,запись на «%s» закрыта.,machine,,RaidSignup.lua:184,43,3
-1321027532,sign-ups for %s are closed.,запись на «%s» закрыта.,machine,,RaidSignup.lua:191,,3
-997f124cec,"you answered %s for %s, as %s.",вы ответили «%s» на «%s» в роли «%s».,machine,,RaidSignup.lua:197,,3
-879ee073ae,"you don't have that guide, or the step isn't in it.","у вас нет этого гида, или в нем нет такого шага.",machine,,DuoSync.lua:493 GuildRoutes.lua:67 ShareStep.lua:98,,3
-2c10e7b1bb,went to step %d of %s.,переход к шагу %d гида «%s».,machine,,DuoSync.lua:498 GuildRoutes.lua:69 ShareStep.lua:100,41,3
-7566b55087,"%s pushed a step of %s to the guild, but you don't have that guide.","%s отправил гильдии шаг гида «%s», но у вас нет этого гида.",machine,,GuildRoutes.lua:83,,3
-eb7aa8e2b9,%s (officer) asks the guild to go to step %d of %s: %s. Go there?,%s (офицер) просит гильдию перейти к шагу %d гида «%s»: %s. Перейти?,machine,,GuildRoutes.lua:91,,3
-639d7eb998,Type /ag gpush yes.,Введите /ag gpush yes.,machine,,GuildRoutes.lua:100,36,3
-1046893716,type /ag gpush step (the step you're on) or /ag gpush route (a route you made).,введите /ag gpush step (текущий шаг) или /ag gpush route (созданный вами маршрут).,machine,,GuildRoutes.lua:118,,3
-db44b9dcd1,sent %s to the guild. Guildmates are asked before it's added.,%s отправлен гильдии. Согильдийцев спросят перед добавлением.,machine,,GuildRoutes.lua:125,,3
-090c1674c5,only routes you made can be sent; pushing the step you're on instead.,отправлять можно только созданные вами маршруты; вместо этого отправляется текущий шаг.,machine,,GuildRoutes.lua:127,,3
-f0f61246a3,pushed your step to the guild. Guildmates with this guide are asked to go there.,ваш шаг отправлен гильдии. Согильдийцам с этим гидом предложат перейти к нему.,machine,,GuildRoutes.lua:130,,3
+bc6d366793,raid posted: %s.,рейд объявлен: %s.,machine,,RaidSignup.lua:179,30,3
+bfc8543d54,no such raid.,такого рейда нет.,machine,,RaidSignup.lua:183,24,3
+fc54bacfa8,sign-ups closed for %s.,запись на «%s» закрыта.,machine,,RaidSignup.lua:186,43,3
+1321027532,sign-ups for %s are closed.,запись на «%s» закрыта.,machine,,RaidSignup.lua:193,,3
+997f124cec,"you answered %s for %s, as %s.",вы ответили «%s» на «%s» в роли «%s».,machine,,RaidSignup.lua:199,,3
+879ee073ae,"you don't have that guide, or the step isn't in it.","у вас нет этого гида, или в нем нет такого шага.",machine,,DuoSync.lua:493 GuildRoutes.lua:72 ShareStep.lua:98,,3
+2c10e7b1bb,went to step %d of %s.,переход к шагу %d гида «%s».,machine,,DuoSync.lua:498 GuildRoutes.lua:74 ShareStep.lua:100,41,3
+7566b55087,"%s pushed a step of %s to the guild, but you don't have that guide.","%s отправил гильдии шаг гида «%s», но у вас нет этого гида.",machine,,GuildRoutes.lua:88,,3
+eb7aa8e2b9,%s (officer) asks the guild to go to step %d of %s: %s. Go there?,%s (офицер) просит гильдию перейти к шагу %d гида «%s»: %s. Перейти?,machine,,GuildRoutes.lua:96,,3
+639d7eb998,Type /ag gpush yes.,Введите /ag gpush yes.,machine,,GuildRoutes.lua:105,36,3
+1046893716,type /ag gpush step (the step you're on) or /ag gpush route (a route you made).,введите /ag gpush step (текущий шаг) или /ag gpush route (созданный вами маршрут).,machine,,GuildRoutes.lua:123,,3
+db44b9dcd1,sent %s to the guild. Guildmates are asked before it's added.,%s отправлен гильдии. Согильдийцев спросят перед добавлением.,machine,,GuildRoutes.lua:130,,3
+090c1674c5,only routes you made can be sent; pushing the step you're on instead.,отправлять можно только созданные вами маршруты; вместо этого отправляется текущий шаг.,machine,,GuildRoutes.lua:132,,3
+f0f61246a3,pushed your step to the guild. Guildmates with this guide are asked to go there.,ваш шаг отправлен гильдии. Согильдийцам с этим гидом предложат перейти к нему.,machine,,GuildRoutes.lua:135,,3
+480ef02408,couldn't push your step to the guild: nothing was sent.,не удалось отправить ваш шаг гильдии: ничего не отправлено.,machine,,GuildRoutes.lua:60,,3
 f8bf04b0b6,%s %d/%d (at the cap),%s %d/%d (максимум),machine,,WeaponSkills.lua:59,39,3
 dde943ea6b,%s %d/%d (%d to go),%s %d/%d (осталось %d),machine,,WeaponSkills.lua:60,36,3
 54a8181955,You have: ,У вас есть: ,machine,,WeaponSkills.lua:74,19,3
@@ -3556,7 +3557,7 @@ fbce98a4ef,You liked it.,Вам понравилось.,machine,,GuideRatings.lu
 a96fe53b5f,Not for you.,Не для вас.,machine,,GuideRatings.lua:63,22,3
 65ecd02e0b,Not rated.,Без оценки.,machine,,GuideRatings.lua:64,19,3
 f19dcb6853,Liked it,Понравилось,machine,,GuideRatings.lua:78,16,3
-a501be112e,Not for me,Не моё,machine,,GuideRatings.lua:79 ProductExperience.lua:622 RecFeedback.lua:255,19,3
+a501be112e,Not for me,Не моё,machine,,GuideRatings.lua:79 ProductExperience.lua:628 RecFeedback.lua:255,19,3
 a9e2bac230,You've finished %s. How was it?,Вы прошли «%s». Как вам?,machine,,GuideRatings.lua:87,,3
 1bc25e8cbc,Right-click to change your rating.,Правый щелчок меняет оценку.,machine,,GuideRatings.lua:108,,3
 a15200941b,Under an hour,Меньше часа,machine,,GuideTime.lua:164,24,3
@@ -3842,7 +3843,7 @@ db49a7847c,No notices yet.,Уведомлений пока нет.,machine,,Noti
 1001e6a796,Casual,Спокойно,machine,,Personal.lua:215,14,3
 a4ff477175,Completionist,Всё до конца,machine,,Personal.lua:216,24,3
 2d2cb022bc,Speed,Скорость,machine,,Personal.lua:216,13,3
-76d1851939,How you play,Как вы играете,machine,,Personal.lua:218 ProductExperience.lua:700,22,3
+76d1851939,How you play,Как вы играете,machine,,Personal.lua:218 ProductExperience.lua:706,22,3
 92a906a8d1,Sets a few settings at once to suit how you play. You can still change each one after.,Меняет сразу несколько настроек под ваш стиль игры. Каждую можно потом изменить.,machine,,Personal.lua:219,,3
 b050cc790c,A kind of guide you often pick.,"Вид руководства, который вы часто выбираете.",machine,,Personal.lua:254,,3
 c05e6d830e,Reminder: %s,Напоминание: %s,machine,,Personal.lua:315,22,3
@@ -4149,7 +4150,7 @@ df9343ee31,%d in your log,в журнале: %d,machine,,DungeonBriefing.lua:481
 8009cd2ed6,After your last dungeon,После последнего подземелья,machine,,DungeonBriefing.lua:690,43,3
 ebbabd80c8,"In a dungeon, share the bosses killed and the dungeon's quests you have with group members who use AetherGuide, so everyone's boss list and checklist match. Off until you turn it on: nothing is sent or taken in.","В подземелье делиться убитыми боссами и вашими заданиями подземелья с участниками группы, использующими AetherGuide, чтобы у всех совпадали список боссов и контрольный список. Выключено, пока вы не включите: ничего не отправляется и не принимается.",machine,,DungeonSync.lua:40,,3
 77a3cd7369,Your step no longer follows the group leader.,Ваш шаг больше не следует за лидером группы.,machine,,DungeonSync.lua:376,,3
-72f4d841e4,"%s: %d of %d bosses down, %d dungeon quests to do","%s: убито боссов %d из %d, осталось заданий подземелья: %d",machine,,DungeonSync.lua:397,,3
+72f4d841e4,"%s: %d of %d bosses down, %d dungeon quests to do","%s: убито боссов %d из %d, осталось заданий подземелья: %d",machine,,DungeonSync.lua:400,,3
 f814a9fb46,Directions,Как добраться,machine,,SidePanel.lua:101,19,3
 5ffbcd705c,Quests you can take nearby: %d,Задания поблизости: %d,machine,,SidePanel.lua:124,,3
 1ad18d14ff,%d kinds of item have no price yet: search them at the auction house.,У предметов %d видов еще нет цены: найдите их на аукционе.,machine,,MarketIntel.lua:184 Wealth.lua:252,,3
@@ -4609,7 +4610,7 @@ f49cc539be,no way known from the stop before,путь от предыдущей 
 ecbcb0e424,Here,Здесь,machine,,Itinerary.lua:386,12,3
 b1e6d199cb,The arrow points at your first stop: %s.,Стрелка указывает на первую остановку: %s.,machine,,Itinerary.lua:432,,3
 b8a4b57ccf,this hour,за этот час,machine,,TravelHistory.lua:236,17,3
-fb4237fdb6,%d times,%d раз,machine,,ProductExperience.lua:643 TravelHistory.lua:261,16,3
+fb4237fdb6,%d times,%d раз,machine,,ProductExperience.lua:649 TravelHistory.lua:261,16,3
 074d929a75,Your travel history:,История ваших перемещений:,machine,,TravelHistory.lua:294,38,3
 b8e9d62cc2,somewhere unknown,неизвестное место,machine,,HardcoreGuardian.lua:308 HardcoreIncidents.lua:247 SurvivalHistory.lua:295,32,3
 11a2c07837,The survival history is off. /ag survival on keeps it (on your computer only).,История выживания выключена. /ag survival on включит её (только на вашем компьютере).,machine,,SurvivalHistory.lua:337,,3
@@ -4691,7 +4692,7 @@ d381e2590c,|cff99ccffAfter %s:|r %s. /ag afterrun,|cff99ccffПосле %s:|r %s.
 e610df635f,Checklist for %s,Список: %s,machine,,DungeonBriefing.lua:647,30,3
 5a6a2647ce,"The quests, bosses and wishlist drops for this run.","Задания, боссы и добыча из списка желаний для этого забега.",machine,,DungeonBriefing.lua:709,,3
 95a61a8906,group: %s,группа: %s,machine,,DungeonSync.lua:297,17,3
-28298c2500,Your dungeon progress was sent to your group.,Ваш прогресс в подземелье отправлен группе.,machine,,DungeonSync.lua:383,,3
+28298c2500,Your dungeon progress was sent to your group.,Ваш прогресс в подземелье отправлен группе.,machine,,DungeonSync.lua:386,,3
 be897f7b00,Your places,Ваши места,machine,,Journey.lua:242 SidePanel.lua:106,20,3
 96eef9b7a2,Keep a daily wealth record,Вести ежедневный учёт богатства,machine,,Wealth.lua:41,,3
 1f6df70edf,a month,месяц,machine,,Wealth.lua:263,15,3
@@ -4873,7 +4874,7 @@ b122b2062e,no dungeon run to follow up yet. This shows after you leave one.,"п�
 1c6260610c,After %s,После: %s,machine,,DungeonBriefing.lua:660,16,3
 84a5863d0a,A card per boss with tactics for your role.,Карточка для каждого босса с тактикой для вашей роли.,machine,,DungeonBriefing.lua:710,,3
 4dab486d85,Group sync: %d sharing,Синхронизация группы: делятся %d,machine,,DungeonSync.lua:317,41,3
-c0b70be9fb,Group sync is on. /ag groupsync off turns it off.,Синхронизация группы включена. /ag groupsync off выключает ее.,machine,,DungeonSync.lua:385,,3
+c0b70be9fb,Group sync is on. /ag groupsync off turns it off.,Синхронизация группы включена. /ag groupsync off выключает ее.,machine,,DungeonSync.lua:388,,3
 2eb5d315c9,Crafting project,Проект ремесла,machine,,SidePanel.lua:91,30,3
 af7f10b5e3,Back to the route,Назад к маршруту,machine,,HardcoreReadiness.lua:442 RecoveryRoute.lua:358 SidePanel.lua:110,32,3
 bfd56c3543,"Note what your gold, bags and bank are worth once a day, so /ag wealth can say how it moved. Kept for 120 days on this computer; /ag wealth clear empties it.","Раз в день записывать стоимость вашего золота, сумок и банка, чтобы /ag wealth показывал, как она менялась. Хранится 120 дней на этом компьютере; /ag wealth clear очищает.",machine,,Wealth.lua:42,,3
@@ -5056,7 +5057,7 @@ ab8323a933,which dungeon? Type /ag briefing <dungeon name>.,какое подз�
 cdd9e2a4ed,Nothing left to do. Carry on with your route.,Делать больше нечего. Продолжайте маршрут.,machine,,DungeonBriefing.lua:662,,3
 96ff10bc77,"Hand-ins, training, repairs and your next step.","Сдача заданий, обучение, ремонт и следующий шаг.",machine,,DungeonBriefing.lua:722,,3
 f77ede85b0,Group sync is on: bosses and dungeon quests are shared in dungeons.,Синхронизация группы включена: боссы и задания подземелий общие в подземельях.,machine,,DungeonSync.lua:362,,3
-4b0ee0d8b4,Following the group leader's step: on (/ag groupsync follow).,Следовать шагу лидера группы: вкл. (/ag groupsync follow).,machine,,DungeonSync.lua:386,,3
+4b0ee0d8b4,Following the group leader's step: on (/ag groupsync follow).,Следовать шагу лидера группы: вкл. (/ag groupsync follow).,machine,,DungeonSync.lua:389,,3
 2b60c579d6,After the dungeon,После подземелья,machine,,InstanceMastery.lua:740 SidePanel.lua:113,32,3
 92bde6b96f,Gold: %s. Bags: %s.,Золото: %s. Сумки: %s.,machine,,Wealth.lua:245,36,3
 d85dbc6b00,Change: ,Изменение: ,machine,,Wealth.lua:269,16,3
@@ -5238,7 +5239,7 @@ b8cbbd3b77,Before you go: %s,Перед выходом: %s,machine,,DungeonBrief
 0f94295bc4,"Dungeon atlas: every floor, boss and quest spot","Атлас подземелий: все уровни, боссы и места заданий",machine,,DungeonBriefing.lua:688,,3
 01576db1b4,Quests: %d of %d done,Задания: выполнено %d из %d,machine,,DungeonBriefing.lua:740,39,3
 5ec62093fc,Group sync is off: nothing is sent or taken in.,Синхронизация группы выключена: ничего не отправляется и не принимается.,machine,,DungeonSync.lua:363,,3
-532ba105eb,Following the group leader's step: off (/ag groupsync follow).,Следовать за шагом лидера группы: выкл. (/ag groupsync follow).,machine,,DungeonSync.lua:387,,3
+532ba105eb,Following the group leader's step: off (/ag groupsync follow).,Следовать за шагом лидера группы: выкл. (/ag groupsync follow).,machine,,DungeonSync.lua:390,,3
 d809fed0ae,Your wealth,Ваше состояние,machine,,SidePanel.lua:96,20,3
 108e8477bd,Dungeon briefing,Сводка по подземелью,machine,,SidePanel.lua:114,30,3
 e18616a25a,Bank: %s (counted %s ago).,Банк: %s (подсчитано %s назад).,machine,,Wealth.lua:248,,3
@@ -5419,7 +5420,7 @@ a954120730,Next on your route: %s,Далее по маршруту: %s,machine,,
 7c89871e07,Your dungeon runs,Ваши прохождения подземелий,machine,,DungeonBriefing.lua:689 DungeonIntel.lua:530,32,3
 1b7238d75a,Share dungeon progress with your group,Делиться прогрессом подземелья с группой,machine,,DungeonSync.lua:39,,3
 013ebc01e2,Your step now follows the group leader's when you're on the same guide.,"Теперь ваш шаг следует за шагом лидера группы, если у вас одинаковое руководство.",machine,,DungeonSync.lua:375,,3
-945fa69460,Nobody in your group has shared their progress here yet.,Никто в группе ещё не поделился здесь прогрессом.,machine,,DungeonSync.lua:392,,3
+945fa69460,Nobody in your group has shared their progress here yet.,Никто в группе ещё не поделился здесь прогрессом.,machine,,DungeonSync.lua:395,,3
 7f2581dcec,Where gold goes,Куда уходит золото,machine,,SidePanel.lua:97,28,3
 49b25115d1,Worth a detour,Стоит заглянуть,machine,,SidePanel.lua:115,26,3
 28082c1926,Bank: not counted yet. Open your bank once.,Банк: ещё не учтён. Откройте банк хотя бы раз.,machine,,Wealth.lua:250,,3
@@ -6544,7 +6545,7 @@ aaf6967fec,which dungeon? Type /ag runs timeline <dungeon>.,какое подз�
 8824ed041a,"%s, boss %d of %d","%s, босс %d из %d",machine,,DungeonPrep.lua:277,32,3
 d308714c9b,What to bring for it,Что взять с собой,machine,,DungeonPrep.lua:406,38,3
 a3d7be57bb,Share preparation with your group,Поделиться подготовкой с группой,machine,,DungeonPrep.lua:550,,3
-e39fb2368c,Your preparation was sent to your group.,Ваша подготовка отправлена группе.,machine,,DungeonPrep.lua:739,,3
+e39fb2368c,Your preparation was sent to your group.,Ваша подготовка отправлена группе.,machine,,DungeonPrep.lua:742,,3
 ae77adcbd5,%s: not killed yet,%s: еще не убит,machine,,RaidJournal.lua:120,34,3
 b0da31b296,Forget the noted kills: /ag raidjournal clear,Забыть отмеченные убийства: /ag raidjournal clear,machine,,RaidJournal.lua:297,,3
 a7ad70c1d9,Bags and bank: %s.,Сумки и банк: %s.,machine,,MarketIntel.lua:165,34,3
@@ -6720,7 +6721,7 @@ a6346ad8ab,Tactics for %s: %d of %d bosses (/ag bosscard).,Тактики для
 3f0eb0fcfa,"On the way, still up: %s (walkthrough order).","По пути, ещё живы: %s (порядок прохождения).",machine,,DungeonPrep.lua:283,,3
 35b4962796,no boss called %s in the walkthroughs.,в прохождениях нет босса %s.,machine,,DungeonPrep.lua:415 InstanceMastery.lua:1357 InstanceRoutes.lua:636,,3
 c845a0646b,"On a ready check, or when you ask, send group members who use AetherGuide a short summary of your preparation (role, level, repairs, bags, food, drinks, ammo, quests), and see theirs. Off until you turn it on: nothing is sent or taken in.","При проверке готовности или по запросу отправлять участникам группы с AetherGuide краткую сводку вашей подготовки (роль, уровень, ремонт, сумки, еда, питьё, боеприпасы, задания) и видеть их сводки. Выключено, пока вы не включите: ничего не отправляется и не принимается.",machine,,DungeonPrep.lua:551,,3
-304f6283f2,group preparation:,подготовка группы:,machine,,DungeonPrep.lua:741,34,3
+304f6283f2,group preparation:,подготовка группы:,machine,,DungeonPrep.lua:744,34,3
 0daecf328d,(down this lockout),(убит в текущем сохранении),machine,,RaidJournal.lua:122,36,3
 fd7e50b679,The raid journal is on: raid boss kills are noted for this character.,Рейдовый журнал включён: убийства рейдовых боссов записываются для этого персонажа.,machine,,RaidJournal.lua:306,,3
 4295f8f064,Bags: %s (open your bank once to count it).,"Сумки: %s (откройте банк один раз, чтобы его учесть).",machine,,MarketIntel.lua:166,,3
@@ -6880,7 +6881,7 @@ a1d7ab9add,/ag chain graph %d maps the quests it links to.,/ag chain graph %d п
 58b99d62d4,Say how sure each price is,"Показывать, насколько точна каждая цена",machine,,AuctionPrices.lua:178,,3
 f4eb74f548,"reputation: standings, goals, quests and hand-ins left, routes and rewards (/ag reps route, rewards, goal, planner)","репутация: уровни, цели, оставшиеся задания и сдачи, маршруты и награды (/ag reps route, rewards, goal, planner)",machine,,RepMath.lua:295,,3
 685c4c2e6a,Instance knowledge center: every dungeon and raid,Справочник по подземельям: все подземелья и рейды,machine,,DungeonBriefing.lua:682,,3
-651f0969df,"share bosses killed, dungeon quests and preparation with your group (/ag groupsync on||off||now||follow||prep)","делиться убитыми боссами, заданиями подземелий и подготовкой с группой (/ag groupsync on||off||now||follow||prep)",machine,,DungeonSync.lua:399,,3
+651f0969df,"share bosses killed, dungeon quests and preparation with your group (/ag groupsync on||off||now||follow||prep)","делиться убитыми боссами, заданиями подземелий и подготовкой с группой (/ag groupsync on||off||now||follow||prep)",machine,,DungeonSync.lua:402,,3
 6b48ad276c,added to your dungeon plan: %s.,добавлено в план подземелий: %s.,machine,,DungeonIntel.lua:286,,3
 fc6117752d,%d. %s: not in your saved runs,%d. %s: нет в сохранённых забегах,machine,,DungeonIntel.lua:393,,3
 d96356756e,From your own saved runs; most bosses an hour first.,По вашим сохранённым забегам; сначала больше всего боссов в час.,machine,,DungeonIntel.lua:500,,3
@@ -6964,7 +6965,7 @@ a9ec0cfb76,Suggestions for you,Рекомендации для вас,machine,,R
 4306926abb,Do it: %s,Сделать: %s,machine,,RecFeedback.lua:249,17,3
 0242c3d557,"what to do next, ranked; rate or dismiss them to change the order (/ag suggestions clear)","что делать дальше, по порядку; оценивайте или скрывайте рекомендации, чтобы изменить порядок (/ag suggestions clear)",machine,,RecFeedback.lua:276,,3
 634b4df2e1,Click one to make a rule from it.,"Нажмите на рекомендацию, чтобы создать из неё правило.",machine,,NoticeRules.lua:327,,3
-70d307c9af,Turn it off,Выключить,machine,,NoticeRules.lua:372 ProductExperience.lua:655,20,3
+70d307c9af,Turn it off,Выключить,machine,,NoticeRules.lua:372 ProductExperience.lua:661,20,3
 326dc0fca1,Every rule removed.,Все правила удалены.,machine,,NoticeRules.lua:430,36,3
 4ca0a75c2b,Workspace,Рабочая область,machine,,Workspaces.lua:503,17,3
 19427170f3,Your AetherGuide layout,Ваша раскладка AetherGuide,machine,,Workspaces.lua:528,43,3
@@ -8082,7 +8083,7 @@ f6b7134ce3,reacts to your progress,реагирует на ваш прогрес
 0e21693822,needs a newer AetherGuide,нужна более новая версия AetherGuide,machine,,Extensions.lua:344,,3
 78c2b524ee,Adds %s.,Добавляет: %s.,machine,,Extensions.lua:353,16,3
 fe03d4c5ae,No add-on called %s extends AetherGuide.,"Нет аддона %s, расширяющего AetherGuide.",machine,,Extensions.lua:511,,3
-3f0c9ee397,%s is on.,%s: вкл.,machine,,Extensions.lua:513 ProductExperience.lua:844,17,3
+3f0c9ee397,%s is on.,%s: вкл.,machine,,Extensions.lua:513 ProductExperience.lua:850,17,3
 7a5158d3fa,%s is off.,%s: выкл.,machine,,Extensions.lua:513,19,3
 6bf8fb44ce,"%s needs a newer AetherGuide, so it can't be turned on.","%s требует более новой версии AetherGuide, поэтому его нельзя включить.",machine,,Extensions.lua:515,,3
 304522a70b,"Pick a guide first, or name one: /ag extensions check <guide id>.",Сначала выберите руководство или укажите его: /ag extensions check <guide id>.,machine,,Extensions.lua:552,,3
@@ -8619,7 +8620,7 @@ ea341903a2,Only deaths and close calls are counted; /ag survival record on adds 
 49c640d263,Survival milestones on: a line in chat when you reach one.,"Рубежи выживания вкл.: строка в чате, когда вы достигаете рубежа.",machine,,HardcoreIncidents.lua:652,,3
 df4a87f639,Survival milestones off.,Рубежи выживания выкл.,machine,,HardcoreIncidents.lua:652,45,3
 70f05853cd,Survival milestones: %d of %d.,Рубежи выживания: %d из %d.,machine,,HardcoreIncidents.lua:656,,3
-69a52c6de6,Next:,Далее:,machine,,HardcoreIncidents.lua:663 ProductExperience.lua:571,13,3
+69a52c6de6,Next:,Далее:,machine,,HardcoreIncidents.lua:663 ProductExperience.lua:577,13,3
 33c3323afd,%s (%d so far),%s (пока %d),machine,,HardcoreIncidents.lua:665,26,3
 12a8a216d0,"Counted from your level, survival history (/ag survival on) and dungeon runs.","Рассчитано по вашему уровню, истории выживания (/ag survival on) и походам в подземелья.",machine,,HardcoreIncidents.lua:668,,3
 dd892ed037,"Recording dangerous fights: close calls, deaths and hard fights are kept for the account, on your computer.","Запись опасных боев: опасные моменты, смерти и тяжелые бои сохраняются для всей учетной записи на вашем компьютере.",machine,,HardcoreIncidents.lua:794,,3
@@ -9652,7 +9653,7 @@ abaf793a71,Tools for what you're doing:,Инструменты для ваших
 30ebae278c,Every tool can be suggested again.,Все инструменты снова могут предлагаться.,machine,,ToolFinder.lua:168,,3
 f3ed48efd8,Layout: %s,Макет: %s,machine,,ToolFinder.lua:207,19,3
 92cfbe5df6,Click: switch the dashboard (and tracker) to this workspace.,Щелчок: переключить панель (и трекер) на это рабочее пространство.,machine,,ToolFinder.lua:208,,3
-04309f8afc,Your tools,Ваши инструменты,machine,,ProductExperience.lua:806 ToolFinder.lua:219,19,3
+04309f8afc,Your tools,Ваши инструменты,machine,,ProductExperience.lua:812 ToolFinder.lua:219,19,3
 0dcbc53eb6,You're in a battleground.,Вы на поле боя.,machine,,ProductExperience.lua:178,,3
 bc9e719f74,Run your first workflow,Запустите свой первый сценарий,machine,,Keybinds.lua:28,43,3
 bcc67495e9,Tell me when a price crosses my alert,"Сообщать, когда цена пересекает мой порог",machine,,TradingDesk.lua:81,,3
@@ -10222,7 +10223,7 @@ a469d3fc72,helping someone? /ag mentor tips says how.,помогаете ком�
 15ba4036d9,%s is turned off. /ag setup on %s turns it back on.,%s выключено. /ag setup on %s включит его снова.,machine,,ProductSystems.lua:249,,3
 079df72abc,Notice which tools you use,"Отмечать, какими инструментами вы пользуетесь",machine,,ProductSystems.lua:425,,3
 52d62a5da4,"Counts how often you use each part of AetherGuide, so /ag setup usage can show what you use and what you never tried. Only a number per part, kept on this computer.","Считает, как часто вы пользуетесь каждым разделом AetherGuide, чтобы /ag setup usage показывал, чем вы пользуетесь, а что ни разу не пробовали. Только одно число на раздел, хранится на этом компьютере.",machine,,ProductSystems.lua:426,,3
-2fa6cc6885,‹ Your AetherGuide,‹ Ваш AetherGuide,machine,,ProductExperience.lua:593 ProductHelp.lua:435 ProductSystems.lua:497,34,3
+2fa6cc6885,‹ Your AetherGuide,‹ Ваш AetherGuide,machine,,ProductExperience.lua:599 ProductHelp.lua:435 ProductSystems.lua:497,34,3
 0cddb3f16c,%s is turned off,%s выключено,machine,,ProductSystems.lua:499,30,3
 0734b4115c,suggested for you,рекомендовано вам,machine,,ProductSystems.lua:509,32,3
 0c63cdea86,The danger lines under the step and the danger alerts stay on: they're part of the guide.,Строки об опасности под шагом и предупреждения об опасности остаются включёнными: они часть руководства.,machine,,ProductSystems.lua:511,,3
@@ -10234,7 +10235,7 @@ bd4c08f0f1,Open its help,Открыть справку,machine,,ProductHelp.lua:
 3e1763d1aa,Type /ag %s.,Введите /ag %s.,machine,,ProductHelp.lua:289,22,3
 615e065d95,More about it,Подробнее,machine,,ProductHelp.lua:292,24,3
 8aca4a63b8,/ag setup help %s lists every command it has. /ag setup tools turns it off if you don't need it.,"/ag setup help %s покажет все его команды. /ag setup tools отключит его, если он вам не нужен.",machine,,ProductHelp.lua:292,,3
-702fd6070a,Tour of your tools,Обзор ваших инструментов,machine,,ProductExperience.lua:585 ProductHelp.lua:319,34,3
+702fd6070a,Tour of your tools,Обзор ваших инструментов,machine,,ProductExperience.lua:591 ProductHelp.lua:319,34,3
 f0149d3428,"A quick look at each part of AetherGuide you have on. Each stop opens the tool; Next moves on, Close stops.","Краткий обзор каждой включённой части AetherGuide. Каждая остановка открывает инструмент; «Далее» — дальше, «Закрыть» — конец.",machine,,ProductHelp.lua:319,,3
 9afa263bd4,That's the tour,Обзор окончен,machine,,ProductHelp.lua:326,28,3
 980df1462a,"/ag setup brings back this list, help for each part and the setup. /ag setup tour shows the tour again.","/ag setup вернёт этот список, справку по каждой части и настройку. /ag setup tour покажет обзор снова.",machine,,ProductHelp.lua:326,,3
@@ -10255,84 +10256,84 @@ daed4c9292,You're in a group.,Вы в группе.,machine,,ProductExperience.l
 2d1f77d03c,turn on,включить,machine,,ProductExperience.lua:292,15,3
 ff5e957e94,turn off,выключить,machine,,ProductExperience.lua:292,16,3
 41d6595a8b,(Keeps a record on this computer.),(Хранит записи на этом компьютере.),machine,,ProductExperience.lua:294,,3
-c9ddb7ab46,Set AetherGuide up your way,Настройте AetherGuide под себя,machine,,ProductExperience.lua:523,,3
-4f2845dc16,See what changed since %s,Что изменилось с %s,machine,,ProductExperience.lua:526,,3
-58e9df633e,Take the tour of your tools,Пройдите обзор ваших инструментов,machine,,ProductExperience.lua:529,,3
-6f3968e4fb,%d settings suggested for you,Рекомендуемых настроек: %d,machine,,ProductExperience.lua:533,,3
-383d4b843f,%d parts you never use,"%d частей, которыми вы не пользуетесь",machine,,ProductExperience.lua:537,41,3
-773cc1f226,Getting started: %s,Начало работы: %s,machine,,ProductExperience.lua:544,36,3
-64b5708650,Your AetherGuide,Ваш AetherGuide,machine,,ProductExperience.lua:567,30,3
-bdd2cde166,"Set it up, choose its parts, get help and see what's new, in one place.","Настройка, выбор модулей, помощь и новинки в одном месте.",machine,,ProductExperience.lua:567,,3
-40fae241a1,Set it up,Настроить,machine,,ProductExperience.lua:575,17,3
-fd6e6f691b,Set it up again,Настроить заново,machine,,ProductExperience.lua:576,28,3
-fbbf4e7ab5,Set it up your way,Настройте под себя,machine,,ProductExperience.lua:576,34,3
-6413db5b5e,"What you like to do, how well you know the game and which parts to keep on.","Чем вы любите заниматься, насколько хорошо знаете игру и какие разделы оставить включёнными.",machine,,ProductExperience.lua:577,,3
-10a597b691,Parts of AetherGuide: %d of %d on,Части AetherGuide: включено %d из %d,machine,,ProductExperience.lua:578,,3
-85aabfba41,Experience: %s,Опыт игры: %s,machine,,ProductExperience.lua:579,26,3
-f114e0c489,Suggested settings (%d),Рекомендуемые настройки (%d),machine,,ProductExperience.lua:580,43,3
-0298b6f927,Put your activities first on the dashboard home,Показывать ваши занятия первыми на главной панели,machine,,ProductExperience.lua:581,,3
-2ca58d60de,Your activities come first on the dashboard home now. Customize on the home changes it.,Ваши занятия теперь показываются первыми на главной панели. Это меняется кнопкой «Настроить» на главной.,machine,,ProductExperience.lua:582,,3
-c2b7869bf0,Getting started and tutorials,Начало работы и обучение,machine,,ProductExperience.lua:587,,3
-4fd75e7c4c,What's new for you,Что нового для вас,machine,,ProductExperience.lua:588,34,3
-98b7170a48,What you use,Чем вы пользуетесь,machine,,ProductExperience.lua:589,22,3
-83ddae2ed6,Parts of AetherGuide,Части AetherGuide,machine,,ProductExperience.lua:594,38,3
-f820f72f95,"Click one to turn it off or on. Off takes away its commands, home rows, lines under the step and timers. Your guide, the arrow and the danger lines always stay.","Щелкните раздел, чтобы выключить или включить его. Выключенный раздел теряет команды, строки на главной, строки под шагом и таймеры. Ваш гид, стрелка и линии опасности остаются всегда.",machine,,ProductExperience.lua:595,,3
-c87623c944,Turn everything on,Включить всё,machine,,ProductExperience.lua:597,34,3
-ef5de5baa1,How well do you know the game?,Насколько хорошо вы знаете игру?,machine,,ProductExperience.lua:602,,3
-d00f71e72c,The same choice as the step text's reading level in the settings.,"Тот же выбор, что и уровень сложности текста шагов в настройках.",machine,,ProductExperience.lua:602,,3
-9d9ea99b64,Nothing to suggest: your settings already suit what you told AetherGuide.,"Нечего предложить: ваши настройки уже соответствуют тому, что вы сообщили AetherGuide.",machine,,ProductExperience.lua:615,,3
-2c4f2c19d0,Apply them all,Применить все,machine,,ProductExperience.lua:618,26,3
-4fb127c4de,Click to apply it.,"Щелкните, чтобы применить.",machine,,ProductExperience.lua:621,34,3
-60e7e87911,"Only a count per part of AetherGuide, kept on this computer.","Только счетчик для каждой части AetherGuide, хранится на этом компьютере.",machine,,ProductExperience.lua:629,,3
-902e984d38,"Off. Turn on ""Notice which tools you use"" to see what you use and what you never tried.","Выключено. Включите «Отмечать, какими инструментами вы пользуетесь», чтобы видеть, чем вы пользуетесь и что ни разу не пробовали.",machine,,ProductExperience.lua:631,,3
-8f36fabb84,Click to turn it on.,"Щелкните, чтобы включить.",machine,,ProductExperience.lua:633,38,3
-ab76536cdd,Counting for %d days. Click to stop.,"Подсчет идет дней: %d. Щелкните, чтобы остановить.",machine,,ProductExperience.lua:636,,3
-3884cc43c4,Most used,Чаще всего,machine,,ProductExperience.lua:639,17,3
-f40d663bbf,Not lately,Давно,machine,,ProductExperience.lua:646,19,3
-962b7bbdde,Not used yet,Еще не использовалось,machine,,ProductExperience.lua:650,22,3
-984ec5eefa,Never used,Не использовалось,machine,,ProductExperience.lua:650,19,3
-86e88a86ed,It's early: give it a week before turning anything off.,"Пока рано: подождите неделю, прежде чем что-то отключать.",machine,,ProductExperience.lua:651,,3
-ded0a5ddec,Show me,Покажите,machine,,ProductExperience.lua:654,15,3
-cd889ea274,Forget the counts,Забыть подсчёты,machine,,ProductExperience.lua:658,32,3
-a1e6e5ce6c,Suggested settings,Рекомендуемые настройки,machine,,ProductExperience.lua:667,34,3
-79f8ee4d70,Settings that suit what you like to do and how well you know the game.,"Настройки под то, чем вы любите заниматься и насколько хорошо знаете игру.",machine,,ProductExperience.lua:667,,3
-51802ba8fa,Next ›,Далее ›,machine,,ProductExperience.lua:679,14,3
-ec2c5f06a5,Setup %d of %d: what do you like to do?,Настройка %d из %d: чем вы любите заниматься?,machine,,ProductExperience.lua:684,,3
-bc8c698159,Pick as many as you like. Click again to unpick.,"Выбирайте сколько угодно. Нажмите еще раз, чтобы снять выбор.",machine,,ProductExperience.lua:684,,3
-16bc6fd122,Setup %d of %d: how well do you know the game?,Настройка %d из %d: насколько хорошо вы знаете игру?,machine,,ProductExperience.lua:692,,3
-32eead93d2,Setup %d of %d: which parts to keep on?,Настройка %d из %d: какие модули оставить включёнными?,machine,,ProductExperience.lua:709,,3
-0575d4af0b,"Parts you turn off go quiet: no commands, home rows, lines under the step or timers. Turn them back on any time.","Отключенные части затихают: никаких команд, строк на главной, строк под шагом и таймеров. Включайте их обратно в любое время.",machine,,ProductExperience.lua:710,,3
-80d5fb7bc2,Use the suggestion,Принять предложение,machine,,ProductExperience.lua:712,34,3
-5aeb9b5fcd,"Keeps on the parts for what you picked, and turns the rest off.",Оставляет включёнными части для выбранного и отключает остальное.,machine,,ProductExperience.lua:713,,3
-34f70a5b5f,Setup %d of %d: suggested settings,Настройка %d из %d: рекомендуемые настройки,machine,,ProductExperience.lua:717,,3
-0e487f3a65,All set,Всё готово,machine,,ProductExperience.lua:722,15,3
-f9bb918bd8,/ag setup brings you back here any time.,/ag setup вернёт вас сюда в любой момент.,machine,,ProductExperience.lua:722,,3
-ae5fcf773f,No update since you started using AetherGuide. /ag changes lists what each version brought.,"Обновлений с тех пор, как вы начали пользоваться AetherGuide, не было. /ag changes покажет изменения каждой версии.",machine,,ProductExperience.lua:747,,3
-5a4e0a15f2,What changed since %s,Что изменилось с %s,machine,,ProductExperience.lua:750,39,3
-bc614bb6f0,The parts you picked come first. Click a line to try it.,"Выбранные вами разделы идут первыми. Нажмите на строку, чтобы попробовать.",machine,,ProductExperience.lua:750,,3
-3627917b09,New:,Новое:,machine,,ProductExperience.lua:754,12,3
-12d80221b5,No notes for this version here yet. The website has the full changelog.,Здесь пока нет заметок к этой версии. Полный список изменений есть на сайте.,machine,,ProductExperience.lua:758,,3
-7e578c92cd,Click to try it: /ag %s,"Щелкните, чтобы попробовать: /ag %s",machine,,ProductExperience.lua:761,43,3
-7ed630470f,%s is turned off: click to turn it on.,"%s выключено: щёлкните, чтобы включить.",machine,,ProductExperience.lua:762,,3
-dbff290948,Click to open it.,"Щелкните, чтобы открыть.",machine,,ProductExperience.lua:782,32,3
-d6e989a07c,Your AetherGuide:,Ваш AetherGuide:,machine,,ProductExperience.lua:820,32,3
-5978fe8728,"/ag setup wizard, tour, help <words>, tips, new, usage, home","/ag setup wizard, tour, help <words>, tips, new, usage, home",machine,,ProductExperience.lua:825,,3
-8d4ec5cbf7,"The setup needs the activity center: type /ag activities, then /ag setup again.","Для настройки нужен центр занятий: введите /ag activities, а затем снова /ag setup.",machine,,ProductExperience.lua:834,,3
-64757468f2,Every part of AetherGuide is on.,Все разделы AetherGuide включены.,machine,,ProductExperience.lua:836,,3
-84ea16b6ca,Which part? /ag setup tools lists them.,Какой раздел? /ag setup tools покажет их список.,machine,,ProductExperience.lua:842,,3
-5ca4aae216,%s is off. /ag setup on %s brings it back.,%s отключено. /ag setup on %s вернёт его.,machine,,ProductExperience.lua:844,,3
-b58fc4c685,Experience set to %s. %s,Опыт игры: установлено «%s». %s,machine,,ProductExperience.lua:850,45,3
-753a47cdd3,"Experience: %s. /ag setup mode beginner, intermediate or expert.","Опыт игры: %s. /ag setup mode beginner, intermediate или expert.",machine,,ProductExperience.lua:853,,3
-a548c46687,/ag setup help <words> searches the help.,/ag setup help <words> ищет по справке.,machine,,ProductExperience.lua:864,,3
-d13e67e5a1,"No help found for ""%s"". /ag help lists every command.",Справка по «%s» не найдена. /ag help покажет все команды.,machine,,ProductExperience.lua:875,,3
-9ec5df203e,%d settings changed.,Изменено настроек: %d.,machine,,ProductExperience.lua:878,38,3
-d365ce3187,/ag setup tips all applies them.,/ag setup tips all применит их все.,machine,,ProductExperience.lua:883,,3
-1071a06e75,"AetherGuide counts which parts you use, on this computer only.","AetherGuide учитывает, какие части вы используете, только на этом компьютере.",machine,,ProductExperience.lua:894,,3
-1b1a39d537,AetherGuide stopped counting which parts you use.,"AetherGuide больше не учитывает, какие части вы используете.",machine,,ProductExperience.lua:894,,3
-72c2d95c14,The counts are forgotten.,Счётчики сброшены.,machine,,ProductExperience.lua:897,,3
-56ab8d3b8d,Counting is off: /ag setup usage on.,Подсчет выключен: /ag setup usage on.,machine,,ProductExperience.lua:901,,3
-ecfd7c806c,%s: never used,%s: ни разу не использовалось,machine,,ProductExperience.lua:903,26,3
-9a0de43df4,"Your AetherGuide: setup, parts, help and what's new","Ваш AetherGuide: настройка, модули, справка и новинки",machine,,ProductExperience.lua:947,,3
+c9ddb7ab46,Set AetherGuide up your way,Настройте AetherGuide под себя,machine,,ProductExperience.lua:529,,3
+4f2845dc16,See what changed since %s,Что изменилось с %s,machine,,ProductExperience.lua:532,,3
+58e9df633e,Take the tour of your tools,Пройдите обзор ваших инструментов,machine,,ProductExperience.lua:535,,3
+6f3968e4fb,%d settings suggested for you,Рекомендуемых настроек: %d,machine,,ProductExperience.lua:539,,3
+383d4b843f,%d parts you never use,"%d частей, которыми вы не пользуетесь",machine,,ProductExperience.lua:543,41,3
+773cc1f226,Getting started: %s,Начало работы: %s,machine,,ProductExperience.lua:550,36,3
+64b5708650,Your AetherGuide,Ваш AetherGuide,machine,,ProductExperience.lua:573,30,3
+bdd2cde166,"Set it up, choose its parts, get help and see what's new, in one place.","Настройка, выбор модулей, помощь и новинки в одном месте.",machine,,ProductExperience.lua:573,,3
+40fae241a1,Set it up,Настроить,machine,,ProductExperience.lua:581,17,3
+fd6e6f691b,Set it up again,Настроить заново,machine,,ProductExperience.lua:582,28,3
+fbbf4e7ab5,Set it up your way,Настройте под себя,machine,,ProductExperience.lua:582,34,3
+6413db5b5e,"What you like to do, how well you know the game and which parts to keep on.","Чем вы любите заниматься, насколько хорошо знаете игру и какие разделы оставить включёнными.",machine,,ProductExperience.lua:583,,3
+10a597b691,Parts of AetherGuide: %d of %d on,Части AetherGuide: включено %d из %d,machine,,ProductExperience.lua:584,,3
+85aabfba41,Experience: %s,Опыт игры: %s,machine,,ProductExperience.lua:585,26,3
+f114e0c489,Suggested settings (%d),Рекомендуемые настройки (%d),machine,,ProductExperience.lua:586,43,3
+0298b6f927,Put your activities first on the dashboard home,Показывать ваши занятия первыми на главной панели,machine,,ProductExperience.lua:587,,3
+2ca58d60de,Your activities come first on the dashboard home now. Customize on the home changes it.,Ваши занятия теперь показываются первыми на главной панели. Это меняется кнопкой «Настроить» на главной.,machine,,ProductExperience.lua:588,,3
+c2b7869bf0,Getting started and tutorials,Начало работы и обучение,machine,,ProductExperience.lua:593,,3
+4fd75e7c4c,What's new for you,Что нового для вас,machine,,ProductExperience.lua:594,34,3
+98b7170a48,What you use,Чем вы пользуетесь,machine,,ProductExperience.lua:595,22,3
+83ddae2ed6,Parts of AetherGuide,Части AetherGuide,machine,,ProductExperience.lua:600,38,3
+f820f72f95,"Click one to turn it off or on. Off takes away its commands, home rows, lines under the step and timers. Your guide, the arrow and the danger lines always stay.","Щелкните раздел, чтобы выключить или включить его. Выключенный раздел теряет команды, строки на главной, строки под шагом и таймеры. Ваш гид, стрелка и линии опасности остаются всегда.",machine,,ProductExperience.lua:601,,3
+c87623c944,Turn everything on,Включить всё,machine,,ProductExperience.lua:603,34,3
+ef5de5baa1,How well do you know the game?,Насколько хорошо вы знаете игру?,machine,,ProductExperience.lua:608,,3
+d00f71e72c,The same choice as the step text's reading level in the settings.,"Тот же выбор, что и уровень сложности текста шагов в настройках.",machine,,ProductExperience.lua:608,,3
+9d9ea99b64,Nothing to suggest: your settings already suit what you told AetherGuide.,"Нечего предложить: ваши настройки уже соответствуют тому, что вы сообщили AetherGuide.",machine,,ProductExperience.lua:621,,3
+2c4f2c19d0,Apply them all,Применить все,machine,,ProductExperience.lua:624,26,3
+4fb127c4de,Click to apply it.,"Щелкните, чтобы применить.",machine,,ProductExperience.lua:627,34,3
+60e7e87911,"Only a count per part of AetherGuide, kept on this computer.","Только счетчик для каждой части AetherGuide, хранится на этом компьютере.",machine,,ProductExperience.lua:635,,3
+902e984d38,"Off. Turn on ""Notice which tools you use"" to see what you use and what you never tried.","Выключено. Включите «Отмечать, какими инструментами вы пользуетесь», чтобы видеть, чем вы пользуетесь и что ни разу не пробовали.",machine,,ProductExperience.lua:637,,3
+8f36fabb84,Click to turn it on.,"Щелкните, чтобы включить.",machine,,ProductExperience.lua:639,38,3
+ab76536cdd,Counting for %d days. Click to stop.,"Подсчет идет дней: %d. Щелкните, чтобы остановить.",machine,,ProductExperience.lua:642,,3
+3884cc43c4,Most used,Чаще всего,machine,,ProductExperience.lua:645,17,3
+f40d663bbf,Not lately,Давно,machine,,ProductExperience.lua:652,19,3
+962b7bbdde,Not used yet,Еще не использовалось,machine,,ProductExperience.lua:656,22,3
+984ec5eefa,Never used,Не использовалось,machine,,ProductExperience.lua:656,19,3
+86e88a86ed,It's early: give it a week before turning anything off.,"Пока рано: подождите неделю, прежде чем что-то отключать.",machine,,ProductExperience.lua:657,,3
+ded0a5ddec,Show me,Покажите,machine,,ProductExperience.lua:660,15,3
+cd889ea274,Forget the counts,Забыть подсчёты,machine,,ProductExperience.lua:664,32,3
+a1e6e5ce6c,Suggested settings,Рекомендуемые настройки,machine,,ProductExperience.lua:673,34,3
+79f8ee4d70,Settings that suit what you like to do and how well you know the game.,"Настройки под то, чем вы любите заниматься и насколько хорошо знаете игру.",machine,,ProductExperience.lua:673,,3
+51802ba8fa,Next ›,Далее ›,machine,,ProductExperience.lua:685,14,3
+ec2c5f06a5,Setup %d of %d: what do you like to do?,Настройка %d из %d: чем вы любите заниматься?,machine,,ProductExperience.lua:690,,3
+bc8c698159,Pick as many as you like. Click again to unpick.,"Выбирайте сколько угодно. Нажмите еще раз, чтобы снять выбор.",machine,,ProductExperience.lua:690,,3
+16bc6fd122,Setup %d of %d: how well do you know the game?,Настройка %d из %d: насколько хорошо вы знаете игру?,machine,,ProductExperience.lua:698,,3
+32eead93d2,Setup %d of %d: which parts to keep on?,Настройка %d из %d: какие модули оставить включёнными?,machine,,ProductExperience.lua:715,,3
+0575d4af0b,"Parts you turn off go quiet: no commands, home rows, lines under the step or timers. Turn them back on any time.","Отключенные части затихают: никаких команд, строк на главной, строк под шагом и таймеров. Включайте их обратно в любое время.",machine,,ProductExperience.lua:716,,3
+80d5fb7bc2,Use the suggestion,Принять предложение,machine,,ProductExperience.lua:718,34,3
+5aeb9b5fcd,"Keeps on the parts for what you picked, and turns the rest off.",Оставляет включёнными части для выбранного и отключает остальное.,machine,,ProductExperience.lua:719,,3
+34f70a5b5f,Setup %d of %d: suggested settings,Настройка %d из %d: рекомендуемые настройки,machine,,ProductExperience.lua:723,,3
+0e487f3a65,All set,Всё готово,machine,,ProductExperience.lua:728,15,3
+f9bb918bd8,/ag setup brings you back here any time.,/ag setup вернёт вас сюда в любой момент.,machine,,ProductExperience.lua:728,,3
+ae5fcf773f,No update since you started using AetherGuide. /ag changes lists what each version brought.,"Обновлений с тех пор, как вы начали пользоваться AetherGuide, не было. /ag changes покажет изменения каждой версии.",machine,,ProductExperience.lua:753,,3
+5a4e0a15f2,What changed since %s,Что изменилось с %s,machine,,ProductExperience.lua:756,39,3
+bc614bb6f0,The parts you picked come first. Click a line to try it.,"Выбранные вами разделы идут первыми. Нажмите на строку, чтобы попробовать.",machine,,ProductExperience.lua:756,,3
+3627917b09,New:,Новое:,machine,,ProductExperience.lua:760,12,3
+12d80221b5,No notes for this version here yet. The website has the full changelog.,Здесь пока нет заметок к этой версии. Полный список изменений есть на сайте.,machine,,ProductExperience.lua:764,,3
+7e578c92cd,Click to try it: /ag %s,"Щелкните, чтобы попробовать: /ag %s",machine,,ProductExperience.lua:767,43,3
+7ed630470f,%s is turned off: click to turn it on.,"%s выключено: щёлкните, чтобы включить.",machine,,ProductExperience.lua:768,,3
+dbff290948,Click to open it.,"Щелкните, чтобы открыть.",machine,,ProductExperience.lua:788,32,3
+d6e989a07c,Your AetherGuide:,Ваш AetherGuide:,machine,,ProductExperience.lua:826,32,3
+5978fe8728,"/ag setup wizard, tour, help <words>, tips, new, usage, home","/ag setup wizard, tour, help <words>, tips, new, usage, home",machine,,ProductExperience.lua:831,,3
+8d4ec5cbf7,"The setup needs the activity center: type /ag activities, then /ag setup again.","Для настройки нужен центр занятий: введите /ag activities, а затем снова /ag setup.",machine,,ProductExperience.lua:840,,3
+64757468f2,Every part of AetherGuide is on.,Все разделы AetherGuide включены.,machine,,ProductExperience.lua:842,,3
+84ea16b6ca,Which part? /ag setup tools lists them.,Какой раздел? /ag setup tools покажет их список.,machine,,ProductExperience.lua:848,,3
+5ca4aae216,%s is off. /ag setup on %s brings it back.,%s отключено. /ag setup on %s вернёт его.,machine,,ProductExperience.lua:850,,3
+b58fc4c685,Experience set to %s. %s,Опыт игры: установлено «%s». %s,machine,,ProductExperience.lua:856,45,3
+753a47cdd3,"Experience: %s. /ag setup mode beginner, intermediate or expert.","Опыт игры: %s. /ag setup mode beginner, intermediate или expert.",machine,,ProductExperience.lua:859,,3
+a548c46687,/ag setup help <words> searches the help.,/ag setup help <words> ищет по справке.,machine,,ProductExperience.lua:870,,3
+d13e67e5a1,"No help found for ""%s"". /ag help lists every command.",Справка по «%s» не найдена. /ag help покажет все команды.,machine,,ProductExperience.lua:881,,3
+9ec5df203e,%d settings changed.,Изменено настроек: %d.,machine,,ProductExperience.lua:884,38,3
+d365ce3187,/ag setup tips all applies them.,/ag setup tips all применит их все.,machine,,ProductExperience.lua:889,,3
+1071a06e75,"AetherGuide counts which parts you use, on this computer only.","AetherGuide учитывает, какие части вы используете, только на этом компьютере.",machine,,ProductExperience.lua:900,,3
+1b1a39d537,AetherGuide stopped counting which parts you use.,"AetherGuide больше не учитывает, какие части вы используете.",machine,,ProductExperience.lua:900,,3
+72c2d95c14,The counts are forgotten.,Счётчики сброшены.,machine,,ProductExperience.lua:903,,3
+56ab8d3b8d,Counting is off: /ag setup usage on.,Подсчет выключен: /ag setup usage on.,machine,,ProductExperience.lua:907,,3
+ecfd7c806c,%s: never used,%s: ни разу не использовалось,machine,,ProductExperience.lua:909,26,3
+9a0de43df4,"Your AetherGuide: setup, parts, help and what's new","Ваш AetherGuide: настройка, модули, справка и новинки",machine,,ProductExperience.lua:953,,3
 59c9309f69,%s is off because you turned off a part of AetherGuide. /ag setup tools turns it back on.,"%s отключено, потому что вы выключили часть AetherGuide. /ag setup tools включит её снова.",machine,,Foundation.lua:1199,,3
 302e2ec3b5,%d more are off because you turned their part of AetherGuide off (/ag setup tools).,"Ещё %d отключены, потому что вы выключили их часть AetherGuide (/ag setup tools).",machine,,Foundation.lua:1224,,3
 3d2be0ae21,"You died in this fight. Rest to full first next time, and decide early when to leave.","Вы погибли в этом бою. В следующий раз сначала полностью восстановитесь и заранее решите, когда отступать.",machine,,CombatJournal.lua:405,,3
@@ -11156,12 +11157,12 @@ e0ea40bb98,"larger text, high contrast, colour-blind friendly pins, profiles (/a
 274e1a792a,‹ Back to %s,‹ Назад: %s,machine,,ProductHelp.lua:384,22,3
 9321bfc1a6,the dashboard,панель,machine,,ProductHelp.lua:384,24,3
 41f0d375de,Back where you opened the help from.,"Назад, откуда вы открыли справку.",machine,,ProductHelp.lua:390,,3
-e58d283a4a,Undo: put my settings back as they were before the setup,"Отмена: вернуть мои настройки, как до настройки",machine,,ProductExperience.lua:730,,3
-43c4e57cba,Settings put back as they were before the setup (%d changed). Your guides and progress are as they were.,"Настройки возвращены, как до настройки (изменено: %d). Ваши руководства и прогресс не тронуты.",machine,,ProductExperience.lua:732,,3
-f610c95eb4,"Your guides, steps and Getting started stay as they are.","Ваши руководства, шаги и раздел «Начало работы» остаются как есть.",machine,,ProductExperience.lua:734,,3
-9771c93f3d,Nothing to undo: the setup hasn't changed your settings.,Отменять нечего: настройка не меняла ваши настройки.,machine,,ProductExperience.lua:909,,3
-d76609acc6,"/ag setup, or: wizard, tools, on <part>, off <part>, mode, tour [part], help <words>, tips, new, usage, home, undo.","/ag setup или: wizard, tools, on <part>, off <part>, mode, tour [part], help <words>, tips, new, usage, home, undo.",machine,,ProductExperience.lua:912,,3
-fae1c73630,"your AetherGuide: set it up (or undo it), its parts, your experience level, tours, help, suggested settings and what's new","ваш AetherGuide: настройка (или её отмена), его части, ваш уровень опыта, обзоры, справка, рекомендуемые настройки и новости",machine,,ProductExperience.lua:917,,3
+e58d283a4a,Undo: put my settings back as they were before the setup,"Отмена: вернуть мои настройки, как до настройки",machine,,ProductExperience.lua:736,,3
+43c4e57cba,Settings put back as they were before the setup (%d changed). Your guides and progress are as they were.,"Настройки возвращены, как до настройки (изменено: %d). Ваши руководства и прогресс не тронуты.",machine,,ProductExperience.lua:738,,3
+f610c95eb4,"Your guides, steps and Getting started stay as they are.","Ваши руководства, шаги и раздел «Начало работы» остаются как есть.",machine,,ProductExperience.lua:740,,3
+9771c93f3d,Nothing to undo: the setup hasn't changed your settings.,Отменять нечего: настройка не меняла ваши настройки.,machine,,ProductExperience.lua:915,,3
+d76609acc6,"/ag setup, or: wizard, tools, on <part>, off <part>, mode, tour [part], help <words>, tips, new, usage, home, undo.","/ag setup или: wizard, tools, on <part>, off <part>, mode, tour [part], help <words>, tips, new, usage, home, undo.",machine,,ProductExperience.lua:918,,3
+fae1c73630,"your AetherGuide: set it up (or undo it), its parts, your experience level, tours, help, suggested settings and what's new","ваш AetherGuide: настройка (или её отмена), его части, ваш уровень опыта, обзоры, справка, рекомендуемые настройки и новости",machine,,ProductExperience.lua:923,,3
 7ec2b82c7d,search and replace,поиск и замена,machine,,StudioPro.lua:825,34,3
 9ef5b5687f,batch edit,пакетное изменение,machine,,StudioPro.lua:825,19,3
 545bc85e19,"%s: %s taken back (%s), %d routes.","%s: %s отменено (%s), маршрутов: %d.",machine,,StudioPro.lua:826,,3
@@ -12542,7 +12543,7 @@ ecae1f9ec4,Activities for %s:,Занятия для: %s:,machine,,EndgameActivit
 005d329b7d,"endgame dashboard; list, map, recap, week, timers, remind, plan, loadout, currency, routes, rewards, size (/ag endgame <word>)","панель эндгейма; list, map, recap, week, timers, remind, plan, loadout, currency, routes, rewards, size (/ag endgame <word>)",machine,,EndgameActivities.lua:993,,3
 beac5bbfc8,Name an event: /ag events needs <name>.,Укажите событие: /ag events needs <name>.,machine,,EndgameActivities.lua:1003,,3
 82ee095ee3,%s: what it asks of you,%s: что для этого нужно,machine,,EndgameActivities.lua:1006,43,3
-a468708e4d,"Plans with your group: /ag groupsync share, plan, quests, objectives, offer, done, materials, collect, pins, draft, ready, snapshot, available, role, check, versions, revoke.","Планы с вашей группой: /ag groupsync share, plan, quests, objectives, offer, done, materials, collect, pins, draft, ready, snapshot, available, role, check, versions, revoke.",machine,,DungeonSync.lua:388,,3
+a468708e4d,"Plans with your group: /ag groupsync share, plan, quests, objectives, offer, done, materials, collect, pins, draft, ready, snapshot, available, role, check, versions, revoke.","Планы с вашей группой: /ag groupsync share, plan, quests, objectives, offer, done, materials, collect, pins, draft, ready, snapshot, available, role, check, versions, revoke.",machine,,DungeonSync.lua:391,,3
 adec2f3492,hello and version,приветствие и версия,machine,,GroupAdventure.lua:72,32,3
 6daafddafb,chosen quests,выбранные задания,machine,,GroupAdventure.lua:72,24,3
 64f38326ac,quest questions and answers,вопросы и ответы по заданиям,machine,,GroupAdventure.lua:73,,3
@@ -12975,7 +12976,7 @@ e50304fb64,%d steps here,Шагов здесь: %d,machine,,MapPins.lua:133,24,3
 f4438d0b6f,Every guide pack is free and comes in the AetherGuide download from %s. Update AetherGuide and their guides show here like the others.,"Все наборы руководств бесплатны и входят в загрузку AetherGuide с %s. Обновите AetherGuide, и их руководства появятся здесь, как остальные.",machine,,Dashboard.lua:4455,,3
 0eb877ccb9,Support and news: /ag discord. Website: aetherguide.fantasyglassui.com,Поддержка и новости: /ag discord. Сайт: aetherguide.fantasyglassui.com,machine,,Extras.lua:177,,3
 486999493a,Edit this character,Настроить персонажа,machine,,DisplayPreview.lua:141,36,3
-10188296e2,Edit account,Настроить уч. запись,machine,,DisplayPreview.lua:141,22,3
+10188296e2,Edit account,Настроить учётную запись,machine,,DisplayPreview.lua:141,22,3
 5a62020487,Restore previous,Вернуть прежние настройки,machine,,DisplayPreview.lua:143,30,3
 50113c64a5,Display preview,Просмотр интерфейса,machine,,DisplayPreview.lua:133,28,3
 4da0f88116,Character overrides,Настройки персонажа,machine,,DisplayPreview.lua:131,36,3
@@ -13028,7 +13029,7 @@ dc5ddc4234,Display settings unavailable. Your previous values were kept.,Нас�
 91ad680091,Open display preferences outside combat.,Открывайте настройки отображения вне боя.,machine,,DisplayPreview.lua:186,,3
 3a27e73725,"Check the current Onyxia visit. Use ground, air, landing or clear.","Проверьте текущий поход к Ониксии. Используйте ground, air, landing или clear.",machine,,ExpeditionRaid.lua:98,,3
 f7310a3309,Check your plan and values with /ag plans.,Проверьте план и значения командой /ag plans.,machine,,GoalBoard.lua:248,,3
-673000f375,Guild checkpoint available in Group adventures. Review with /ag journey trip group.,В групповых приключениях доступна контрольная точка гильдии. Проверьте её: /ag journey trip group.,machine,,GuildRoutes.lua:76,,3
+673000f375,Guild checkpoint available in Group adventures. Review with /ag journey trip group.,В групповых приключениях доступна контрольная точка гильдии. Проверьте её: /ag journey trip group.,machine,,GuildRoutes.lua:81,,3
 1ff1d20201,Goal list full. Retire a goal before adding another.,"Список целей заполнен. Уберите одну цель, прежде чем добавлять новую.",machine,,JourneyGoals.lua:72,,3
 6ad119be19,Review this profile again outside combat. Your route is unchanged.,Проверьте этот профиль ещё раз вне боя. Ваш маршрут не изменён.,machine,,LevelingProfiles.lua:208,,3
 8165928f9d,"Example  /ag journey custom Roamer, Adventure, explore, detailed, on","Пример  /ag journey custom Roamer, Adventure, explore, detailed, on",machine,,LevelingProfiles.lua:226,,3
@@ -14311,7 +14312,7 @@ ec7ea3e279,Yes. The campaign and every guide pack come in the AetherGuide downlo
 89150b173f,AetherGuide is free: the 12–60 campaign and every guide pack now come in the same download.,AetherGuide бесплатен: кампания 12–60 и все наборы руководств теперь входят в ту же загрузку.,machine,,,,4
 73166b507b,"A new logo, cut like a Fantasy Glass gem.","Новый логотип, огранённый как самоцвет Fantasy Glass.",machine,,,,4
 4761c103f6,Parchment,Пергамент,machine,,,17,4
-96f608c16c,Pending,Ожидает,machine,,,15,4
+96f608c16c,Pending,Ожидает применения,machine,,,15,4
 467780bb22,Plain type,Простой шрифт,machine,,,19,4
 365c08fc8a,Single ink,Один цвет,machine,,,19,4
 65480b9cf5,Scenic art,Иллюстрации,machine,,,19,4
