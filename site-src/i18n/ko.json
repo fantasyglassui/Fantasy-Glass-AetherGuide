@@ -357,5 +357,22 @@
  "<strong>Fantasy Glass: AetherGuide</strong> · Made by <strong>DustyMouse</strong> · Also by DustyMouse: <a href=\"https://fantasyglassui.com/\">Fantasy Glass UI</a> · <a href=\"https://warcrest-addon.com/\">Warcrest</a>": "<strong>Fantasy Glass: AetherGuide</strong> · 제작: <strong>DustyMouse</strong> · DustyMouse의 다른 애드온: <a href=\"https://fantasyglassui.com/\">Fantasy Glass UI</a> · <a href=\"https://warcrest-addon.com/\">Warcrest</a>",
  "Contact: <a href=\"mailto:email-forwarding@fantasyglassui.com\">email-forwarding@fantasyglassui.com</a>": "연락처: <a href=\"mailto:email-forwarding@fantasyglassui.com\">email-forwarding@fantasyglassui.com</a>",
  "Report a bug": "버그 신고",
- "Corrections": "수정 제안"
+ "Corrections": "수정 제안",
+ "<b>11.0</b>Remastered, and still free": "<b>11.0</b>Remastered, 여전히 무료",
+ "New in 11.0 Remastered": "11.0 Remastered의 새 기능",
+ "The biggest update yet, still free and still one download.": "지금까지 가장 큰 업데이트, 여전히 무료이고 한 번에 다운로드합니다.",
+ "Every change": "모든 변경 사항",
+ "Guides by category": "분류별 가이드",
+ "Open Guides on the tracker and browse Dungeons, Professions and more. Search, filter, and preview a guide before you load it.": "추적기에서 가이드를 열고 던전, 전문 기술 등을 둘러보세요. 불러오기 전에 검색하고, 거르고, 미리 볼 수 있습니다.",
+ "Journey": "여정",
+ "Leveling stays at the center. Take a detour for gathering or a group, then return to your saved chapter with /ag resume.": "레벨업이 계속 중심입니다. 채집이나 파티로 잠시 벗어났다가 /ag resume으로 저장한 장에 돌아오세요.",
+ "Atlas and Character": "지도책과 캐릭터",
+ "Travel choices and their costs, class milestones, talents and training, right in the guide.": "이동 경로와 비용, 직업 이정표, 특성과 훈련을 가이드 안에서 확인하세요.",
+ "Workshop and Economy": "작업장과 경제",
+ "Track the materials for your projects and keep savings protected, with bank and listings kept apart.": "프로젝트 재료를 추적하고 저축을 보호합니다. 은행과 판매 목록은 따로 봅니다.",
+ "Group and endgame": "파티와 엔드게임",
+ "Preparations and group progress, shown apart from your own quest credit. Sharing starts only when you turn it on.": "준비 상황과 파티 진행을 내 퀘스트 진행과 따로 보여 줍니다. 공유는 직접 켰을 때만 시작됩니다.",
+ "Studio, Collections and looks": "스튜디오, 수집품과 테마",
+ "Review shared guides, plan collections without spoilers, and pick Fantasy Glass, Parchment or Minimal.": "공유된 가이드를 검토하고, 스포일러 없이 수집 계획을 세우고, Fantasy Glass, 양피지, 미니멀 중에서 고르세요.",
+ "On <a href=\"https://discord.gg/qeSMwQWyPR\" rel=\"noopener\" target=\"_blank\">our Discord</a>, shared with Fantasy Glass UI and Warcrest. Ask questions, report bugs (type <code>/ag bug</code> in game and paste the report; the <a href=\"bug/\">bug report page</a> gets it ready) and suggest ideas. The <a href=\"community.html\">community page</a> says which channel is for what.": "Fantasy Glass UI, Warcrest와 함께 쓰는 <a href=\"https://discord.gg/qeSMwQWyPR\" rel=\"noopener\" target=\"_blank\">Discord</a>에서요. 질문하고, 버그를 알리고(게임에서 <code>/ag bug</code>를 입력하고 보고서를 붙여 넣기, <a href=\"bug/\">버그 신고 페이지</a>가 준비해 줍니다), 아이디어를 제안하세요. 각 채널의 용도는 <a href=\"community.html\">커뮤니티 페이지</a>에 있습니다."
 }

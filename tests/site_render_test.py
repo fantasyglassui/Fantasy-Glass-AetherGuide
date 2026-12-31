@@ -19,7 +19,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 CHROME = "/usr/bin/google-chrome"
 FULL = ["index.html", "install.html", "calculator.html", "try.html", "vote.html", "community.html", "privacy.html",
-        "studio/", "bug/", "roadmap/", "features/", "guides/", "help/", "changelog/", "patch/", "translate/",
+        "studio/", "bug/", "features/", "guides/", "help/", "changelog/", "patch/", "translate/",
         "de/index.html", "ru/index.html", "fr/install.html"]
 
 

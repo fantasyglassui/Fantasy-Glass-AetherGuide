@@ -357,5 +357,22 @@
  "<strong>Fantasy Glass: AetherGuide</strong> · Made by <strong>DustyMouse</strong> · Also by DustyMouse: <a href=\"https://fantasyglassui.com/\">Fantasy Glass UI</a> · <a href=\"https://warcrest-addon.com/\">Warcrest</a>": "<strong>Fantasy Glass: AetherGuide</strong> · 作者： <strong>DustyMouse</strong> · DustyMouse 的其他插件： <a href=\"https://fantasyglassui.com/\">Fantasy Glass UI</a> · <a href=\"https://warcrest-addon.com/\">Warcrest</a>",
  "Contact: <a href=\"mailto:email-forwarding@fantasyglassui.com\">email-forwarding@fantasyglassui.com</a>": "联系： <a href=\"mailto:email-forwarding@fantasyglassui.com\">email-forwarding@fantasyglassui.com</a>",
  "Report a bug": "报告错误",
- "Corrections": "修正"
+ "Corrections": "修正",
+ "<b>11.0</b>Remastered, and still free": "<b>11.0</b>重制版，依然免费",
+ "New in 11.0 Remastered": "11.0 重制版新内容",
+ "The biggest update yet, still free and still one download.": "迄今最大的更新，依然免费，一次下载。",
+ "Every change": "全部更改",
+ "Guides by category": "按分类浏览指南",
+ "Open Guides on the tracker and browse Dungeons, Professions and more. Search, filter, and preview a guide before you load it.": "在追踪器上打开指南，浏览地下城、专业技能等。可以搜索、筛选，并在载入前预览指南。",
+ "Journey": "旅程",
+ "Leveling stays at the center. Take a detour for gathering or a group, then return to your saved chapter with /ag resume.": "升级始终是核心。去采集或组队绕个路，再用 /ag resume 回到保存的章节。",
+ "Atlas and Character": "地图集与角色",
+ "Travel choices and their costs, class milestones, talents and training, right in the guide.": "旅行路线及其花费、职业里程碑、天赋和训练，都在指南里。",
+ "Workshop and Economy": "工坊与经济",
+ "Track the materials for your projects and keep savings protected, with bank and listings kept apart.": "追踪项目所需材料，保护你的积蓄，银行和挂单分开计算。",
+ "Group and endgame": "团队与终局",
+ "Preparations and group progress, shown apart from your own quest credit. Sharing starts only when you turn it on.": "准备情况和团队进度与你自己的任务进度分开显示。只有你打开后才会开始共享。",
+ "Studio, Collections and looks": "工作室、收藏与外观",
+ "Review shared guides, plan collections without spoilers, and pick Fantasy Glass, Parchment or Minimal.": "审阅共享指南，无剧透地规划收藏，并选择 Fantasy Glass、羊皮纸或简约外观。",
+ "On <a href=\"https://discord.gg/qeSMwQWyPR\" rel=\"noopener\" target=\"_blank\">our Discord</a>, shared with Fantasy Glass UI and Warcrest. Ask questions, report bugs (type <code>/ag bug</code> in game and paste the report; the <a href=\"bug/\">bug report page</a> gets it ready) and suggest ideas. The <a href=\"community.html\">community page</a> says which channel is for what.": "在与 Fantasy Glass UI 和 Warcrest 共用的<a href=\"https://discord.gg/qeSMwQWyPR\" rel=\"noopener\" target=\"_blank\">我们的 Discord</a>。提问、报告错误（在游戏中输入 <code>/ag bug</code> 并粘贴报告；<a href=\"bug/\">错误报告页面</a>会帮你准备好），以及提建议。<a href=\"community.html\">社区页面</a>说明了每个频道的用途。"
 }
