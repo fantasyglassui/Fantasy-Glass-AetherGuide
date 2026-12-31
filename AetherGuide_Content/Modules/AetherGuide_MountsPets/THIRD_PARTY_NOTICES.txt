@@ -1,0 +1,9 @@
+AetherGuide Mounts and pets pack: third-party data
+
+Thanks to the Questie team (https://github.com/Questie/Questie). Quest, vendor,
+drop and NPC facts come from the QuestieDB database, used with the Questie
+team's permission. Questie's name and logo are theirs; this add-on isn't made
+or endorsed by the Questie team.
+
+Forever's mount quests and the list of companion pets come from AllTheThings'
+Forever data (MIT licence, https://github.com/ATTWoWAddon/AllTheThings).

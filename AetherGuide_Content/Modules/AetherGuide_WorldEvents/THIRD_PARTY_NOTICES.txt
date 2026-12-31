@@ -1,0 +1,6 @@
+AetherGuide World events pack: third-party data
+
+Quests, givers and objectives come from the QuestieDB database
+(https://github.com/Questie/Questie), used with the Questie team's permission.
+Which quests belong to each holiday, and the invasion bosses, come from
+AllTheThings' Forever data (MIT licence, https://github.com/ATTWoWAddon/AllTheThings).

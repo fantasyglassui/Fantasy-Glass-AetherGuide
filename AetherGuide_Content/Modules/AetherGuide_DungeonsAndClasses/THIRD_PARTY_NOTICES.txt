@@ -1,0 +1,63 @@
+AetherGuide - Dungeons and classes pack: third-party data
+
+Thanks to the Questie team (https://github.com/Questie/Questie). The dungeon
+walkthroughs and class guides use facts from the QuestieDB database (quest IDs,
+NPC and object IDs and positions, dungeon entrances, instance and map IDs, quest
+chains), used with the Questie team's permission. Questie's name and logo are
+theirs; this add-on isn't made or endorsed by the Questie team.
+
+The walkthroughs for Forever's new dungeons use quest data (quest IDs and
+names, factions, races, classes and minimum levels) from the AllTheThings
+contributor database; the dungeon loot, dungeon set sources and item records
+in DungeonExtras.lua come from the same database, https://github.com/ATTWoWAddon/AllTheThings, under the
+MIT licence below.
+
+MIT License
+
+Copyright (c) 2026 AllTheThings WoW Addon
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+Dungeon floor paths, stop coordinates and encounter ID records
+ForeverDungeonRoutes v1.5.6, 8ce7b6b175f4cb69e333b12ef604b7faa284291b
+https://github.com/Checkov23/ForeverDungeonRoutes/tree/v1.5.6
+Classic paths originally traced by that project from Aetherflask walkthrough maps. The Forever-specific routes are approximate. This addon includes simplified numeric paths and stop labels. Floor artwork is not included.
+
+MIT License
+
+Copyright (c) 2026 Checkov23
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

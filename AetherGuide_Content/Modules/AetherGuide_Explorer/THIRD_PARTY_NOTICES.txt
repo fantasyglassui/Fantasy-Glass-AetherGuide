@@ -1,0 +1,26 @@
+AetherGuide Explorer and achievements pack: third-party data
+
+The exploration areas of each zone and their positions come from
+AllTheThings' Forever data (MIT licence, https://github.com/ATTWoWAddon/AllTheThings).
+
+The zone history notes in Places.lua are AetherGuide's own writing.
+
+The zone completionist guides are built from facts in the QuestieDB database
+(https://github.com/Questie/Questie: quest IDs, givers and positions), used with
+the Questie team's permission. Questie's name and logo are theirs; this add-on
+isn't made or endorsed by the Questie team. Some quest giver positions come from
+AllTheThings' contributor database (MIT licence).
+
+The Forever completionist guides (Forever's new zones) are built from
+AllTheThings' contributor database (MIT licence): quest IDs, givers, their
+positions, levels and chains.
+
+The Skyborne guides (the Dawn Waker and the Skyborne quests after the journey)
+are built from AllTheThings' Forever data (MIT licence): positions, items and
+quest IDs. The notes are AetherGuide's own words.
+
+The lore chain guides follow quest chains from QuestieDB (used with the Questie
+team's permission); the story notes are AetherGuide's own writing.
+
+The world secrets (Secrets_*.lua, Secrets.lua) are spots from AllTheThings'
+Forever data (MIT licence); the notes are AetherGuide's own words.
