@@ -2240,6 +2240,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["sent %s to the guild. Guildmates are asked before it's added."] = true,
     ["only routes you made can be sent; pushing the step you're on instead."] = true,
     ["pushed your step to the guild. Guildmates with this guide are asked to go there."] = true,
+    ["couldn't push your step to the guild: nothing was sent."] = true,
     ["Steps your guild's officers push"] = true,
     ["When a guild officer pushes a guide step to the guild, review it under Group adventures."] = true,
     ["role cue for Onyxia (/ag phase ground, air, landing or clear)"] = true,

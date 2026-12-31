@@ -2103,6 +2103,7 @@ Engine:RegisterLocale("deDE", {
     ["only routes you made can be sent; pushing the step you're on instead."] = "nur eigene Routen können gesendet werden; stattdessen wird der aktuelle Schritt geschickt.",
     ["plan for %s:"] = "Plan für %s:",
     ["pushed your step to the guild. Guildmates with this guide are asked to go there."] = "dein Schritt wurde an die Gilde geschickt. Gildenmitglieder mit diesem Guide werden gefragt, ob sie dorthin gehen.",
+    ["couldn't push your step to the guild: nothing was sent."] = "dein Schritt konnte nicht an die Gilde geschickt werden: es wurde nichts gesendet.",
     ["raid posted: %s."] = "Schlachtzug angekündigt: %s.",
     ["raid sign-ups and role counts (/ag signup yes||maybe||no [tank||healer||dps])"] = "Schlachtzugsanmeldungen und Rollenzahlen (/ag signup yes||maybe||no [tank||healer||dps])",
     ["raid sign-ups are off. Turn on \"Raid sign-ups\" in the settings."] = "Schlachtzugsanmeldungen sind aus. Schalte „Schlachtzugsanmeldungen“ in den Einstellungen ein.",

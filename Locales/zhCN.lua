@@ -2103,6 +2103,7 @@ Engine:RegisterLocale("zhCN", {
     ["only routes you made can be sent; pushing the step you're on instead."] = "只能发送你制作的路线；改为推送你当前的步骤。",
     ["plan for %s:"] = "%s的计划：",
     ["pushed your step to the guild. Guildmates with this guide are asked to go there."] = "已将你的步骤推送给公会。拥有此指南的公会成员会被询问是否前往。",
+    ["couldn't push your step to the guild: nothing was sent."] = "无法将你的步骤推送给公会：没有发送任何内容。",
     ["raid posted: %s."] = "团队活动已发布：%s。",
     ["raid sign-ups and role counts (/ag signup yes||maybe||no [tank||healer||dps])"] = "团队报名和职责人数（/ag signup yes||maybe||no [tank||healer||dps]）",
     ["raid sign-ups are off. Turn on \"Raid sign-ups\" in the settings."] = "团队报名已关闭。请在设置中开启“团队报名”。",

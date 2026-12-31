@@ -2103,6 +2103,7 @@ Engine:RegisterLocale("zhTW", {
     ["only routes you made can be sent; pushing the step you're on instead."] = "只能傳送你製作的路線；改為推送你目前的步驟。",
     ["plan for %s:"] = "%s 的計畫：",
     ["pushed your step to the guild. Guildmates with this guide are asked to go there."] = "已將你的步驟推送給公會。擁有這份指南的公會成員會被詢問是否前往。",
+    ["couldn't push your step to the guild: nothing was sent."] = "無法將你的步驟推送給公會：沒有傳送任何內容。",
     ["raid posted: %s."] = "已發布團隊副本：%s。",
     ["raid sign-ups and role counts (/ag signup yes||maybe||no [tank||healer||dps])"] = "團隊副本報名和角色定位人數（/ag signup yes||maybe||no [tank||healer||dps]）",
     ["raid sign-ups are off. Turn on \"Raid sign-ups\" in the settings."] = "團隊副本報名已關閉。在設定中開啟「團隊副本報名」。",

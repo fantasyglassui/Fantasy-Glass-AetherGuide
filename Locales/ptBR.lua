@@ -2103,6 +2103,7 @@ Engine:RegisterLocale("ptBR", {
     ["only routes you made can be sent; pushing the step you're on instead."] = "só rotas feitas por você podem ser enviadas; enviando a etapa atual.",
     ["plan for %s:"] = "plano para %s:",
     ["pushed your step to the guild. Guildmates with this guide are asked to go there."] = "sua etapa foi enviada para a guilda. Colegas de guilda com este guia são convidados a ir para lá.",
+    ["couldn't push your step to the guild: nothing was sent."] = "não foi possível enviar sua etapa para a guilda: nada foi enviado.",
     ["raid posted: %s."] = "raide anunciada: %s.",
     ["raid sign-ups and role counts (/ag signup yes||maybe||no [tank||healer||dps])"] = "inscrições em raides e contagem por função (/ag signup yes||maybe||no [tank||healer||dps])",
     ["raid sign-ups are off. Turn on \"Raid sign-ups\" in the settings."] = "as inscrições em raides estão desligadas. Ligue \"Inscrições em raides\" nas configurações.",

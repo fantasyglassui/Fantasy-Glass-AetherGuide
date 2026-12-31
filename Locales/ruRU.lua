@@ -2103,6 +2103,7 @@ Engine:RegisterLocale("ruRU", {
     ["only routes you made can be sent; pushing the step you're on instead."] = "отправлять можно только созданные вами маршруты; вместо этого отправляется текущий шаг.",
     ["plan for %s:"] = "план для «%s»:",
     ["pushed your step to the guild. Guildmates with this guide are asked to go there."] = "ваш шаг отправлен гильдии. Согильдийцам с этим гидом предложат перейти к нему.",
+    ["couldn't push your step to the guild: nothing was sent."] = "не удалось отправить ваш шаг гильдии: ничего не отправлено.",
     ["raid posted: %s."] = "рейд объявлен: %s.",
     ["raid sign-ups and role counts (/ag signup yes||maybe||no [tank||healer||dps])"] = "запись в рейд и число по ролям (/ag signup yes||maybe||no [tank||healer||dps])",
     ["raid sign-ups are off. Turn on \"Raid sign-ups\" in the settings."] = "запись в рейд выключена. Включите «Запись в рейд» в настройках.",

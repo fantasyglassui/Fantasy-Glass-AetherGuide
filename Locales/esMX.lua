@@ -2103,6 +2103,7 @@ Engine:RegisterLocale("esMX", {
     ["only routes you made can be sent; pushing the step you're on instead."] = "solo se pueden enviar rutas que hiciste tú; se envía en su lugar el paso en el que estás.",
     ["plan for %s:"] = "plan para %s:",
     ["pushed your step to the guild. Guildmates with this guide are asked to go there."] = "tu paso se envió a la hermandad. Se pedirá a los compañeros con esta guía que vayan allí.",
+    ["couldn't push your step to the guild: nothing was sent."] = "no se pudo enviar tu paso a la hermandad: no se envió nada.",
     ["raid posted: %s."] = "banda publicada: %s.",
     ["raid sign-ups and role counts (/ag signup yes||maybe||no [tank||healer||dps])"] = "inscripciones a bandas y recuento de roles (/ag signup yes||maybe||no [tank||healer||dps])",
     ["raid sign-ups are off. Turn on \"Raid sign-ups\" in the settings."] = "las inscripciones a bandas están desactivadas. Activa “Inscripciones a bandas” en los ajustes.",

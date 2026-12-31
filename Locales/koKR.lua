@@ -2103,6 +2103,7 @@ Engine:RegisterLocale("koKR", {
     ["only routes you made can be sent; pushing the step you're on instead."] = "직접 만든 경로만 보낼 수 있습니다. 대신 현재 단계를 보냅니다.",
     ["plan for %s:"] = "%s 계획:",
     ["pushed your step to the guild. Guildmates with this guide are asked to go there."] = "단계를 길드에 보냈습니다. 이 가이드를 쓰는 길드원에게 그곳으로 갈지 묻습니다.",
+    ["couldn't push your step to the guild: nothing was sent."] = "단계를 길드에 보내지 못했습니다. 아무것도 보내지 않았습니다.",
     ["raid posted: %s."] = "공격대를 올렸습니다: %s.",
     ["raid sign-ups and role counts (/ag signup yes||maybe||no [tank||healer||dps])"] = "공격대 신청과 역할별 인원 (/ag signup yes||maybe||no [tank||healer||dps])",
     ["raid sign-ups are off. Turn on \"Raid sign-ups\" in the settings."] = "공격대 신청이 꺼져 있습니다. 설정에서 \"공격대 신청\"을 켜세요.",
