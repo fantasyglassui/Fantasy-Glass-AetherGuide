@@ -31,22 +31,22 @@ b3745fbf64,HEARTH,FOYER,machine,,UI.lua:1874 RouteEditor.lua:25,14,1
 96d03b0f6b,Nothing to save.,Rien à sauvegarder.,machine,,ConceptAEditor.lua:325 RouteEditor.lua:337 StudioPro.lua:177,30,1
 8b8e3437ef,Add at least one step first.,Ajoutez d'abord au moins une étape.,machine,,ConceptACards.lua:1405 ConceptAEditor.lua:184 RouteEditor.lua:338,,1
 21a6a8ca23,Map %d,Carte %d,machine,,ZoneShop.lua:185 GuideGenerator.lua:68 GuideStudio.lua:785,14,1
-0a1dc843df,Not saved yet,Pas encore sauvegardé,machine,,ConceptACards.lua:1411 ConceptAEditor.lua:233 RouteEditor.lua:544,24,1
-cdbca06680,(Ctrl+C to copy),(Ctrl+C pour copier),machine,,ConceptAExchange.lua:127 UI.lua:1554 RouteEditor.lua:561,30,1
+0a1dc843df,Not saved yet,Pas encore sauvegardé,machine,,ConceptACards.lua:1411 ConceptAEditor.lua:233 RouteEditor.lua:546,24,1
+cdbca06680,(Ctrl+C to copy),(Ctrl+C pour copier),machine,,ConceptAExchange.lua:127 UI.lua:1554 RouteEditor.lua:563,30,1
 bbfa773e5a,Close,Fermer,machine,,ConceptAExchange.lua:100 GlassDashboard.lua:101 GlassHelp.lua:36,11,1
 9c06eac091,Route editor,Éditeur de parcours,machine,,ConceptACards.lua:1412 ConceptAEditor.lua:45 ConceptAWorkspaces.lua:58,22,1
-71dd2eff9b,Name:,Nom :,machine,,ConceptAEditor.lua:37 RouteEditor.lua:610,13,1
-2a4b94451a,Add step,Ajouter,machine,,ConceptAEditor.lua:236 RouteEditor.lua:679,16,1
-2038bdec92,Up,Haut,machine,,ConceptAEditor.lua:282 Dashboard.lua:3156 RouteEditor.lua:681,10,1
-bf93e5ce8b,Down,Bas,machine,,ConceptAEditor.lua:283 Dashboard.lua:3154 RouteEditor.lua:683,12,1
-f6fdbe48dc,Delete,Supprimer,machine,,ConceptAEditor.lua:284 ConceptAFactory.lua:712 RouteEditor.lua:685,14,1
-9c089f8912,Step type:,Type d'étape :,machine,,ConceptAEditor.lua:274 RouteEditor.lua:696,19,1
-2f28a3e2ba,Quest ID:,ID de quête :,machine,,ConceptAEditor.lua:37 RouteEditor.lua:699,17,1
-83423c198b,Note:,Note :,machine,,ConceptAEditor.lua:37 RouteEditor.lua:712 TalentPlanner.lua:390,13,1
-e6483019e8,Use my position,Ma position,machine,,ConceptAEditor.lua:281 RouteEditor.lua:727,28,1
-efc007a393,Save,Sauver,machine,,ConceptAEditor.lua:340 ConceptAExchange.lua:343 RouteEditor.lua:767,12,1
-ee000115ea,Saved. Pick it from the guide list to play it.,Sauvegardé. Choisissez-le dans la liste des guides pour le jouer.,machine,,ConceptAEditor.lua:189 RouteEditor.lua:773,,1
-f39fa269a9,New route,Nouveau,machine,,ConceptAEditor.lua:219 RouteEditor.lua:779,17,1
+71dd2eff9b,Name:,Nom :,machine,,ConceptAEditor.lua:37 RouteEditor.lua:612,13,1
+2a4b94451a,Add step,Ajouter,machine,,ConceptAEditor.lua:236 RouteEditor.lua:681,16,1
+2038bdec92,Up,Haut,machine,,ConceptAEditor.lua:282 Dashboard.lua:3156 RouteEditor.lua:683,10,1
+bf93e5ce8b,Down,Bas,machine,,ConceptAEditor.lua:283 Dashboard.lua:3154 RouteEditor.lua:685,12,1
+f6fdbe48dc,Delete,Supprimer,machine,,ConceptAEditor.lua:284 ConceptAFactory.lua:712 RouteEditor.lua:687,14,1
+9c089f8912,Step type:,Type d'étape :,machine,,ConceptAEditor.lua:274 RouteEditor.lua:698,19,1
+2f28a3e2ba,Quest ID:,ID de quête :,machine,,ConceptAEditor.lua:37 RouteEditor.lua:701,17,1
+83423c198b,Note:,Note :,machine,,ConceptAEditor.lua:37 RouteEditor.lua:714 TalentPlanner.lua:390,13,1
+e6483019e8,Use my position,Ma position,machine,,ConceptAEditor.lua:281 RouteEditor.lua:729,28,1
+efc007a393,Save,Sauver,machine,,ConceptAEditor.lua:340 ConceptAExchange.lua:343 RouteEditor.lua:769,12,1
+ee000115ea,Saved. Pick it from the guide list to play it.,Sauvegardé. Choisissez-le dans la liste des guides pour le jouer.,machine,,ConceptAEditor.lua:189 RouteEditor.lua:775,,1
+f39fa269a9,New route,Nouveau,machine,,ConceptAEditor.lua:219 RouteEditor.lua:781,17,1
 22cb980ab0,%d min,%d min,machine,,ConceptACards.lua:545 AdventureDirector.lua:169 GoldPlans.lua:158,14,1
 387d7a59db,ON,ACTIVÉ,machine,,UI.lua:10,10,1
 ad50489054,OFF,DÉSACTIVÉ,machine,,UI.lua:10,11,1
@@ -91,8 +91,8 @@ fcdad85a08,Guide ID: %s,ID du guide : %s,machine,,UI.lua:1469,22,1
 785d8c0363,No active step selected.,Aucune étape active.,machine,,UI.lua:1475,45,1
 be1ac4e322,Current step,Étape actuelle,machine,,UI.lua:1484 QuestHeat.lua:37,20,1
 bf2e9853d3,Validate routes,Vérifier,machine,,UI.lua:1488 DashboardSettings.lua:461,21,1
-da6bac2901,LOCKED,VERROUILLÉ,machine,,UI.lua:2347,14,1
-f6fee65965,UNLOCKED,LIBRE,machine,,UI.lua:2347,16,1
+da6bac2901,LOCKED,VERROUILLÉ,machine,,UI.lua:2354,14,1
+f6fee65965,UNLOCKED,LIBRE,machine,,UI.lua:2354,16,1
 7c5fb5c287,no guide is selected yet. Click the guide name at the top of the tracker to pick one.,aucun guide n'est encore choisi. Cliquez sur le nom du guide en haut du suivi pour en choisir un.,machine,,UI.lua:1728,,1
 b858665be0,Left-click: show or hide the tracker,Clic gauche : afficher/masquer le suivi,machine,,UI.lua:1835,,1
 4fce0dbaad,Right-click: import a guide,Clic droit : importer un texte de guide,machine,,UI.lua:1836,,1
@@ -114,32 +114,32 @@ e839ab6ad6,All steps in this guide module are finished.,Toutes les étapes de ce
 3e44c92042,Switch,Changer,machine,,UI.lua:2244 SpecPicker.lua:173,9,1
 34d8b60fe2,Hide,Non,machine,,UI.lua:2251,5,1
 dbed52e222,Zone route:,Parcours de zone :,machine,,UI.lua:2267,20,1
-b05fe9d581,AetherGuide auto-pick quest rewards:,Choix auto des récompenses AetherGuide :,machine,,UI.lua:2289,,1
-25e29df0a5,AetherGuide smart order (closest task first):,Ordre malin AetherGuide (tâche la plus proche d'abord) :,machine,,UI.lua:2292,,1
-7ff80c57e7,"OFF, step by step","DÉSACTIVÉ, étape par étape",machine,,UI.lua:2292,32,1
-2fea996d73,AetherGuide smart travel:,Voyage malin AetherGuide :,machine,,UI.lua:2301,,1
-bd82442422,Flight paths known: %d%s,Trajets aériens connus : %d%s,machine,,UI.lua:2304,45,1
-a8c24f7005, (open any flight master's map so AetherGuide can see them), (ouvrez la carte de n'importe quel maître de vol pour qu'AetherGuide les voie),machine,,UI.lua:2304,,1
-ce4d80b241,Hearthstone:,Pierre de foyer :,machine,,UI.lua:2306,22,1
-e95c500e0a,", ready",", prête",machine,,UI.lua:2306,15,1
-23926c2ed1,", on cooldown",", en recharge",machine,,UI.lua:2306,24,1
-38e2ff33f3,unknown (bind it at an innkeeper),inconnue (liez-la auprès d'un aubergiste),machine,,UI.lua:2306,,1
-24120c5abf,AetherGuide gear advisor:,Conseiller d'équipement AetherGuide :,machine,,UI.lua:2314,,1
-080a95351a,items you turned down will be offered again.,les objets que vous avez refusés seront de nouveau proposés.,machine,,UI.lua:2317,,1
+b05fe9d581,AetherGuide auto-pick quest rewards:,Choix auto des récompenses AetherGuide :,machine,,UI.lua:2296,,1
+25e29df0a5,AetherGuide smart order (closest task first):,Ordre malin AetherGuide (tâche la plus proche d'abord) :,machine,,UI.lua:2299,,1
+7ff80c57e7,"OFF, step by step","DÉSACTIVÉ, étape par étape",machine,,UI.lua:2299,32,1
+2fea996d73,AetherGuide smart travel:,Voyage malin AetherGuide :,machine,,UI.lua:2308,,1
+bd82442422,Flight paths known: %d%s,Trajets aériens connus : %d%s,machine,,UI.lua:2311,45,1
+a8c24f7005, (open any flight master's map so AetherGuide can see them), (ouvrez la carte de n'importe quel maître de vol pour qu'AetherGuide les voie),machine,,UI.lua:2311,,1
+ce4d80b241,Hearthstone:,Pierre de foyer :,machine,,UI.lua:2313,22,1
+e95c500e0a,", ready",", prête",machine,,UI.lua:2313,15,1
+23926c2ed1,", on cooldown",", en recharge",machine,,UI.lua:2313,24,1
+38e2ff33f3,unknown (bind it at an innkeeper),inconnue (liez-la auprès d'un aubergiste),machine,,UI.lua:2313,,1
+24120c5abf,AetherGuide gear advisor:,Conseiller d'équipement AetherGuide :,machine,,UI.lua:2321,,1
+080a95351a,items you turned down will be offered again.,les objets que vous avez refusés seront de nouveau proposés.,machine,,UI.lua:2324,,1
 699ef6cb87,"nothing to bring back. To return to an older skipped step, use the Back button or pick it in the step list.","rien à rétablir. Pour revenir à une étape sautée plus ancienne, utilisez le bouton Retour ou choisissez-la dans la liste des étapes.",machine,,UI.lua:1038,,1
-db423d29b7,AetherGuide on Discord,AetherGuide sur Discord,machine,,UI.lua:2329,41,1
-5d4141feb2,AetherGuide minimap button:,Bouton de minicarte AetherGuide :,machine,,UI.lua:2343,,1
-552a9a57db,shown,visible,machine,,UI.lua:2343,13,1
-99d72c7fc3,hidden,masqué,machine,,UI.lua:2343 NoticeRules.lua:332,14,1
-b6ed5e413f,(open AetherGuide from the add-on compartment or type /ag),(ouvrez AetherGuide depuis le compartiment des add-ons ou tapez /ag),machine,,UI.lua:2343,,1
-9bd1579041,AetherGuide tracker lock:,Verrouillage du suivi AetherGuide :,machine,,UI.lua:2347,,1
-a18fd530ab,AetherGuide takes and hands in route quests:,AetherGuide prend et rend les quêtes du parcours :,machine,,UI.lua:2355,,1
-236ab91519,(hold Shift at a quest giver to do it yourself),(maintenez Maj auprès d'un donneur de quêtes pour le faire vous-même),machine,,UI.lua:2356,,1
-a3d7695485,AetherGuide commands:,Commandes AetherGuide :,machine,,UI.lua:2384,39,1
+db423d29b7,AetherGuide on Discord,AetherGuide sur Discord,machine,,UI.lua:2336,41,1
+5d4141feb2,AetherGuide minimap button:,Bouton de minicarte AetherGuide :,machine,,UI.lua:2350,,1
+552a9a57db,shown,visible,machine,,UI.lua:2350,13,1
+99d72c7fc3,hidden,masqué,machine,,UI.lua:2350 NoticeRules.lua:332,14,1
+b6ed5e413f,(open AetherGuide from the add-on compartment or type /ag),(ouvrez AetherGuide depuis le compartiment des add-ons ou tapez /ag),machine,,UI.lua:2350,,1
+9bd1579041,AetherGuide tracker lock:,Verrouillage du suivi AetherGuide :,machine,,UI.lua:2354,,1
+a18fd530ab,AetherGuide takes and hands in route quests:,AetherGuide prend et rend les quêtes du parcours :,machine,,UI.lua:2362,,1
+236ab91519,(hold Shift at a quest giver to do it yourself),(maintenez Maj auprès d'un donneur de quêtes pour le faire vous-même),machine,,UI.lua:2363,,1
+a3d7695485,AetherGuide commands:,Commandes AetherGuide :,machine,,UI.lua:2391,39,1
 22fb76e46f,Travel,Trajet,machine,,GlassTracker.lua:394 Registry.lua:405 AdventureStats.lua:837,14,1
 eca701b5e1,Quests,Quêtes,machine,,ConceptACards.lua:1017 ConceptATrackerBody.lua:30 Registry.lua:406,14,1
 1cf05d4b41,Guide packs,Packs de guides,machine,,ConceptACards.lua:1443 Packs.lua:274,20,1
-39fc721248,Undo,Annuler,machine,,ConceptAEditor.lua:237 RouteEditor.lua:835 SkipChain.lua:313,12,1
+39fc721248,Undo,Annuler,machine,,ConceptAEditor.lua:237 RouteEditor.lua:837 SkipChain.lua:313,12,1
 5d91136ddd,"%s: not loaded, click to load","%s : non chargé, cliquez pour charger",machine,,UI.lua:452 Packs.lua:223,,1
 4f574d9f7f,"Hardcore: no checked path to this step. Watch the road, cliffs and enemies.","Hardcore : aucun chemin vérifié vers cette étape. Surveille la route, les falaises et les ennemis.",machine,,UI.lua:840 HardcoreTravel.lua:113,,1
 8c73cadb6d,Quest verification export,Export de vérification des quêtes,machine,,UI.lua:1570,,1
@@ -158,7 +158,7 @@ c364da8fa7,glass themes: ,thèmes de verre : ,machine,,GlassThemes.lua:98,26,1
 c3970da8d1,"no glass theme called ""%s"". Type /ag theme to see them all.",aucun thème de verre appelé « %s ». Tapez /ag theme pour tous les voir.,machine,,GlassThemes.lua:108,,1
 826952bd73,glass theme: %s.,thème de verre : %s.,machine,,GlassThemes.lua:116,30,1
 50d8b4a941,unknown,inconnu,machine,,ConceptAGold.lua:36 Completionist.lua:817 FishingIntel.lua:223,15,1
-a09e83b218,Type /ag help all for every command.,Tapez /ag help all pour toutes les commandes.,machine,,UI.lua:2385,,1
+a09e83b218,Type /ag help all for every command.,Tapez /ag help all pour toutes les commandes.,machine,,UI.lua:2392,,1
 c7f73bb54d,Settings,Réglages,machine,,ConceptACards.lua:1019 GlassDashboard.lua:772 GlassSettings.lua:162,16,1
 5d72d71651,"Look, map and arrow, quests, gear, party and more.","Apparence, carte et flèche, quêtes, équipement, groupe et plus.",machine,,UI.lua:168 Dashboard.lua:4758,,1
 af00a40adc,Show the full tracker,Afficher le suivi complet,machine,,UI.lua:2201,39,1
@@ -436,7 +436,7 @@ eccbcdceae,The guide generator isn't loaded.,Le générateur de guides n'est pas
 07ca6ef18f,What changed for you,Ce qui a changé pour vous,machine,,GlassWelcome.lua:425 ProductExperience.lua:956,36,1
 5acbacb561,Rares,Rares,machine,,ConceptACards.lua:1881,13,1
 4b5e84be0e,Check,Vérifier,machine,,ConceptAExchange.lua:96 GuideGenerator.lua:470,13,1
-958fc6b331,What a bug report sends,Ce qu'envoie un rapport de bug,machine,,UI.lua:2339,43,1
+958fc6b331,What a bug report sends,Ce qu'envoie un rapport de bug,machine,,UI.lua:2346,43,1
 fff44d9a0e,Find a setting,Trouver un réglage,machine,,GlassSettings.lua:228 Dashboard.lua:3620,26,1
 f9312169ef,Pinned,Épinglé,machine,,GlassDashboard.lua:396 DashboardSettings.lua:354 SidePanel.lua:272,14,1
 6d45206bb0,Pinned commands,Commandes épinglées,machine,,ConceptACards.lua:732 DashboardSettings.lua:433,28,1
@@ -1481,8 +1481,8 @@ a083e15f11,check that your guide packs are complete and up to date,vérifier que
 b213f500bb,"Shows one line under each step, its first sentence, for routes you already know. The extra lines under the step are left out too. The step list still has everything.","Affiche une seule ligne sous chaque étape, sa première phrase, pour les itinéraires que vous connaissez déjà. Les lignes en plus sous l'étape sont aussi masquées. La liste des étapes garde tout.",machine,,ShortSteps.lua:56,,2
 3160701784,Sound cues,Repères sonores,machine,,SoundCues.lua:57,19,2
 a06f84167b,"Each new step plays a sound for its kind (pick up, hand in, kill or collect, go somewhere) and another when you reach it, so you can follow the route by ear. /ag cues plays them all.","Chaque nouvelle étape joue un son selon son type (prendre, rendre, tuer ou ramasser, aller quelque part) et un autre quand vous l'atteignez, pour suivre l'itinéraire à l'oreille. /ag cues les joue tous.",machine,,SoundCues.lua:58,,2
-de74c71bd0,Compare versions with friends and guild,Comparer les versions avec amis et guilde,machine,,VersionFriends.lua:57,,2
-54338a7939,"Quietly sends your AetherGuide version number (nothing else) to your guild and online friends, so you're told once when one of them has a newer version.","Envoie discrètement votre numéro de version d'AetherGuide (rien d'autre) à votre guilde et à vos amis en ligne, pour être prévenu une fois quand l'un d'eux a une version plus récente.",machine,,VersionFriends.lua:58,,2
+de74c71bd0,Compare versions with friends and guild,Comparer les versions avec amis et guilde,machine,,VersionFriends.lua:58,,2
+54338a7939,"Quietly sends your AetherGuide version number (nothing else) to your guild and online friends, so you're told once when one of them has a newer version.","Envoie discrètement votre numéro de version d'AetherGuide (rien d'autre) à votre guilde et à vos amis en ligne, pour être prévenu une fois quand l'un d'eux a une version plus récente.",machine,,VersionFriends.lua:59,,2
 331a19010c,Notice slow steps,Repérer les étapes lentes,machine,,SlowSteps.lua:96,32,2
 2543233bd8,"When a step takes four times as long as your usual step (and at least five minutes), says so once and offers to save it with your step reports. Time away doesn't count.","Quand une étape prend quatre fois plus de temps que d'habitude (et au moins cinq minutes), le signale une fois et propose de l'enregistrer avec vos rapports d'étape. Le temps absent ne compte pas.",machine,,SlowSteps.lua:97,,2
 888612cffd,Left-handed layout,Disposition pour gaucher,machine,,Mirror.lua:90,34,2
@@ -1597,16 +1597,23 @@ b25928c699,Total,Total,machine,,Accessibility.lua:384 DataIntelView.lua:314,13,2
 22df63bd1a,documented,documenté,machine,,Completionist.lua:819 FishingIntel.lua:222 GuideReliability.lua:67,19,2
 adbcff70c4,Hearthstone and flight advice on Today,Conseils de pierre de foyer et de vol dans Aujourd'hui,machine,,TimePlan.lua:58,,2
 322c679f9a,"On Today, suggest setting your hearthstone where the route comes back, and flight paths that save time on the next long trip. Advice only: it never binds, flies or changes steps for you.","Dans Aujourd'hui, suggère de lier votre pierre de foyer là où l'itinéraire revient, et les trajets aériens qui font gagner du temps sur le prochain long trajet. Simples conseils : rien n'est lié, aucun vol n'est pris et aucune étape n'est changée à votre place.",machine,,TimePlan.lua:59,,2
-9edc230321,"your group's steps; catchup sets a waypoint to the step ahead, shop shows who needs what, debug the last messages","les étapes de votre groupe ; catchup place un point de passage sur l'étape en avance, shop montre qui a besoin de quoi, debug les derniers messages",machine,,GroupPlay.lua:728,,2
+9edc230321,"your group's steps; catchup sets a waypoint to the step ahead, shop shows who needs what, debug the last messages","les étapes de votre groupe ; catchup place un point de passage sur l'étape en avance, shop montre qui a besoin de quoi, debug les derniers messages",machine,,GroupPlay.lua:734,,2
 4bcbe511ae,Small dots on the world map where you've gathered herbs and ore most often.,Petits points sur la carte du monde là où vous avez le plus souvent récolté des herbes et du minerai.,machine,,GatheringHeat.lua:28,,2
 8c047b6a19,"review commands, keys, extension calls and route compatibility","Vérifier les commandes, les touches, les extensions et les itinéraires",machine,,Compatibility.lua:287,,3
+9be7966289,"Sharing from your saved settings waits for you this session. /ag sharing confirm turns it on, or turn the setting on again.","Le partage issu de vos réglages enregistrés attend votre accord pour cette session. /ag sharing confirm l'active, ou réactivez le réglage.",machine,,SharingConsent.lua:317,,3
+88c8b19328,Nothing is waiting: sharing that shows on is already on for this session.,Rien n'attend : le partage affiché comme actif l'est déjà pour cette session.,machine,,SharingConsent.lua:357,,3
+90daf8318f,Sharing on for this session: %s.,Partage actif pour cette session : %s.,machine,,SharingConsent.lua:360,,3
+b61b30b1e9,"These show on from your saved settings, but send nothing until you confirm them this session:","Ces réglages sont actifs dans vos réglages enregistrés, mais n'envoient rien tant que vous ne les confirmez pas pour cette session :",machine,,SharingConsent.lua:364,,3
+59e889ce4f,"/ag sharing confirm turns them on, or turn each one on again in the settings.","/ag sharing confirm les active, ou réactivez chacun dans les réglages.",machine,,SharingConsent.lua:366,,3
+0026a93d29,sharing settings waiting for you this session (/ag sharing confirm turns them on),réglages de partage en attente pour cette session (/ag sharing confirm les active),machine,,SharingConsent.lua:367,,3
 d14d9d6efc,Reward selection is now manual. Use /ag rewards to opt in to automatic choices.,Vous choisissez désormais les récompenses. Activez le choix automatique avec /ag rewards.,machine,,JourneyState.lua:167,,3
 8a0bece617,Guide and equipment advice differ. Check the rewards before choosing.,Le guide et les conseils d’équipement divergent. Vérifiez les récompenses avant de choisir.,machine,,JourneyState.lua:184,,3
 69e711fe90,The guide recommends %s.,Le guide recommande %s.,machine,,JourneyState.lua:186,45,3
 0ab603f1c4,"Your rules, class or sale value favor %s.","Vos règles, votre classe ou le prix de vente favorisent %s.",machine,,JourneyState.lua:188,,3
 d8e16836ce,The saved objective changed. Restore the matching chapter or select a step to continue. Your place has been kept.,L’objectif enregistré a changé. Restaurez le chapitre correspondant ou choisissez une étape. Votre progression est conservée.,machine,,Core.lua:1847,,3
 6536ed1708,Saved chapter unavailable. Check the content folder. Your position has been kept.,Chapitre enregistré indisponible. Vérifiez le dossier de contenu. Votre position est conservée.,machine,,Core.lua:1850,,3
-e151e746aa,AetherGuide paused (%s). Keep your backup and check the matching version.,AetherGuide en pause (%s). Gardez votre sauvegarde et vérifiez la version correspondante.,machine,,FoundationSaves.lua:218,,3
+e151e746aa,AetherGuide paused (%s). Keep your backup and check the matching version.,AetherGuide en pause (%s). Gardez votre sauvegarde et vérifiez la version correspondante.,machine,,FoundationSaves.lua:390,,3
+f9b8e3e6a0,Saved data repaired. Type /reload to start AetherGuide.,Données sauvegardées réparées. Tapez /reload pour démarrer AetherGuide.,machine,,FoundationSaves.lua:399,,3
 7b864b3437,Buy %dx %s,Acheter %dx %s,machine,,Core.lua:132,19,3
 b1ee17098a,item #%s,objet n°%s,machine,,Core.lua:118 Logistics.lua:58 ProfessionData.lua:59,16,3
 c32c2214ee,Use item: %s,Utiliser l'objet : %s,machine,,Core.lua:147,22,3
@@ -1640,18 +1647,18 @@ e98db8acc0,Input must be a text string.,Il faut saisir du texte.,machine,,Import
 66c48449db,Step %d [%s],Étape %d [%s],machine,,MapPins.lua:127,22,3
 b2334b3cfd,Click to jump to this step,Cliquez pour aller à cette étape,machine,,ItemStarts.lua:194 MapPins.lua:130 StepPreview.lua:106,,3
 808038dfeb,finished the route,a terminé le parcours,machine,,Party.lua:247,34,3
-b13f95ff52,same step,même étape,machine,,DuoSync.lua:374 Party.lua:265,17,3
+b13f95ff52,same step,même étape,machine,,DuoSync.lua:376 Party.lua:265,17,3
 4737826b39,%d steps ahead,%d étapes d'avance,machine,,Party.lua:268,26,3
-55b9c086cf,%d steps behind,%d étapes de retard,machine,,DuoSync.lua:376 Party.lua:269,28,3
-b9be2dd76a,step %d of %d,étape %d sur %d,machine,,DuoSync.lua:398 Mentor.lua:103 Party.lua:271,24,3
-6a0f4e5ce0,%s and %s,%s et %s,machine,,DuoSync.lua:474 Party.lua:399,17,3
+55b9c086cf,%d steps behind,%d étapes de retard,machine,,DuoSync.lua:378 Party.lua:269,28,3
+b9be2dd76a,step %d of %d,étape %d sur %d,machine,,DuoSync.lua:400 Mentor.lua:110 Party.lua:271,24,3
+6a0f4e5ce0,%s and %s,%s et %s,machine,,DuoSync.lua:476 Party.lua:399,17,3
 46a7b25fe9,%d group members,%d membres du groupe,machine,,Party.lua:401,30,3
 64a70a4341,%s doesn't have %s yet.,%s n'a pas encore %s.,machine,,Party.lua:404,43,3
 048457718a,%s don't have %s yet.,%s n'ont pas encore %s.,machine,,Party.lua:406,39,3
 db2074c8d4,Share quest,Partager,machine,,Party.lua:428,16,3
 fc995f3b9c,leveling together is off. Turn it on with /ag party on.,la progression en groupe est désactivée. Activez-la avec /ag party on.,machine,,Party.lua:510,,3
-76f610aa44,you're not in a group.,vous n'êtes pas dans un groupe.,machine,,DungeonPrep.lua:737 DungeonSync.lua:380 GroupPlay.lua:713,41,3
-10d67d4692,no one else in your group is using AetherGuide yet (or they haven't answered).,personne d'autre dans votre groupe n'utilise encore AetherGuide (ou n'a pas encore répondu).,machine,,GroupPlay.lua:722 Party.lua:520,,3
+76f610aa44,you're not in a group.,vous n'êtes pas dans un groupe.,machine,,DungeonPrep.lua:737 DungeonSync.lua:381 GroupPlay.lua:719,41,3
+10d67d4692,no one else in your group is using AetherGuide yet (or they haven't answered).,personne d'autre dans votre groupe n'utilise encore AetherGuide (ou n'a pas encore répondu).,machine,,GroupPlay.lua:728 Party.lua:520,,3
 d5d143f161,your group:,votre groupe :,machine,,Party.lua:523,20,3
 6e8e8ddada,Accept %s,Accepter %s,machine,,Recorder.lua:116,17,3
 f0d2e5e636,Complete objectives for %s,Remplir les objectifs de %s,machine,,Recorder.lua:117,,3
@@ -1681,25 +1688,25 @@ dfa5e6e6f3,Nothing to share.,Rien à partager.,machine,,RouteEditor.lua:385,32,3
 f3fe14b58e,Sharing in game isn't available here.,Le partage en jeu n'est pas disponible ici.,machine,,GroupAdventure.lua:308 RouteEditor.lua:397,,3
 aff6171d5b,You're not in a guild.,Vous n'êtes pas dans une guilde.,machine,,GuildBoard.lua:198 GuildEvents.lua:235 GuildHelp.lua:102,41,3
 2ef5da964c,You're not in a group.,Vous n'êtes pas dans un groupe.,machine,,GroupAdventure.lua:310 GroupPlans.lua:811 RouteEditor.lua:406,41,3
-eed8549e71,This route is too long to send. Copy its share text instead.,Ce parcours est trop long pour être envoyé. Copiez plutôt son texte de partage.,machine,,RouteEditor.lua:409,,3
-0ffead38ac,"%s wants to share the route ""%s"" (%d steps) with you. Add it?",%s veut partager le parcours « %s » (%d étapes) avec vous. L'ajouter ?,machine,,RouteEditor.lua:418,,3
-826b418dbb,Add route,Ajouter,machine,,RouteEditor.lua:434 RoutePreview.lua:84,17,3
-6d745b302e,No thanks,Non merci,machine,,GuildRoutes.lua:94 RouteEditor.lua:435 ShareStep.lua:128,17,3
-8e0d3fc74e,added the route %s. Pick it from the guide list.,parcours %s ajouté. Choisissez-le dans la liste des guides.,machine,,RouteEditor.lua:469,,3
-b5366c7509,No place yet,Pas encore de lieu,machine,,GuideStudio.lua:783 RouteEditor.lua:501,22,3
-66905680ee,Share text,Texte à partager,machine,,RouteEditor.lua:550,17,3
-da115c6bcd,Anyone with AetherGuide can paste this into /ag import.,Toute personne ayant AetherGuide peut le coller dans /ag import.,machine,,RouteEditor.lua:566,,3
-157f0736ff,Place:,Lieu :,machine,,RouteEditor.lua:722,14,3
-759e6fa4a1,Saved. Check:,Sauvegardé. À vérifier :,machine,,RouteEditor.lua:773,24,3
-6a28cef552,Send to group,Au groupe,machine,,RouteEditor.lua:788,19,3
-8fbcc555aa,Sent. Your group will be asked if they want it.,Envoyé. Votre groupe devra accepter pour l'ajouter.,machine,,RouteEditor.lua:792,,3
-576597f542,Send to guild,À la guilde,machine,,RouteEditor.lua:794,19,3
-d38042ffeb,Send this route to everyone in your guild who uses AetherGuide? Each of them is asked before it's added.,Envoyer ce parcours à tous les membres de votre guilde qui utilisent AetherGuide ? Chacun devra accepter avant qu'il soit ajouté.,machine,,RouteEditor.lua:799,,3
-9bc2575c39,Send,Envoyer,machine,,RouteEditor.lua:800,12,3
-77dfd2135f,Cancel,Annuler,machine,,Development.lua:515 DisplayPreview.lua:134 RouteEditor.lua:800,16,3
-edf3dd9d7f,Sent to your guild.,Envoyé à votre guilde.,machine,,RouteEditor.lua:803,36,3
-565dad8864,pick a route first.,choisissez d'abord un parcours.,machine,,ClassTime.lua:193 RouteEditor.lua:893,36,3
-5edc349af9,sent %s. They'll be asked if they want it.,%s envoyé. Ils devront accepter pour l'ajouter.,machine,,RouteEditor.lua:898,,3
+eed8549e71,This route is too long to send. Copy its share text instead.,Ce parcours est trop long pour être envoyé. Copiez plutôt son texte de partage.,machine,,RouteEditor.lua:411,,3
+0ffead38ac,"%s wants to share the route ""%s"" (%d steps) with you. Add it?",%s veut partager le parcours « %s » (%d étapes) avec vous. L'ajouter ?,machine,,RouteEditor.lua:420,,3
+826b418dbb,Add route,Ajouter,machine,,RouteEditor.lua:436 RoutePreview.lua:84,17,3
+6d745b302e,No thanks,Non merci,machine,,GuildRoutes.lua:94 RouteEditor.lua:437 ShareStep.lua:131,17,3
+8e0d3fc74e,added the route %s. Pick it from the guide list.,parcours %s ajouté. Choisissez-le dans la liste des guides.,machine,,RouteEditor.lua:471,,3
+b5366c7509,No place yet,Pas encore de lieu,machine,,GuideStudio.lua:783 RouteEditor.lua:503,22,3
+66905680ee,Share text,Texte à partager,machine,,RouteEditor.lua:552,17,3
+da115c6bcd,Anyone with AetherGuide can paste this into /ag import.,Toute personne ayant AetherGuide peut le coller dans /ag import.,machine,,RouteEditor.lua:568,,3
+157f0736ff,Place:,Lieu :,machine,,RouteEditor.lua:724,14,3
+759e6fa4a1,Saved. Check:,Sauvegardé. À vérifier :,machine,,RouteEditor.lua:775,24,3
+6a28cef552,Send to group,Au groupe,machine,,RouteEditor.lua:790,19,3
+8fbcc555aa,Sent. Your group will be asked if they want it.,Envoyé. Votre groupe devra accepter pour l'ajouter.,machine,,RouteEditor.lua:794,,3
+576597f542,Send to guild,À la guilde,machine,,RouteEditor.lua:796,19,3
+d38042ffeb,Send this route to everyone in your guild who uses AetherGuide? Each of them is asked before it's added.,Envoyer ce parcours à tous les membres de votre guilde qui utilisent AetherGuide ? Chacun devra accepter avant qu'il soit ajouté.,machine,,RouteEditor.lua:801,,3
+9bc2575c39,Send,Envoyer,machine,,RouteEditor.lua:802,12,3
+77dfd2135f,Cancel,Annuler,machine,,Development.lua:515 DisplayPreview.lua:134 RouteEditor.lua:802,16,3
+edf3dd9d7f,Sent to your guild.,Envoyé à votre guilde.,machine,,RouteEditor.lua:805,36,3
+565dad8864,pick a route first.,choisissez d'abord un parcours.,machine,,ClassTime.lua:193 RouteEditor.lua:895,36,3
+5edc349af9,sent %s. They'll be asked if they want it.,%s envoyé. Ils devront accepter pour l'ajouter.,machine,,RouteEditor.lua:900,,3
 ae7bbc8286,Use your Hearthstone to return to %s.,Utilisez votre pierre de foyer pour revenir à %s.,machine,,Travel.lua:273,,3
 15ed353ac6,Fly from %s to %s.,Prenez le trajet aérien de %s à %s.,machine,,Travel.lua:276,34,3
 1d0dea007e,Take the zeppelin from %s to %s.,Prenez le zeppelin de %s à %s.,machine,,Travel.lua:278,,3
@@ -1857,7 +1864,7 @@ f57308d0d8,", the first 5:",", les 5 premiers :",machine,,Search.lua:248,26,3
 e5f3fc4f4c,Starter zones (1-12),Zones de départ (1-12),machine,,Packs.lua:18,38,3
 7d85c6ed02,Complete campaign (12-60),Campagne complète (12-60),machine,,CampaignLoader.lua:158 Dashboard.lua:116 Packs.lua:19,,3
 f65f3f149f,"%s, step %d of %d","%s, étape %d sur %d",machine,,Alts.lua:69 Packs.lua:191,32,3
-10a8318ffd,no guide picked,aucun guide choisi,machine,,Alts.lua:71 DuoSync.lua:371 Packs.lua:193,28,3
+10a8318ffd,no guide picked,aucun guide choisi,machine,,Alts.lua:71 DuoSync.lua:373 Packs.lua:193,28,3
 2913b00d6b,"|cffff9f66installed, not loaded|r","|cffff9f66installé, non chargé|r",machine,,Packs.lua:211,,3
 af123cfc6f,|cffffd966Guide packs|r,|cffffd966Packs de guides|r,machine,,Packs.lua:238,43,3
 2c4e5c7740,(Found by its guides; this version doesn't introduce itself yet.),(Trouvé par ses guides ; cette version ne se présente pas encore.),machine,,Packs.lua:243,,3
@@ -1900,7 +1907,7 @@ b2f883cb54, Picked from , Choisi selon ,machine,,StartAnywhere.lua:441,24,3
 8de027e071,Welcome! Start here?,Bienvenue ! Commencer ici ?,machine,,StartAnywhere.lua:442,38,3
 807a962653,Best place to start:,Meilleur point de départ :,machine,,StartAnywhere.lua:443,38,3
 2326c81c47,You look off route. Start here?,Vous semblez hors de l'itinéraire. Commencer ici ?,machine,,StartAnywhere.lua:443,,3
-cf4d8a2515,Go there,Y aller,machine,,GuildRoutes.lua:94 KnowledgeCenter.lua:151 ShareStep.lua:128,16,3
+cf4d8a2515,Go there,Y aller,machine,,GuildRoutes.lua:94 KnowledgeCenter.lua:151 ShareStep.lua:131,16,3
 e3f60ad2c0,"%s %s. Click |cffffd966Go there|r above the tracker, or type |cffffd966/ag start|r any time.","%s %s. Cliquez sur |cffffd966Y aller|r au-dessus du suivi, ou tapez |cffffd966/ag start|r à tout moment.",machine,,StartAnywhere.lua:456,,3
 b2c89ac438,"no guide fits this character yet. Load a guide pack, or pick one from the list.","aucun guide ne convient encore à ce personnage. Chargez un pack de guides, ou choisissez-en un dans la liste.",machine,,StartAnywhere.lua:517,,3
 be5efc68ff,|cff66d9ffAetherGuide:|r you're on the best route already: %s.,|cff66d9ffAetherGuide :|r vous êtes déjà sur le meilleur itinéraire : %s.,machine,,StartAnywhere.lua:522,,3
@@ -2235,8 +2242,8 @@ d05a5b6d9c,there's no bookmark with that number.,aucun marque-page ne porte ce n
 66c77f1b57,no bookmarks in this guide yet. /ag mark bookmarks the step you're on.,aucun marque-page dans ce guide pour l'instant. /ag mark marque l'étape en cours.,machine,,StepNotes.lua:126,,3
 fd2b9a94c3,your bookmarks (type /ag marks <number> to go there):,vos marque-pages (tapez /ag marks <numéro> pour y aller) :,machine,,StepNotes.lua:127,,3
 516bac2910,"list your bookmarks, or go to one (/ag marks <number>)","lister vos marque-pages, ou aller à l'un d'eux (/ag marks <numéro>)",machine,,StepNotes.lua:132,,3
-703c6e2109,Your AetherGuide settings,Vos réglages AetherGuide,machine,,SettingsShare.lua:570,,3
-a75e7438ad,that text doesn't hold AetherGuide settings. Copy it again from /ag settings export.,ce texte ne contient pas de réglages AetherGuide. Copiez-le à nouveau depuis /ag settings export.,machine,,SettingsShare.lua:578,,3
+703c6e2109,Your AetherGuide settings,Vos réglages AetherGuide,machine,,SettingsShare.lua:580,,3
+a75e7438ad,that text doesn't hold AetherGuide settings. Copy it again from /ag settings export.,ce texte ne contient pas de réglages AetherGuide. Copiez-le à nouveau depuis /ag settings export.,machine,,SettingsShare.lua:588,,3
 65ea5b5c76,"%s (rank %d, you know rank %d)","%s (rang %d, vous connaissez le rang %d)",machine,,SpellRanks.lua:96,,3
 d59501d72b,|cffffd966Old ranks on your bars:|r ,|cffffd966Anciens rangs sur vos barres :|r ,machine,,SpellRanks.lua:99,,3
 19e7d8fd61,Target a quest monster,Cibler un monstre de quête,machine,,Keybinds.lua:33 QuestTarget.lua:17,41,3
@@ -2487,9 +2494,9 @@ c9e6b7cd9a,Your best!,Votre record !,machine,,SpeedChallenge.lua:124,19,3
 1e1d02c890,No full clears yet. Kill every boss in a dungeon to set a time.,Aucun donjon terminé en entier pour l'instant. Tuez tous les boss d'un donjon pour établir un temps.,machine,,SpeedChallenge.lua:178,,3
 53107aac83,no targets for %s.,aucun objectif pour %s.,machine,,SpeedChallenge.lua:183,34,3
 bd0dbcb95f,"%s targets: gold %s, silver %s, bronze %s.","%s, objectifs : or %s, argent %s, bronze %s.",machine,,SpeedChallenge.lua:184,,3
-c5d2ffae03,Asked your guild for their times; ask again in a moment to see them.,Temps demandés à votre guilde ; redemandez dans un instant pour les voir.,machine,,SpeedChallenge.lua:193,,3
-be1dbc1fe1,"target clear times and medals for each dungeon, with your guild's best (/ag medals <dungeon>)","temps cibles et médailles de chaque donjon, avec les meilleurs temps de votre guilde (/ag medals <donjon>)",machine,,SpeedChallenge.lua:195,,3
-8170baf50f,%s by %s,%s par %s,machine,,SpeedChallenge.lua:210,16,3
+c5d2ffae03,Asked your guild for their times; ask again in a moment to see them.,Temps demandés à votre guilde ; redemandez dans un instant pour les voir.,machine,,SpeedChallenge.lua:195,,3
+be1dbc1fe1,"target clear times and medals for each dungeon, with your guild's best (/ag medals <dungeon>)","temps cibles et médailles de chaque donjon, avec les meilleurs temps de votre guilde (/ag medals <donjon>)",machine,,SpeedChallenge.lua:197,,3
+8170baf50f,%s by %s,%s par %s,machine,,SpeedChallenge.lua:212,16,3
 50603185b2,Bosses: %s,Boss : %s,machine,,RunHistory.lua:170,19,3
 e54b911381,Loot: %s,Butin : %s,machine,,RunHistory.lua:171,16,3
 aaa44c9592,your last dungeon run:,votre dernier passage en donjon :,machine,,RunHistory.lua:260,41,3
@@ -2714,7 +2721,7 @@ f7e19c02b8,"step notes in another language: /ag notelang <language> (%s), or /ag
 b29bbe6d9c,the game blocked something AetherGuide did in combat (%s). Please send us /ag bug.,"le jeu a bloqué une action d'AetherGuide en combat (%s). Envoyez-nous /ag bug, s'il vous plaît.",machine,,CombatSafety.lua:36,,3
 e469ba24d0,nothing AetherGuide did has been blocked by the game.,le jeu n'a rien bloqué de ce qu'a fait AetherGuide.,machine,,CombatSafety.lua:248,,3
 b55b2ba50c,the game blocked these (newest last):,le jeu a bloqué ceci (les plus récents en dernier) :,machine,,CombatSafety.lua:250,,3
-610ebcaf3d,Look first,Regarder d'abord,machine,,RouteEditor.lua:436,19,3
+610ebcaf3d,Look first,Regarder d'abord,machine,,RouteEditor.lua:438,19,3
 a713c1167d,"|cffffd966Next boss, %s:|r %s","|cffffd966Prochain boss, %s :|r %s",machine,,RaidTactics.lua:64,,3
 2ab61913f0,|cffffd966As %s:|r %s,|cffffd966En tant que %s :|r %s,machine,,RaidTactics.lua:68,39,3
 19f81b2036,"Set your role with /ag endgame role tank, healer, melee or caster to see tactics for it.","Définissez votre rôle avec /ag endgame role tank, healer, melee ou caster pour voir ses tactiques.",machine,,RaidChecklist.lua:136 RaidTactics.lua:70,,3
@@ -2834,8 +2841,8 @@ bfc8543d54,no such raid.,ce raid n'existe pas.,machine,,RaidSignup.lua:181,24,3
 fc54bacfa8,sign-ups closed for %s.,inscriptions fermées pour %s.,machine,,RaidSignup.lua:184,43,3
 1321027532,sign-ups for %s are closed.,les inscriptions pour %s sont fermées.,machine,,RaidSignup.lua:191,,3
 997f124cec,"you answered %s for %s, as %s.","vous avez répondu %s pour %s, en tant que %s.",machine,,RaidSignup.lua:197,,3
-879ee073ae,"you don't have that guide, or the step isn't in it.","vous n'avez pas ce guide, ou l'étape n'y figure pas.",machine,,DuoSync.lua:491 GuildRoutes.lua:67 ShareStep.lua:95,,3
-2c10e7b1bb,went to step %d of %s.,passage à l'étape %d de %s.,machine,,DuoSync.lua:496 GuildRoutes.lua:69 ShareStep.lua:97,41,3
+879ee073ae,"you don't have that guide, or the step isn't in it.","vous n'avez pas ce guide, ou l'étape n'y figure pas.",machine,,DuoSync.lua:493 GuildRoutes.lua:67 ShareStep.lua:98,,3
+2c10e7b1bb,went to step %d of %s.,passage à l'étape %d de %s.,machine,,DuoSync.lua:498 GuildRoutes.lua:69 ShareStep.lua:100,41,3
 7566b55087,"%s pushed a step of %s to the guild, but you don't have that guide.","%s a envoyé une étape de %s à la guilde, mais vous n'avez pas ce guide.",machine,,GuildRoutes.lua:83,,3
 eb7aa8e2b9,%s (officer) asks the guild to go to step %d of %s: %s. Go there?,%s (officier) demande à la guilde d'aller à l'étape %d de %s : %s. Y aller ?,machine,,GuildRoutes.lua:91,,3
 639d7eb998,Type /ag gpush yes.,Tapez /ag gpush yes.,machine,,GuildRoutes.lua:100,36,3
@@ -3008,7 +3015,7 @@ af904dcff9,merchant,marchand,machine,,GatheringSupply.lua:87 ProfessionMarket.lu
 eee4956845,no herbs or ore gathered in this zone yet. Every node you gather is noted.,aucune herbe ni minerai récolté dans cette zone pour l'instant. Chaque gisement récolté est noté.,machine,,GatheringHeat.lua:200,,3
 f7ce110083,where you've gathered most in this zone:,là où vous avez le plus récolté dans cette zone :,machine,,GatheringHeat.lua:201,,3
 6b6c7a8f88,where you've gathered herbs and ore most in this zone (the world map shades it too),là où vous avez le plus récolté d'herbes et de minerai dans cette zone (la carte du monde l'ombre aussi),machine,,GatheringHeat.lua:205,,3
-5b0b5213a0,%s %d,%s %d,machine,,GroupPlay.lua:594 RecipeVendors.lua:57,13,3
+5b0b5213a0,%s %d,%s %d,machine,,GroupPlay.lua:600 RecipeVendors.lua:57,13,3
 6ca33ad04d,known,connu,machine,,ClassTimeline.lua:115 RecipeVendors.lua:64,13,3
 5d5e191375,both factions,les deux factions,machine,,RecipeVendors.lua:104,24,3
 2fc5f7b353,Recipe vendors come with the Professions pack.,Les marchands de recettes sont fournis avec le pack Métiers.,machine,,RecipeVendors.lua:137,,3
@@ -3151,13 +3158,13 @@ e0bb060e77,|cffffd966Soloing as your class:|r ,|cffffd966En solo avec votre clas
 1157c50410,"level 60 notes for this dungeon: soloing, and which bosses are worth killing",notes de niveau 60 pour ce donjon : solo et boss qui valent la peine,machine,,DungeonMaster.lua:72,,3
 bc52dc281a,%s isn't in your group.,%s n'est pas dans votre groupe.,machine,,ShareStep.lua:75,43,3
 74083beb00,wait a moment before sending again.,attendez un instant avant de renvoyer.,machine,,ShareStep.lua:80,,3
-45fddfa1fd,sent your step to %s.,votre étape a été envoyée à %s.,machine,,ShareStep.lua:84,39,3
-39349ac531,sent your step to your group.,votre étape a été envoyée à votre groupe.,machine,,ShareStep.lua:84,,3
-a4ac28560b,"%s sent you a step of %s, but you don't have that guide.","%s vous a envoyé une étape de %s, mais vous n'avez pas ce guide.",machine,,ShareStep.lua:117,,3
-fe60efd530,%s sent you step %d of %s: %s. Go there?,%s vous a envoyé l'étape %d de %s : %s. Y aller ?,machine,,ShareStep.lua:125,,3
-d29fa0e64c,Type /ag sendstep yes to go there.,Tapez /ag sendstep yes pour y aller.,machine,,ShareStep.lua:134,,3
-f29161d247,Send my step,Envoyer mon étape,machine,,ShareStep.lua:148,22,3
-cd24cb9619,Send the step you're on to your group. They're asked whether to go there.,Envoie votre étape actuelle à votre groupe. On leur demande s'ils veulent y aller.,machine,,ShareStep.lua:149,,3
+45fddfa1fd,sent your step to %s.,votre étape a été envoyée à %s.,machine,,ShareStep.lua:87,39,3
+39349ac531,sent your step to your group.,votre étape a été envoyée à votre groupe.,machine,,ShareStep.lua:87,,3
+a4ac28560b,"%s sent you a step of %s, but you don't have that guide.","%s vous a envoyé une étape de %s, mais vous n'avez pas ce guide.",machine,,ShareStep.lua:120,,3
+fe60efd530,%s sent you step %d of %s: %s. Go there?,%s vous a envoyé l'étape %d de %s : %s. Y aller ?,machine,,ShareStep.lua:128,,3
+d29fa0e64c,Type /ag sendstep yes to go there.,Tapez /ag sendstep yes pour y aller.,machine,,ShareStep.lua:137,,3
+f29161d247,Send my step,Envoyer mon étape,machine,,ShareStep.lua:151,22,3
+cd24cb9619,Send the step you're on to your group. They're asked whether to go there.,Envoie votre étape actuelle à votre groupe. On leur demande s'ils veulent y aller.,machine,,ShareStep.lua:152,,3
 3be894011b,Anyone up for %s in %s? I'm level %d and need %d more.,Quelqu'un pour %s à %s ? Je suis niveau %d et il me faut encore %d joueurs.,machine,,GuildHelp.lua:52,,3
 568d438e37,Anyone up for %s? I'm level %d and need %d more.,Quelqu'un pour %s ? Je suis niveau %d et il me faut encore %d joueurs.,machine,,GuildHelp.lua:54,,3
 f3bc68f7c5,Ask guild,Demander guilde,machine,,GuildHelp.lua:94,17,3
@@ -3181,12 +3188,12 @@ d2a4ea6d06,Escort: take it once everyone is here; a ready check helps.,Escorte :
 cf803e8553,Escort: check everyone is ready before you start it.,Escorte : vérifiez que tout le monde est prêt avant de la lancer.,machine,,EscortReady.lua:69,,3
 a707200969,Ready check,Appel,machine,,EscortReady.lua:86,20,3
 a94983168c,Ask your group if everyone is ready to start the escort.,Demande à votre groupe si tout le monde est prêt pour l'escorte.,machine,,EscortReady.lua:87,,3
-a647218e59,you've stopped sharing your step.,vous ne partagez plus votre étape.,machine,,Mentor.lua:124,,3
-005ed17f1b,you're not sharing your step with anyone.,vous ne partagez votre étape avec personne.,machine,,Mentor.lua:124,,3
-f532f211d0,sharing your step with %s for this session (only them). /ag mentor off stops it.,votre étape est partagée avec %s pour cette session (seulement cette personne). /ag mentor off l'arrête.,machine,,Mentor.lua:129,,3
-40d7ba035f,sharing your step with %s. /ag mentor off stops it.,votre étape est partagée avec %s. /ag mentor off l'arrête.,machine,,Mentor.lua:131,,3
-cdd5e73fc9,steps shared with you:,étapes partagées avec vous :,machine,,Mentor.lua:135,41,3
-4de10677a4,type /ag mentor <name> to share your step with a friend who's helping you.,tapez /ag mentor <nom> pour partager votre étape avec un ami qui vous aide.,machine,,Mentor.lua:138,,3
+a647218e59,you've stopped sharing your step.,vous ne partagez plus votre étape.,machine,,Mentor.lua:131,,3
+005ed17f1b,you're not sharing your step with anyone.,vous ne partagez votre étape avec personne.,machine,,Mentor.lua:131,,3
+f532f211d0,sharing your step with %s for this session (only them). /ag mentor off stops it.,votre étape est partagée avec %s pour cette session (seulement cette personne). /ag mentor off l'arrête.,machine,,Mentor.lua:136,,3
+40d7ba035f,sharing your step with %s. /ag mentor off stops it.,votre étape est partagée avec %s. /ag mentor off l'arrête.,machine,,Mentor.lua:138,,3
+cdd5e73fc9,steps shared with you:,étapes partagées avec vous :,machine,,Mentor.lua:146,41,3
+4de10677a4,type /ag mentor <name> to share your step with a friend who's helping you.,tapez /ag mentor <nom> pour partager votre étape avec un ami qui vous aide.,machine,,Mentor.lua:149,,3
 5c6e0a00f5,(offline),(hors ligne),machine,,FriendProgress.lua:63,17,3
 d139667a2e,Your friends list is empty.,Votre liste d'amis est vide.,machine,,FriendProgress.lua:72,,3
 775aed796d,No friends online.,Aucun ami en ligne.,machine,,FriendProgress.lua:73,34,3
@@ -3430,10 +3437,10 @@ fa8da6b72f,a broken list of step reports was emptied,une liste de rapports d'ét
 010653586b,your step number was past the end of the guide,votre numéro d'étape dépassait la fin du guide,machine,,DataRepair.lua:108,,3
 61b48af197,a broken list in your progress was emptied,une liste abîmée de votre progression a été vidée,machine,,DataRepair.lua:114,,3
 42c934ffdf,%d broken guide progress marks were removed,%d marques de progression abîmées ont été retirées,machine,,DataRepair.lua:121,,3
-d0b0aab31d,the game didn't close normally last time. Some saved data was broken and has been repaired:,le jeu ne s'est pas fermé normalement la dernière fois. Des données enregistrées étaient abîmées et ont été réparées :,machine,,DataRepair.lua:146,,3
-4a6aa45ecb,some saved data was broken and has been repaired:,des données enregistrées étaient abîmées et ont été réparées :,machine,,DataRepair.lua:147,,3
-68c6c6c5a2,saved data checked: nothing broken.,données enregistrées vérifiées : rien d'abîmé.,machine,,DataRepair.lua:157,,3
-9d6dc80466,check AetherGuide's saved data and repair what's broken,vérifier les données enregistrées d'AetherGuide et réparer ce qui est abîmé,machine,,DataRepair.lua:158,,3
+d0b0aab31d,the game didn't close normally last time. Some saved data was broken and has been repaired:,le jeu ne s'est pas fermé normalement la dernière fois. Des données enregistrées étaient abîmées et ont été réparées :,machine,,DataRepair.lua:147,,3
+4a6aa45ecb,some saved data was broken and has been repaired:,des données enregistrées étaient abîmées et ont été réparées :,machine,,DataRepair.lua:148,,3
+68c6c6c5a2,saved data checked: nothing broken.,données enregistrées vérifiées : rien d'abîmé.,machine,,DataRepair.lua:158,,3
+9d6dc80466,check AetherGuide's saved data and repair what's broken,vérifier les données enregistrées d'AetherGuide et réparer ce qui est abîmé,machine,,DataRepair.lua:159,,3
 2e1c4d312a,"%s is version %s, older than AetherGuide %s. Its guides may miss fixes: download it again from your link to get the newest.","%s est en version %s, plus ancienne qu'AetherGuide %s. Ses guides peuvent manquer de correctifs : téléchargez-le à nouveau depuis votre lien pour avoir le plus récent.",machine,,FileCheck.lua:122,,3
 b0eabe7247,"%s is version %s, newer than AetherGuide %s. Update AetherGuide so all of it works.","%s est en version %s, plus récente qu'AetherGuide %s. Mettez AetherGuide à jour pour que tout fonctionne.",machine,,FileCheck.lua:124,,3
 d09ff7f7a1,%s (part of the campaign) can't open: %s. Install the campaign again from your link.,%s (partie de la campagne) ne peut pas s'ouvrir : %s. Réinstallez la campagne depuis votre lien.,machine,,FileCheck.lua:137,,3
@@ -3943,9 +3950,9 @@ b133d435f2,%d of %d strings reviewed by a native speaker (%d%%).,%d textes sur %
 cbbdc6b282,"Help: download your language's sheet, fix what reads wrong and send it back. How: %s","Pour aider : téléchargez la feuille de votre langue, corrigez ce qui sonne faux et renvoyez-la. Comment : %s",machine,,Translate.lua:74,,3
 464f29ecb2,/ag translate link shows the address to copy.,/ag translate link affiche l'adresse à copier.,machine,,Translate.lua:76,,3
 aa73215d31,Help translate AetherGuide,Aidez à traduire AetherGuide,machine,,Translate.lua:128,,3
-e9e4be3a0f,"%d broken saved entries (%s) were set aside, not deleted. /ag repair lists them; /ag repair restore puts them back.","%d entrées enregistrées corrompues (%s) ont été mises de côté, pas supprimées. /ag repair les liste ; /ag repair restore les remet.",machine,,Quarantine.lua:229,,3
+e9e4be3a0f,"%d broken saved entries (%s) were set aside, not deleted. /ag repair lists them; /ag repair restore puts them back.","%d entrées enregistrées corrompues (%s) ont été mises de côté, pas supprimées. /ag repair les liste ; /ag repair restore les remet.",machine,,Quarantine.lua:240,,3
 56e4fce0b9,%d places added.,%d lieux ajoutés.,machine,,IndoorData.lua:162,30,3
-305973d225,%d set-aside entries were put back.,%d entrées mises de côté ont été remises.,machine,,Quarantine.lua:268,,3
+305973d225,%d set-aside entries were put back.,%d entrées mises de côté ont été remises.,machine,,Quarantine.lua:279,,3
 6924aa7e2b,%d ways in and %d floors learned. Share these lines (anyone can add them with /ag caves import):,%d entrées et %d étages appris. Partagez ces lignes (n'importe qui peut les ajouter avec /ag caves import) :,machine,,IndoorData.lua:154,,3
 ff81714c8d,%s trainer,Maître de %s,machine,,RecipeSources.lua:108,19,3
 28cec714a0,(%d more: /ag recipe),(%d de plus : /ag recipe),machine,,RecipeSources.lua:231,39,3
@@ -3978,18 +3985,18 @@ c56c15353c,Try: /ag recipe rage potion.,Essayez : /ag recipe rage potion.,machin
 686e90044e,Your step: %s (/ag mystep done),Votre étape : %s (/ag mystep done),machine,,Goals.lua:274,,3
 fed4ea3817,Your steps were cleared.,Vos étapes ont été effacées.,machine,,Goals.lua:290,45,3
 df27f5c1be,Your steps:,Vos étapes :,machine,,Goals.lua:303,20,3
-e3206e3d99,a list,une liste,machine,,Quarantine.lua:235,14,3
+e3206e3d99,a list,une liste,machine,,Quarantine.lua:246,14,3
 d6f27ba2c1,a recipe item; where it comes from isn't in the data,un objet de recette ; sa provenance n'est pas dans les données,machine,,RecipeSources.lua:166,,3
 38435401a2,"a step of your own after the current one, shown until you tick it (/ag mystep done)","une étape perso après celle en cours, affichée jusqu'à ce que vous la cochiez (/ag mystep done)",machine,,Goals.lua:307,,3
-ca20728d35,account,compte,machine,,Quarantine.lua:238,15,3
+ca20728d35,account,compte,machine,,Quarantine.lua:249,15,3
 8ef647cac3,and %d more: type more of the name.,et %d de plus : tapez davantage du nom.,machine,,RecipeSources.lua:252,,3
 043e181ded,"cave and building entrances and floors: what's known, export and import","entrées et étages des grottes et bâtiments : ce qui est connu, export et import",machine,,IndoorData.lua:174,,3
 7cea6ea0c2,"drops from %d kinds of monster, level %d-%d","butin sur %d types de monstres, niveau %d-%d",machine,,RecipeHunt.lua:440 RecipeSources.lua:148,,3
 6a504a912e,"every known source of a recipe: trainer, vendor, quest, drop (/ag recipe rage potion)","toutes les sources connues d'une recette : maître, marchand, quête, butin (/ag recipe rage potion)",machine,,RecipeSources.lua:264,,3
 16f2144079,nothing learned yet: do steps inside caves and buildings first.,rien d'appris pour l'instant : faites d'abord des étapes dans des grottes et bâtiments.,machine,,IndoorData.lua:153,,3
-d50aaaa8e4,nothing set aside to put back.,rien de mis de côté à remettre.,machine,,Quarantine.lua:268,,3
+d50aaaa8e4,nothing set aside to put back.,rien de mis de côté à remettre.,machine,,Quarantine.lua:279,,3
 0b03df2cf1,quest: %s,quête : %s,machine,,RecipeHunt.lua:454 RecipeSources.lua:162,17,3
-cef029b7d7,set aside (%d):,mis de côté (%d) :,machine,,Quarantine.lua:276,28,3
+cef029b7d7,set aside (%d):,mis de côté (%d) :,machine,,Quarantine.lua:287,28,3
 ec2fab6e6e,skill %d,compétence %d,machine,,RecipeSources.lua:109,16,3
 5be1fda25f,"sold by %s in %s at %.1f, %.1f","vendu par %s à %s en %.1f, %.1f",machine,,RecipeSources.lua:140,,3
 7de53437eb,sold by vendor #%d,vendu par le marchand n°%d,machine,,RecipeSources.lua:142,34,3
@@ -4035,7 +4042,7 @@ b94bae6925,open the world map to check this,ouvrez la carte du monde pour vérif
 9d4e1e23bd,pass,OK,machine,,SelfTest.lua:54,12,3
 bbbeb8babf,pick a guide to check it,choisissez un guide pour le vérifier,machine,,SelfTest.lua:183,45,3
 402d8f3c9b,"safe checks inside the game, pass or fail each (core, questing, map, dungeons, professions)","vérifications sûres en jeu, chacune réussie ou échouée (core, questing, map, dungeons, professions)",machine,,SelfTest.lua:326,,3
-c7e16815bd,skip,ignoré,machine,,SelfTest.lua:55 SettingsShare.lua:545,12,3
+c7e16815bd,skip,ignoré,machine,,SelfTest.lua:55 SettingsShare.lua:555,12,3
 fdb79eb4da,the game doesn't allow one on map %s,le jeu n'en permet pas sur la carte %s,machine,,SelfTest.lua:221,,3
 0b3aca8021,the pack isn't loaded yet; any dungeon command loads it,le pack n'est pas encore chargé ; toute commande de donjon le charge,machine,,SelfTest.lua:249,,3
 dd2cbfb165,the pack isn't loaded yet; any profession command loads it,le pack n'est pas encore chargé ; toute commande de métier le charge,machine,,SelfTest.lua:269,,3
@@ -4109,7 +4116,7 @@ c83873bb24,the recording is deleted.,l'enregistrement est supprimé.,machine,,Re
 666d5e1c8c,killed,tué,machine,,Rares.lua:235,14,3
 5ca3d13f12,When: last seen %s ago; no respawn time seen yet.,Quand : vu pour la dernière fois il y a %s ; aucun temps de réapparition connu.,machine,,Rares.lua:261,,3
 89af2e23d5,"%s, spawn spot %d","%s, point d'apparition %d",machine,,Rares.lua:317,32,3
-a27857705d,Only for:,Seulement pour :,machine,,RouteEditor.lua:730,17,3
+a27857705d,Only for:,Seulement pour :,machine,,RouteEditor.lua:732,17,3
 9323eb926a,Your pin is on another continent: travel there first.,Votre repère est sur un autre continent : rendez-vous d'abord là-bas.,machine,,MyPins.lua:165,,3
 a59fa88edf,Click to point the arrow here.,Cliquez pour que la flèche pointe ici.,machine,,MyPins.lua:272,,3
 5019fa6679,Each dungeon,Chaque donjon,machine,,RunHistory.lua:230,22,3
@@ -4141,8 +4148,8 @@ df9343ee31,%d in your log,%d dans votre journal,machine,,DungeonBriefing.lua:481
 5bbed06448,"Pick a dungeon walkthrough, or stand on a step on the way to one.","Choisissez un guide de donjon, ou placez-vous sur une étape en route vers l'un d'eux.",machine,,DungeonBriefing.lua:636 DungeonPrep.lua:240,,3
 8009cd2ed6,After your last dungeon,Après votre dernier donjon,machine,,DungeonBriefing.lua:690,43,3
 ebbabd80c8,"In a dungeon, share the bosses killed and the dungeon's quests you have with group members who use AetherGuide, so everyone's boss list and checklist match. Off until you turn it on: nothing is sent or taken in.","En donjon, partage les boss tués et vos quêtes du donjon avec les membres du groupe qui utilisent AetherGuide, pour que la liste des boss et la liste de contrôle de chacun correspondent. Désactivé tant que vous ne l'activez pas : rien n'est envoyé ni reçu.",machine,,DungeonSync.lua:40,,3
-77a3cd7369,Your step no longer follows the group leader.,Votre étape ne suit plus le chef de groupe.,machine,,DungeonSync.lua:375,,3
-72f4d841e4,"%s: %d of %d bosses down, %d dungeon quests to do","%s : %d boss sur %d vaincus, %d quêtes de donjon à faire",machine,,DungeonSync.lua:396,,3
+77a3cd7369,Your step no longer follows the group leader.,Votre étape ne suit plus le chef de groupe.,machine,,DungeonSync.lua:376,,3
+72f4d841e4,"%s: %d of %d bosses down, %d dungeon quests to do","%s : %d boss sur %d vaincus, %d quêtes de donjon à faire",machine,,DungeonSync.lua:397,,3
 f814a9fb46,Directions,Itinéraire,machine,,SidePanel.lua:101,19,3
 5ffbcd705c,Quests you can take nearby: %d,Quêtes disponibles à proximité : %d,machine,,SidePanel.lua:124,,3
 1ad18d14ff,%d kinds of item have no price yet: search them at the auction house.,%d types d'objets n'ont pas encore de prix : cherchez-les à l'hôtel des ventes.,machine,,MarketIntel.lua:184 Wealth.lua:252,,3
@@ -4291,7 +4298,7 @@ a6a84064a4,recording stopped with %d steps. /ag rec edit opens it in the route e
 e37f972fe7,"%s, level %s%s.","%s, niveau %s%s.",machine,,Rares.lua:243,28,3
 5eb7399d7b,When: not seen yet. Seeing it die and come back teaches its respawn time.,Quand : pas encore vu. Le voir mourir puis revenir permet d'apprendre son temps de réapparition.,machine,,Rares.lua:263,,3
 1c478d00b8,the arrow goes round %d spawn spots of %s. Rares don't always stand where they spawn last time.,la flèche fait le tour de %d points d'apparition de %s. Les rares n'apparaissent pas toujours au même endroit que la dernière fois.,machine,,Rares.lua:323,,3
-01db138114,Only for,Uniquement pour,machine,,RouteEditor.lua:746,16,3
+01db138114,Only for,Uniquement pour,machine,,RouteEditor.lua:748,16,3
 9b0b0c182e,pin %d saved here: %s. /ag pins lists them.,repère %d enregistré ici : %s. /ag pins les liste.,machine,,MyPins.lua:186,,3
 a8cafc7475,Dungeon run details,Détails de la sortie en donjon,machine,,RunHistory.lua:35,36,3
 b729b97474,"%s: %d runs, best %s, average %s","%s : %d sorties, meilleur %s, moyenne %s",machine,,RunHistory.lua:232,,3
@@ -4323,8 +4330,8 @@ ae1449b917,- also: %s,- aussi : %s,machine,,DungeonBriefing.lua:426,19,3
 5ec3f451aa,visit your trainer,allez voir votre maître,machine,,DungeonBriefing.lua:546,34,3
 ff4ff8f08d,Briefing for %s,Briefing pour %s,machine,,DungeonBriefing.lua:637,28,3
 db7f95348e,Briefing: %s,Briefing : %s,machine,,DungeonBriefing.lua:708,22,3
-a29a2c986f,%s shared the group's progress: %s down.,%s a partagé la progression du groupe : %s vaincus.,machine,,DungeonSync.lua:208,,3
-25b36ab5b0,Group sync is off. /ag groupsync on turns it on.,La synchro de groupe est désactivée. /ag groupsync on l'active.,machine,,DungeonBriefing.lua:653 DungeonSync.lua:378,,3
+a29a2c986f,%s shared the group's progress: %s down.,%s a partagé la progression du groupe : %s vaincus.,machine,,DungeonSync.lua:209,,3
+25b36ab5b0,Group sync is off. /ag groupsync on turns it on.,La synchro de groupe est désactivée. /ag groupsync on l'active.,machine,,DungeonBriefing.lua:653 DungeonSync.lua:379,,3
 310199e89f,Quests near you,Quêtes à proximité,machine,,AdventureDirector.lua:192 AdventureIntelligence.lua:75 QuestIntel.lua:34,28,3
 c0a9aa72b6,Most valuable: ,Le plus précieux : ,machine,,Wealth.lua:259,28,3
 015788db72,"your gold, bags and bank, valued at the prices you've seen (/ag wealth clear empties the daily record)","votre or, vos sacs et votre banque, estimés aux prix que vous avez vus (/ag wealth clear vide l'historique quotidien)",machine,,Wealth.lua:293,,3
@@ -4470,7 +4477,7 @@ c51964c674,Record travel points,Enregistrer les points de trajet,machine,,Record
 b074231773,%s (1 spawn spot),%s (1 point d'apparition),machine,,Rares.lua:246,32,3
 486c34dc1d,You've killed it.,Vous l'avez tué.,machine,,Rares.lua:265,32,3
 969eda9acc,no rares at your level close to you or your next step. /ag rares zone lists every rare of your zone.,aucun rare de votre niveau près de vous ou de votre prochaine étape. /ag rares zone liste tous les rares de votre zone.,machine,,Rares.lua:356,,3
-048fe4389e,"Leave empty for everyone. Or, with commas: alliance, horde, a class (mage), a race (orc), after <quest id>, path <option>. Press Enter to keep it.","Laissez vide pour tout le monde. Ou, séparés par des virgules : alliance, horde, une classe (mage), une race (orc), after <quest id>, path <option>. Appuyez sur Entrée pour valider.",machine,,RouteEditor.lua:747,,3
+048fe4389e,"Leave empty for everyone. Or, with commas: alliance, horde, a class (mage), a race (orc), after <quest id>, path <option>. Press Enter to keep it.","Laissez vide pour tout le monde. Ou, séparés par des virgules : alliance, horde, une classe (mage), une race (orc), after <quest id>, path <option>. Appuyez sur Entrée pour valider.",machine,,RouteEditor.lua:749,,3
 b5f13c4e11,%d yards,%d mètres,machine,,Accessibility.lua:661 MyPins.lua:198 StudioChecks.lua:66,16,3
 322581c7fe,Also note when each boss died and which wishlist drops you got in each dungeon run. Kept for your last 50 runs on this computer; /ag runs clear removes them.,Noter aussi quand chaque boss est mort et quels objets de votre liste de souhaits vous avez obtenus à chaque passage en donjon. Conservé pour vos 50 derniers passages sur cet ordinateur ; /ag runs clear les supprime.,machine,,RunHistory.lua:36,,3
 06fac141c7,%d full clears,%d nettoyages complets,machine,,RunHistory.lua:233,26,3
@@ -4501,8 +4508,8 @@ dccaff12a8,Bosses: %d of %d down,Boss : %d sur %d vaincus,machine,,DungeonBriefi
 e8a7d6f2bc,repair,réparer,machine,,Departure.lua:49 DungeonBriefing.lua:547,14,3
 7a9dd3de17,Checklist for this run,Liste de contrôle pour ce passage,machine,,DungeonBriefing.lua:639,41,3
 817fdc303b,"Quests, bosses, your role and what to bring.","Quêtes, boss, votre rôle et quoi emporter.",machine,,DungeonBriefing.lua:708,,3
-08a291b142,%s has %d,%s a %d,machine,,DungeonSync.lua:292,17,3
-883d1a81bb,Group sync works inside a dungeon that has a walkthrough.,La synchronisation de groupe fonctionne dans un donjon qui dispose d'un guide pas à pas.,machine,,DungeonSync.lua:379,,3
+08a291b142,%s has %d,%s a %d,machine,,DungeonSync.lua:293,17,3
+883d1a81bb,Group sync works inside a dungeon that has a walkthrough.,La synchronisation de groupe fonctionne dans un donjon qui dispose d'un guide pas à pas.,machine,,DungeonSync.lua:380,,3
 49352196f6,Trading,Commerce,machine,,SidePanel.lua:64,15,3
 3acebfad37,Your trip,Votre voyage,machine,,Itinerary.lua:475 SidePanel.lua:105,17,3
 4bb041b19c,Quests to do together,Quêtes à faire ensemble,machine,,QuestCombos.lua:31 SidePanel.lua:127,39,3
@@ -4651,7 +4658,7 @@ cee4470b26,"record your own route: /ag rec start, mark, stop, edit, load, clear 
 fa98261a5a,%s (%d spawn spots),%s (%d points d'apparition),machine,,Rares.lua:247,36,3
 c852217006,You haven't killed it yet.,Vous ne l'avez pas encore tué.,machine,,Rares.lua:265,,3
 f1c502ada0,"rare monsters near you or your next step; /ag rares <n> points the way; /ag rares zone, about <name> and go <name> for every rare of a zone","monstres rares près de vous ou de votre prochaine étape ; /ag rares <n> indique le chemin ; /ag rares zone, about <name> et go <name> pour tous les rares d'une zone",machine,,Rares.lua:358,,3
-da574603b8,"Add paths with /ag edit paths <question>: <option>, <option>.","Ajoutez des chemins avec /ag edit paths <question>: <option>, <option>.",machine,,RouteEditor.lua:748,,3
+da574603b8,"Add paths with /ag edit paths <question>: <option>, <option>.","Ajoutez des chemins avec /ag edit paths <question>: <option>, <option>.",machine,,RouteEditor.lua:750,,3
 929c8edf38,pin %d deleted: %s.,repère %d supprimé : %s.,machine,,MyPins.lua:227,36,3
 85088b9a2f,From your wishlist: %s,De votre liste de souhaits : %s,machine,,RunHistory.lua:172,41,3
 ef5424d0d2,Latest runs (click one for its bosses and loot),Dernières sorties (cliquez sur l'une pour voir ses boss et son butin),machine,,RunHistory.lua:236,,3
@@ -4683,8 +4690,8 @@ e970775cd1,Dungeon briefing and checklist,Briefing et liste de contrôle de donj
 d381e2590c,|cff99ccffAfter %s:|r %s. /ag afterrun,|cff99ccffAprès %s :|r %s. /ag afterrun,machine,,DungeonBriefing.lua:549,,3
 e610df635f,Checklist for %s,Liste de contrôle pour %s,machine,,DungeonBriefing.lua:647,30,3
 5a6a2647ce,"The quests, bosses and wishlist drops for this run.","Les quêtes, boss et butins de la liste de souhaits pour cette sortie.",machine,,DungeonBriefing.lua:709,,3
-95a61a8906,group: %s,groupe : %s,machine,,DungeonSync.lua:296,17,3
-28298c2500,Your dungeon progress was sent to your group.,Votre progression de donjon a été envoyée à votre groupe.,machine,,DungeonSync.lua:382,,3
+95a61a8906,group: %s,groupe : %s,machine,,DungeonSync.lua:297,17,3
+28298c2500,Your dungeon progress was sent to your group.,Votre progression de donjon a été envoyée à votre groupe.,machine,,DungeonSync.lua:383,,3
 be897f7b00,Your places,Vos lieux,machine,,Journey.lua:242 SidePanel.lua:106,20,3
 96eef9b7a2,Keep a daily wealth record,Tenir un relevé quotidien de votre fortune,machine,,Wealth.lua:41,,3
 1f6df70edf,a month,un mois,machine,,Wealth.lua:263,15,3
@@ -4829,11 +4836,11 @@ f2287c8eda,"Rested XP: %d%% of a level, so monsters give double XP for a while."
 5e61f882ba,Focus mode is off.,Le mode focus est désactivé.,machine,,FocusMode.lua:167,34,3
 e961858914,Record each quest objective,Enregistrer chaque objectif de quête,machine,,Recorder.lua:42,,3
 05f88e8315,Into %s,Vers %s,machine,,Recorder.lua:491,15,3
-6c2bb6f256,item %d,objet %d,machine,,GroupPlans.lua:525 GroupPlay.lua:546 QuestObjectives.lua:99,15,3
+6c2bb6f256,item %d,objet %d,machine,,GroupPlans.lua:525 GroupPlay.lua:552 QuestObjectives.lua:99,15,3
 9e98626cbe,Where: %s.,Où : %s.,machine,,InstanceMastery.lua:437 Rares.lua:250 WorldBook.lua:494,19,3
 57f1473320,no zone by that name.,aucune zone de ce nom.,machine,,Rares.lua:286,39,3
-3029aa9e8d,Place on map: on,Sur la carte : activé,machine,,RouteEditor.lua:542,30,3
-e7bf505be3,"Walk to a spot and press Add step, or turn on Place on map and click the world map. Drag steps in the list to move them.","Allez à un endroit et appuyez sur Ajouter une étape, ou activez Placer sur la carte et cliquez sur la carte du monde. Faites glisser les étapes dans la liste pour les déplacer.",machine,,RouteEditor.lua:759,,3
+3029aa9e8d,Place on map: on,Sur la carte : activé,machine,,RouteEditor.lua:544,30,3
+e7bf505be3,"Walk to a spot and press Add step, or turn on Place on map and click the world map. Drag steps in the list to move them.","Allez à un endroit et appuyez sur Ajouter une étape, ou activez Placer sur la carte et cliquez sur la carte du monde. Faites glisser les étapes dans la liste pour les déplacer.",machine,,RouteEditor.lua:761,,3
 6965476289,Try: /ag pins rename 2 the cave with the chest.,Essayez : /ag pins rename 2 la grotte au coffre.,machine,,MyPins.lua:232,,3
 ba883fd9a4,That run isn't saved any more.,Cette sortie n'est plus enregistrée.,machine,,RunHistory.lua:214,,3
 8e9f0808c1,Boss times and wishlist drops are noted (Dungeon run details is on).,Les temps des boss et le butin de la liste de souhaits sont notés (Détails des sorties en donjon est activé).,machine,,RunHistory.lua:243,,3
@@ -4865,8 +4872,8 @@ acea48d5b2,briefing for %s:,briefing pour %s :,machine,,DungeonBriefing.lua:379,
 b122b2062e,no dungeon run to follow up yet. This shows after you leave one.,aucune sortie en donjon à revoir pour l'instant. Ceci s'affiche quand vous en quittez un.,machine,,DungeonBriefing.lua:561,,3
 1c6260610c,After %s,Après %s,machine,,DungeonBriefing.lua:660,16,3
 84a5863d0a,A card per boss with tactics for your role.,Une fiche par boss avec la tactique pour votre rôle.,machine,,DungeonBriefing.lua:710,,3
-4dab486d85,Group sync: %d sharing,Synchro de groupe : %d partagent,machine,,DungeonSync.lua:316,41,3
-c0b70be9fb,Group sync is on. /ag groupsync off turns it off.,La synchro de groupe est activée. /ag groupsync off la désactive.,machine,,DungeonSync.lua:384,,3
+4dab486d85,Group sync: %d sharing,Synchro de groupe : %d partagent,machine,,DungeonSync.lua:317,41,3
+c0b70be9fb,Group sync is on. /ag groupsync off turns it off.,La synchro de groupe est activée. /ag groupsync off la désactive.,machine,,DungeonSync.lua:385,,3
 2eb5d315c9,Crafting project,Projet d'artisanat,machine,,SidePanel.lua:91,30,3
 af7f10b5e3,Back to the route,Retour à l'itinéraire,machine,,HardcoreReadiness.lua:442 RecoveryRoute.lua:358 SidePanel.lua:110,32,3
 bfd56c3543,"Note what your gold, bags and bank are worth once a day, so /ag wealth can say how it moved. Kept for 120 days on this computer; /ag wealth clear empties it.","Noter une fois par jour la valeur de votre or, de vos sacs et de votre banque, pour que /ag wealth montre son évolution. Conservé 120 jours sur cet ordinateur ; /ag wealth clear l'efface.",machine,,Wealth.lua:42,,3
@@ -5016,8 +5023,8 @@ a8701115e7,Walk here,Marcher jusqu'ici,machine,,Recorder.lua:212,17,3
 b6f7d2c7c2,%d. %s (level %s%s),%d. %s (niveau %s%s),machine,,Rares.lua:232,36,3
 a2d93fbf26,Drops: %s.,Butin : %s.,machine,,Rares.lua:254,19,3
 8ace5f3c70,no rares known in %s.,aucun rare connu dans %s.,machine,,Rares.lua:295,39,3
-bced6b5ae1,Place on map: off,Sur la carte : désactivé,machine,,RouteEditor.lua:542,30,3
-c353a0bfcd,Click a zone on the world map to add a step there. Shift-click moves the picked step.,Clique sur une zone de la carte du monde pour y ajouter une étape. Maj-clic déplace l'étape choisie.,machine,,RouteEditor.lua:817,,3
+bced6b5ae1,Place on map: off,Sur la carte : désactivé,machine,,RouteEditor.lua:544,30,3
+c353a0bfcd,Click a zone on the world map to add a step there. Shift-click moves the picked step.,Clique sur une zone de la carte du monde pour y ajouter une étape. Maj-clic déplace l'étape choisie.,machine,,RouteEditor.lua:819,,3
 e2cce09a26,pin %d is now: %s.,l'épingle %d est maintenant : %s.,machine,,MyPins.lua:235,34,3
 d7bd0bbcfa,‹ Your dungeon runs,‹ Tes donjons,machine,,RunHistory.lua:215,36,3
 f77076444a,Turn on Dungeon run details in the settings to note boss times too.,Active « Détails des donjons » dans les options pour noter aussi les temps des boss.,machine,,RunHistory.lua:244,,3
@@ -5048,8 +5055,8 @@ ab8323a933,which dungeon? Type /ag briefing <dungeon name>.,quel donjon ? Tape /
 3e648e1f49,after %s: nothing left to do. Carry on with your route.,après %s : plus rien à faire. Continue ton itinéraire.,machine,,DungeonBriefing.lua:566,,3
 cdd9e2a4ed,Nothing left to do. Carry on with your route.,Plus rien à faire. Continue ton itinéraire.,machine,,DungeonBriefing.lua:662,,3
 96ff10bc77,"Hand-ins, training, repairs and your next step.","Rendus de quêtes, entraînement, réparations et ta prochaine étape.",machine,,DungeonBriefing.lua:722,,3
-f77ede85b0,Group sync is on: bosses and dungeon quests are shared in dungeons.,La synchro de groupe est activée : boss et quêtes de donjon sont partagés en donjon.,machine,,DungeonSync.lua:361,,3
-4b0ee0d8b4,Following the group leader's step: on (/ag groupsync follow).,Suivre l'étape du chef de groupe : activé (/ag groupsync follow).,machine,,DungeonSync.lua:385,,3
+f77ede85b0,Group sync is on: bosses and dungeon quests are shared in dungeons.,La synchro de groupe est activée : boss et quêtes de donjon sont partagés en donjon.,machine,,DungeonSync.lua:362,,3
+4b0ee0d8b4,Following the group leader's step: on (/ag groupsync follow).,Suivre l'étape du chef de groupe : activé (/ag groupsync follow).,machine,,DungeonSync.lua:386,,3
 2b60c579d6,After the dungeon,Après le donjon,machine,,InstanceMastery.lua:740 SidePanel.lua:113,32,3
 92bde6b96f,Gold: %s. Bags: %s.,Or : %s. Sacs : %s.,machine,,Wealth.lua:245,36,3
 d85dbc6b00,Change: ,Variation : ,machine,,Wealth.lua:269,16,3
@@ -5198,8 +5205,8 @@ d3d95ff7ed,route recording is on. /ag rec start begins a recording.,l'enregistre
 717f46ef0e,1 known drop,1 butin connu,machine,,Rares.lua:233,22,3
 46a8beb690,Drops: none known yet. What you loot from it is noted.,Butin : aucun connu pour l'instant. Ce que vous y ramassez est noté.,machine,,Rares.lua:256,,3
 e90e6f461c,"rares of %s: %d, %d killed. /ag rares about <n> for one in full.","rares de %s : %d, %d tués. /ag rares about <n> pour en voir un en détail.",machine,,Rares.lua:298,,3
-94d3102f4a,Drop it on the step whose place it should take.,Déposez-le sur l'étape dont il doit prendre la place.,machine,,RouteEditor.lua:639,,3
-b64f4523c4,Test run,Essai,machine,,GuideStudio.lua:889 RouteEditor.lua:821 StudioWorkbench.lua:145,17,3
+94d3102f4a,Drop it on the step whose place it should take.,Déposez-le sur l'étape dont il doit prendre la place.,machine,,RouteEditor.lua:641,,3
+b64f4523c4,Test run,Essai,machine,,GuideStudio.lua:889 RouteEditor.lua:823 StudioWorkbench.lua:145,17,3
 8b13d27441,"your pins, closest first:","vos repères, du plus proche au plus loin :",machine,,MyPins.lua:238,,3
 4131af24e3,Time: %s. Deaths: %d. Items: %d.,Temps : %s. Morts : %d. Objets : %d.,machine,,RunHistory.lua:217,,3
 823db87560,Remove every saved run: /ag runs clear,Supprimer toutes les sessions enregistrées : /ag runs clear,machine,,RunHistory.lua:245,,3
@@ -5230,8 +5237,8 @@ b8cbbd3b77,Before you go: %s,Avant de partir : %s,machine,,DungeonBriefing.lua:3
 4f05c2cc17,after %s:,après %s :,machine,,DungeonBriefing.lua:569,17,3
 0f94295bc4,"Dungeon atlas: every floor, boss and quest spot","Atlas des donjons : chaque niveau, boss et lieu de quête",machine,,DungeonBriefing.lua:688,,3
 01576db1b4,Quests: %d of %d done,Quêtes : %d sur %d terminées,machine,,DungeonBriefing.lua:740,39,3
-5ec62093fc,Group sync is off: nothing is sent or taken in.,La synchro de groupe est désactivée : rien n'est envoyé ni reçu.,machine,,DungeonSync.lua:362,,3
-532ba105eb,Following the group leader's step: off (/ag groupsync follow).,Suivre l'étape du chef de groupe : désactivé (/ag groupsync follow).,machine,,DungeonSync.lua:386,,3
+5ec62093fc,Group sync is off: nothing is sent or taken in.,La synchro de groupe est désactivée : rien n'est envoyé ni reçu.,machine,,DungeonSync.lua:363,,3
+532ba105eb,Following the group leader's step: off (/ag groupsync follow).,Suivre l'étape du chef de groupe : désactivé (/ag groupsync follow).,machine,,DungeonSync.lua:387,,3
 d809fed0ae,Your wealth,Votre fortune,machine,,SidePanel.lua:96,20,3
 108e8477bd,Dungeon briefing,Briefing de donjon,machine,,SidePanel.lua:114,30,3
 e18616a25a,Bank: %s (counted %s ago).,Banque : %s (compté il y a %s).,machine,,Wealth.lua:248,,3
@@ -5379,8 +5386,8 @@ e47a8f8ffe,route recording is off.,l'enregistrement d'itinéraire est désactiv�
 e9806b82de,%d known drops,%d butins connus,machine,,Rares.lua:234,26,3
 f1612dc3e6,When: %s.,Quand : %s.,machine,,Rares.lua:259,17,3
 6bb1cf6ecc,no rare by that name. /ag rares zone lists the rares of your zone.,aucun monstre rare de ce nom. /ag rares zone liste les rares de votre zone.,machine,,Rares.lua:307,,3
-6e5e01c262,Step %d moved to %d.,Étape %d déplacée en %d.,machine,,RouteEditor.lua:660,38,3
-a239107ef2,Versions,Versions,machine,,DataIntelView.lua:431 RouteEditor.lua:828,17,3
+6e5e01c262,Step %d moved to %d.,Étape %d déplacée en %d.,machine,,RouteEditor.lua:662,38,3
+a239107ef2,Versions,Versions,machine,,DataIntelView.lua:431 RouteEditor.lua:830,17,3
 dce10799f5,/ag pins near sorts them by distance; rename <n> <text> and delete <n> change one.,/ag pins near les trie par distance ; rename <n> <text> et delete <n> en modifient un.,machine,,MyPins.lua:258,,3
 d33253a1a2,Every boss down: a full clear.,Tous les boss vaincus : nettoyage complet.,machine,,RunHistory.lua:221,,3
 ba9841b2e8,your saved dungeon runs were removed.,vos parcours de donjon enregistrés ont été supprimés.,machine,,RunHistory.lua:253,,3
@@ -5411,8 +5418,8 @@ a954120730,Next on your route: %s,Prochaine étape de votre itinéraire : %s,mac
 4eeb373622,"what to do after your last dungeon: hand-ins, training, repairs and your next step","que faire après votre dernier donjon : quêtes à rendre, entraînement, réparations et prochaine étape",machine,,DungeonBriefing.lua:574,,3
 7c89871e07,Your dungeon runs,Vos parcours de donjon,machine,,DungeonBriefing.lua:689 DungeonIntel.lua:530,32,3
 1b7238d75a,Share dungeon progress with your group,Partager la progression du donjon avec votre groupe,machine,,DungeonSync.lua:39,,3
-013ebc01e2,Your step now follows the group leader's when you're on the same guide.,Votre étape suit désormais celle du chef de groupe quand vous suivez le même guide.,machine,,DungeonSync.lua:374,,3
-945fa69460,Nobody in your group has shared their progress here yet.,Personne dans votre groupe n'a encore partagé sa progression ici.,machine,,DungeonSync.lua:391,,3
+013ebc01e2,Your step now follows the group leader's when you're on the same guide.,Votre étape suit désormais celle du chef de groupe quand vous suivez le même guide.,machine,,DungeonSync.lua:375,,3
+945fa69460,Nobody in your group has shared their progress here yet.,Personne dans votre groupe n'a encore partagé sa progression ici.,machine,,DungeonSync.lua:392,,3
 7f2581dcec,Where gold goes,Où va l'or,machine,,SidePanel.lua:97,28,3
 49b25115d1,Worth a detour,Vaut le détour,machine,,SidePanel.lua:115,26,3
 28082c1926,Bank: not counted yet. Open your bank once.,Banque : pas encore comptée. Ouvrez votre banque une fois.,machine,,Wealth.lua:250,,3
@@ -5610,7 +5617,7 @@ c58a39f326,"Step %d can never be reached, on any path or for any side.","L'étap
 8ff46d1922,"This route's next route leads back to a route already played, so it never ends.","La route suivante de cette route revient à une route déjà jouée, elle ne finit donc jamais.",machine,,GuideStudio.lua:1247 StudioPro.lua:702,,3
 0021b5c624,...and %d more.,...et %d de plus.,machine,,CampaignContinuity.lua:1222 GuideStudio.lua:1263 StudioChecks.lua:647,28,3
 b9c4ec060e,"Route check: no dead ends, loops or broken prerequisites.","Vérification de la route : pas d'impasse, de boucle ni de prérequis cassé.",machine,,GuideStudio.lua:1277,,3
-06aee42c9a,Undone.,Annulé.,machine,,RouteEditor.lua:839,15,3
+06aee42c9a,Undone.,Annulé.,machine,,RouteEditor.lua:841,15,3
 e7735f1be3,Nothing to undo.,Rien à annuler.,machine,,RouteEditor.lua:146,30,3
 80517a343e,Tidied the walk: %d travel points on straight stretches were left out.,Trajet nettoyé : %d points de voyage sur des lignes droites ont été retirés.,machine,,Recorder.lua:346,,3
 b09954df58,That version is damaged and can't be opened.,Cette version est endommagée et ne peut pas être ouverte.,machine,,GuideStudio.lua:605,,3
@@ -6873,7 +6880,7 @@ a1d7ab9add,/ag chain graph %d maps the quests it links to.,/ag chain graph %d ca
 58b99d62d4,Say how sure each price is,Indiquer la fiabilité de chaque prix,machine,,AuctionPrices.lua:178,,3
 f4eb74f548,"reputation: standings, goals, quests and hand-ins left, routes and rewards (/ag reps route, rewards, goal, planner)","réputation : niveaux, objectifs, quêtes et remises restantes, itinéraires et récompenses (/ag reps route, rewards, goal, planner)",machine,,RepMath.lua:295,,3
 685c4c2e6a,Instance knowledge center: every dungeon and raid,Centre de connaissances des instances : chaque donjon et raid,machine,,DungeonBriefing.lua:682,,3
-651f0969df,"share bosses killed, dungeon quests and preparation with your group (/ag groupsync on||off||now||follow||prep)","partager les boss tués, les quêtes de donjon et la préparation avec votre groupe (/ag groupsync on||off||now||follow||prep)",machine,,DungeonSync.lua:398,,3
+651f0969df,"share bosses killed, dungeon quests and preparation with your group (/ag groupsync on||off||now||follow||prep)","partager les boss tués, les quêtes de donjon et la préparation avec votre groupe (/ag groupsync on||off||now||follow||prep)",machine,,DungeonSync.lua:399,,3
 6b48ad276c,added to your dungeon plan: %s.,ajouté à votre plan de donjons : %s.,machine,,DungeonIntel.lua:286,,3
 fc6117752d,%d. %s: not in your saved runs,%d. %s : absent de vos parcours enregistrés,machine,,DungeonIntel.lua:393,,3
 d96356756e,From your own saved runs; most bosses an hour first.,D'après vos propres parcours enregistrés ; le plus de boss par heure en premier.,machine,,DungeonIntel.lua:500,,3
@@ -10169,7 +10176,7 @@ c77d07de9d,Invite them to a group to see their quests and send them your step.,I
 ff2be17bd7,"Nobody is sharing their step with you. Ask them to type /ag mentor <your name>, or group up with leveling together on.","Personne ne partage son étape avec vous. Demandez-leur de taper /ag mentor <your name>, ou groupez-vous avec la progression ensemble activée.",machine,,GroupPlans.lua:881,,3
 8a4779467a,Helping %s:,Aide pour %s :,machine,,GroupPlans.lua:891,20,3
 b418ab871b,Share plans with your group,Partager vos plans avec votre groupe,machine,,GroupPlans.lua:931,,3
-6157136701,Your group,Votre groupe,machine,,CombatKnowledge.lua:735 DuoSync.lua:571 GroupPlans.lua:932,19,3
+6157136701,Your group,Votre groupe,machine,,CombatKnowledge.lua:735 DuoSync.lua:573 GroupPlans.lua:932,19,3
 e5956c66f2,Off until you turn it on: nothing is sent or taken in.,Désactivé jusqu'à ce que vous l'activiez : rien n'est envoyé ni reçu.,machine,,GroupPlans.lua:932,,3
 bba1f8b7d7,%d sharing with you,%d partagent avec vous,machine,,GroupPlans.lua:937,36,3
 cc021d35f0,Click to check that sharing works with everyone.,Cliquez pour vérifier que le partage fonctionne avec tout le monde.,machine,,GroupPlans.lua:938,,3
@@ -10211,7 +10218,7 @@ ed5902588f,%s sent %d places,%s a envoyé %d lieux,machine,,GroupExchange.lua:45
 96edc9c07d,%s sent a route draft,%s a envoyé un brouillon d'itinéraire,machine,,GroupExchange.lua:455,39,3
 c1b6adf89c,Sent to you,Envoyé à vous,machine,,GroupExchange.lua:457,20,3
 bdfcd154d7,Click to see it and how to keep it.,Cliquez pour le voir et savoir comment le garder.,machine,,GroupExchange.lua:457,,3
-a469d3fc72,helping someone? /ag mentor tips says how.,vous aidez quelqu'un ? /ag mentor tips explique comment.,machine,,Mentor.lua:139,,3
+a469d3fc72,helping someone? /ag mentor tips says how.,vous aidez quelqu'un ? /ag mentor tips explique comment.,machine,,Mentor.lua:150,,3
 15ba4036d9,%s is turned off. /ag setup on %s turns it back on.,%s est désactivé. /ag setup on %s le réactive.,machine,,ProductSystems.lua:249,,3
 079df72abc,Notice which tools you use,Repérer les outils que vous utilisez,machine,,ProductSystems.lua:425,,3
 52d62a5da4,"Counts how often you use each part of AetherGuide, so /ag setup usage can show what you use and what you never tried. Only a number per part, kept on this computer.","Compte combien de fois vous utilisez chaque partie d'AetherGuide, pour que /ag setup usage montre ce que vous utilisez et ce que vous n'avez jamais essayé. Seulement un nombre par partie, gardé sur cet ordinateur.",machine,,ProductSystems.lua:426,,3
@@ -11485,45 +11492,45 @@ bc3a8a017a,Your guide progress,Votre progression dans les guides,machine,,PerCha
 8440ad5353,took the place in %d guides. Your current guide and step are as they were.,position reprise dans %d guides. Votre guide et votre étape actuels sont inchangés.,machine,,PerCharacter.lua:250,,3
 3fec477a02,"/ag savedata progress export copies your place in every guide; import <text> checks one, apply takes it.","/ag savedata progress export copie votre progression dans chaque guide ; import <text> en vérifie un, apply le reprend.",machine,,PerCharacter.lua:252,,3
 7f6c75eda2,"To delete one kind of history only, and keep progress and settings: /ag savedata delete.",Pour supprimer un seul type d'historique et garder progression et paramètres : /ag savedata delete.,machine,,Housekeeping.lua:165,,3
-ef374c577e,not set,non défini,machine,,SettingsShare.lua:319,15,3
-66ec952bb7,Tracker look: %s,Apparence du suivi : %s,machine,,SettingsShare.lua:345,30,3
-53bcd13a37,before an import,avant un import,machine,,SettingsShare.lua:388,30,3
-6442ff9c56,kept by you,conservé par vous,machine,,Accounting.lua:847 SettingsShare.lua:426,20,3
-c38ae482d6,before a restore,avant une restauration,machine,,SettingsShare.lua:484,30,3
-9f56c5914f,Settings text,Texte des paramètres,machine,,SettingsShare.lua:501,24,3
-ce182593e0,"AGS1 texts have no checksum: they're read, but can't be checked for damage.","Les textes AGS1 n'ont pas de somme de contrôle : ils sont lus, mais on ne peut pas vérifier s'ils sont endommagés.",machine,,SettingsShare.lua:501,,3
-4e1c111df0,Guide progress snapshot,Instantané de progression des guides,machine,,SettingsShare.lua:503,43,3
-e8ea9c8782,Checked against the guides you have before it's used.,Vérifié par rapport aux guides que vous avez avant d'être utilisé.,machine,,SettingsShare.lua:503,,3
-c4279fa56e,Nothing saved yet: it starts at this version.,Rien n'est encore enregistré : cela commence à cette version.,machine,,SettingsShare.lua:507,,3
-0591eaaba3,From a newer AetherGuide: it isn't upgraded or changed. Update the add-on.,Provient d'une version plus récente d'AetherGuide : elle n'est ni mise à niveau ni modifiée. Mettez l'add-on à jour.,machine,,SettingsShare.lua:508,,3
-a102c6f3a0,"Older: upgraded at login, tried on a copy first (/ag savedata preview).","Plus ancien : mis à niveau à la connexion, d'abord essayé sur une copie (/ag savedata preview).",machine,,SettingsShare.lua:509,,3
-5868480ea4,Up to date.,À jour.,machine,,SettingsShare.lua:510,20,3
-d5d23d329c,Saved progress,Progression enregistrée,machine,,SettingsShare.lua:511,26,3
-0c27a12a69,Tracker look,Apparence du suivi,machine,,SettingsShare.lua:513,22,3
-dc9ffe9baf,Older: moved to the current look at login.,Plus ancien : passé à l'apparence actuelle à la connexion.,machine,,SettingsShare.lua:514,,3
-9c9dfaf3d6,", yours %s",", le vôtre : %s",machine,,SettingsShare.lua:521,19,3
-df547f5fd0,"%s: writes %s, reads %s%s. %s","%s : écrit %s, lit %s%s. %s",machine,,SettingsShare.lua:522,,3
-89ac85524d,no import waiting. /ag settings import <text> starts one.,aucun import en attente. /ag settings import <text> en démarre un.,machine,,SettingsShare.lua:539,,3
-e92752a4cf,the text's settings are the same as yours: nothing to change.,les paramètres du texte sont identiques aux vôtres : rien à modifier.,machine,,SettingsShare.lua:542,,3
-ef21344ae2,the text would change %d settings (nothing has changed yet):,le texte modifierait %d paramètres (rien n'a encore changé) :,machine,,SettingsShare.lua:543,,3
-5f57891b01,"This is an older text without a checksum, so damage can't be ruled out.",Ce texte est ancien et n'a pas de somme de contrôle : on ne peut donc pas exclure qu'il soit endommagé.,machine,,SettingsShare.lua:544,,3
-3cacc7bfac,replace,remplacer,machine,,SettingsShare.lua:545,15,3
-4f01e44f39,keep yours,garder le vôtre,machine,,SettingsShare.lua:545,19,3
-0c7c42a71a,"/ag settings keep, replace or skip <numbers or all>, then /ag settings apply (or cancel).","/ag settings keep, replace, skip <numéros ou all>, puis /ag settings apply (ou cancel).",machine,,SettingsShare.lua:550,,3
-3a1f93face,no such settings section. Pick from: %s.,aucune section de paramètres de ce nom. Choisissez parmi : %s.,machine,,SettingsShare.lua:563,,3
-09b752b149,"left out, not a settings section: %s.","ignoré, ce n'est pas une section de paramètres : %s.",machine,,SettingsShare.lua:566,,3
-4fc24051a9,%d settings naming a player were left out.,%d paramètres citant un joueur ont été ignorés.,machine,,SettingsShare.lua:569,,3
-5835b40ed5,"that text was changed or cut on the way (its checksum doesn't match), so nothing was taken. Copy it again.","ce texte a été modifié ou tronqué en chemin (sa somme de contrôle ne correspond pas), donc rien n'a été pris en compte. Copiez-le à nouveau.",machine,,SettingsShare.lua:577,,3
-d17fcef884,"took %d settings, kept %d of yours, skipped %d. Type /reload to see them all. /ag settings restore %d undoes it.","%d paramètres pris, %d des vôtres conservés, %d ignorés. Tapez /reload pour tout voir. /ag settings restore %d annule l'opération.",machine,,SettingsShare.lua:594,,3
-e7a0062eb4,"the import failed part way, so every setting was put back as it was.","l'import a échoué en cours de route, tous les paramètres ont donc été remis comme avant.",machine,,SettingsShare.lua:595,,3
-668fc632ee,import cancelled: nothing changed.,import annulé : rien n'a changé.,machine,,SettingsShare.lua:599,,3
-d1684e6230,rollback point kept: %s. /ag settings points lists them.,point de restauration conservé : %s. /ag settings points les liste.,machine,,SettingsShare.lua:606,,3
-7c805d0a53,no rollback points yet. /ag settings point keeps one; imports and restores keep one first.,aucun point de restauration pour l'instant. /ag settings point en crée un ; les imports et restaurations en créent un au préalable.,machine,,SettingsShare.lua:610,,3
-58f6a46292,rollback points (the newest %d are kept):,points de restauration (les %d plus récents sont conservés) :,machine,,SettingsShare.lua:611,,3
-4012284eb2,/ag settings restore <n> puts every setting back as it was then.,/ag settings restore <n> remet tous les paramètres comme ils étaient alors.,machine,,SettingsShare.lua:618,,3
-e77b2a68b5,settings restored. Type /reload to see them all.,paramètres restaurés. Tapez /reload pour tout voir.,machine,,SettingsShare.lua:622,,3
-29766a8fe6,no rollback point with that number. /ag settings points lists them.,aucun point de restauration portant ce numéro. /ag settings points les liste.,machine,,SettingsShare.lua:623,,3
-ed0c75aa1e,"the restore failed part way, so every setting was put back as it was.","la restauration a échoué en cours de route, tous les paramètres ont donc été remis comme avant.",machine,,SettingsShare.lua:624,,3
+ef374c577e,not set,non défini,machine,,SettingsShare.lua:324,15,3
+66ec952bb7,Tracker look: %s,Apparence du suivi : %s,machine,,SettingsShare.lua:350,30,3
+53bcd13a37,before an import,avant un import,machine,,SettingsShare.lua:393,30,3
+6442ff9c56,kept by you,conservé par vous,machine,,Accounting.lua:847 SettingsShare.lua:431,20,3
+c38ae482d6,before a restore,avant une restauration,machine,,SettingsShare.lua:494,30,3
+9f56c5914f,Settings text,Texte des paramètres,machine,,SettingsShare.lua:511,24,3
+ce182593e0,"AGS1 texts have no checksum: they're read, but can't be checked for damage.","Les textes AGS1 n'ont pas de somme de contrôle : ils sont lus, mais on ne peut pas vérifier s'ils sont endommagés.",machine,,SettingsShare.lua:511,,3
+4e1c111df0,Guide progress snapshot,Instantané de progression des guides,machine,,SettingsShare.lua:513,43,3
+e8ea9c8782,Checked against the guides you have before it's used.,Vérifié par rapport aux guides que vous avez avant d'être utilisé.,machine,,SettingsShare.lua:513,,3
+c4279fa56e,Nothing saved yet: it starts at this version.,Rien n'est encore enregistré : cela commence à cette version.,machine,,SettingsShare.lua:517,,3
+0591eaaba3,From a newer AetherGuide: it isn't upgraded or changed. Update the add-on.,Provient d'une version plus récente d'AetherGuide : elle n'est ni mise à niveau ni modifiée. Mettez l'add-on à jour.,machine,,SettingsShare.lua:518,,3
+a102c6f3a0,"Older: upgraded at login, tried on a copy first (/ag savedata preview).","Plus ancien : mis à niveau à la connexion, d'abord essayé sur une copie (/ag savedata preview).",machine,,SettingsShare.lua:519,,3
+5868480ea4,Up to date.,À jour.,machine,,SettingsShare.lua:520,20,3
+d5d23d329c,Saved progress,Progression enregistrée,machine,,SettingsShare.lua:521,26,3
+0c27a12a69,Tracker look,Apparence du suivi,machine,,SettingsShare.lua:523,22,3
+dc9ffe9baf,Older: moved to the current look at login.,Plus ancien : passé à l'apparence actuelle à la connexion.,machine,,SettingsShare.lua:524,,3
+9c9dfaf3d6,", yours %s",", le vôtre : %s",machine,,SettingsShare.lua:531,19,3
+df547f5fd0,"%s: writes %s, reads %s%s. %s","%s : écrit %s, lit %s%s. %s",machine,,SettingsShare.lua:532,,3
+89ac85524d,no import waiting. /ag settings import <text> starts one.,aucun import en attente. /ag settings import <text> en démarre un.,machine,,SettingsShare.lua:549,,3
+e92752a4cf,the text's settings are the same as yours: nothing to change.,les paramètres du texte sont identiques aux vôtres : rien à modifier.,machine,,SettingsShare.lua:552,,3
+ef21344ae2,the text would change %d settings (nothing has changed yet):,le texte modifierait %d paramètres (rien n'a encore changé) :,machine,,SettingsShare.lua:553,,3
+5f57891b01,"This is an older text without a checksum, so damage can't be ruled out.",Ce texte est ancien et n'a pas de somme de contrôle : on ne peut donc pas exclure qu'il soit endommagé.,machine,,SettingsShare.lua:554,,3
+3cacc7bfac,replace,remplacer,machine,,SettingsShare.lua:555,15,3
+4f01e44f39,keep yours,garder le vôtre,machine,,SettingsShare.lua:555,19,3
+0c7c42a71a,"/ag settings keep, replace or skip <numbers or all>, then /ag settings apply (or cancel).","/ag settings keep, replace, skip <numéros ou all>, puis /ag settings apply (ou cancel).",machine,,SettingsShare.lua:560,,3
+3a1f93face,no such settings section. Pick from: %s.,aucune section de paramètres de ce nom. Choisissez parmi : %s.,machine,,SettingsShare.lua:573,,3
+09b752b149,"left out, not a settings section: %s.","ignoré, ce n'est pas une section de paramètres : %s.",machine,,SettingsShare.lua:576,,3
+4fc24051a9,%d settings naming a player were left out.,%d paramètres citant un joueur ont été ignorés.,machine,,SettingsShare.lua:579,,3
+5835b40ed5,"that text was changed or cut on the way (its checksum doesn't match), so nothing was taken. Copy it again.","ce texte a été modifié ou tronqué en chemin (sa somme de contrôle ne correspond pas), donc rien n'a été pris en compte. Copiez-le à nouveau.",machine,,SettingsShare.lua:587,,3
+d17fcef884,"took %d settings, kept %d of yours, skipped %d. Type /reload to see them all. /ag settings restore %d undoes it.","%d paramètres pris, %d des vôtres conservés, %d ignorés. Tapez /reload pour tout voir. /ag settings restore %d annule l'opération.",machine,,SettingsShare.lua:604,,3
+e7a0062eb4,"the import failed part way, so every setting was put back as it was.","l'import a échoué en cours de route, tous les paramètres ont donc été remis comme avant.",machine,,SettingsShare.lua:605,,3
+668fc632ee,import cancelled: nothing changed.,import annulé : rien n'a changé.,machine,,SettingsShare.lua:609,,3
+d1684e6230,rollback point kept: %s. /ag settings points lists them.,point de restauration conservé : %s. /ag settings points les liste.,machine,,SettingsShare.lua:616,,3
+7c805d0a53,no rollback points yet. /ag settings point keeps one; imports and restores keep one first.,aucun point de restauration pour l'instant. /ag settings point en crée un ; les imports et restaurations en créent un au préalable.,machine,,SettingsShare.lua:620,,3
+58f6a46292,rollback points (the newest %d are kept):,points de restauration (les %d plus récents sont conservés) :,machine,,SettingsShare.lua:621,,3
+4012284eb2,/ag settings restore <n> puts every setting back as it was then.,/ag settings restore <n> remet tous les paramètres comme ils étaient alors.,machine,,SettingsShare.lua:628,,3
+e77b2a68b5,settings restored. Type /reload to see them all.,paramètres restaurés. Tapez /reload pour tout voir.,machine,,SettingsShare.lua:632,,3
+29766a8fe6,no rollback point with that number. /ag settings points lists them.,aucun point de restauration portant ce numéro. /ag settings points les liste.,machine,,SettingsShare.lua:633,,3
+ed0c75aa1e,"the restore failed part way, so every setting was put back as it was.","la restauration a échoué en cours de route, tous les paramètres ont donc été remis comme avant.",machine,,SettingsShare.lua:634,,3
 93ded12b88,"%s: border documented (%d points, from %.0f, %.0f to %.0f, %.0f).","%s : limite documentée (%d points, de %.0f, %.0f à %.0f, %.0f).",machine,,Places.lua:218,,3
 dbc1ab4cb7,"%s: only a spot inside is known (%.1f, %.1f); its border isn't drawn.","%s : seul un point à l'intérieur est connu (%.1f, %.1f) ; sa limite n'est pas tracée.",machine,,Places.lua:221,,3
 6ec621e61a,Borders: %d of %d areas have a documented border. The others aren't guessed.,Limites : %d zones sur %d ont une limite documentée. Les autres ne sont pas devinées.,machine,,Places.lua:224,,3
@@ -12535,7 +12542,7 @@ ecae1f9ec4,Activities for %s:,Activités pour %s :,machine,,EndgameActivities.lu
 005d329b7d,"endgame dashboard; list, map, recap, week, timers, remind, plan, loadout, currency, routes, rewards, size (/ag endgame <word>)","tableau de bord endgame ; list, map, recap, week, timers, remind, plan, loadout, currency, routes, rewards, size (/ag endgame <word>)",machine,,EndgameActivities.lua:993,,3
 beac5bbfc8,Name an event: /ag events needs <name>.,Indiquez un évènement : /ag events needs <name>.,machine,,EndgameActivities.lua:1003,,3
 82ee095ee3,%s: what it asks of you,%s : ce qu'il vous demande,machine,,EndgameActivities.lua:1006,43,3
-a468708e4d,"Plans with your group: /ag groupsync share, plan, quests, objectives, offer, done, materials, collect, pins, draft, ready, snapshot, available, role, check, versions, revoke.","Plans avec votre groupe : /ag groupsync share, plan, quests, objectives, offer, done, materials, collect, pins, draft, ready, snapshot, available, role, check, versions, revoke.",machine,,DungeonSync.lua:387,,3
+a468708e4d,"Plans with your group: /ag groupsync share, plan, quests, objectives, offer, done, materials, collect, pins, draft, ready, snapshot, available, role, check, versions, revoke.","Plans avec votre groupe : /ag groupsync share, plan, quests, objectives, offer, done, materials, collect, pins, draft, ready, snapshot, available, role, check, versions, revoke.",machine,,DungeonSync.lua:388,,3
 adec2f3492,hello and version,bonjour et version,machine,,GroupAdventure.lua:72,32,3
 6daafddafb,chosen quests,quêtes choisies,machine,,GroupAdventure.lua:72,24,3
 64f38326ac,quest questions and answers,questions et réponses sur les quêtes,machine,,GroupAdventure.lua:73,,3
@@ -12846,17 +12853,17 @@ b877e5addc,Share my guide step with my group,Partager mon étape du guide avec m
 3d0093a0da,"Sends your guide, step and quest progress to group members who use AetherGuide. Only to your group, never in combat. Nothing moves your step.","Envoie votre guide, votre étape et la progression de votre quête aux membres du groupe qui utilisent AetherGuide. Uniquement à votre groupe, jamais en combat. Rien ne déplace votre étape.",machine,,DuoSync.lua:56,,3
 009e588e99,On duo and group routes,Sur les itinéraires en duo et en groupe,machine,,DuoSync.lua:58,43,3
 a91bcce893,Always,Toujours,machine,,DuoSync.lua:59 ServicePins.lua:55,14,3
-f3dc578c18,another AetherGuide version,autre version d'AetherGuide,machine,,DuoSync.lua:370,,3
-6eac7fed39,1 step behind,1 étape de retard,machine,,DuoSync.lua:375,24,3
-140b471e81,ahead by %d,%d d'avance,machine,,DuoSync.lua:377,20,3
-afb66cd8a0,on %s,sur %s,machine,,DuoSync.lua:388,13,3
-9960826f14,Their step: %s,Son étape : %s,machine,,DuoSync.lua:405,26,3
-c762332ef4,Objective %d,Objectif %d,machine,,DuoSync.lua:410,22,3
-d7ffcdeecc,%s: %d / %d,%s : %d / %d,machine,,DuoSync.lua:411,20,3
-aa8fffabe6,Wait for %s,Attendez %s,machine,,DuoSync.lua:473,20,3
-41287797e6,Wait for your group,Attendez votre groupe,machine,,DuoSync.lua:475,36,3
-e1802f80a4,Go to their step,Aller à son étape,machine,,DuoSync.lua:539,30,3
-d1e2d71efa,Go to %s's step,Aller à l'étape de %s,machine,,DuoSync.lua:539,28,3
+f3dc578c18,another AetherGuide version,autre version d'AetherGuide,machine,,DuoSync.lua:372,,3
+6eac7fed39,1 step behind,1 étape de retard,machine,,DuoSync.lua:377,24,3
+140b471e81,ahead by %d,%d d'avance,machine,,DuoSync.lua:379,20,3
+afb66cd8a0,on %s,sur %s,machine,,DuoSync.lua:390,13,3
+9960826f14,Their step: %s,Son étape : %s,machine,,DuoSync.lua:407,26,3
+c762332ef4,Objective %d,Objectif %d,machine,,DuoSync.lua:412,22,3
+d7ffcdeecc,%s: %d / %d,%s : %d / %d,machine,,DuoSync.lua:413,20,3
+aa8fffabe6,Wait for %s,Attendez %s,machine,,DuoSync.lua:475,20,3
+41287797e6,Wait for your group,Attendez votre groupe,machine,,DuoSync.lua:477,36,3
+e1802f80a4,Go to their step,Aller à son étape,machine,,DuoSync.lua:541,30,3
+d1e2d71efa,Go to %s's step,Aller à l'étape de %s,machine,,DuoSync.lua:541,28,3
 5f90ad71db,shortTitle is a short name of at most %d letters.,shortTitle est un nom court d'au plus %d lettres.,machine,,GuideFormat.lua:177,,3
 be44f02031,"Small marks on zone maps for vendors, trainers, flight masters and innkeepers. Only when I search: what you look for with /ag find, /ag know, /ag map or the search box shows until you close the map.","De petites marques sur les cartes de zone pour les marchands, maîtres, maîtres de vol et aubergistes. Seulement quand je cherche : ce que vous cherchez avec /ag find, /ag know, /ag map ou la barre de recherche s'affiche jusqu'à ce que vous fermiez la carte.",machine,,ServicePins.lua:54,,3
 d54e41e761,Only when I search,Seulement quand je cherche,machine,,ServicePins.lua:55,34,3
@@ -12878,29 +12885,29 @@ eac2d54076,"Map marks for ""%s"": click to clear",Marques pour « %s » : clique
 69b45ae168,"vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)","les marchands et maîtres que vous nommez sur la carte (/ag map mining trainer, /ag map clear)",machine,,ServicePins.lua:608,,3
 85d1c0a740,Share my zone shopping list with my group,Partager ma liste d'achats de zone avec mon groupe,machine,,GroupPlay.lua:72,,3
 8ea2824d1b,"With your guide step shared, sends the items your zone shopping list needs to group members who use AetherGuide, and shows one list of who needs what. Only to your group, never in combat.","Si votre étape de guide est partagée, envoie les objets de votre liste d'achats de zone aux membres du groupe qui utilisent AetherGuide, et affiche une liste de qui a besoin de quoi. Seulement à votre groupe, jamais en combat.",machine,,GroupPlay.lua:73,,3
-a270c463a8,"Kills: a party kill near you usually counts for each of you, but each of you needs your own count.","Victimes : une victime du groupe près de vous compte en général pour chacun, mais chacun a besoin de son propre compte.",machine,,GroupPlay.lua:363,,3
-d5864d0c8f,"Items: drops are per player, so each of you needs your own.","Objets : le butin est par joueur, chacun a donc besoin des siens.",machine,,GroupPlay.lua:364,,3
-341170576e,You %d/%d (%s),Vous %d/%d (%s),machine,,GroupPlay.lua:379,26,3
-dd41bb080c,You %d/%d,Vous %d/%d,machine,,GroupPlay.lua:380,17,3
-27b8ff6d61,"Catch up with %s: %d steps, %d quick","Rattraper %s : %d étapes, %d rapides",machine,,GroupPlay.lua:453,,3
-85a97f4acf,Catch up with %s: %d steps,Rattraper %s : %d étapes,machine,,GroupPlay.lua:454,,3
-3139b91b43,"Quick: %d pick-ups and hand-ins close together, %d travel steps. To do: %d.","Rapides : %d prises et rendus de quêtes proches, %d étapes de trajet. À faire : %d.",machine,,GroupPlay.lua:455,,3
-a5a51c18b8,Click for a waypoint to their step. Your step doesn't move.,Cliquez pour un point de passage vers son étape. Votre étape ne bouge pas.,machine,,GroupPlay.lua:456,,3
-74e1090b33,Waypoint set to %s's step.,Point de passage placé sur l'étape de %s.,machine,,GroupPlay.lua:466,,3
-8ba5d6d407,%s (some),%s (quelques-uns),machine,,GroupPlay.lua:594,17,3
-0432f4f901,Who needs what: %s,Qui a besoin de quoi : %s,machine,,GroupPlay.lua:600,34,3
-72af859a22,%s: %d items,%s : %d objets,machine,,GroupPlay.lua:641,22,3
-5818a65c3f,Group sync: messages for %s,Synchro de groupe : messages pour %s,machine,,GroupPlay.lua:685,,3
-ad5cf2106b,new versions,nouvelles versions,machine,,GroupPlay.lua:685,22,3
-28dc138075,older versions,anciennes versions,machine,,GroupPlay.lua:685,26,3
-7bfb294ee1,no answer yet,pas encore de réponse,machine,,GroupPlay.lua:685,24,3
-bbfe676c88,Sent: none,Envoyés : aucun,machine,,GroupPlay.lua:686,19,3
-2e45d3c2d5,Heard: none,Reçus : aucun,machine,,GroupPlay.lua:687,20,3
-3ed6332c5a,"Sent %s to %s, %ds ago: %s","%s envoyé à %s, il y a %ds : %s",machine,,GroupPlay.lua:686,,3
-f263902a97,"Heard %s from %s, %ds ago: %s","%s reçu de %s, il y a %ds : %s",machine,,GroupPlay.lua:687,,3
-d84386b355,"Group shopping is off. Turn on ""Share my zone shopping list with my group"" in the settings.",Les achats de groupe sont désactivés. Activez « Partager ma liste d'achats de zone avec mon groupe » dans les options.,machine,,GroupPlay.lua:706,,3
-d67c214c1b,No one in your group has shared a shopping list for your zone yet.,Personne dans votre groupe n'a encore partagé de liste d'achats pour votre zone.,machine,,GroupPlay.lua:707,,3
-85175fe07f,No one in your group is two or more steps ahead of you on this guide.,Personne dans votre groupe n'a deux étapes ou plus d'avance sur vous dans ce guide.,machine,,GroupPlay.lua:716,,3
+a270c463a8,"Kills: a party kill near you usually counts for each of you, but each of you needs your own count.","Victimes : une victime du groupe près de vous compte en général pour chacun, mais chacun a besoin de son propre compte.",machine,,GroupPlay.lua:369,,3
+d5864d0c8f,"Items: drops are per player, so each of you needs your own.","Objets : le butin est par joueur, chacun a donc besoin des siens.",machine,,GroupPlay.lua:370,,3
+341170576e,You %d/%d (%s),Vous %d/%d (%s),machine,,GroupPlay.lua:385,26,3
+dd41bb080c,You %d/%d,Vous %d/%d,machine,,GroupPlay.lua:386,17,3
+27b8ff6d61,"Catch up with %s: %d steps, %d quick","Rattraper %s : %d étapes, %d rapides",machine,,GroupPlay.lua:459,,3
+85a97f4acf,Catch up with %s: %d steps,Rattraper %s : %d étapes,machine,,GroupPlay.lua:460,,3
+3139b91b43,"Quick: %d pick-ups and hand-ins close together, %d travel steps. To do: %d.","Rapides : %d prises et rendus de quêtes proches, %d étapes de trajet. À faire : %d.",machine,,GroupPlay.lua:461,,3
+a5a51c18b8,Click for a waypoint to their step. Your step doesn't move.,Cliquez pour un point de passage vers son étape. Votre étape ne bouge pas.,machine,,GroupPlay.lua:462,,3
+74e1090b33,Waypoint set to %s's step.,Point de passage placé sur l'étape de %s.,machine,,GroupPlay.lua:472,,3
+8ba5d6d407,%s (some),%s (quelques-uns),machine,,GroupPlay.lua:600,17,3
+0432f4f901,Who needs what: %s,Qui a besoin de quoi : %s,machine,,GroupPlay.lua:606,34,3
+72af859a22,%s: %d items,%s : %d objets,machine,,GroupPlay.lua:647,22,3
+5818a65c3f,Group sync: messages for %s,Synchro de groupe : messages pour %s,machine,,GroupPlay.lua:691,,3
+ad5cf2106b,new versions,nouvelles versions,machine,,GroupPlay.lua:691,22,3
+28dc138075,older versions,anciennes versions,machine,,GroupPlay.lua:691,26,3
+7bfb294ee1,no answer yet,pas encore de réponse,machine,,GroupPlay.lua:691,24,3
+bbfe676c88,Sent: none,Envoyés : aucun,machine,,GroupPlay.lua:692,19,3
+2e45d3c2d5,Heard: none,Reçus : aucun,machine,,GroupPlay.lua:693,20,3
+3ed6332c5a,"Sent %s to %s, %ds ago: %s","%s envoyé à %s, il y a %ds : %s",machine,,GroupPlay.lua:692,,3
+f263902a97,"Heard %s from %s, %ds ago: %s","%s reçu de %s, il y a %ds : %s",machine,,GroupPlay.lua:693,,3
+d84386b355,"Group shopping is off. Turn on ""Share my zone shopping list with my group"" in the settings.",Les achats de groupe sont désactivés. Activez « Partager ma liste d'achats de zone avec mon groupe » dans les options.,machine,,GroupPlay.lua:712,,3
+d67c214c1b,No one in your group has shared a shopping list for your zone yet.,Personne dans votre groupe n'a encore partagé de liste d'achats pour votre zone.,machine,,GroupPlay.lua:713,,3
+85175fe07f,No one in your group is two or more steps ahead of you on this guide.,Personne dans votre groupe n'a deux étapes ou plus d'avance sur vous dans ce guide.,machine,,GroupPlay.lua:722,,3
 a5cb062a57,%d more items fit.,%d autres objets correspondent.,machine,,VendorItems.lua:325,34,3
 8f88ea951a,Get %d from the bank,Prendre %d à la banque,machine,,BuyList.lua:306,38,3
 3cd7e0cd29,Have %d (%d in the bank),%d en stock (%d à la banque),machine,,BuyList.lua:318 ZoneBags.lua:195,45,3
@@ -12941,11 +12948,11 @@ d9e0bf5162,The tracker's Settings,Les réglages du suivi,machine,,ProductHelp.lu
 5ed1a9a194,Reset position puts it back where it started.,Réinitialiser la position le remet à sa place de départ.,machine,,ProductHelp.lua:492,,3
 b2665fd99d,Tracker size: - and + make it smaller or larger.,Taille du suivi : - et + le réduisent ou l'agrandissent.,machine,,ProductHelp.lua:493,,3
 22d465ca49,All tracker settings opens them in the dashboard.,Tous les réglages du suivi les ouvre dans le tableau de bord.,machine,,ProductHelp.lua:494,,3
-c435a8ac9b,1 chapter ahead,1 chapitre d'avance,machine,,DuoSync.lua:382,28,3
-4fe68368ba,%d chapters ahead,%d chapitres d'avance,machine,,DuoSync.lua:383,32,3
-ea2006e807,1 chapter behind,1 chapitre de retard,machine,,DuoSync.lua:384,30,3
-f4f33eb021,%d chapters behind,%d chapitres de retard,machine,,DuoSync.lua:385,34,3
-57accd3dcf,"%s (%s, step %d)","%s (%s, étape %d)",machine,,DuoSync.lua:386,30,3
+c435a8ac9b,1 chapter ahead,1 chapitre d'avance,machine,,DuoSync.lua:384,28,3
+4fe68368ba,%d chapters ahead,%d chapitres d'avance,machine,,DuoSync.lua:385,32,3
+ea2006e807,1 chapter behind,1 chapitre de retard,machine,,DuoSync.lua:386,30,3
+f4f33eb021,%d chapters behind,%d chapitres de retard,machine,,DuoSync.lua:387,34,3
+57accd3dcf,"%s (%s, step %d)","%s (%s, étape %d)",machine,,DuoSync.lua:388,30,3
 4d7c520699,%d more marks show as you zoom in.,%d autres marques apparaissent quand vous zoomez.,machine,,ServicePins.lua:379,,3
 e05f613772,"Counted: %s at the flight master (a fixed allowance), %s in the air and %s on foot at the end.","Compté : %s auprès du maître de vol (forfait fixe), %s en vol et %s à pied à l'arrivée.",machine,,TimePlan.lua:533,,3
 183abf3a36,Counted: %s at the flight master (a fixed allowance).,Compté : %s auprès du maître de vol (forfait fixe).,machine,,TimePlan.lua:536,,3
@@ -13065,8 +13072,8 @@ c5f0befa1a,"The roster, time or seat changed. Review the current plan.","La comp
 85290713b9,"Check weekly reset data, existing reminder and task name.","Vérifiez les données de réinitialisation hebdomadaire, le rappel existant et le nom de la tâche.",machine,,WeeklyAgenda.lua:195,,3
 dd32cb7529,Check the current plan and realm date.,Vérifiez le plan actuel et la date du royaume.,machine,,WeeklyAgenda.lua:262,,3
 ca9d4500d3,AetherGuide + AetherGuide_Content  /  %s  /  %d bundled modules,AetherGuide + AetherGuide_Content  /  %s  /  %d modules intégrés,machine,,FileCheck.lua:160,,3
-169fdaeafc,Settings destination / %s,Destination des réglages / %s,machine,,SettingsShare.lua:540,,3
-6a6af50db9,"Unknown or protected, skipped / %s","Inconnu ou protégé, ignoré / %s",machine,,SettingsShare.lua:541,,3
+169fdaeafc,Settings destination / %s,Destination des réglages / %s,machine,,SettingsShare.lua:550,,3
+6a6af50db9,"Unknown or protected, skipped / %s","Inconnu ou protégé, ignoré / %s",machine,,SettingsShare.lua:551,,3
 5b0b497eed,Take the best reward for your class when a route quest offers a choice,Prendre la meilleure récompense pour votre classe quand une quête du parcours propose un choix,machine,,,,4
 deadd38990,"Suggest flight paths, boats, zeppelins and your Hearthstone when they're quicker than running","Proposer les trajets aériens, bateaux, zeppelins et votre pierre de foyer quand ils sont plus rapides que la course",machine,,,,4
 a89fd73c47,Accept and turn in the route's quests when you talk to a quest giver. Hold Shift to do it yourself.,Accepter et rendre les quêtes du parcours quand vous parlez à un donneur de quêtes. Maintenez Maj pour le faire vous-même.,machine,,,,4

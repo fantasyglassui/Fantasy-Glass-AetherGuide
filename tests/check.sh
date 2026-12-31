@@ -42,9 +42,9 @@ if ! python3 tools/untranslated.py --check > /tmp/ag_untr_$$.txt; then cat /tmp/
 rm -f /tmp/ag_untr_$$.txt
 # SavedShapes.lua (6.0 final #37) must match what a real session saves now.
 sv="$(mktemp)"; shapes="$(mktemp)"
-if lua5.1 tools/make_sv_fixture.lua tests > "$sv" 2>/dev/null && lua5.1 tools/make_sv_shapes.lua tests/fixtures/sv_5_0.lua "$sv" > "$shapes"; then
+if lua5.1 tools/make_sv_fixture.lua tests > "$sv" 2>/dev/null && lua5.1 tools/make_sv_shapes.lua tests/fixtures/sv_5_0.lua tests/fixtures/shapes_11_0_remastered.lua "$sv" > "$shapes"; then
   if ! cmp -s "$shapes" SavedShapes.lua; then
-    echo "STALE: SavedShapes.lua doesn't match what AetherGuide saves now. Run: lua5.1 tools/make_sv_fixture.lua tests > /tmp/sv.lua && lua5.1 tools/make_sv_shapes.lua tests/fixtures/sv_5_0.lua /tmp/sv.lua > SavedShapes.lua"; fail=1
+    echo "STALE: SavedShapes.lua doesn't match what AetherGuide saves now. Run: lua5.1 tools/make_sv_fixture.lua tests > /tmp/sv.lua && lua5.1 tools/make_sv_shapes.lua tests/fixtures/sv_5_0.lua tests/fixtures/shapes_11_0_remastered.lua /tmp/sv.lua > SavedShapes.lua"; fail=1
   fi
 else
   echo "FAIL: couldn't make the saved data shapes"; fail=1
