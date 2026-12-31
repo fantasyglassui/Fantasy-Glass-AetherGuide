@@ -63,7 +63,7 @@ end
 -- packager writes into the TOC: AetherGuide:BuildId() (Foundation.lua).
 AetherGuide.ENGINE_VERSION = 110000
 AetherGuide.PRODUCT_VERSION = "11.0.0"
-AetherGuide.FOUNDATION_PREVIEW = true
+AetherGuide.FOUNDATION_PREVIEW = false -- 11.0.0: updating players see What's new (the preview builds kept it quiet)
 AetherGuide.ROUTE_SCHEMA_VERSION = 2
 AetherGuide.SAVE_SCHEMA_VERSION = 2
 AetherGuide.registryRevision = 0
