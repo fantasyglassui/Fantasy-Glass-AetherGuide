@@ -13,7 +13,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 LANGS = ("de", "es", "fr", "ko", "pt", "ru", "zh-cn", "zh-tw")
-NAV = ("features", "guides", "install", "roadmap", "help")
+NAV = ("features", "guides", "install", "changelog", "help")
 # Pages that are not full pages: redirects, the admin tools, the stream overlay.
 NO_BAR = {"help/translate/index.html", "corrections-admin.html", "routes-admin.html", "overlay.html"}
 REDIRECTS = {"help/translate/index.html"}

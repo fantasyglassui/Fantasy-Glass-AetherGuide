@@ -24,7 +24,6 @@ jobs:
       # them here too, so a CHANGELOG.md edit always reaches the live page.
       - name: Build the generated pages
         run: |
-          python3 site-src/roadmap/build.py
           python3 site-src/changelog/build.py
           python3 site-src/patch/build.py
           python3 site-src/guides/build.py

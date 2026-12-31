@@ -357,5 +357,22 @@
  "<strong>Fantasy Glass: AetherGuide</strong> · Made by <strong>DustyMouse</strong> · Also by DustyMouse: <a href=\"https://fantasyglassui.com/\">Fantasy Glass UI</a> · <a href=\"https://warcrest-addon.com/\">Warcrest</a>": "<strong>Fantasy Glass: AetherGuide</strong> · Hecho por <strong>DustyMouse</strong> · También de DustyMouse: <a href=\"https://fantasyglassui.com/\">Fantasy Glass UI</a> · <a href=\"https://warcrest-addon.com/\">Warcrest</a>",
  "Contact: <a href=\"mailto:email-forwarding@fantasyglassui.com\">email-forwarding@fantasyglassui.com</a>": "Contacto: <a href=\"mailto:email-forwarding@fantasyglassui.com\">email-forwarding@fantasyglassui.com</a>",
  "Report a bug": "Informar de un error",
- "Corrections": "Correcciones"
+ "Corrections": "Correcciones",
+ "<b>11.0</b>Remastered, and still free": "<b>11.0</b>Remastered, y sigue siendo gratis",
+ "New in 11.0 Remastered": "Novedades de 11.0 Remastered",
+ "The biggest update yet, still free and still one download.": "La mayor actualización hasta ahora, gratis y en una sola descarga.",
+ "Every change": "Todos los cambios",
+ "Guides by category": "Guías por categoría",
+ "Open Guides on the tracker and browse Dungeons, Professions and more. Search, filter, and preview a guide before you load it.": "Abre Guías en el rastreador y explora Mazmorras, Profesiones y más. Busca, filtra y previsualiza una guía antes de cargarla.",
+ "Journey": "Trayectoria",
+ "Leveling stays at the center. Take a detour for gathering or a group, then return to your saved chapter with /ag resume.": "Subir de nivel sigue siendo lo central. Desvíate para recolectar o ir en grupo y vuelve a tu capítulo guardado con /ag resume.",
+ "Atlas and Character": "Atlas y personaje",
+ "Travel choices and their costs, class milestones, talents and training, right in the guide.": "Rutas de viaje y su coste, hitos de clase, talentos y entrenamiento, en la propia guía.",
+ "Workshop and Economy": "Taller y economía",
+ "Track the materials for your projects and keep savings protected, with bank and listings kept apart.": "Sigue los materiales de tus proyectos y protege tus ahorros, con el banco y las ventas por separado.",
+ "Group and endgame": "Grupo y contenido final",
+ "Preparations and group progress, shown apart from your own quest credit. Sharing starts only when you turn it on.": "Preparativos y progreso del grupo, separados de tus propias misiones. Solo se comparte cuando lo activas.",
+ "Studio, Collections and looks": "Estudio, colecciones y estilos",
+ "Review shared guides, plan collections without spoilers, and pick Fantasy Glass, Parchment or Minimal.": "Revisa guías compartidas, planifica colecciones sin spoilers y elige Fantasy Glass, Pergamino o Mínimo.",
+ "On <a href=\"https://discord.gg/qeSMwQWyPR\" rel=\"noopener\" target=\"_blank\">our Discord</a>, shared with Fantasy Glass UI and Warcrest. Ask questions, report bugs (type <code>/ag bug</code> in game and paste the report; the <a href=\"bug/\">bug report page</a> gets it ready) and suggest ideas. The <a href=\"community.html\">community page</a> says which channel is for what.": "En <a href=\"https://discord.gg/qeSMwQWyPR\" rel=\"noopener\" target=\"_blank\">nuestro Discord</a>, compartido con Fantasy Glass UI y Warcrest. Pregunta, informa de errores (escribe <code>/ag bug</code> en el juego y pega el informe; la <a href=\"bug/\">página de informes de errores</a> lo prepara) y propón ideas. La <a href=\"community.html\">página de la comunidad</a> dice para qué es cada canal."
 }

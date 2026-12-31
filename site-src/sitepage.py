@@ -28,7 +28,7 @@ def inline(text):
 
 
 NAV = [("features/", "Features", "features"), ("guides/", "Guides", "guides"), ("install.html", "Install", "install"),
-       ("roadmap/", "Roadmap", "roadmap"), ("help/", "Help", "help")]
+       ("changelog/", "Changelog", "changelog"), ("help/", "Help", "help")]
 CURSEFORGE = "https://www.curseforge.com/projects/1839545"
 FONTS = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">'
 
@@ -58,7 +58,7 @@ def footer(root="../"):
       <p class="quiet">Not affiliated with or endorsed by Blizzard Entertainment.</p>
     </div>
     <nav aria-label="More">
-      <a href="{root}roadmap/">Roadmap</a><a href="{root}changelog/">Changelog</a><a href="{root}patch/">Patch check</a><a href="{root}bug/">Report a bug</a><a href="{root}corrections/">Corrections</a><a href="{root}privacy.html">Privacy</a>
+      <a href="{root}changelog/">Changelog</a><a href="{root}patch/">Patch check</a><a href="{root}bug/">Report a bug</a><a href="{root}corrections/">Corrections</a><a href="{root}privacy.html">Privacy</a>
     </nav>
   </div>
 </footer>"""
