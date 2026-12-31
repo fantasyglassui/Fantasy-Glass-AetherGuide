@@ -4,6 +4,8 @@
 
 AetherGuide is a questing and leveling guide for **World of Warcraft: Forever**. It shows your next step, points the way, and moves on by itself when you accept, finish or turn in a quest. It's free, with routes for every starting zone (Zephras Isle and the Skyborne journey too), the 12–60 campaign and every guide pack, all in one download.
 
+**New in 11.0:** AetherGuide Remastered: a Guides browser by category, Journey with saved chapters and detours, travel and class planning, Workshop and Economy, group and endgame tools, Studio and Collections, and Fantasy Glass, Parchment and Minimal looks.
+
 **New in 10.1:** AetherGuide is free: the 12–60 campaign and every guide pack come in the same download.
 
 **New in 10.0:** small map marks that keep their size at any zoom (vendors and trainers, the next steps, your quest objectives), 250 objective steps that now point where the objective is done, a short tour and help for new players, shopping by vendor and town, shared progress for groups, quicker logins and a step read aloud (`/ag speak`).
