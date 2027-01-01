@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>AetherGuide: WoW: Forever 퀘스트 및 레벨업 가이드</title>
+<meta content="World of Warcraft: Forever용 반투명 유리 퀘스트 가이드. 무료: 모든 시작 지역의 경로, 12–60 캠페인, 모든 가이드 팩." name="description"/>
+<link href="../logo.svg" rel="icon" type="image/svg+xml"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="../site.css" rel="stylesheet"/>
+<style>
+:root { --accept: #66FF99; --complete: #FFD966; --turnin: #66D9FF; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 56px; align-items: center; padding: 72px 0 24px; }
+.hero h1 { font-size: clamp(2.6rem, 5.6vw, 4.6rem); margin: 0 0 22px; }
+.hero .lede { margin: 0 0 32px; }
+.ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+.hero .small { font-size: 0.95rem; color: var(--quiet); margin: 18px 0 0; max-width: 46ch; }
+.free-pill { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 22px; padding: 6px 14px 6px 8px; border-radius: 999px;
+  border: 1px solid rgba(246, 194, 90, 0.35); background: rgba(246, 194, 90, 0.08); color: var(--gold-hi); font-size: 0.92rem; font-weight: 500; }
+.free-pill b { background: var(--gold); color: var(--on-gold); border-radius: 999px; padding: 2px 8px; font-size: 0.78rem; font-weight: 700; }
+/* The tracker: a copy of the in-game AetherGuide frame */
+.stage { position: relative; display: flex; justify-content: flex-end; padding-top: 84px; }
+.stage::before {
+  content: ""; position: absolute; inset: -40px -10px; border-radius: 40px; z-index: 0;
+  background: radial-gradient(closest-side, rgba(76, 158, 230, 0.16), transparent);
+}
+/* The tracker in the Modern Glass look (10.0): the colours of GlassFrame.lua's surfaces and tones */
+.tracker {
+  --g-white: #EDF5FA; --g-muted: #B0C4D6; --g-quiet: #8C9EB0; --g-label: #8CB0CC; --g-accent: #7DC4F5;
+  position: relative; z-index: 1; width: 100%; max-width: 360px;
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif; font-size: 13px; line-height: 1.4;
+  background: rgba(23, 30, 37, 0.94); border: 1px solid rgba(237, 245, 250, 0.10); border-radius: 12px;
+  box-shadow: 0 30px 80px rgba(3, 8, 20, 0.55); padding: 14px 14px 12px; color: var(--g-white);
+  display: flex; flex-direction: column; min-height: 300px;
+}
+.t-head { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.t-zone { flex: 1; min-width: 0; color: var(--g-muted); font-weight: 600; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t-zone i { font-style: normal; font-weight: 400; color: var(--g-quiet); margin-left: 6px; }
+.t-chrome { font: 600 12px/1 "Inter", system-ui, sans-serif; color: var(--g-white); background: rgb(32, 39, 46); border: 1px solid rgba(237, 245, 250, 0.14); border-radius: 6px; padding: 5px 10px; }
+.t-chrome.q { padding: 5px 8px; }
+.t-title { font-weight: 600; font-size: 19px; line-height: 1.25; margin: 0 0 4px; color: var(--g-white); }
+.t-npc { margin: 0; color: var(--g-white); font-size: 14px; }
+.t-npc:empty { display: none; }
+.t-note { margin: 2px 0 8px; color: var(--g-muted); font-size: 13px; }
+.t-obj { list-style: none; margin: 0 0 10px; padding: 0; min-height: 1em; }
+.t-obj li { display: flex; justify-content: space-between; gap: 12px; color: var(--g-white); font-size: 12.5px; padding: 3px 0; border-top: 1px solid rgba(237, 245, 250, 0.06); }
+.t-obj li b { font-weight: 600; color: var(--g-muted); }
+.t-obj li.done b { color: #7EE29A; }
+.t-upnext { margin: auto 0 12px; padding-top: 4px; }
+.t-upnext span { display: block; color: var(--g-label); font-weight: 600; font-size: 11px; letter-spacing: 0.04em; }
+.t-upnext p { margin: 1px 0 0; color: var(--g-white); font-size: 13px; }
+.t-buttons { display: grid; grid-template-columns: 1fr 1fr 1.4fr 1.8fr; gap: 6px; }
+.t-btn {
+  font: 600 12.5px/1 "Inter", system-ui, sans-serif; color: var(--g-white); background: rgb(32, 39, 46); text-align: left;
+  border: 1px solid rgba(237, 245, 250, 0.14); border-radius: 6px; padding: 7px 10px; cursor: pointer; white-space: nowrap;
+}
+@media (max-width: 420px) { .t-btn { padding: 7px 7px; font-size: 12px; } }
+.t-btn:hover { background: rgb(34, 42, 50); }
+.t-btn.primary { background: rgb(21, 106, 171); border-color: rgba(125, 196, 245, 0.55); }
+.t-btn.primary:hover { background: rgb(26, 120, 190); }
+.t-btn.idle { cursor: default; }
+/* The arrow: a round window above the tracker, the distance under it */
+.t-arrowwin { position: absolute; z-index: 2; left: 0; right: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
+.stage .t-arrowwin { max-width: 360px; margin-left: auto; }
+.t-ring {
+  width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+  background: rgb(23, 30, 37); border: 1px solid rgba(237, 245, 250, 0.12);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45); transition: border-color 400ms ease;
+}
+.t-ring.here { border-color: #4CD973; }
+.t-ring svg { width: 26px; height: 26px; transition: transform 900ms cubic-bezier(.2,.8,.2,1); }
+.t-dist { font: 600 12px/1 "Inter", system-ui, sans-serif; color: var(--g-white, #EDF5FA); background: rgb(19, 25, 31); padding: 4px 8px; border-radius: 4px; }
+.t-caption { position: relative; z-index: 1; text-align: center; color: var(--mist); font-size: 0.95rem; margin-top: 14px; }
+.tag-ACCEPT { color: var(--accept); } .tag-COMPLETE { color: var(--complete); } .tag-TURNIN { color: var(--turnin); }
+.tag-FLY { color: #C0C8FF; } .tag-TRAIN { color: #FF9F66; } .tag-HEARTH { color: #D9B3FF; }
+.fade { animation: fade 380ms ease; }
+@keyframes fade { from { opacity: 0.25; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .fade { animation: none; } .t-ring svg, .t-ring { transition: none; } }
+
+
+.tile .ic { width: 30px; height: 30px; padding: 6px; margin-bottom: 14px; border-radius: 10px; fill: none; stroke: var(--blue-hi); stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round; background: rgba(76, 158, 230, 0.12); border: 1px solid rgba(76, 158, 230, 0.25); box-sizing: content-box; }
+.tile h3 { margin-bottom: 6px; }
+.tile p { margin: 0; color: var(--muted); font-size: 0.98rem; }
+.more-link { margin: 20px 0 0; }
+.zones { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 12px 0 0; }
+.zones li { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); font-size: 0.92rem; color: var(--muted); }
+.free { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: center; padding: 40px;
+  background: linear-gradient(120deg, rgba(78, 47, 74, 0.55), rgba(30, 42, 82, 0.55)), var(--glass); border-color: rgba(246, 194, 90, 0.22); }
+.free h2 { margin-bottom: 12px; }
+.free ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.free li { display: flex; gap: 10px; align-items: baseline; }
+.free li::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); transform: translateY(-1px); }
+.free .btn { margin-top: 24px; }
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.timeline li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 20px; align-items: start; padding: 18px 22px; border-radius: 14px;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.025); }
+.lvl { font-weight: 700; font-size: 1.05rem; color: var(--gold-hi); font-variant-numeric: tabular-nums; padding-top: 1px; }
+.timeline h3 { margin-bottom: 4px; }
+.timeline p { margin: 0; color: var(--muted); }
+.timeline .fac { color: var(--text); font-weight: 600; }
+.camp-note { margin: 16px 0 0; color: var(--muted); }
+.pack-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.pack-list li { padding: 18px 20px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); }
+.pack-list h3 { font-size: 1rem; margin-bottom: 4px; }
+.pack-list p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: s; }
+.steps li { counter-increment: s; }
+.steps li::before { content: counter(s); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; margin-bottom: 14px;
+  background: rgba(246, 194, 90, 0.14); border: 1px solid rgba(246, 194, 90, 0.4); color: var(--gold-hi); font-weight: 700; font-size: 0.95rem; }
+.steps h3 { margin-bottom: 6px; }
+.steps p { margin: 0; color: var(--muted); }
+.faq { max-width: 760px; }
+.more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.more-card { text-decoration: none; color: var(--text); transition: border-color .15s, transform .15s; }
+.more-card:hover { color: var(--text); border-color: var(--line-strong); transform: translateY(-2px); }
+.more-card h3 { margin-bottom: 6px; }
+.more-card p { color: var(--muted); margin: 0 0 12px; }
+.more-card span { color: var(--blue-hi); font-weight: 500; font-size: 0.95rem; }
+@media (max-width: 900px) {
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 40px; padding-top: 40px; }
+  .free { grid-template-columns: minmax(0, 1fr); padding: 28px; }
+  .steps, .more { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .timeline li { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 16px; }
+  .free { padding: 22px; }
+}
+.t-btn { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 420px) { .t-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-in">
+<a aria-label="AetherGuide 홈" class="brand" href="./"><img alt="" height="32" src="../logo.svg" width="32"/><span>AetherGuide</span></a>
+<nav aria-label="메인 메뉴">
+<a href="../features/">기능</a>
+<a href="../guides/">가이드</a>
+<a href="install.html">설치</a>
+<a href="../changelog/">변경 기록</a>
+<a href="../help/">도움말</a>
+</nav>
+<a class="btn btn-primary btn-sm" data-link="curseforge" href="#install">다운로드</a>
+<details class="lang"><summary aria-label="언어"><svg aria-hidden="true" height="18" viewbox="0 0 24 24" width="18"><circle cx="12" cy="12" fill="none" r="9" stroke="currentColor" stroke-width="1.6"></circle><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg></summary><nav aria-label="언어" class="langs"><a data-lang-link="en" href="../index.html" lang="en">English</a><a data-lang-link="de" href="../de/index.html" lang="de">Deutsch</a><a data-lang-link="fr" href="../fr/index.html" lang="fr">Français</a><a data-lang-link="es" href="../es/index.html" lang="es">Español</a><a data-lang-link="pt" href="../pt/index.html" lang="pt">Português</a><a data-lang-link="ru" href="../ru/index.html" lang="ru">Русский</a><a aria-current="true" data-lang-link="ko" href="../ko/index.html" lang="ko">한국어</a><a data-lang-link="zh-cn" href="../zh-cn/index.html" lang="zh-cn">简体中文</a><a data-lang-link="zh-tw" href="../zh-tw/index.html" lang="zh-tw">繁體中文</a></nav></details>
+</div>
+</header>
+<main class="wrap" id="top">
+<div class="hero">
+<div>
+<p class="free-pill"><b>11.0</b>Remastered, 여전히 무료</p>
+<h1>모든 퀘스트를, 올바른 순서로.</h1>
+<p class="lede">AetherGuide는 World of Warcraft: Forever용 퀘스트 가이드입니다. 다음 단계를 보여 주고 길을 안내하며, 퀘스트를 수락·완료·완료 보고하면 알아서 넘어갑니다.</p>
+<div class="ctas">
+<a class="btn btn-primary" data-link="curseforge" href="#install">AetherGuide 무료로 받기</a>
+<a class="btn" href="try.html">브라우저에서 경로 체험하기</a>
+</div>
+<p class="small">모두 무료: 모든 시작 지역(Zephras Isle과 Skyborne 여정 포함), 12–60 캠페인, 모든 가이드 팩.</p>
+</div>
+<div>
+<div class="stage">
+<div aria-hidden="true" class="t-arrowwin">
+<div class="t-ring" id="t-ring"><svg id="t-arrow" viewbox="0 0 24 24"><path d="M12 2 L19 20 L12 16 L5 20 Z" fill="#EDF5FA"></path></svg></div>
+<span class="t-dist" id="t-dist">112 yds</span>
+</div>
+<div aria-label="AetherGuide 추적기 예시" aria-live="polite" class="tracker" role="region">
+<div class="t-head">
+<span class="t-zone">Westfall <i id="t-count">1/27</i></span>
+<span aria-hidden="true" class="t-chrome q">?</span>
+<span aria-hidden="true" class="t-chrome">Settings</span>
+</div>
+<p class="t-title" id="t-title"><span id="t-tag">수락</span> <span id="t-quest">민병대</span></p>
+<p class="t-npc" id="t-npc">그리안 스타우트맨틀</p>
+<p class="t-note" id="t-note">감시의 언덕에서 그리안 스타우트맨틀에게 민병대 퀘스트를 받으세요.</p>
+<ul class="t-obj" id="t-obj"></ul>
+<div class="t-upnext"><span>UP NEXT</span><p id="t-up">비행 경로 배우기</p></div>
+<div class="t-buttons">
+<button class="t-btn" id="t-prev" type="button">뒤로</button>
+<button aria-hidden="true" class="t-btn idle" tabindex="-1" type="button">건너뛰기</button>
+<button aria-hidden="true" class="t-btn idle" tabindex="-1" type="button">건너뛰기 취소</button>
+<button class="t-btn primary" id="t-next" type="button">다음</button>
+</div>
+</div>
+</div>
+<p class="t-caption">게임 속 추적기와 화살표를 그대로 옮긴 것으로, 서부 몰락지대를 단계별로 보여 줍니다.</p>
+</div>
+</div>
+<section aria-labelledby="new-h" class="section" id="new">
+<div class="section-head">
+<div>
+<h2 id="new-h">11.0 Remastered의 새 기능</h2>
+<p>지금까지 가장 큰 업데이트, 여전히 무료이고 한 번에 다운로드합니다.</p>
+</div>
+<a class="btn" href="../changelog/">모든 변경 사항</a>
+</div>
+<div class="grid">
+<div class="glass tile"><svg aria-hidden="true" class="ic" viewbox="0 0 24 24"><rect height="7" rx="2" width="7" x="4" y="4"></rect><rect height="7" rx="2" width="7" x="13" y="4"></rect><rect height="7" rx="2" width="7" x="4" y="13"></rect><rect height="7" rx="2" width="7" x="13" y="13"></rect></svg><h3>분류별 가이드</h3><p>추적기에서 가이드를 열고 던전, 전문 기술 등을 둘러보세요. 불러오기 전에 검색하고, 거르고, 미리 볼 수 있습니다.</p></div>
+<div class="glass tile"><svg aria-hidden="true" class="ic" viewbox="0 0 24 24"><path d="M5 19V5l7 4 7-4v14l-7-4z"></path></svg><h3>여정</h3><p>레벨업이 계속 중심입니다. 채집이나 파티로 잠시 벗어났다가 /ag resume으로 저장한 장에 돌아오세요.</p></div>
+<div class="glass tile"><svg aria-hidden="true" class="ic" viewbox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M12 4v16M4 12h16"></path></svg><h3>지도책과 캐릭터</h3><p>이동 경로와 비용, 직업 이정표, 특성과 훈련을 가이드 안에서 확인하세요.</p></div>
+<div class="glass tile"><svg aria-hidden="true" class="ic" viewbox="0 0 24 24"><path d="M4 20h16M7 20V10l5-5 5 5v10"></path></svg><h3>작업장과 경제</h3><p>프로젝트 재료를 추적하고 저축을 보호합니다. 은행과 판매 목록은 따로 봅니다.</p></div>
+<div class="glass tile"><svg aria-hidden="true" class="ic" viewbox="0 0 24 24"><circle cx="9" cy="9" r="3"></circle><circle cx="16" cy="10" r="2.5"></circle><path d="M3 19c1-3 3.5-5 6-5s5 2 6 5M14 18c.7-2 2-3.2 3.5-3.2S20.3 16 21 18"></path></svg><h3>파티와 엔드게임</h3><p>준비 상황과 파티 진행을 내 퀘스트 진행과 따로 보여 줍니다. 공유는 직접 켰을 때만 시작됩니다.</p></div>
+<div class="glass tile"><svg aria-hidden="true" class="ic" viewbox="0 0 24 24"><rect height="16" rx="2" width="14" x="5" y="4"></rect><path d="M9 9h6M9 13h6M9 17h3"></path></svg><h3>스튜디오, 수집품과 테마</h3><p>공유된 가이드를 검토하고, 스포일러 없이 수집 계획을 세우고, Fantasy Glass, 양피지, 미니멀 중에서 고르세요.</p></div>
+</div>
+</section>
+<section aria-labelledby="features-h" class="section" id="features">
+<div class="section-head">
+<div>
+<h2 id="features-h">AetherGuide의 기능</h2>
+<p>모두 CurseForge에서 무료이며, 첫 레벨부터 60레벨까지의 경로가 함께 들어 있습니다.</p>
+</div>
+<a class="btn" href="../features/">모든 기능</a>
+</div>
+<div class="grid">
+<div class="glass tile"><svg aria-hidden="true" class="ic" viewbox="0 0 24 24"><path d="M5 12h11M12 6l6 6-6 6"></path></svg><h3>알아서 넘어갑니다</h3><p>퀘스트를 수락·완료·완료 보고하면 단계가 끝나므로 추적기를 거의 건드릴 일이 없습니다.</p></div><div class="glass tile"><svg aria-hidden="true" class="ic" viewbox="0 0 24 24"><path d="M12 3l6 17-6-4-6 4z"></path></svg><h3>길을 안내합니다</h3><p>화살표와 야드 단위 거리, 지도의 웨이포인트, 그리고 어떤 확대 수준에서도 크기가 같은 다음 단계의 작은 표시.</p></div><div class="glass tile"><svg aria-hidden="true" class="ic" viewbox="0 0 24 24"><path d="M4 5h16v10H9l-5 4z"></path></svg><h3>퀘스트 NPC와 대신 대화합니다</h3><p>경로상의 퀘스트를 자동으로 수락하고 완료 보고합니다. 직접 하려면 Shift를 누르고 계세요.</p></div><div class="glass tile"><svg aria-hidden="true" class="ic" viewbox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"></path></svg><h3>안전을 지켜 줍니다</h3><p>위험한 단계 아래 위험도와 순찰 경고, 정예 근처에서 빨갛게 변하는 화살표, 죽었을 때 무엇에 맞았는지 짧은 보고. 하드코어 캐릭터에는 단계마다 안전 지점, 생명력 낮음 소리, 적이 너무 많을 때 경고.</p></div><div class="glass tile"><svg aria-hidden="true" class="ic" viewbox="0 0 24 24"><path d="M5 8h14l-1.5 11h-11zM9 8a3 3 0 0 1 6 0"></path></svg><h3>가는 길의 상점</h3><p>구매 목록에 맞춰 상인별 판매 품목을 보여주고, 은행 아이템을 포함하며, 가는 길의 상인을 표시하고, 다음 마을에서 알려줍니다.</p></div><div class="glass tile"><svg aria-hidden="true" class="ic" viewbox="0 0 24 24"><rect height="16" rx="4" width="16" x="4" y="4"></rect><path d="M8 15l7-7"></path></svg><h3>인터페이스에 맞는 유리</h3><p>불투명도, 크기, 테두리 색을 조절하거나 Fantasy Glass UI에 자동으로 맞추세요.</p></div>
+</div>
+<p class="more-link muted"><a href="../features/">플레이 방식별로 모든 기능을 살펴보세요</a>. 각 기능을 켜는 방법도 함께 있습니다.</p>
+<ul aria-label="무료 시작 지역" class="zones">
+<li>Zephras Isle</li><li>엘윈 숲</li><li>던 모로</li><li>텔드랏실</li><li>듀로타</li><li>멀고어</li><li>티리스팔 숲</li>
+</ul>
+</section>
+<section aria-labelledby="bundle-h" class="section">
+<div class="glass free">
+<div>
+<h2 id="bundle-h">전부 무료</h2>
+<p class="lede">CurseForge의 다운로드 하나에 애드온, 캠페인, 모든 가이드 팩이 들어 있습니다. 살 것도 없고 계정도 필요 없습니다.</p>
+<a class="btn btn-primary" data-link="curseforge" href="#install">AetherGuide 무료 다운로드</a>
+</div>
+<ul>
+<li>12–60 캠페인 전체</li>
+<li>모든 가이드 팩</li>
+<li>이후 추가되는 모든 팩</li>
+<li>CurseForge로 업데이트</li>
+</ul>
+</div>
+</section>
+<section aria-labelledby="campaign-h" class="section" id="campaign">
+<div class="section-head">
+<div>
+<h2 id="campaign-h">12–60 캠페인</h2>
+<p>시작 지역 경로가 끝나면 캠페인이 12레벨부터 이어져 얼라이언스와 호드 모두 지역별로 60레벨까지 안내합니다.</p>
+</div>
+</div>
+<ol class="timeline">
+<li><span class="lvl">12–20</span><div><h3>첫 걸음</h3><p><span class="fac">얼라이언스:</span> 서부 몰락지대, 붉은마루 산맥, 그다음 아우버다인에서 출발하는 어둠의 해안. <span class="fac">호드:</span> 불모의 땅, 은빛소나무 숲.</p></div></li>
+<li><span class="lvl">20–30</span><div><h3>야생으로</h3><p><span class="fac">얼라이언스:</span> 잿빛 골짜기, 저습지, 그늘숲. <span class="fac">호드:</span> 불모의 땅, 돌발톱 산맥, 힐스브래드 구릉지, 잿빛 골짜기.</p></div></li>
+<li><span class="lvl">30–37</span><div><h3>밀림과 고원</h3><p><span class="fac">공통:</span> 잊혀진 땅, 가시덤불 골짜기, 아라시 고원, 놈리건. <span class="fac">호드</span>는 버섯구름 봉우리도 시작합니다.</p></div></li>
+<li><span class="lvl">37–42</span><div><h3>Shen'dralas와 The Riverglades</h3><p>Forever의 새 지역: Shen'dralas, 그다음 붉은마루 동쪽의 The Riverglades를 야영지별로, 양 진영 모두.</p></div></li>
+<li><span class="lvl">42–48</span><div><h3>수도원과 늪</h3><p><span class="fac">공통:</span> 붉은십자군 수도원, 황야의 땅과 울다만, 슬픔의 늪, 가시덤불 골짜기, 먼지진흙 습지대.</p></div></li>
+<li><span class="lvl">48–55</span><div><h3>머나먼 남쪽</h3><p><span class="fac">공통:</span> 페랄라스, 마라우돈, 타나리스, 동부 내륙지, 운고로 분화구, 악령의 숲, 가라앉은 사원, 여명의 설원.</p></div></li>
+<li><span class="lvl">55–60</span><div><h3>하이잘 산</h3><p>Forever의 새 만렙 지역, 그리고 60레벨에 동부 역병지대, 혈투의 전장, 실리더스.</p></div></li>
+</ol>
+<p class="camp-note">빠른 경로, 부캐용 경로, 하드코어에 안전한 경로, 그룹 경로와 던전 퀘스트 가이드. 친구와 함께 레벨업하나요? <code>/ag group</code> 명령으로 그룹 경로를 켜세요</p>
+</section>
+<section aria-labelledby="packs-h" class="section" id="packs">
+<div class="section-head">
+<div>
+<h2 id="packs-h">가이드 팩</h2>
+<p>같은 추적기에서 쓰는 추가 가이드로, 레벨업 외의 활동을 위한 것입니다. 모든 팩은 무료이며 AetherGuide 다운로드에 들어 있습니다. <a href="try.html">브라우저에서 경로를 체험해 보거나</a> <a href="../guides/">각 팩의 모든 가이드를 확인하세요</a>.</p>
+</div>
+</div>
+<ul class="pack-list">
+<li data-pack="professions"><h3>전문 기술</h3><p>채집과 제작 전문 기술을 단계별로, 필요한 재료를 어디서 구하는지까지.</p></li>
+<li data-pack="endgame"><h3>엔드게임</h3><p>입장 퀘스트, 하이잘 산, 평판, 60레벨 공격대 준비.</p></li>
+<li data-pack="dungeons_classes"><h3>던전과 직업</h3><p>레벨업 던전마다의 가이드와 직업 가이드: 언제 훈련하고 어떤 직업 퀘스트를 할지.</p></li>
+<li data-pack="forever_extras"><h3>Forever 추가 요소</h3><p>경로를 따라 있는 Forever만의 새 요소: 분실된 상자, 장인 주문, 도서관 책 등.</p></li>
+<li data-pack="gold"><h3>골드 메이커</h3><p>레벨 구간마다 돈이 되는 천과 거래 물품 파밍, 그리고 판매 장소.</p></li>
+<li data-pack="battlegrounds"><h3>전장</h3><p>구간별 전장 퀘스트와 19, 29, 39레벨용 최고의 퀘스트 보상.</p></li>
+<li data-pack="mounts_pets"><h3>탈것과 애완동물</h3><p>첫 탈것과 에픽 탈것, 지옥마 퀘스트, 그리고 구매·획득·드롭으로 얻는 모든 애완동물.</p></li>
+<li data-pack="explorer"><h3>탐험가와 업적</h3><p>모든 지역의 모든 구역을 짧은 루프로, 탐험 업적을 위해.</p></li>
+<li data-pack="treasure"><h3>보물과 희귀 사냥꾼</h3><p>상자, 희귀 몬스터와 그 전리품을 지역마다 한 바퀴로.</p></li>
+<li data-pack="world_events"><h3>월드 이벤트</h3><p>축제, 안퀴라즈 전쟁 준비, 정령 침공: 진행 중일 때 할 일.</p></li>
+</ul>
+</section>
+<section aria-labelledby="install-h" class="section" id="install">
+<div class="section-head">
+<div>
+<h2 id="install-h">설치</h2>
+<p>AetherGuide는 CurseForge에서 받으며, 캠페인과 모든 가이드 팩이 같은 다운로드에 들어 있습니다.</p>
+</div>
+</div>
+<ol class="steps">
+<li class="glass"><h3>AetherGuide 받기</h3><p data-when="listed"><a data-link="curseforge" href="#install">CurseForge</a>에서 CurseForge 앱으로 또는 zip을 받아 AetherGuide를 설치하세요.</p><p data-when="pending" hidden=""><a data-link="github" href="#install">GitHub에서</a> AetherGuide zip을 받으세요. CurseForge 승인을 기다리는 중이며 곧 그곳에도 올라갑니다.</p></li>
+<li class="glass"><h3>zip을 직접 받았나요?</h3><p>WoW: Forever 폴더의 <code>Interface/AddOns</code>에 압축 해제하세요. <code>AetherGuide</code>와 <code>AetherGuide_Content</code> 두 폴더가 있으며, 둘 다 두세요.</p></li>
+<li class="glass"><h3>플레이</h3><p>캐릭터 선택 화면에서 애드온을 켜세요. 게임에서 <code>/ag</code>를 입력하면 추적기가 나타납니다.</p></li>
+</ol>
+<p class="more-link muted">뭔가 보이지 않나요? <a href="install.html">단계별 설치 가이드</a>를 따라 하세요.</p>
+</section>
+<section aria-labelledby="faq-h" class="section" id="faq">
+<div class="section-head"><div><h2 id="faq-h">자주 묻는 질문</h2></div></div>
+<div class="faq">
+<details class="q"><summary>정말 무료인가요?</summary><div><p>네. 애드온, 12–60 캠페인, 모든 가이드 팩이 CurseForge의 다운로드 하나로 무료입니다. 살 것도 없고 계정도 필요 없습니다.</p></div></details>
+<details class="q"><summary>어떻게 설치하나요?</summary><div><p>CurseForge 앱으로 AetherGuide를 설치하거나, 다운로드를 <code>World of Warcraft\_forever_\Interface\AddOns</code>에 압축 해제하세요. <code>AetherGuide</code>와 <code>AetherGuide_Content</code> 폴더가 들어 있습니다. WoW를 다시 시작하세요. <a href="install.html">설치 가이드</a>에서 단계별로 안내하고, 보이지 않을 때 확인할 사항은 <a href="../help/">도움말 페이지</a>에 있습니다.</p></div></details>
+<details class="q"><summary>업데이트는 어떻게 받나요?</summary><div><p>CurseForge 앱이 캠페인과 팩까지 포함해 AetherGuide를 업데이트해 줍니다. 또는 CurseForge에서 최신 zip을 받아 두 폴더를 바꾸세요.</p></div></details>
+<details class="q"><summary>도움을 받거나 의견을 남기려면?</summary><div><p>Fantasy Glass UI, Warcrest와 함께 쓰는 <a href="https://discord.gg/qeSMwQWyPR" rel="noopener" target="_blank">Discord</a>에서요. 질문하고, 버그를 알리고(게임에서 <code>/ag bug</code>를 입력하고 보고서를 붙여 넣기, <a href="../bug/">버그 신고 페이지</a>가 준비해 줍니다), 아이디어를 제안하세요. 각 채널의 용도는 <a href="../community.html">커뮤니티 페이지</a>에 있습니다.</p></div></details>
+<details class="q"><summary>게임 패치 후에도 경로가 작동하나요?</summary><div><p>WoW: Forever 패치마다 경로를 확인하고 바뀐 것을 고칩니다. <a href="../patch/">패치 확인</a> 페이지에서 최신 패치 기준으로 확인한 내용을 볼 수 있습니다.</p></div></details>
+<details class="q"><summary>어떤 WoW 버전에서 작동하나요?</summary><div><p>World of Warcraft: Forever. 클래식 에라나 본 게임용이 아닙니다.</p></div></details>
+</div>
+</section>
+<section aria-labelledby="more-h" class="section" id="more">
+<div class="section-head">
+<div>
+<h2 id="more-h">DustyMouse의 다른 애드온</h2>
+<p>AetherGuide는 DustyMouse가 만들며, WoW: Forever용 다음 애드온도 만듭니다.</p>
+</div>
+</div>
+<div class="more">
+<a class="glass more-card" href="https://fantasyglassui.com/">
+<h3>Fantasy Glass UI</h3>
+<p>인터페이스 전체를 하나의 유리 스타일로: 유닛 프레임, 행동 단축바, 공격대 프레임, 이름표, 가방, 모든 창, 116가지 테마. 무료.</p>
+<span>fantasyglassui.com</span>
+</a>
+<a class="glass more-card" href="https://warcrest-addon.com/">
+<h3>Warcrest</h3>
+<p>길드 전체를 위한 창 하나: 공격대 신청과 DKP 경매, PvP 처치 알림, 길드 이벤트, 라이벌 길드와의 전쟁, 315개 업적.</p>
+<span>warcrest-addon.com</span>
+</a>
+<a class="glass more-card" href="https://exchange.fantasyglassui.com/">
+<h3>AetherExchange</h3>
+<p>플레이어 간의 실시간 장터: 아이템과 제작 주문을 등록하고, 가격을 합의한 뒤, 일반 거래 창에서 마무리하세요. 무료.</p>
+<span>exchange.fantasyglassui.com</span>
+</a>
+</div>
+</section>
+</main>
+<footer class="site">
+<div class="wrap">
+<div>
+<p><strong>Fantasy Glass: AetherGuide</strong> · 제작: <strong>DustyMouse</strong></p>
+<p>연락처: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a> · <a href="https://discord.gg/qeSMwQWyPR" rel="noopener" target="_blank">Discord</a></p>
+<p class="quiet">Blizzard Entertainment와 제휴하거나 보증받지 않았습니다.</p>
+</div>
+<nav aria-label="더 보기">
+<a href="../community.html">커뮤니티</a><a href="../notes.html">개발 노트</a><a href="try.html">경로 체험</a><a href="calculator.html">60까지</a><a href="../changelog/">변경 기록</a><a href="../patch/">패치 확인</a><a href="../translate.html">번역하기</a><a href="../privacy.html">개인정보</a>
+</nav>
+</div>
+</footer>
+<script>
+// Site settings: fill these in before publishing.
+// The page's words, in one place so the translated pages can swap them (site-src/i18n).
+const TEXT = {"checkoutSoon": "결제가 곧 열립니다", "comingSoon": "출시 예정", "onlyBundle": "전체 번들 전용"};
+
+const SITE = {
+  curseforgeUrl: "https://www.curseforge.com/projects/1839545",
+  githubUrl: "https://github.com/fantasyglassui/Fantasy-Glass-AetherGuide/releases/latest",
+  // Everything is free since 10.1: one download with the campaign and every guide pack.
+  curseforgeListed: true,
+};
+
+for (const a of document.querySelectorAll('[data-link="curseforge"]')) a.href = SITE.curseforgeListed ? SITE.curseforgeUrl : SITE.githubUrl;
+for (const a of document.querySelectorAll('[data-link="github"]')) a.href = SITE.githubUrl;
+for (const el of document.querySelectorAll('[data-when]')) el.hidden = (el.dataset.when === "listed") !== SITE.curseforgeListed;
+
+// The hero tracker: steps from the Westfall campaign route, in the Modern Glass look.
+const steps = [
+  { action: "ACCEPT", quest: "The People's Militia", npc: "Gryan Stoutmantle", note: "At Sentinel Hill.", angle: 20, dist: 112 },
+  { action: "FLY", quest: "Learn the flight path", npc: "Thor", note: "The gryphon master at Sentinel Hill.", angle: -35, dist: 46 },
+  { action: "ACCEPT", quest: "Westfall Stew", npc: "Verna Furlbrow", note: "At Furlbrow's Pumpkin Patch.", angle: 5, dist: 640 },
+  { action: "COMPLETE", quest: "Westfall Stew", note: "Vultures, Goretusks, murlocs and okra around northern Westfall.", obj: [["Stringy Vulture Meat", "5/8"], ["Goretusk Liver", "3/8"], ["Murloc Eye", "2/8"], ["Okra", "3/3", true]], angle: -60, dist: 230 },
+  { action: "COMPLETE", quest: "The People's Militia", note: "Defias Trappers and Smugglers across central Westfall.", obj: [["Defias Trapper slain", "15/15", true], ["Defias Smuggler slain", "15/15", true]], angle: 140, dist: 410 },
+  { action: "TURNIN", quest: "The People's Militia", npc: "Gryan Stoutmantle", note: "Back at Sentinel Hill.", angle: 95, dist: 1300 },
+  { action: "TURNIN", quest: "Westfall Stew", npc: "Salma Saldean", note: "At the Saldean farm. You're there.", angle: 0, dist: 6 },
+];
+const total = 27;
+const tags = { ACCEPT: "Accept", COMPLETE: "Do", TURNIN: "Turn in", FLY: "" };
+const line = (s) => (tags[s.action] ? `${tags[s.action]} ${s.quest}` : s.quest);
+let i = 0, timer = null;
+const $ = (id) => document.getElementById(id);
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function show(n) {
+  i = (n + steps.length) % steps.length;
+  const s = steps[i];
+  $("t-tag").textContent = tags[s.action];
+  $("t-quest").textContent = s.quest;
+  $("t-npc").textContent = s.npc || "";
+  $("t-note").textContent = s.note;
+  const obj = $("t-obj");
+  obj.textContent = "";
+  for (const [what, count, done] of s.obj || []) {
+    const li = document.createElement("li");
+    if (done) li.className = "done";
+    li.append(what);
+    const b = document.createElement("b"); b.textContent = count; li.appendChild(b);
+    obj.appendChild(li);
+  }
+  $("t-up").textContent = line(steps[(i + 1) % steps.length]);
+  $("t-count").textContent = `${i + 1}/${total}`;
+  $("t-arrow").style.transform = `rotate(${s.angle}deg)`;
+  $("t-ring").classList.toggle("here", s.dist <= 10);
+  $("t-dist").textContent = s.dist >= 1000 ? `${(s.dist / 1000).toFixed(1)}k yds` : `${s.dist} yds`;
+  for (const id of ["t-title", "t-npc", "t-note", "t-obj"]) {
+    const el = $(id); el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade");
+  }
+}
+function autoplay() {
+  if (reduceMotion) return;
+  clearInterval(timer);
+  timer = setInterval(() => show(i + 1), 3600);
+}
+$("t-next").addEventListener("click", () => { show(i + 1); autoplay(); });
+$("t-prev").addEventListener("click", () => { show(i - 1); autoplay(); });
+show(0);
+autoplay();
+</script>
+</body>
+</html>
