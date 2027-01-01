@@ -1,5 +1,10 @@
 # Changelog
 
+## v11.0.2
+* **Objective announcements:** when an unfinished objective in your quest log becomes complete, AetherGuide says so in public /say, starting with `[AetherGuide]`. Logging in, reloading and partial progress announce nothing. `/ag announce say`, `yell` or `off` changes it, or use **Tools → Settings → Objective announcements**. Streamer mode and turning off Chat helpers pause it.
+* **Chat restrictions:** if the game blocks a send, AetherGuide never retries; `/ag announce post` prepares the latest message for you to send.
+* **Text:** accented and non-Latin quest text is kept intact in announcements.
+
 ## v11.0.0
 * **Remastered:** AetherGuide 11.0.0 Remastered for Forever. Open **Guides** on the tracker or dashboard to browse by category (Dungeons, Professions...), with All guides, In progress and Favorites views, search across categories, filters and a preview before you load a guide.
 * **Journey:** leveling stays at the center. Preview route changes, pause for a gathering trip or group activity and return to your saved chapter with `/ag resume`; at level 60 choose a new goal and keep unfinished chapters (`/ag journey`).

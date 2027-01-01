@@ -168,7 +168,7 @@ end
 -- Text can carry preferences, never consent to spend, send, record or
 -- relax Hardcore protections. Local rollback points still capture preferences.
 local private={}
-for k in ("autoPickReward autoInteract autoRepair shoppingTopUpMode sellGreys useRewardRules splitAnnounce partySteps partyQuestShare partyLootShare partySplit duoSyncShop "..
+for k in ("autoPickReward autoInteract autoRepair shoppingTopUpMode sellGreys useRewardRules splitAnnounce objectiveChatChannel partySteps partyQuestShare partyLootShare partySplit duoSyncShop "..
     "routeOffers followLeader groupStepOffers mentorSteps dungeonGroupSync guildBoard guildRace guildEvents raidSignups guildPushes guildRares guildHelp guildNearby "..
     "hardcoreConservative hardcoreConfirm hardcoreAllowCaution guardianRulePreset conservativeLock deathSkip streamerMode levelScreenshots screenshotJournal"):gmatch("%S+") do private[k]=true end
 local function portable(k)

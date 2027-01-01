@@ -110,6 +110,7 @@ end
 ---------------------------------------------------------------------------
 local news
 W.NEWS = {
+    L["Completed quest objectives now use public /say. Change this with /ag announce."],
     L["Remastered 11.0. Open Guides on the tracker to browse by category."],
     L["Duplicate hand-ins are ignored. Multi-choice rewards start in manual mode."],
     L["Old sharing settings do not authorize new broadcasts."],

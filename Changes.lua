@@ -14,6 +14,7 @@ Engine.Changes = CH
 -- Newest first. Short lines, in a player's words.
 CH.VERSIONS = {
     { "11.0", {
+        "Completed quest objectives now use public /say. Change this with /ag announce.",
         "Remastered 11.0. Open Guides on the tracker to browse by category.",
         "Duplicate hand-ins are ignored. Multi-choice rewards start in manual mode.",
         "Old sharing settings do not authorize new broadcasts.",

@@ -258,6 +258,7 @@ Engine.SavedShapes = {
         nextStepCard = shape_boolean,
         notebook = { kinds = "table", fields = { guides = "table", places = "table", zones = "table" } },
         noticeRuleList = shape_table,
+        objectiveChatChannel = shape_string,
         onboardingUndo = { kinds = "table", fields = { activities = "table", at = "number", compact = "boolean", nils = "table", off = "table", settings = "table" } },
         optInDone = { kinds = "table", fields = { dungeonGroupSync = "boolean" } },
         optimizedQuestHubs = shape_boolean,

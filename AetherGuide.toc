@@ -471,6 +471,7 @@ HardcoreGuardian.lua
 HardcoreIncidents.lua
 HardcorePanel.lua
 QuestObjectives.lua
+ObjectiveChat.lua
 QuestPrep.lua
 QuestJourney.lua
 ClassAcademy.lua

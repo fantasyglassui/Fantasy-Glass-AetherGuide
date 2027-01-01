@@ -15136,4 +15136,11 @@ AetherGuide:RegisterLocale("ruRU", {
     ["AetherGuide + AetherGuide_Content  /  %s  /  %d bundled modules"] = "AetherGuide + AetherGuide_Content  /  %s  /  встроенных модулей: %d",
     ["Settings destination / %s"] = "Куда применить настройки / %s",
     ["Unknown or protected, skipped / %s"] = "Неизвестно или защищено, пропущено / %s",
+    ["Objective complete"] = "Цель выполнена",
+    ["Objective announcements"] = "Объявления о целях",
+    ["Announce completed quest objectives publicly. Say reaches nearby players. Yell reaches farther."] = "Сообщать о выполнении целей заданий в общем чате. Речь слышна рядом, крик — дальше.",
+    ["Use /ag announce post to prepare this message."] = "Подготовьте это сообщение командой /ag announce post.",
+    ["No recent objective announcement."] = "Нет недавних объявлений о целях.",
+    ["Completed quest objectives now use public /say. Change this with /ag announce."] = "Выполненные цели объявляются публично через /say. Настройка через /ag announce.",
+    ["public quest objective announcements /ag announce say||yell||off||post"] = "Объявления о целях /ag announce say||yell||off||post",
 })

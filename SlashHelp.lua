@@ -49,7 +49,7 @@ Help.TOPICS = {
         "notelang", "picture", "returnactivity", "repeatstage", "report", "rate", "slow", "review", "campaign", "packs",
         "fix", "files", "notebook", "resume", "focus", "know", "suggestions", "rules", "workspace",
         "next", "blockers", "continue", "mycampaign", "simulate", "decide", "explain", "chapters", "flow" } },
-    { id = "quests", label = "Quests and leveling", words = { "auto", "smart", "rewards", "prefer", "bank", "tidy",
+    { id = "quests", label = "Quests and leveling", words = { "auto", "announce", "smart", "rewards", "prefer", "bank", "tidy",
         "xprate", "zonetips", "grind", "killspot", "rested", "inn", "goal", "pace", "splits", "talents", "talentscan", "spec", "classtips",
         "training", "classprogress", "rotation", "macros", "weapons", "extras", "writs", "crates",
         "links", "radar", "hidden", "questrewards", "recover", "combos", "story",

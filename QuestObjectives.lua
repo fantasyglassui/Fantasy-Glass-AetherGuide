@@ -151,29 +151,33 @@ QM.PlaceText = PlaceText
 -- Your quest log's objectives
 ---------------------------------------------------------------------------
 -- { { text, kind, have, need, done } } for a quest in your log.
-function QM.LogObjectives(q)
+function QM.LogObjectives(q, logIndex)
     local out = {}
     q = tonumber(q)
-    if not q or not OnQuest(q) then return out end
+    if not q or (not logIndex and not OnQuest(q)) then return out end
     if C_QuestLog and C_QuestLog.GetQuestObjectives then
         local ok, list = pcall(C_QuestLog.GetQuestObjectives, q)
-        for _, o in ipairs(ok and type(list) == "table" and list or {}) do
+        for index, o in ipairs(ok and type(list) == "table" and list or {}) do
             local text = Plain(o.text)
             if type(text) == "string" and text ~= "" then
-                out[#out + 1] = { text = text, kind = Plain(o.type), done = Plain(o.finished) and true or false,
+                local flag = Plain(o.finished)
+                out[#out + 1] = { text = text, kind = Plain(o.type), done = flag == true or flag == 1,
+                    index = index, observed = flag ~= nil,
                     have = tonumber(Plain(o.numFulfilled)), need = tonumber(Plain(o.numRequired)) }
             end
         end
     end
-    if #out == 0 and GetQuestLogIndexByID and GetNumQuestLeaderBoards and GetQuestLogLeaderBoard then
-        local idx = tonumber(Plain(GetQuestLogIndexByID(q)))
+    if #out == 0 and (logIndex or GetQuestLogIndexByID) and GetNumQuestLeaderBoards and GetQuestLogLeaderBoard then
+        local idx = logIndex or tonumber(Plain(GetQuestLogIndexByID(q)))
         if idx and idx > 0 then
             for i = 1, tonumber(Plain(GetNumQuestLeaderBoards(idx))) or 0 do
                 local text, kind, finished = GetQuestLogLeaderBoard(i, idx)
                 text = Plain(text)
                 if type(text) == "string" then
                     local have, need = text:match("(%d+)%s*/%s*(%d+)")
-                    out[#out + 1] = { text = text, kind = Plain(kind), done = Plain(finished) and true or false,
+                    local flag = Plain(finished)
+                    out[#out + 1] = { text = text, kind = Plain(kind), done = flag == true or flag == 1,
+                        index = i, observed = flag ~= nil,
                         have = tonumber(have), need = tonumber(need) }
                 end
             end
