@@ -1,6 +1,17 @@
-# AetherGuide 11.0.0 Remastered for Forever
+# AetherGuide 11.0.2 Remastered for Forever
 
-Build `v11.0.0` targets Forever, interface 16001. Install both folders from the same download. Keep a backup of the previous pair and saves.
+Build `v11.0.2` targets Forever, interface 16001. Install both folders from the same download. Keep a backup of the previous pair and saves.
+
+## Public objective announcements
+
+The default is **public /say**. The message begins with `[AetherGuide]`. Version 11.0.2 preserves accented and non-Latin quest text when cleaning chat messages. Nearby players can see the quest title, objective and available count without having the add-on. The announcement appears when an unfinished objective in your quest log becomes complete. Partial progress, logging in and reloading do not announce existing credit. Check your privacy preferences before questing.
+
+- Choose **Tools → Settings → Objective announcements**, or type `/ag announce` to see the current mode.
+- `/ag announce say` uses normal speaking range. `/ag announce yell` uses a wider local range. Neither is a server-wide channel.
+- `/ag announce off` stops public announcements. Streamer mode and turning off Chat helpers also pause them. Disable overlapping announcements in other add-ons to avoid duplicates.
+- The game controls chat delivery. If a send is restricted, use `/ag announce post` to prepare the latest message, review the channel and press Enter if you want to send it. Check chat first to avoid repeating an already delivered line.
+
+Messages are paced and the queue is bounded. Excess messages or pending updates from an old area may be discarded. The add-on keeps no saved announcement history.
 
 ## Find a guide
 
@@ -23,7 +34,7 @@ This version reduces the work involved in opening chapters and saving route layo
 
 1. Exit Forever normally before making a backup so the files on disk reflect your last session. Keep the current `AetherGuide` and `AetherGuide_Content` folders together **outside** `Interface\AddOns`.
 2. Also copy the matching AetherGuide saved variables from the account and character `SavedVariables` folders under `_forever_\WTF\Account`. Include any `.bak` companions. Keep the directory structure so each character gets its own files back. A clean installation may have none.
-3. Extract the two folders from `AetherGuide-v11.0.0-Remastered-Merge.zip` directly into `_forever_\Interface\AddOns`. On unmodified RC11 and Guides Preview 1 installations, merge both folders and replace matching files. For an older or customized installation, move the previous two folders to your backup first. Leave unrelated add-ons and saves in place.
+3. Extract the two folders from `AetherGuide-v11.0.2-Remastered-Merge.zip` directly into `_forever_\Interface\AddOns`. On unmodified 11.0.1, 11.0.0, RC11 and Guides Preview 1 installations, merge both folders and replace matching files. For an older or customized installation, move the previous two folders to your backup first. Leave unrelated add-ons and saves in place.
 4. Check the two manifest locations. There should be no extra wrapper directory.
 
 ```text
@@ -31,7 +42,7 @@ _forever_\Interface\AddOns\AetherGuide\AetherGuide.toc
 _forever_\Interface\AddOns\AetherGuide_Content\AetherGuide_Content.toc
 ```
 
-5. Enable both add-ons. Start Forever and run `/ag files`. A clean check reports both names, `v11.0.0` and 45 bundled modules. If already installed and enabled, `/reload` refreshes the interface. A reload cannot fix a missing or mismatched folder.
+5. Enable both add-ons. Start Forever and run `/ag files`. A clean check reports both names, `v11.0.2` and 45 bundled modules. If already installed and enabled, `/reload` refreshes the interface. A reload cannot fix a missing or mismatched folder.
 6. Open `/ag journey`. Check the active chapter, next objective, paused detour and profile. Check another character separately. Use `/ag resume` to return to a paused place. Review materials, savings and drafts before changing them.
 
 Offline checks use simulated characters. Check existing progress after updating, especially if your previous installation was customized. Keep newer saves with the version that created them.

@@ -15136,4 +15136,11 @@ AetherGuide:RegisterLocale("koKR", {
     ["AetherGuide + AetherGuide_Content  /  %s  /  %d bundled modules"] = "AetherGuide + AetherGuide_Content  /  %s  /  내장 모듈 %d개",
     ["Settings destination / %s"] = "설정 대상 / %s",
     ["Unknown or protected, skipped / %s"] = "알 수 없거나 보호됨, 건너뜀 / %s",
+    ["Objective complete"] = "목표 완료",
+    ["Objective announcements"] = "목표 알림",
+    ["Announce completed quest objectives publicly. Say reaches nearby players. Yell reaches farther."] = "완료한 퀘스트 목표를 공개합니다. 일반 대화는 주변에, 외치기는 더 멀리 전달됩니다.",
+    ["Use /ag announce post to prepare this message."] = "/ag announce post 명령으로 이 메시지를 준비하세요.",
+    ["No recent objective announcement."] = "최근 목표 알림이 없습니다.",
+    ["Completed quest objectives now use public /say. Change this with /ag announce."] = "완료한 퀘스트 목표를 /say 로 공개합니다. /ag announce 로 변경하세요.",
+    ["public quest objective announcements /ag announce say||yell||off||post"] = "목표 알림 /ag announce say||yell||off||post",
 })

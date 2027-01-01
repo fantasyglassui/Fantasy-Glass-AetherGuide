@@ -1427,6 +1427,12 @@ local function ProfessionCards()
 end
 
 local function SettingsCards()
+    local function channel(label, mode)
+        return {label = label, selected = Setting("objectiveChatChannel") == mode,
+            run = function()
+                if U.NotInFight() then E:SetSetting("objectiveChatChannel", mode); C:Render() end
+            end}
+    end
     return {
         ToolCard(L["Appearance"], L["Window and tracker appearance."], {
             { label = L["Window size"], run = function() C:CycleScale() end },
@@ -1436,6 +1442,10 @@ local function SettingsCards()
             L["Tracker detail"] .. ": " .. C.SettingLabel("conceptATrackerDensity"),
         }, { Page(L["Tracker layout"], "@settings"),
             Page(L["All settings"], "@allsettings"), Classic(L["Commands"], "settings", "commands") }),
+        Card(L["Objective announcements"], {
+            E.ObjectiveChat:Status(),
+            L["Announce completed quest objectives publicly. Say reaches nearby players. Yell reaches farther."],
+        }, { channel("/say", "SAY"), channel("/yell", "YELL"), channel(L["Off"], "OFF") }),
         ToolCard(L["Accessibility and tracker layout"], L["Choose how much information the tracker shows."], {
             Action(L["Compact"], "tracker", "compact"), Action(L["Standard"], "tracker", "standard"),
             Action(L["Detailed"], "tracker", "detailed"), Page(L["Tracker layout"], "@settings"),

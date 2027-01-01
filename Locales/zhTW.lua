@@ -15136,4 +15136,11 @@ AetherGuide:RegisterLocale("zhTW", {
     ["AetherGuide + AetherGuide_Content  /  %s  /  %d bundled modules"] = "AetherGuide + AetherGuide_Content  /  %s  /  %d 個內建模組",
     ["Settings destination / %s"] = "設定目標 / %s",
     ["Unknown or protected, skipped / %s"] = "未知或受保護，已略過 / %s",
+    ["Objective complete"] = "目標已完成",
+    ["Objective announcements"] = "目標通報",
+    ["Announce completed quest objectives publicly. Say reaches nearby players. Yell reaches farther."] = "公開通報已完成的任務目標。說話可讓附近的玩家聽見，喊話範圍更遠。",
+    ["Use /ag announce post to prepare this message."] = "使用 /ag announce post 準備此訊息。",
+    ["No recent objective announcement."] = "最近沒有目標通報。",
+    ["Completed quest objectives now use public /say. Change this with /ag announce."] = "已完成的任務目標會透過 /say 公開通報。使用 /ag announce 變更設定。",
+    ["public quest objective announcements /ag announce say||yell||off||post"] = "目標通報 /ag announce say||yell||off||post",
 })

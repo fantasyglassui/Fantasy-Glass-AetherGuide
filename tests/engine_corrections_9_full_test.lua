@@ -28,25 +28,25 @@ realPrint("9.0 engine corrections (whole add-on)")
 test("9001 product version, engine number and the installed build agree; the build is told apart", function()
     local a, b, c = E.PRODUCT_VERSION:match("^(%d+)%.(%d+)%.(%d+)$")
     eq(E.ENGINE_VERSION, a * 10000 + b * 100 + c, "engine number")
-    eq(E.ENGINE_VERSION, 110000, "engine 110000")
-    eq(E.PRODUCT_VERSION, "11.0.0", "the 11.0.0 add-on says 11.0.0, not 10.1.3")
+    eq(E.ENGINE_VERSION, 110002, "engine 110002")
+    eq(E.PRODUCT_VERSION, "11.0.2", "the 11.0.2 add-on says 11.0.2, not 10.1.3")
     -- What the packager writes into the TOC for a test build.
     local saved = C_AddOns.GetAddOnMetadata
     C_AddOns.GetAddOnMetadata = function(name, field)
-        if field == "Version" and name == "AetherGuide" then return "v11.0.0-test13" end
+        if field == "Version" and name == "AetherGuide" then return "v11.0.2-test13" end
         return nil
     end
-    eq((E:BuildId()), "11.0.0-test13", "the exact build")
+    eq((E:BuildId()), "11.0.2-test13", "the exact build")
     eq(E.VersionNumber(E:BuildId()), E.ENGINE_VERSION, "the build is of this version")
     eq(#E:VersionProblems(), 0, "nothing disagrees: " .. table.concat(E:VersionProblems(), "; "))
-    eq(E:Versions()[1].build, "11.0.0-test13")
+    eq(E:Versions()[1].build, "11.0.2-test13")
     local v = E.API.GetVersion()
-    eq(v.addon, "11.0.0"); eq(v.build, "11.0.0-test13")
+    eq(v.addon, "11.0.2"); eq(v.build, "11.0.2-test13")
     local report = E:BuildBugReport()
     report = type(report) == "table" and table.concat(report, "\n") or tostring(report)
-    assert(report:find("AetherGuide 11.0.0 (build 11.0.0-test13, engine 110000)", 1, true), "the bug report gives both")
+    assert(report:find("AetherGuide 11.0.2 (build 11.0.2-test13, engine 110002)", 1, true), "the bug report gives both")
     C_AddOns.GetAddOnMetadata = function() return "@project-version@" end
-    eq((E:BuildId()), "11.0.0-source", "a copy from the source tree")
+    eq((E:BuildId()), "11.0.2-source", "a copy from the source tree")
     C_AddOns.GetAddOnMetadata = saved
     eq(E.BuildIdFrom("V8.0.1", "8.0.1"), "8.0.1")
     eq(E.BuildIdFrom(nil, "8.0.0"), "8.0.0-source")

@@ -15287,4 +15287,11 @@ AetherGuide:RegisterLocale("enUS", {
     ["AetherGuide + AetherGuide_Content  /  %s  /  %d bundled modules"] = true,
     ["Settings destination / %s"] = true,
     ["Unknown or protected, skipped / %s"] = true,
+    ["Objective complete"] = true,
+    ["Objective announcements"] = true,
+    ["Announce completed quest objectives publicly. Say reaches nearby players. Yell reaches farther."] = true,
+    ["Use /ag announce post to prepare this message."] = true,
+    ["No recent objective announcement."] = true,
+    ["Completed quest objectives now use public /say. Change this with /ag announce."] = true,
+    ["public quest objective announcements /ag announce say||yell||off||post"] = true,
 })

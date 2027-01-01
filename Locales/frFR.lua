@@ -15136,4 +15136,11 @@ AetherGuide:RegisterLocale("frFR", {
     ["AetherGuide + AetherGuide_Content  /  %s  /  %d bundled modules"] = "AetherGuide + AetherGuide_Content  /  %s  /  %d modules intégrés",
     ["Settings destination / %s"] = "Destination des réglages / %s",
     ["Unknown or protected, skipped / %s"] = "Inconnu ou protégé, ignoré / %s",
+    ["Objective complete"] = "Objectif atteint",
+    ["Objective announcements"] = "Annonces des objectifs",
+    ["Announce completed quest objectives publicly. Say reaches nearby players. Yell reaches farther."] = "Annoncez publiquement les objectifs de quête atteints. Dire touche les joueurs proches. Crier porte plus loin.",
+    ["Use /ag announce post to prepare this message."] = "Utilisez /ag announce post pour préparer ce message.",
+    ["No recent objective announcement."] = "Aucune annonce récente.",
+    ["Completed quest objectives now use public /say. Change this with /ag announce."] = "Les objectifs atteints sont annoncés en public via /say. Modifiez cette option avec /ag announce.",
+    ["public quest objective announcements /ag announce say||yell||off||post"] = "Annonces des objectifs /ag announce say||yell||off||post",
 })
